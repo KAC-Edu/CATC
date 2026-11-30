@@ -49,7 +49,7 @@ input[type=text],input[type=number],input[type=password],input[type=url]{font:in
 [hidden]{display:none!important}
 label.btn2{display:inline-block}
 label.btn2 input{position:absolute;opacity:0;width:1px;height:1px}
-#camBox{background:#000;border-radius:12px;overflow:hidden;max-width:560px}
+#camBox{background:#000;border-radius:12px;overflow:hidden;max-width:560px;position:relative}#holdBox{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(0,0,0,.45);color:#fff;border:6px solid #22c55e;border-radius:12px}#holdBox[hidden]{display:none}#holdBox b{font-size:72px;line-height:1}#holdBox span{font-size:18px;font-weight:700;background:rgba(0,0,0,.5);padding:6px 14px;border-radius:999px}
 #cam{display:block;width:100%;height:auto}
 .scanTop{display:flex;flex-direction:column;gap:10px;align-items:flex-start;margin-bottom:12px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
@@ -170,7 +170,7 @@ canvas{max-width:100%;height:auto;border-radius:8px;display:block}
         </form>
         <div class="pwhint"><span>접속 비밀번호는 담당 교수가 보내 드린</span><b>「직무평가 답안(필답·구술)」 PDF</b><span>맨 앞 장에 있습니다.</span></div>
       </div>
-      <div id="camBox" hidden><video id="cam" playsinline muted></video></div>
+      <div id="camBox" hidden><video id="cam" playsinline muted></video><div id="holdBox" hidden><b id="holdNum">3</b><span>채점 중입니다 — 움직이지 마세요</span></div></div>
       <p id="scanMsg" class="note">답안지 전체가 보이게 비추면 채점합니다.</p>
       <label class="btn2" for="photo" hidden>사진으로 채점<input type="file" id="photo" accept="image/*" capture="environment"></label>
     </div>
@@ -12715,24 +12715,27 @@ var OMR = (function () {
     for (q = 0; q < N; q++) { var b0 = bubble(ON[q], 0, T), b3 = bubble(ON[q], 3, T); var b1 = bubble(ON[q], 1, T), b2 = bubble(ON[q], 2, T); whites.push(at((b0[0] + b1[0]) / 2, b0[1])); whites.push(at((b2[0] + b3[0]) / 2, b3[1])); }
     whites.sort(function (a, b) { return a - b; }); var white = whites[whites.length >> 1];
     if (white - black < 40) return { ok: false, why: '화면이 너무 어둡거나 흐립니다.' };
-    var cut = black + (white - black) * 0.5, answers = [], fr = [];
+    var cut = black + (white - black) * 0.5, answers = [], fr = [], span = white - black;
+    // 칸 안쪽 평균 밝기 — 볼펜으로 덜 진하게 칠해도 같은 줄의 다른 칸과 비교해 판단한다 20261201
+    function mean(c) { var s = 0, n = 0, dx, dy;
+      for (dy = -1; dy <= 1; dy += 0.25) for (dx = -1; dx <= 1; dx += 0.2) { if (dx * dx + dy * dy > 1) continue; n++; s += at(c[0] + dx * G.rx * 0.62, c[1] + dy * G.ry * 0.62); }
+      return s / n; }
     for (q = 0; q < N; q++) {
-      var row = [], on = [];
-      for (k = 0; k < 4; k++) {
-        var c = bubble(ON[q], k, T), dark = 0, tot = 0, dx, dy;
-        for (dy = -1; dy <= 1; dy += 0.25) for (dx = -1; dx <= 1; dx += 0.2) {
-          if (dx * dx + dy * dy > 1) continue;
-          tot++; if (at(c[0] + dx * G.rx * 0.62, c[1] + dy * G.ry * 0.62) < cut) dark++;
-        }
-        var f = dark / tot; row.push(f); if (f > 0.5) on.push(k + 1);
-      }
+      var row = [], ms = [], on = [];
+      for (k = 0; k < 4; k++) ms.push(mean(bubble(ON[q], k, T)));
+      var lw = Math.max.apply(null, ms), d0 = Math.min.apply(null, ms), gap = lw - d0;
+      for (k = 0; k < 4; k++) { var f = gap > 0 ? (lw - ms[k]) / span : 0; row.push(Math.round(f * 100) / 100);
+        if (gap / span > 0.14 && (lw - ms[k]) >= gap * 0.55) on.push(k + 1); }
       fr.push(row); answers.push(on.length === 1 ? on[0] : (on.length === 0 ? 0 : -1));
     }
-    function fill(c) { var dark = 0, tot = 0, dx, dy;
-      for (dy = -1; dy <= 1; dy += 0.25) for (dx = -1; dx <= 1; dx += 0.2) { if (dx * dx + dy * dy > 1) continue; tot++; if (at(c[0] + dx * G.rx * 0.62, c[1] + dy * G.ry * 0.62) < cut) dark++; }
-      return dark / tot; }
     var subj = [], i;   // 주관식 평가관 채점: 1 = ○, 0 = ✕, null = 표시 없음, -1 = 둘 다
-    for (i = 0; i < (M || 0); i++) { var o = fill(subjMark(i, 0, T, M)) > 0.5, x = fill(subjMark(i, 1, T, M)) > 0.5; subj.push(o && x ? -1 : (o ? 1 : (x ? 0 : null))); }
+    for (i = 0; i < (M || 0); i++) {
+      var mo = mean(subjMark(i, 0, T, M)), mx = mean(subjMark(i, 1, T, M)), dk = Math.min(mo, mx), lt = Math.max(mo, mx);
+      var dDiff = (lt - dk) / span, dWhite = (white - dk) / span, lWhite = (white - lt) / span;
+      if (dDiff > 0.12 && dWhite > 0.2) subj.push(mo < mx ? 1 : 0);
+      else if (dWhite > 0.3 && lWhite > 0.3) subj.push(-1);
+      else subj.push(null);
+    }
     return { ok: true, answers: answers, fr: fr, subj: subj };
   }
   // QR 부분만 반듯하게 펴서 잘라낸다 (큰 원본 사진에서) → jsQR에 넘길 RGBA
@@ -13031,7 +13034,7 @@ function showResult(fr, info, rd) {
     if (M) { document.getElementById('subjCnt').textContent = o + '개'; document.getElementById('subjPt').textContent = r1(s);
       document.getElementById('subjNote').textContent = un ? '○✕ 표시를 읽지 못한 ' + un + '문항은 0점입니다. 답안지 ○✕ 칸을 칠한 뒤 「다시 찍기」를 눌러 주세요.' : ''; } }
   total();
-  function restart() { out.innerHTML = ''; document.querySelector('.scanTop').hidden = false; SCAN.done = false; SCAN.last = ''; startCam(); window.scrollTo(0, 0); }
+  function restart() { out.innerHTML = ''; document.querySelector('.scanTop').hidden = false; SCAN.done = false; SCAN.last = ''; SCAN.busy = false; SCAN.hold = 0; stopCam(); try { document.getElementById('cam').srcObject = null; } catch (e) { } say('scanMsg', '카메라를 다시 켜는 중입니다…', false); window.scrollTo(0, 0); setTimeout(startCam, 150); }
   document.getElementById('again').addEventListener('click', restart);
   document.getElementById('retake').addEventListener('click', restart);
   document.getElementById('camBox').hidden = true;
@@ -13045,10 +13048,15 @@ function settle(fr, needStable) {
     if (info.bad) { askPw('비밀번호가 맞지 않습니다. 다시 입력해 주세요.'); return false; }
     var rd = OMR.read(fr.loc, info); if (!rd.ok) { say('scanMsg', rd.why, true); return false; }
     if (needStable && rd.answers.filter(function (v) { return v === 0; }).length > info.N / 2) { say('scanMsg', '칠한 칸이 잘 보이지 않습니다. 조금 더 밝게, 가까이 비춰 주세요.', false); return false; }
-    var sig = rd.answers.join(',') + '/' + rd.subj.join(','); if (needStable && sig !== SCAN.last) { SCAN.last = sig; say('scanMsg', '읽는 중입니다. 잠시 그대로 비춰 주세요.', false); return false; }
-    say('scanMsg', '', false); showResult(fr, info, rd); return true;
+    var sig = rd.answers.join(',') + '/' + rd.subj.join(',');
+    if (needStable) {   // 네 모서리가 잡히면 3·2·1 세며 같은 결과가 이어질 때만 확정 20261201
+      if (sig !== SCAN.last) { SCAN.last = sig; SCAN.hold = 1; } else SCAN.hold = (SCAN.hold || 0) + 1;
+      if (SCAN.hold < 4) { hold(4 - SCAN.hold); return false; }
+    }
+    hold(0); say('scanMsg', '', false); showResult(fr, info, rd); return true;
   });
 }
+function hold(n) { var b = document.getElementById('holdBox'); if (!b) return; if (!n) { b.hidden = true; return; } b.hidden = false; document.getElementById('holdNum').textContent = n; }
 function drawOtp() { var v = document.getElementById('pw').value, sp = document.querySelectorAll('#otp span'), i;
   for (i = 0; i < sp.length; i++) { sp[i].textContent = i < v.length ? '*' : ''; sp[i].className = (i < v.length ? 'full' : '') + (i === Math.min(v.length, sp.length - 1) && document.activeElement && document.activeElement.id === 'pw' ? ' on' : ''); } }
 (function () { var pw = document.getElementById('pw');
@@ -13075,7 +13083,7 @@ function startCam() {
     SCAN.timer = setInterval(function () {
       if (SCAN.busy || SCAN.done || !v.videoWidth || !document.getElementById('pwBox').hidden) return; SCAN.busy = true;
       try { var fr = readFrame(v, v.videoWidth, v.videoHeight);
-        if (!fr.ok) { if (fr.loc) say('scanMsg', fr.why, false); SCAN.busy = false; return; }
+        if (!fr.ok) { if (fr.loc) say('scanMsg', fr.why, false); hold(0); SCAN.hold = 0; SCAN.last = ''; SCAN.busy = false; return; }
         settle(fr, true).then(function () { SCAN.busy = false; }, function () { SCAN.busy = false; });
       } catch (e) { SCAN.busy = false; }
     }, 450);
