@@ -13057,17 +13057,25 @@ function settle(fr, needStable) {
     var rd = OMR.read(fr.loc, info); if (!rd.ok) { hold(0); SCAN.hold = 0; SCAN.last = ''; say('scanMsg', rd.why, true); return false; }
     // 빈칸이 많은 답안지(백지 포함)도 채점한다 — 대신 같은 결과가 더 오래 이어질 때만 확정 20261201
     var many = rd.answers.filter(function (v) { return v === 0; }).length > info.N / 2, need = many ? 7 : 4;
-    var sig = rd.answers.join(',') + '/' + rd.subj.join(',');
-    if (needStable) {   // 네 모서리가 잡히면 3·2·1 세며 같은 결과가 이어질 때만 확정 20261201
-      if (sig !== SCAN.last) { SCAN.last = sig; SCAN.hold = 1; } else SCAN.hold = (SCAN.hold || 0) + 1;
+    if (needStable) {   // 네 모서리가 잡히면 3·2·1 세며 확정 — 한두 칸이 깜빡여도 멈추지 않게 여러 장면을 모아 칸마다 다수결 20261201
+      var cur = { a: rd.answers.slice(), s: rd.subj.slice() }, acc = SCAN.acc || (SCAN.acc = []);
+      var prev = acc.length ? acc[acc.length - 1] : null, diff = 0;
+      if (prev) { cur.a.forEach(function (v, i) { if (v !== prev.a[i]) diff++; }); cur.s.forEach(function (v, i) { if (v !== prev.s[i]) diff++; }); }
+      if (prev && diff > Math.max(3, Math.round((cur.a.length + cur.s.length) * 0.2))) acc.length = 0;   // 다른 답안지로 바뀜
+      acc.push(cur); if (acc.length > 12) acc.shift();
+      SCAN.hold = acc.length;
       if (SCAN.hold < need) { hold(Math.min(3, need - SCAN.hold)); return false; }
+      var vote = function (key, i) { var c = {}, best = acc[acc.length - 1][key][i], bn = 0; acc.forEach(function (x) { var v = x[key][i], k = String(v); c[k] = (c[k] || 0) + 1; if (c[k] > bn) { bn = c[k]; best = v; } }); return best; };
+      rd.answers = cur.a.map(function (_, i) { return vote('a', i); });
+      rd.subj = cur.s.map(function (_, i) { return vote('s', i); });
+      SCAN.acc = [];
     }
     hold(0); say('scanMsg', '', false);
     if (!fr.bd && SCAN.video) { try { var f2 = readFrame(SCAN.video, SCAN.video.videoWidth, SCAN.video.videoHeight, true, true); if (f2.ok && f2.bd) { fr.bd = f2.bd; fr.k = f2.k; fr.loc = f2.loc; } } catch (e) { } }
     showResult(fr, info, rd); return true;
   });
 }
-function hold(n) { var b = document.getElementById('holdBox'); if (!b) return; if (!n) { b.hidden = true; return; } b.hidden = false; document.getElementById('holdNum').textContent = n; }
+function hold(n) { var b = document.getElementById('holdBox'); if (!n) SCAN.acc = []; if (!b) return; if (!n) { b.hidden = true; return; } b.hidden = false; document.getElementById('holdNum').textContent = n; }
 // 카메라 화면 위에 찾은 네 모서리를 표시 — 노랑: 모서리만 찾음 / 초록: 읽는 중(3·2·1, 그대로 두세요) 20261201
 function marks(fr) {
   var c = document.getElementById('camOv'), v = document.getElementById('cam'); if (!c || !v) return;
@@ -13105,7 +13113,7 @@ function startCam() {
     SCAN.timer = setInterval(function () {
       if (SCAN.busy || SCAN.done || !v.videoWidth || !document.getElementById('pwBox').hidden) return; SCAN.busy = true;
       try { SCAN.video = v; var fr = readFrame(v, v.videoWidth, v.videoHeight, true);
-        if (!fr.ok) { if (fr.loc) say('scanMsg', fr.why, false); hold(0); SCAN.hold = 0; SCAN.last = ''; marks(fr); SCAN.busy = false; return; }
+        if (!fr.ok) { if (fr.loc) say('scanMsg', fr.why, false); var hb = document.getElementById('holdBox'); if (hb) hb.hidden = true; SCAN.hold = 0; marks(fr); SCAN.busy = false; return; }   // 한 장면 놓쳐도 모은 결과는 유지
         settle(fr, true).then(function () { if (!SCAN.done) marks(fr); else marks(null); SCAN.busy = false; }, function () { hold(0); SCAN.hold = 0; marks(fr); SCAN.busy = false; });
       } catch (e) { hold(0); SCAN.hold = 0; SCAN.qr = null; SCAN.busy = false; }
     }, 450);
