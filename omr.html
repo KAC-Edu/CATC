@@ -12671,7 +12671,7 @@ var OMR = (function () {
       var bw = maxx - minx + 1, bh = maxy - miny + 1, mn = 0.012 * Math.max(w, h);
       if (bw < mn || bh < mn || bw > 0.2 * w || bh > 0.2 * h) continue;
       var asp = bw / bh; if (asp < 0.66 || asp > 1.5) continue;
-      if (area / (bw * bh) < 0.78) continue;
+      if (area / (bw * bh) < 0.62) continue;   // 호치키스 등으로 일부 가려져도 네모로 본다 20261201
       comps.push({ x: sx / area, y: sy / area, area: area });
     }
     if (comps.length < 4) return { ok: false, why: '모서리의 검은 네모 4개를 찾지 못했습니다. 답안지 전체가 보이게 해 주세요.' };
@@ -12948,7 +12948,7 @@ try { SCAN.pw = sessionStorage.getItem('omrPw') || ''; } catch (e) { }
 function fitCanvas(src, sw, sh, max) { var k = Math.min(1, max / Math.max(sw, sh)), c = document.createElement('canvas'); c.width = Math.round(sw * k); c.height = Math.round(sh * k); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c; }
 // 한 장(사진 또는 영상 한 장면)을 읽는다 → {ok, why, loc, small, qrText}
 function readFrame(src, sw, sh) {
-  var small = fitCanvas(src, sw, sh, 900), big = fitCanvas(src, sw, sh, 2200);
+  var small = fitCanvas(src, sw, sh, 900), big = fitCanvas(src, sw, sh, 2800);   // QR을 멀리서도 읽게 해상도 올림 20261201
   var sd = small.getContext('2d').getImageData(0, 0, small.width, small.height);
   var base = OMR.locate(sd.data, small.width, small.height);
   if (!base.ok) return { ok: false, why: base.why };
@@ -13077,7 +13077,7 @@ function stopCam() { if (SCAN.timer) { clearInterval(SCAN.timer); SCAN.timer = n
 function startCam() {
   var box = document.getElementById('camBox'), v = document.getElementById('cam');
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { box.hidden = true; SCAN.noCam = true; document.querySelector('label[for="photo"]').hidden = false; say('scanMsg', '카메라를 바로 쓸 수 없는 화면입니다. 아래 「사진으로 채점」을 눌러 답안지를 찍어 주세요.', false); return; }
-  navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }).then(function (st) {
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1440 } }, audio: false }).then(function (st) {
     SCAN.stream = st; v.srcObject = st; box.hidden = false; v.play();
     say('scanMsg', '답안지 전체(네 모서리 검은 네모)가 보이게 비춰 주세요.', false);
     SCAN.timer = setInterval(function () {
