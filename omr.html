@@ -49,7 +49,7 @@ input[type=text],input[type=number],input[type=password],input[type=url]{font:in
 [hidden]{display:none!important}
 label.btn2{display:inline-block}
 label.btn2 input{position:absolute;opacity:0;width:1px;height:1px}
-#camBox{background:#000;border-radius:12px;overflow:hidden;max-width:560px;position:relative}#holdBox{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(0,0,0,.45);color:#fff;border:6px solid #22c55e;border-radius:12px}#holdBox[hidden]{display:none}#holdBox b{font-size:72px;line-height:1}#holdBox span{font-size:18px;font-weight:700;background:rgba(0,0,0,.5);padding:6px 14px;border-radius:999px}
+#camBox{background:#000;border-radius:12px;overflow:hidden;max-width:560px;position:relative}#camOv{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}#holdBox{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(0,0,0,.18);color:#fff;border:6px solid #22c55e;border-radius:12px;pointer-events:none}#holdBox[hidden]{display:none}#holdBox b{font-size:84px;line-height:1;text-shadow:0 2px 8px rgba(0,0,0,.6)}#holdBox span{font-size:18px;font-weight:700;background:rgba(0,0,0,.5);padding:6px 14px;border-radius:999px}
 #cam{display:block;width:100%;height:auto}
 .scanTop{display:flex;flex-direction:column;gap:10px;align-items:flex-start;margin-bottom:12px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
@@ -78,6 +78,8 @@ canvas{max-width:100%;height:auto;border-radius:8px;display:block}
 #verdict{margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:3px}#verdict .pill{font-size:16px;padding:3px 18px}#verdict small{color:var(--muted);font-size:12px}
 .parts{display:flex;gap:10px;flex-wrap:wrap}.parts div{background:var(--bg);border-radius:12px;padding:8px 14px;min-width:120px}
 .parts span{display:block;color:var(--ink);font-size:14px;font-weight:700}.parts small i,.parts b i{font-style:normal}.parts b em{font-style:normal;font-size:14px;color:var(--muted);margin-left:2px;font-weight:500}.parts small strong{color:var(--ink)}.parts b{font-size:22px;font-variant-numeric:tabular-nums}.parts small{display:block;color:var(--muted);font-size:12px}
+.parts .pObj{background:#eff6ff;border:1px solid #bfdbfe}.parts .pObj span,.parts .pObj b{color:#1d4ed8}
+.parts .pSub{background:#f5f3ff;border:1px solid #ddd6fe}.parts .pSub span,.parts .pSub b{color:#7c3aed}
 .acts{display:flex;flex-direction:column;gap:8px}.acts .btn,.acts .btn2{border-radius:12px;white-space:nowrap}
 @media (max-width:720px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hero .sc{grid-column:1}.parts{grid-column:2;flex-direction:column}.acts{grid-column:1/-1;flex-direction:row}.acts button{flex:1}}
 .res{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr);gap:14px;align-items:start}
@@ -170,7 +172,7 @@ canvas{max-width:100%;height:auto;border-radius:8px;display:block}
         </form>
         <div class="pwhint"><span>접속 비밀번호는 담당 교수가 보내 드린</span><b>「직무평가 답안(필답·구술)」 PDF</b><span>맨 앞 장에 있습니다.</span></div>
       </div>
-      <div id="camBox" hidden><video id="cam" playsinline muted></video><div id="holdBox" hidden><b id="holdNum">3</b><span>채점 중입니다 — 움직이지 마세요</span></div></div>
+      <div id="camBox" hidden><video id="cam" playsinline muted></video><canvas id="camOv"></canvas><div id="holdBox" hidden><b id="holdNum">3</b><span>그대로 두세요 — 채점 중</span></div></div>
       <p id="scanMsg" class="note">답안지 전체가 보이게 비추면 채점합니다.</p>
       <label class="btn2" for="photo" hidden>사진으로 채점<input type="file" id="photo" accept="image/*" capture="environment"></label>
     </div>
@@ -12952,7 +12954,7 @@ function readFrame(src, sw, sh, live, full) {
   var small = fitCanvas(src, sw, sh, 900, live ? 's' : null);
   var sd = small.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, small.width, small.height);
   var base = OMR.locate(sd.data, small.width, small.height);
-  if (!base.ok) { if (live) SCAN.qr = null; return { ok: false, why: base.why }; }
+  if (!base.ok) { if (live) SCAN.qr = null; return { ok: false, why: base.why, small: small }; }
   // 같은 카드를 계속 비추는 동안은 QR을 다시 풀지 않는다(이미 읽은 QR·방향을 그대로) — 3·2·1이 끊기지 않고 빠르게 20261201
   if (live && !full && SCAN.qr && Date.now() - SCAN.qr.t < 5000) {
     var lc = OMR.fit(base, SCAN.qr.layout, SCAN.qr.rot);
@@ -12979,7 +12981,7 @@ function readFrame(src, sw, sh, live, full) {
     }
     if (best) { OMR.use(best.layout); if (live) SCAN.qr = { text: z.data, layout: best.layout, rot: best.rot, t: Date.now() }; return { ok: true, loc: best, small: small, qrText: z.data, bd: bd, k: k }; }
   }
-  return { ok: false, why: 'QR을 읽지 못했습니다. 조금 더 가까이, 초점을 맞춰 주세요.', loc: base };
+  return { ok: false, why: 'QR을 읽지 못했습니다. 조금 더 가까이, 초점을 맞춰 주세요.', loc: base, small: small };
 }
 // 사진 속 답안지를 반듯하게 펴서 그린다 (답안지 좌표 → 큰 사진에서 한 점씩 가져옴) 20261126
 function rectify(fr, scale) {
@@ -13013,12 +13015,12 @@ function showResult(fr, info, rd) {
   for (q = 0; q < M; q++) { var sv = rd.subj[q], m0 = OMR.subjMark(q, 0, T, M), m1 = OMR.subjMark(q, 1, T, M);
     if (sv === 1) ring(m0[0], m0[1], G.rx * 1.5, '#16a34a', 3.5); else if (sv === 0) ring(m1[0], m1[1], G.rx * 1.5, '#ef4444', 3.5);
     else { ring(m0[0], m0[1], G.rx * 1.5, '#f59e0b', 3); ring(m1[0], m1[1], G.rx * 1.5, '#f59e0b', 3); } }
-  if (blank > N / 2) h += '<p class="msg" role="alert">객관식 ' + blank + '문항에서 칠한 칸을 찾지 못했습니다. 사진이 흐리거나 어두울 수 있으니 <b>다시 찍기</b>로 한 번 더 읽어 주세요.</p>';
+  if (blank > N / 2) h += '<p class="msg" role="alert">객관식 ' + blank + '문항에서 칠한 칸을 찾지 못했습니다. 빈 답안이 맞는지 답안지를 확인하고, 아니면 <b>다시 찍기</b>로 한 번 더 읽어 주세요.</p>';
   if (warn) h += '<p class="msg" role="alert">' + warn + '문항에 두 칸 이상 칠해져 있습니다. 답안지를 직접 확인해 주세요.</p>';
   h += '<div class="hero"><div class="sc"><span>합계 점수</span><b id="total">' + r1(obj) + '</b><small>점</small><div id="verdict"></div></div>'
-    + '<div class="parts"><div><span>객관식</span><b>' + r1(obj) + '<em>점</em></b><small>' + N + '문항 중 <strong>' + right + '개</strong> 맞음<br>문항당 ' + r1(pt) + '점</small></div>'
-    + (M ? '<div><span>주관식</span><b><i id="subjPt">-</i><em>점</em></b><small>' + M + '문항 중 <strong id="subjCnt">-</strong> 맞음<br>문항당 ' + r1(pt) + '점</small></div>' : '') + '</div>'
-    + '<div class="acts"><button type="button" class="btn2" id="retake">다시 찍기(재채점)</button><button type="button" class="btn" id="again">다음 답안지</button></div></div>';
+    + '<div class="parts"><div class="pObj"><span>객관식</span><b>' + r1(obj) + '<em>점</em></b><small>' + N + '문항 중 <strong>' + right + '개</strong> 맞음<br>문항당 ' + r1(pt) + '점</small></div>'
+    + (M ? '<div class="pSub"><span>주관식</span><b><i id="subjPt">-</i><em>점</em></b><small>' + M + '문항 중 <strong id="subjCnt">-</strong> 맞음<br>문항당 ' + r1(pt) + '점</small></div>' : '') + '</div>'
+    + '<div class="acts"><button type="button" class="btn" id="again">다시 찍기 · 다음 답안지</button></div></div>';
   h += '<div class="res"><div class="card shotc"><h2>읽은 답안지 <small><i class="lg g"></i>맞음 <i class="lg r"></i>틀림 <i class="lg b"></i>정답 위치 <i class="lg y"></i>주관식 미채점</small></h2><div id="shot"></div></div><div class="side">';
   h += '<div class="card"><h2>객관식 <small>' + right + '개 맞음 · ' + (N - right) + '개 틀림</small></h2><div class="qgrid">' + cells + '</div></div>';
   if (M) {
@@ -13039,11 +13041,10 @@ function showResult(fr, info, rd) {
     var t = obj + s; document.getElementById('total').textContent = r1(t);
     document.getElementById('verdict').innerHTML = '<span class="pill ' + (t >= 60 ? 'ok">합격' : 'no">불합격') + '</span><small>60점 이상 합격</small>';
     if (M) { document.getElementById('subjCnt').textContent = o + '개'; document.getElementById('subjPt').textContent = r1(s);
-      document.getElementById('subjNote').textContent = un ? '○✕ 표시를 읽지 못한 ' + un + '문항은 0점입니다. 답안지 ○✕ 칸을 칠한 뒤 「다시 찍기」를 눌러 주세요.' : ''; } }
+      document.getElementById('subjNote').textContent = un ? '○✕ 표시를 읽지 못한 ' + un + '문항은 0점입니다. 답안지 ○✕ 칸을 칠한 뒤 「다시 찍기 · 다음 답안지」를 눌러 주세요.' : ''; } }
   total();
   function restart() { out.innerHTML = ''; document.querySelector('.scanTop').hidden = false; SCAN.done = false; SCAN.last = ''; SCAN.busy = false; SCAN.hold = 0; SCAN.qr = null; hold(0); stopCam(); try { document.getElementById('cam').srcObject = null; } catch (e) { } say('scanMsg', '카메라를 다시 켜는 중입니다…', false); window.scrollTo(0, 0); setTimeout(startCam, 400); }
   document.getElementById('again').addEventListener('click', restart);
-  document.getElementById('retake').addEventListener('click', restart);
   document.getElementById('camBox').hidden = true;
 }
 // 읽은 한 장을 정답과 대조. 비밀번호가 없거나 틀리면 물어본다.
@@ -13054,11 +13055,12 @@ function settle(fr, needStable) {
     if (!info) { say('scanMsg', '이 QR은 이 채점 화면용이 아닙니다.', true); return false; }
     if (info.bad) { askPw('비밀번호가 맞지 않습니다. 다시 입력해 주세요.'); return false; }
     var rd = OMR.read(fr.loc, info); if (!rd.ok) { hold(0); SCAN.hold = 0; SCAN.last = ''; say('scanMsg', rd.why, true); return false; }
-    if (needStable && rd.answers.filter(function (v) { return v === 0; }).length > info.N / 2) { hold(0); SCAN.hold = 0; SCAN.last = ''; say('scanMsg', '칠한 칸이 잘 보이지 않습니다. 조금 더 밝게, 가까이 비춰 주세요.', false); return false; }
+    // 빈칸이 많은 답안지(백지 포함)도 채점한다 — 대신 같은 결과가 더 오래 이어질 때만 확정 20261201
+    var many = rd.answers.filter(function (v) { return v === 0; }).length > info.N / 2, need = many ? 7 : 4;
     var sig = rd.answers.join(',') + '/' + rd.subj.join(',');
     if (needStable) {   // 네 모서리가 잡히면 3·2·1 세며 같은 결과가 이어질 때만 확정 20261201
       if (sig !== SCAN.last) { SCAN.last = sig; SCAN.hold = 1; } else SCAN.hold = (SCAN.hold || 0) + 1;
-      if (SCAN.hold < 4) { hold(4 - SCAN.hold); return false; }
+      if (SCAN.hold < need) { hold(Math.min(3, need - SCAN.hold)); return false; }
     }
     hold(0); say('scanMsg', '', false);
     if (!fr.bd && SCAN.video) { try { var f2 = readFrame(SCAN.video, SCAN.video.videoWidth, SCAN.video.videoHeight, true, true); if (f2.ok && f2.bd) { fr.bd = f2.bd; fr.k = f2.k; fr.loc = f2.loc; } } catch (e) { } }
@@ -13066,6 +13068,17 @@ function settle(fr, needStable) {
   });
 }
 function hold(n) { var b = document.getElementById('holdBox'); if (!b) return; if (!n) { b.hidden = true; return; } b.hidden = false; document.getElementById('holdNum').textContent = n; }
+// 카메라 화면 위에 찾은 네 모서리를 표시 — 노랑: 모서리만 찾음 / 초록: 읽는 중(3·2·1, 그대로 두세요) 20261201
+function marks(fr) {
+  var c = document.getElementById('camOv'), v = document.getElementById('cam'); if (!c || !v) return;
+  var W = v.clientWidth, H = v.clientHeight; if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  var g = c.getContext('2d'); g.clearRect(0, 0, W, H);
+  var loc = fr && fr.loc, sm = fr && fr.small; if (!loc || !loc.corners || !sm) return;
+  var kx = W / sm.width, ky = H / sm.height, on = (SCAN.hold || 0) >= 1 && fr.ok, col = on ? '#22c55e' : '#facc15';
+  var P = loc.corners.map(function (p) { return [p[0] * kx, p[1] * ky]; });
+  g.lineWidth = 3; g.strokeStyle = col; g.setLineDash(on ? [] : [8, 6]); g.beginPath(); P.forEach(function (p, i) { if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); }); g.closePath(); g.stroke(); g.setLineDash([]);
+  P.forEach(function (p) { g.fillStyle = col; g.beginPath(); g.arc(p[0], p[1], 11, 0, 6.3); g.fill(); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke(); });
+}
 function drawOtp() { var v = document.getElementById('pw').value, sp = document.querySelectorAll('#otp span'), i;
   for (i = 0; i < sp.length; i++) { sp[i].textContent = i < v.length ? '*' : ''; sp[i].className = (i < v.length ? 'full' : '') + (i === Math.min(v.length, sp.length - 1) && document.activeElement && document.activeElement.id === 'pw' ? ' on' : ''); } }
 (function () { var pw = document.getElementById('pw');
@@ -13092,8 +13105,8 @@ function startCam() {
     SCAN.timer = setInterval(function () {
       if (SCAN.busy || SCAN.done || !v.videoWidth || !document.getElementById('pwBox').hidden) return; SCAN.busy = true;
       try { SCAN.video = v; var fr = readFrame(v, v.videoWidth, v.videoHeight, true);
-        if (!fr.ok) { if (fr.loc) say('scanMsg', fr.why, false); hold(0); SCAN.hold = 0; SCAN.last = ''; SCAN.busy = false; return; }
-        settle(fr, true).then(function () { SCAN.busy = false; }, function () { hold(0); SCAN.hold = 0; SCAN.busy = false; });
+        if (!fr.ok) { if (fr.loc) say('scanMsg', fr.why, false); hold(0); SCAN.hold = 0; SCAN.last = ''; marks(fr); SCAN.busy = false; return; }
+        settle(fr, true).then(function () { if (!SCAN.done) marks(fr); else marks(null); SCAN.busy = false; }, function () { hold(0); SCAN.hold = 0; marks(fr); SCAN.busy = false; });
       } catch (e) { hold(0); SCAN.hold = 0; SCAN.qr = null; SCAN.busy = false; }
     }, 450);
   }).catch(function () { box.hidden = true; SCAN.noCam = true; document.querySelector('label[for="photo"]').hidden = false; say('scanMsg', '카메라를 바로 쓸 수 없는 화면입니다. 아래 「사진으로 채점」을 눌러 답안지를 찍어 주세요.', false); });
