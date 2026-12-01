@@ -12945,21 +12945,28 @@ function makeSheet() {
 /* ---------- 채점 ---------- */
 var SCAN = { stream: null, timer: null, last: '', lastTxt: '', pw: '', busy: false, done: false };
 try { SCAN.pw = sessionStorage.getItem('omrPw') || ''; } catch (e) { }
-function fitCanvas(src, sw, sh, max) { var k = Math.min(1, max / Math.max(sw, sh)), c = document.createElement('canvas'); c.width = Math.round(sw * k); c.height = Math.round(sh * k); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c; }
+var CANV = {};   // 영상 장면마다 새 캔버스를 만들면 메모리가 쌓여 두 번째부터 느려진다 — 크기별로 재사용 20261201
+function fitCanvas(src, sw, sh, max, slot) { var k = Math.min(1, max / Math.max(sw, sh)), c = slot ? (CANV[slot] || (CANV[slot] = document.createElement('canvas'))) : document.createElement('canvas'); c.width = Math.round(sw * k); c.height = Math.round(sh * k); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c; }
 // 한 장(사진 또는 영상 한 장면)을 읽는다 → {ok, why, loc, small, qrText}
-function readFrame(src, sw, sh) {
-  var small = fitCanvas(src, sw, sh, 900), big = fitCanvas(src, sw, sh, 2800);   // QR을 멀리서도 읽게 해상도 올림 20261201
-  var sd = small.getContext('2d').getImageData(0, 0, small.width, small.height);
+function readFrame(src, sw, sh, live, full) {
+  var small = fitCanvas(src, sw, sh, 900, live ? 's' : null);
+  var sd = small.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, small.width, small.height);
   var base = OMR.locate(sd.data, small.width, small.height);
-  if (!base.ok) return { ok: false, why: base.why };
-  var bd = big.getContext('2d').getImageData(0, 0, big.width, big.height), k = big.width / small.width;
+  if (!base.ok) { if (live) SCAN.qr = null; return { ok: false, why: base.why }; }
+  // 같은 카드를 계속 비추는 동안은 QR을 다시 풀지 않는다(이미 읽은 QR·방향을 그대로) — 3·2·1이 끊기지 않고 빠르게 20261201
+  if (live && !full && SCAN.qr && Date.now() - SCAN.qr.t < 5000) {
+    var lc = OMR.fit(base, SCAN.qr.layout, SCAN.qr.rot);
+    if (lc) { SCAN.qr.t = Date.now(); return { ok: true, loc: lc, small: small, qrText: SCAN.qr.text, k: 1 }; }
+  }
+  var big = fitCanvas(src, sw, sh, 2800, live ? 'b' : null);   // QR을 멀리서도 읽게 해상도 올림 20261201
+  var bd = big.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, big.width, big.height), k = big.width / small.width;
   // 세로 카드·가로 카드, 네 방향을 차례로 맞춰 보고 QR이 그 모양의 것으로 읽히는 것을 쓴다
   var cands = OMR.candidates(base), i, loc, z, hd;
   for (i = 0; i < cands.length; i++) {
     loc = OMR.fit(base, cands[i][0], cands[i][1]); if (!loc) continue;
     var crop = OMR.qrCrop(bd.data, big.width, big.height, loc.H, k, loc.layout); z = jsQR(crop.data, crop.size, crop.size);
     hd = z && OMR.head(z.data);
-    if (hd && hd.layout === loc.layout) return { ok: true, loc: loc, small: small, qrText: z.data, bd: bd, k: k };
+    if (hd && hd.layout === loc.layout) { if (live) SCAN.qr = { text: z.data, layout: loc.layout, rot: loc.rot, t: Date.now() }; return { ok: true, loc: loc, small: small, qrText: z.data, bd: bd, k: k }; }
   }
   // 그래도 안 되면 사진 전체에서 QR을 찾고, QR이 있는 자리로 방향을 고른다
   z = jsQR(bd.data, big.width, big.height); hd = z && OMR.head(z.data);
@@ -12970,7 +12977,7 @@ function readFrame(src, sw, sh) {
       var g = OMR.G, p = OMR.map(loc.H, g.qr.x + g.qr.s / 2, g.qr.y + g.qr.s / 2), d = (p[0] - qx) * (p[0] - qx) + (p[1] - qy) * (p[1] - qy);
       if (d < bd2) { bd2 = d; best = loc; }
     }
-    if (best) { OMR.use(best.layout); return { ok: true, loc: best, small: small, qrText: z.data, bd: bd, k: k }; }
+    if (best) { OMR.use(best.layout); if (live) SCAN.qr = { text: z.data, layout: best.layout, rot: best.rot, t: Date.now() }; return { ok: true, loc: best, small: small, qrText: z.data, bd: bd, k: k }; }
   }
   return { ok: false, why: 'QR을 읽지 못했습니다. 조금 더 가까이, 초점을 맞춰 주세요.', loc: base };
 }
@@ -13034,7 +13041,7 @@ function showResult(fr, info, rd) {
     if (M) { document.getElementById('subjCnt').textContent = o + '개'; document.getElementById('subjPt').textContent = r1(s);
       document.getElementById('subjNote').textContent = un ? '○✕ 표시를 읽지 못한 ' + un + '문항은 0점입니다. 답안지 ○✕ 칸을 칠한 뒤 「다시 찍기」를 눌러 주세요.' : ''; } }
   total();
-  function restart() { out.innerHTML = ''; document.querySelector('.scanTop').hidden = false; SCAN.done = false; SCAN.last = ''; SCAN.busy = false; SCAN.hold = 0; stopCam(); try { document.getElementById('cam').srcObject = null; } catch (e) { } say('scanMsg', '카메라를 다시 켜는 중입니다…', false); window.scrollTo(0, 0); setTimeout(startCam, 150); }
+  function restart() { out.innerHTML = ''; document.querySelector('.scanTop').hidden = false; SCAN.done = false; SCAN.last = ''; SCAN.busy = false; SCAN.hold = 0; SCAN.qr = null; hold(0); stopCam(); try { document.getElementById('cam').srcObject = null; } catch (e) { } say('scanMsg', '카메라를 다시 켜는 중입니다…', false); window.scrollTo(0, 0); setTimeout(startCam, 400); }
   document.getElementById('again').addEventListener('click', restart);
   document.getElementById('retake').addEventListener('click', restart);
   document.getElementById('camBox').hidden = true;
@@ -13046,14 +13053,16 @@ function settle(fr, needStable) {
   return OMR.open(fr.qrText, SCAN.pw).then(function (info) {
     if (!info) { say('scanMsg', '이 QR은 이 채점 화면용이 아닙니다.', true); return false; }
     if (info.bad) { askPw('비밀번호가 맞지 않습니다. 다시 입력해 주세요.'); return false; }
-    var rd = OMR.read(fr.loc, info); if (!rd.ok) { say('scanMsg', rd.why, true); return false; }
-    if (needStable && rd.answers.filter(function (v) { return v === 0; }).length > info.N / 2) { say('scanMsg', '칠한 칸이 잘 보이지 않습니다. 조금 더 밝게, 가까이 비춰 주세요.', false); return false; }
+    var rd = OMR.read(fr.loc, info); if (!rd.ok) { hold(0); SCAN.hold = 0; SCAN.last = ''; say('scanMsg', rd.why, true); return false; }
+    if (needStable && rd.answers.filter(function (v) { return v === 0; }).length > info.N / 2) { hold(0); SCAN.hold = 0; SCAN.last = ''; say('scanMsg', '칠한 칸이 잘 보이지 않습니다. 조금 더 밝게, 가까이 비춰 주세요.', false); return false; }
     var sig = rd.answers.join(',') + '/' + rd.subj.join(',');
     if (needStable) {   // 네 모서리가 잡히면 3·2·1 세며 같은 결과가 이어질 때만 확정 20261201
       if (sig !== SCAN.last) { SCAN.last = sig; SCAN.hold = 1; } else SCAN.hold = (SCAN.hold || 0) + 1;
       if (SCAN.hold < 4) { hold(4 - SCAN.hold); return false; }
     }
-    hold(0); say('scanMsg', '', false); showResult(fr, info, rd); return true;
+    hold(0); say('scanMsg', '', false);
+    if (!fr.bd && SCAN.video) { try { var f2 = readFrame(SCAN.video, SCAN.video.videoWidth, SCAN.video.videoHeight, true, true); if (f2.ok && f2.bd) { fr.bd = f2.bd; fr.k = f2.k; fr.loc = f2.loc; } } catch (e) { } }
+    showResult(fr, info, rd); return true;
   });
 }
 function hold(n) { var b = document.getElementById('holdBox'); if (!b) return; if (!n) { b.hidden = true; return; } b.hidden = false; document.getElementById('holdNum').textContent = n; }
@@ -13082,10 +13091,10 @@ function startCam() {
     say('scanMsg', '답안지 전체(네 모서리 검은 네모)가 보이게 비춰 주세요.', false);
     SCAN.timer = setInterval(function () {
       if (SCAN.busy || SCAN.done || !v.videoWidth || !document.getElementById('pwBox').hidden) return; SCAN.busy = true;
-      try { var fr = readFrame(v, v.videoWidth, v.videoHeight);
+      try { SCAN.video = v; var fr = readFrame(v, v.videoWidth, v.videoHeight, true);
         if (!fr.ok) { if (fr.loc) say('scanMsg', fr.why, false); hold(0); SCAN.hold = 0; SCAN.last = ''; SCAN.busy = false; return; }
-        settle(fr, true).then(function () { SCAN.busy = false; }, function () { SCAN.busy = false; });
-      } catch (e) { SCAN.busy = false; }
+        settle(fr, true).then(function () { SCAN.busy = false; }, function () { hold(0); SCAN.hold = 0; SCAN.busy = false; });
+      } catch (e) { hold(0); SCAN.hold = 0; SCAN.qr = null; SCAN.busy = false; }
     }, 450);
   }).catch(function () { box.hidden = true; SCAN.noCam = true; document.querySelector('label[for="photo"]').hidden = false; say('scanMsg', '카메라를 바로 쓸 수 없는 화면입니다. 아래 「사진으로 채점」을 눌러 답안지를 찍어 주세요.', false); });
 }
