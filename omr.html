@@ -12676,13 +12676,25 @@ var OMR = (function () {
       if (bw < mn || bh < mn || bw > 0.2 * w || bh > 0.2 * h) continue;
       var asp = bw / bh; if (asp < 0.66 || asp > 1.5) continue;
       if (area / (bw * bh) < 0.62) continue;   // 호치키스 등으로 일부 가려져도 네모로 본다 20261201
-      comps.push({ x: sx / area, y: sy / area, area: area });
+      comps.push({ x: sx / area, y: sy / area, area: area, x0: minx, x1: maxx, y0: miny, y1: maxy });
     }
     if (comps.length < 4) return { ok: false, bg: comps.length >= 3, why: '모서리의 검은 네모 4개를 찾지 못했습니다. 답안지 전체가 보이게 해 주세요.' };
     var maxA = 0; comps.forEach(function (c) { if (c.area > maxA) maxA = c.area; });
     var cand = comps.filter(function (c) { return c.area >= 0.3 * maxA; });
     if (cand.length < 4) return { ok: false, bg: true, why: '모서리의 검은 네모 일부가 가려졌습니다.' };
-    var extra = cand.length > 4;   // 모서리 말고도 검은 네모가 더 보임 — 배경 물건일 수 있음 20261202
+    // 종이 위에 있는 네모만 — 모서리 표시는 흰 종이에 둘러싸여 있고, 키보드 키 등은 어두운 바탕 위에 있다 20261202
+    var hist = new Uint32Array(256); for (i = 0; i < n; i += 7) hist[gray[i]]++;
+    var tot = 0, acc = 0, p80 = 255; for (i = 0; i < 256; i++) tot += hist[i]; for (i = 0; i < 256; i++) { acc += hist[i]; if (acc >= tot * 0.8) { p80 = i; break; } }
+    function onPaper(c) {
+      var sw = c.x1 - c.x0 + 1, sh = c.y1 - c.y0 + 1, dx = Math.max(3, sw * 0.35), dy = Math.max(3, sh * 0.35), ok = 0, all = 0;
+      [[c.x0 - dx, c.y0 - dy], [c.x, c.y0 - dy], [c.x1 + dx, c.y0 - dy], [c.x1 + dx, c.y], [c.x1 + dx, c.y1 + dy], [c.x, c.y1 + dy], [c.x0 - dx, c.y1 + dy], [c.x0 - dx, c.y]].forEach(function (p) {
+        var px = Math.round(p[0]), py = Math.round(p[1]); if (px < 0 || py < 0 || px >= w || py >= h) return; all++;
+        if (gray[py * w + px] >= p80 * 0.6) ok++;
+      });
+      return all >= 5 && ok >= Math.min(5, all - 1);
+    }
+    var onp = cand.filter(onPaper); if (onp.length >= 4) cand = onp;
+    var extra = cand.length > 4 || onp.length < comps.filter(function (c) { return c.area >= 0.3 * maxA; }).length;   // 모서리 말고도 검은 네모가 더 보임 — 배경 물건일 수 있음 20261202
     // 네 귀퉁이 고르기 20261202 — 검은 네모 후보 중 '가장 반듯한 사각형'을 이루는 4개를 고른다.
     // (키보드 키·펜 같은 배경 물체가 섞여도 진짜 모서리 4개가 이루는 직사각형이 뽑히도록)
     function quad(q) {
@@ -12702,10 +12714,18 @@ var OMR = (function () {
       var ar = q.map(function (c) { return c.area; }), sz = Math.max.apply(null, ar) / Math.max(1, Math.min.apply(null, ar));
       return { TL: A, TR: B, BR: C, BL: D, ang: ang, sideR: sideR, dev: dev, size: (t + bo) * (l + r), score: dev + (sideR - 1) * 40 + (sz > 2.5 ? 30 : 0) };
     }
-    var pool = cand.slice().sort(function (p, q) { return q.area - p.area; }).slice(0, 10), best = null, a1, a2, a3, a4;
-    for (a1 = 0; a1 < pool.length; a1++) for (a2 = a1 + 1; a2 < pool.length; a2++) for (a3 = a2 + 1; a3 < pool.length; a3++) for (a4 = a3 + 1; a4 < pool.length; a4++) {
-      var qq = quad([pool[a1], pool[a2], pool[a3], pool[a4]]); if (!qq) continue;
-      if (!best || qq.score < best.score - 0.5 || (Math.abs(qq.score - best.score) <= 0.5 && qq.size > best.size)) best = qq;
+    // ① 예전 방식 그대로: 가장 바깥쪽 네모 4개 (대부분 이걸로 끝)
+    var best = quad(cand);
+    // ② 그 사각형이 비뚤면(배경 물체를 잡음) — 카드 모양(가로세로 비 1.2~1.8)이고 충분히 큰 4개 중 가장 반듯한 것으로 다시 고른다
+    if (!best || best.dev > 16 || best.sideR > 1.35) {
+      var big = best ? best.size : 0, pool = cand.slice().sort(function (p, q) { return q.area - p.area; }).slice(0, 10), alt = null, a1, a2, a3, a4;
+      for (a1 = 0; a1 < pool.length; a1++) for (a2 = a1 + 1; a2 < pool.length; a2++) for (a3 = a2 + 1; a3 < pool.length; a3++) for (a4 = a3 + 1; a4 < pool.length; a4++) {
+        var qq = quad([pool[a1], pool[a2], pool[a3], pool[a4]]); if (!qq) continue;
+        var tw = Math.hypot(qq.TR.x - qq.TL.x, qq.TR.y - qq.TL.y), lh = Math.hypot(qq.BL.x - qq.TL.x, qq.BL.y - qq.TL.y), asp = Math.max(tw, lh) / Math.max(1, Math.min(tw, lh));
+        if (asp < 1.2 || asp > 1.8 || qq.size < 0.35 * big || Math.min(tw, lh) < 0.25 * Math.min(w, h)) continue;
+        if (!alt || qq.score < alt.score) alt = qq;
+      }
+      if (alt) best = alt;
     }
     if (!best) return { ok: false, bg: extra, why: '답안지를 똑바로 세워 주세요.' };
     var TL = best.TL, TR = best.TR, BR = best.BR, BL = best.BL;
