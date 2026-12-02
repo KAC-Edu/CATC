@@ -12690,6 +12690,18 @@ var OMR = (function () {
     for (i = 0; i < 4; i++) for (j = i + 1; j < 4; j++) if (set[i] === set[j]) return { ok: false, bg: extra, why: '답안지를 똑바로 세워 주세요.' };
     var top = Math.hypot(TR.x - TL.x, TR.y - TL.y), left = Math.hypot(BL.x - TL.x, BL.y - TL.y), ratio = left / top;
     if (ratio < 0.45 || ratio > 2.2) return { ok: false, bg: extra, why: '답안지 전체가 반듯하게 보이게 해 주세요.' };
+    // 네 귀퉁이가 이루는 사각형 검사 — 각이 90°에서 많이 벗어나거나 마주 보는 변 길이가 크게 다르면
+    // 엉뚱한 물체(키보드 키 등)를 귀퉁이로 잡은 것으로 보고 채점하지 않는다 20261202
+    var Q = [TL, TR, BR, BL], ang = [], k2;
+    for (k2 = 0; k2 < 4; k2++) {
+      var P0 = Q[(k2 + 3) % 4], P1 = Q[k2], P2 = Q[(k2 + 1) % 4];
+      var ax = P0.x - P1.x, ay = P0.y - P1.y, bx = P2.x - P1.x, by = P2.y - P1.y;
+      ang.push(Math.acos(Math.max(-1, Math.min(1, (ax * bx + ay * by) / (Math.hypot(ax, ay) * Math.hypot(bx, by) || 1)))) * 180 / Math.PI);
+    }
+    var bottom = Math.hypot(BR.x - BL.x, BR.y - BL.y), right = Math.hypot(BR.x - TR.x, BR.y - TR.y);
+    var sideR = Math.max(top / bottom, bottom / top, left / right, right / left);
+    if (ang.some(function (a) { return a < 78 || a > 102; }) || sideR > 1.25)
+      return { ok: false, bg: true, extra: true, why: '⚠ 모서리 네모가 비뚤게 잡혔습니다(각도 ' + Math.round(Math.min.apply(null, ang)) + '°~' + Math.round(Math.max.apply(null, ang)) + '°). 휴대폰을 답안지와 평행하게 들고, 답안지 밖 검은 물건을 치워 주세요.' };
     // 카드가 세로인지 가로인지, 어느 쪽이 위인지는 아직 모른다 — fit()으로 하나씩 맞춰 보고 QR이 읽히는 것을 쓴다
     var base = { ok: true, extra: extra, gray: gray, w: w, h: h, ratio: ratio, corners: [[TL.x, TL.y], [TR.x, TR.y], [BR.x, BR.y], [BL.x, BL.y]] };
     var first = fit(base, ratio >= 1 ? 'P' : 'L', 0);
@@ -12960,7 +12972,7 @@ function readFrame(src, sw, sh, live, full) {
   var sd = small.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, small.width, small.height);
   var base = OMR.locate(sd.data, small.width, small.height);
   SCAN.lastExtra = !!(base.ok ? base.extra : base.bg);
-  if (!base.ok) { if (live) SCAN.qr = null; return { ok: false, why: base.why, bg: base.bg, small: small }; }
+  if (!base.ok) { if (live) SCAN.qr = null; return { ok: false, why: base.why, bg: base.bg, extra: base.extra, small: small }; }
   // 모서리 말고도 검은 네모가 더 보이면(키보드·펜·휴대폰 등) 채점하지 않고 경고 — 엉뚱한 귀퉁이로 잘못 채점되는 것 방지 20261202
   if (base.extra) { if (live) SCAN.qr = null; return { ok: false, bg: true, extra: true, why: '⚠ 답안지 밖의 검은 물건이 모서리 네모처럼 보입니다. 채점을 멈췄습니다.', small: small }; }
   // 같은 카드를 계속 비추는 동안은 QR을 다시 풀지 않는다(이미 읽은 QR·방향을 그대로) — 3·2·1이 끊기지 않고 빠르게 20261201
