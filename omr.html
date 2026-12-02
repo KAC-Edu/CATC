@@ -12934,7 +12934,7 @@ function drawSheet() {
 }
 function val(id) { return document.getElementById(id).value.trim(); }
 // 배경의 검은 물건 때문에 모서리를 못 잡을 때 안내 20261202
-function bgTip(on) { var e = document.getElementById('bgTip'); if (e) e.hidden = !on; if (!on) SCAN.miss = 0; }
+function bgTip(on) { var e = document.getElementById('bgTip'); if (e) e.hidden = !on; if (!on) { SCAN.miss = 0; SCAN.buzzed = false; } }
 function say(id, text, bad) { var e = document.getElementById(id); e.textContent = text || ''; e.className = text ? (bad ? 'msg' : 'note') : ''; }
 function makeSheet() {
   var sp = OMR.parseSpec(val('fKey')), pw = val('fPw');
@@ -12961,6 +12961,8 @@ function readFrame(src, sw, sh, live, full) {
   var base = OMR.locate(sd.data, small.width, small.height);
   SCAN.lastExtra = !!(base.ok ? base.extra : base.bg);
   if (!base.ok) { if (live) SCAN.qr = null; return { ok: false, why: base.why, bg: base.bg, small: small }; }
+  // 모서리 말고도 검은 네모가 더 보이면(키보드·펜·휴대폰 등) 채점하지 않고 경고 — 엉뚱한 귀퉁이로 잘못 채점되는 것 방지 20261202
+  if (base.extra) { if (live) SCAN.qr = null; return { ok: false, bg: true, extra: true, why: '⚠ 답안지 밖의 검은 물건이 모서리 네모처럼 보입니다. 채점을 멈췄습니다.', small: small }; }
   // 같은 카드를 계속 비추는 동안은 QR을 다시 풀지 않는다(이미 읽은 QR·방향을 그대로) — 3·2·1이 끊기지 않고 빠르게 20261201
   if (live && !full && SCAN.qr && Date.now() - SCAN.qr.t < 5000) {
     var lc = OMR.fit(base, SCAN.qr.layout, SCAN.qr.rot);
@@ -13119,6 +13121,7 @@ function startCam() {
     SCAN.timer = setInterval(function () {
       if (SCAN.busy || SCAN.done || !v.videoWidth || !document.getElementById('pwBox').hidden) return; SCAN.busy = true;
       try { SCAN.video = v; var fr = readFrame(v, v.videoWidth, v.videoHeight, true);
+        if (!fr.ok && fr.extra) { bgTip(true); say('scanMsg', fr.why, true); if (!SCAN.buzzed) { SCAN.buzzed = true; try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) { } } hold(0); SCAN.hold = 0; var hb0 = document.getElementById('holdBox'); if (hb0) hb0.hidden = true; marks(fr); SCAN.busy = false; return; }
         if (!fr.ok) { if (fr.bg || SCAN.lastExtra) { SCAN.miss = (SCAN.miss || 0) + 1; if (SCAN.miss >= 6) bgTip(true); } if (fr.loc) say('scanMsg', fr.why, false); var hb = document.getElementById('holdBox'); if (hb) hb.hidden = true; SCAN.hold = 0; marks(fr); SCAN.busy = false; return; }   // 한 장면 놓쳐도 모은 결과는 유지
         bgTip(false); settle(fr, true).then(function () { if (!SCAN.done) marks(fr); else marks(null); SCAN.busy = false; }, function () { hold(0); SCAN.hold = 0; marks(fr); SCAN.busy = false; });
       } catch (e) { hold(0); SCAN.hold = 0; SCAN.qr = null; SCAN.busy = false; }
