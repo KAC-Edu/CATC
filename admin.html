@@ -1072,6 +1072,8 @@ body.in-course #moreToggleTab{ display:flex !important; }
                             <span class="isp-part isp-zoom" id="dashZoomBtn" onclick="ui.openZoomMonitor()" title="ZOOM 실시간 출석 모니터링" style="display:none;"><i class="fa-solid fa-video"></i> <b>모니터링</b></span>
                             <!-- [I33.3] 비대면 안내판 · 수료 기념사진을 같은 알약 세그먼트로 통합 -->
                             <span class="isp-part isp-board" id="dashZoomBoardBtn" onclick="ZoomBoard.open()" title="비대면(ZOOM) 수업용 전체화면 안내판 — 상태 문구를 크게 표시"><i class="fa-solid fa-desktop"></i> <b>ZOOM 안내판</b></span>
+                            <!-- [20261203] ZOOM 회의 ID·PW 입력 — 예전엔 입교안내 4쪽 글자를 눌러야만 열 수 있어 찾기 어려웠음 -->
+                            <span class="isp-part isp-meet" id="dashZoomMeetBtn" onclick="ui.askZoomMeetingInfo(state.room)" title="ZOOM 회의 ID·비밀번호 입력/수정 — 입교안내 교육개요·ZOOM 모니터링 등에 한 번에 반영"><i class="fa-solid fa-key"></i> <b>회의 ID·PW</b></span>
                             <span class="isp-part isp-grad" id="dashGradBtn" onclick="gradMgr.open()" title="수료 기념사진 — 촬영 QR·액자 합성·다운로드 (수료일 06시부터)"><i class="fa-solid fa-camera-retro"></i> <b>수료 기념사진</b></span>
                         </div>
                     </div>
