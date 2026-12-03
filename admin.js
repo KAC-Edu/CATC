@@ -19138,7 +19138,58 @@ ui.watchMaterialCount = function(room){
         }catch(e){}
         try{ if(window.kacRefreshDashSummary) window.kacRefreshDashSummary(); }catch(e){}
     });
+    try{ ui.syncToolMaterials(room); }catch(e){}   // [M1] 직무평가 도구 교재 자동 연결 20261203
 };
+
+/* [M1 2026.12.03] 직무평가 도구 교재 자동 연결 — 도구가 자료실(lib/<과정>/)에 올린 교육생용(워터마크) PDF를
+   방 과정명으로 찾아 자료실 기록(system/materials)을 만들고 이 방에 연결한다(방 입장·교재실 열 때).
+   · 같은 파일(키)이 이미 기록돼 있으면 크기·날짜만 갱신 — 주소는 그대로라 교육생은 늘 최신본을 받는다
+   · 도구 쪽에서 빠진 파일은 이 방 연결을 풀고, 도구가 만든 기록이면 자료실 기록도 지운다
+   · 도구가 연결한 것(tool:true)만 건드린다 — 강사가 직접 올리거나 연결한 교재는 그대로 */
+ui.syncToolMaterials = function(room){
+    if(!room || state.isObserver || typeof fetch !== 'function' || !window.KAC_MATERIALS_API || !window.kacMaterials) return;
+    if(ui._toolMatBusy === room) return;
+    ui._toolMatBusy = room;
+    var api = window.KAC_MATERIALS_API;
+    firebase.database().ref('courses/' + room + '/settings/courseName').once('value').then(function(s){
+        var cn = String(s.val() || '').trim(); if(!cn) return;
+        return fetch(api + '/liblist?match=' + encodeURIComponent(cn), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(async function(d){
+            if(state.room !== room || !d || !d.ok || !d.course) return;   // 맞는 과정이 없으면 아무것도 바꾸지 않는다
+            var items = d.items || [];
+            var all = await window.kacMaterials.listAll();
+            var linked = (await firebase.database().ref('courses/' + room + '/materials').once('value')).val() || {};
+            var byKey = {}, byId = {}; all.forEach(function(m){ byId[m.id] = m; if(m.key) byKey[m.key] = m; });
+            var who = ''; try{ who = String(ui._matWho() || '').trim(); }catch(e){}
+            var keep = {}, upd = {}, now = Date.now(), n = 0;
+            items.forEach(function(it){
+                var m = byKey[it.key], id;
+                if(!m){
+                    id = firebase.database().ref('system/materials').push().key;
+                    upd['system/materials/' + id] = { title: String(it.name || '').replace(/\.pdf$/i, ''), fileName: it.name, size: Number(it.size) || 0,
+                        url: it.url, key: it.key, uploader: who || '직무평가 도구', course: d.full || cn, uploadedAt: it.uploaded || now, tool: true, toolEtag: it.etag || '' };
+                    n++;
+                } else {
+                    id = m.id;
+                    if(m.tool && m.toolEtag !== it.etag){
+                        upd['system/materials/' + id + '/size'] = Number(it.size) || 0;
+                        upd['system/materials/' + id + '/uploadedAt'] = it.uploaded || now;
+                        upd['system/materials/' + id + '/toolEtag'] = it.etag || ''; n++;
+                    }
+                }
+                keep[id] = 1;
+                if(!linked[id]){ upd['courses/' + room + '/materials/' + id] = { linkedAt: now, linkedBy: '직무평가 도구', tool: true }; n++; }
+            });
+            Object.keys(linked).forEach(function(id){
+                var l = linked[id]; if(!l || !l.tool || keep[id]) return;
+                upd['courses/' + room + '/materials/' + id] = null; n++;
+                var m = byId[id]; if(m && m.tool && String(m.key || '').indexOf('lib/') === 0) upd['system/materials/' + id] = null;
+            });
+            if(n){ await firebase.database().ref().update(upd); console.log('[교재 자동연결] ' + (d.full || cn) + ' — 변경 ' + n + '건'); }
+        });
+    }).catch(function(e){ try{ console.warn('[교재 자동연결] 실패', e); }catch(x){} })
+      .then(function(){ if(ui._toolMatBusy === room) ui._toolMatBusy = null; });
+};
+
 
 ui.loadMaterials = function(){
     if(!state.room){ ui.showAlert('강의실을 먼저 선택해 주세요.'); return; }
@@ -19154,6 +19205,7 @@ ui.loadMaterials = function(){
         });
     });
     ui._matBindDrop();
+    try{ ui.syncToolMaterials(room); }catch(e){}   // [M1] 교재실 열 때도 도구 교재 최신화
 };
 
 ui._matRenderList = function(){
