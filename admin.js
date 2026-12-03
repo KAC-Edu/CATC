@@ -8439,12 +8439,41 @@ loadFile: function(e) {
         var holder = box.parentNode, sec = document.getElementById('libQuizSection');
         if (!sec) { sec = document.createElement('div'); sec.id = 'libQuizSection'; sec.style.cssText = 'margin-bottom:18px;'; holder.insertBefore(sec, holder.firstChild); }
         sec.style.display = 'none'; sec.innerHTML = '';
+        if (this._libTimer) { clearInterval(this._libTimer); this._libTimer = null; }
         var api = window.KAC_MATERIALS_API; if (!api || !state.room || typeof fetch !== 'function') return;
         var self = this, tok = (this._libTok = (this._libTok || 0) + 1), esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
         firebase.database().ref('courses/' + state.room + '/settings/courseName').once('value').then(function (s) {
             var cn = String(s.val() || '').trim(); if (!cn || tok !== self._libTok) return;
+            // [Q2] 불러오는 동안 경과 초를 보여 주고, 한 번 받은 목록은 이 창을 다시 열 때 바로 보여 준다(뒤에서 최신본으로 교체)
+            self._libCache = self._libCache || {};
+            var cached = self._libCache[cn];
+            if (cached) self._renderLib(sec, cached, cn, true);
+            else {
+                var t0 = Date.now();
+                var paint = function () {
+                    if (tok !== self._libTok) return;
+                    sec.style.display = 'block';
+                    sec.innerHTML = '<div style="display:flex; align-items:center; gap:10px; padding:12px 14px; background:#f0fdfa; border:1.5px dashed #99f6e4; border-radius:12px; color:#0f766e; font-weight:800; font-size:13.5px;">'
+                        + '<i class="fa-solid fa-spinner fa-spin"></i> 교보재 퀴즈 불러오는 중… <span style="margin-left:auto; font-weight:900;">' + ((Date.now() - t0) / 1000).toFixed(0) + '초</span></div>';
+                };
+                paint(); self._libTimer = setInterval(paint, 500);
+            }
             return fetch(api + '/quizlist?match=' + encodeURIComponent(cn), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
-                if (tok !== self._libTok || !d || !d.items || !d.items.length) return;
+                if (self._libTimer && tok === self._libTok) { clearInterval(self._libTimer); self._libTimer = null; }
+                if (tok !== self._libTok) return;
+                if (!d || !d.items || !d.items.length) { delete self._libCache[cn]; sec.style.display = 'none'; sec.innerHTML = ''; return; }
+                self._libCache[cn] = d;
+                self._renderLib(sec, d, cn, false);
+            });
+        }).catch(function (e) {
+            if (self._libTimer) { clearInterval(self._libTimer); self._libTimer = null; }
+            if (!(self._libItems && self._libItems.length)) { sec.style.display = 'none'; sec.innerHTML = ''; }
+            try { console.warn('[교보재 퀴즈] 불러오기 실패', e); } catch (x) {}
+        });
+    },
+    _renderLib: function(sec, d, cn, fromCache) {
+        var self = this, esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+        {
                 self._libItems = d.items.map(function (it) { return { title: String(it.name || '').replace(/\.txt$/i, ''), list: self._parseQuizText(it.text || '') }; })
                                         .filter(function (it) { return it.list.length > 0; });
                 if (!self._libItems.length) return;
@@ -8461,8 +8490,7 @@ loadFile: function(e) {
                 });
                 sec.innerHTML = html + '</div>';
                 sec.style.display = 'block';
-            });
-        }).catch(function (e) { try { console.warn('[교보재 퀴즈] 불러오기 실패', e); } catch (x) {} });
+        }
     },
     // 퀴즈 .txt → 문항 배열 (loadFile 과 같은 규칙: 빈 줄로 문항 구분, 첫 줄 문제, 마지막 줄 정답 번호 또는 SURVEY)
     _parseQuizText: function(text) {
