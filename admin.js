@@ -19280,6 +19280,17 @@ ui.syncToolMaterials = function(room){
                     else upd['system/materials/' + id + '/toolRooms/' + room] = null;
                 }
             });
+            /* [M5] 옛 판 정리 — 어느 방도 쓰지 않는(toolRooms 없음) 도구 공유 교재 중 같은 제목의 새 판이 이번 목록에 있으면 자료실 기록을 지운다
+                    (공유 전환 첫날 생긴 옛 판 기록 정리용 — 파일은 도구가 이미 지움) */
+            var curKey = {}; items.forEach(function(x){ if(x.shared) curKey[String(x.title || '')] = x.key; });
+            all.forEach(function(m){
+                if(!m || !m.tool || String(m.key || '').indexOf('libf/') !== 0 || keep[m.id] || upd['system/materials/' + m.id] === null) return;
+                var ck = curKey[String(m.title || '')];
+                if(!ck || ck === m.key) return;
+                if(Object.keys(m.toolRooms || {}).filter(function(r){ return r !== room; }).length) return;
+                Object.keys(upd).forEach(function(p){ if(p.indexOf('system/materials/' + m.id + '/') === 0) delete upd[p]; });
+                upd['system/materials/' + m.id] = null; n++;
+            });
             if(n){ await firebase.database().ref().update(upd); console.log('[교재 자동연결] ' + (d.full || cn) + ' — 변경 ' + n + '건'); }
         });
     }).catch(function(e){ try{ console.warn('[교재 자동연결] 실패', e); }catch(x){} })
