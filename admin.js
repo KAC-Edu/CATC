@@ -19248,7 +19248,8 @@ ui.syncToolMaterials = function(room){
                 if(m && m.trashedAt) return;                               // 휴지통에 넣은 교재도 다시 붙이지 않는다
                 if(!m){
                     id = firebase.database().ref('system/materials').push().key;
-                    upd['system/materials/' + id] = { title: String(it.name || '').replace(/\.pdf$/i, ''), fileName: it.name, size: Number(it.size) || 0,
+                    /* [M3 2026.12.04] 공유 교재(libf/)는 자료실에 교재 제목으로 한 건 — 과정마다 붙는 번호·일차 이름은 이 방 연결(name)에 둔다 */
+                    upd['system/materials/' + id] = { title: String(it.title || it.name || '').replace(/\.pdf$/i, ''), fileName: it.shared ? String(it.title || it.name || '').replace(/\.pdf$/i, '') + '.pdf' : it.name, size: Number(it.size) || 0,
                         url: it.url, key: it.key, uploader: who || '직무평가 도구', course: d.full || cn, uploadedAt: it.uploaded || now, tool: true, toolEtag: it.etag || '' };
                     n++;
                 } else {
@@ -19260,11 +19261,13 @@ ui.syncToolMaterials = function(room){
                     }
                 }
                 keep[id] = 1;
-                if(!linked[id]){ upd['courses/' + room + '/materials/' + id] = { linkedAt: now, linkedBy: '직무평가 도구', tool: true }; n++; }
+                if(!linked[id]){ upd['courses/' + room + '/materials/' + id] = { linkedAt: now, linkedBy: '직무평가 도구', tool: true, name: it.name || '' }; n++; }
+                else if(linked[id].tool && (linked[id].name || '') !== (it.name || '')){ upd['courses/' + room + '/materials/' + id + '/name'] = it.name || ''; n++; }   // [M3] 번호·일차가 바뀌면 이름만
             });
             Object.keys(linked).forEach(function(id){
                 var l = linked[id]; if(!l || !l.tool || keep[id]) return;
                 upd['courses/' + room + '/materials/' + id] = null; n++;
+                /* [M3] 예전 과정별 파일(lib/)만 자료실 기록도 지운다 — 공유 교재(libf/)는 다른 과정이 쓰거나 다시 쓸 수 있어 자료실에 남긴다 */
                 var m = byId[id]; if(m && m.tool && String(m.key || '').indexOf('lib/') === 0) upd['system/materials/' + id] = null;
             });
             if(n){ await firebase.database().ref().update(upd); console.log('[교재 자동연결] ' + (d.full || cn) + ' — 변경 ' + n + '건'); }
@@ -19308,7 +19311,7 @@ ui._matRenderList = function(){
     ids.sort(function(a, b){
         var la = ui._matCourse[a] || {}, lb = ui._matCourse[b] || {};
         if(!!la.tool !== !!lb.tool) return la.tool ? -1 : 1;
-        if(la.tool){ var ta = (byId[a] && (byId[a].fileName || byId[a].title)) || '', tb = (byId[b] && (byId[b].fileName || byId[b].title)) || ''; return ta.localeCompare(tb, 'ko', { numeric: true }); }
+        if(la.tool){ var ta = la.name || (byId[a] && (byId[a].fileName || byId[a].title)) || '', tb = lb.name || (byId[b] && (byId[b].fileName || byId[b].title)) || ''; return ta.localeCompare(tb, 'ko', { numeric: true }); }
         return (la.linkedAt || 0) - (lb.linkedAt || 0);
     });
     var rows = ids.map(function(id){
@@ -19325,7 +19328,7 @@ ui._matRenderList = function(){
           + '<input type="checkbox" class="matRowChk" value="'+id+'" onchange="ui._matSyncBulk()" style="width:17px; height:17px; flex-shrink:0; cursor:pointer;">'
           + ui._matFileIc(m.fileName, 22)   /* [K250] 파일 형식대로 아이콘·이름(한글/PDF/PPT…) */
           + '<div style="flex:1; min-width:0;">'
-            + '<div style="font-size:14.5px; font-weight:800; color:#0f172a; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">'+ui._esc(m.title||m.fileName)
+            + '<div style="font-size:14.5px; font-weight:800; color:#0f172a; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">'+ui._esc(((ui._matCourse[id]||{}).tool && (ui._matCourse[id]||{}).name) ? String(ui._matCourse[id].name).replace(/\.pdf$/i, '') : (m.title||m.fileName))   /* [M3] 도구 교재는 이 과정 번호·일차 이름으로 */
               + ((ui._matCourse[id]||{}).tool ? ' <span title="직무평가 도구에서 자동으로 연결된 교재(이미 워터마크가 찍힌 교육생용 PDF)" style="margin-left:6px; padding:2px 8px; border-radius:999px; background:#ccfbf1; color:#0f766e; font-size:11px; font-weight:900; vertical-align:2px;">도구 연동</span>' : '')
             + '</div>'
             + '<div style="font-size:11.5px; color:#94a3b8; font-weight:700; margin-top:3px;">'+ui._esc(m.uploader||'-')+' · '+ds+' · '+window.kacMaterials.fmtSize(m.size)+'</div>'
