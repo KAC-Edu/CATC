@@ -19250,7 +19250,7 @@ ui.syncToolMaterials = function(room){
                     id = firebase.database().ref('system/materials').push().key;
                     /* [M3 2026.12.04] 공유 교재(libf/)는 자료실에 교재 제목으로 한 건 — 과정마다 붙는 번호·일차 이름은 이 방 연결(name)에 둔다 */
                     upd['system/materials/' + id] = { title: String(it.title || it.name || '').replace(/\.pdf$/i, ''), fileName: it.shared ? String(it.title || it.name || '').replace(/\.pdf$/i, '') + '.pdf' : it.name, size: Number(it.size) || 0,
-                        url: it.url, key: it.key, uploader: who || '직무평가 도구', course: d.full || cn, uploadedAt: it.uploaded || now, tool: true, toolEtag: it.etag || '' };
+                        url: it.url, key: it.key, uploader: who || '직무평가 도구', course: it.shared ? '직무평가 도구 교재 (공용)' : (d.full || cn),   /* [M3] 공유 교재는 자료실 한 폴더에 */ uploadedAt: it.uploaded || now, tool: true, toolEtag: it.etag || '' };
                     n++;
                 } else {
                     id = m.id;
