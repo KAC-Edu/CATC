@@ -234,10 +234,10 @@
       + '<div class="optCard" id="optCard"><div class="optHead accH" id="optTog"><i class="fa-solid fa-paperclip"></i> 강의 교재 제출 <span class="optTag">선택</span><span id="optDue" class="optDue"></span><i class="fa-solid fa-chevron-down chev"></i></div><div class="accB">'
       + '<div class="optSub">설문 제출과 별개입니다. 교재가 준비되면 나중에 <b>이 링크로 다시 들어와</b> 올리셔도 됩니다.</div>'
       + '<div id="matDue" class="due" style="display:none;"></div>'
-      + '<div class="drop" id="dz"><i class="fa-solid fa-file-pdf"></i> PDF 파일 올리기</div>'
-      + '<div class="optNote">PDF 파일만 올려 주세요.</div>'
+      + '<div class="drop" id="dz"><i class="fa-solid fa-file-arrow-up"></i> 교재 파일 올리기 (PDF·PPT)</div>'
+      + '<div class="optNote">PDF 또는 PPT 파일을 올려 주세요.</div>'
       + '<div id="mailWrap"></div></div></div>'
-      + '<input type="file" id="fi" multiple accept=".pdf,application/pdf" style="display:none;">'
+      + '<input type="file" id="fi" multiple accept=".pdf,.ppt,.pptx,application/pdf" style="display:none;">'
       + '<div id="list"></div>'
       + '<div id="mineWrap" style="display:none;"><div class="step" style="margin-top:26px;"><i class="fa-solid fa-circle-check" style="color:#16a34a;"></i> 제출한 파일 <span id="mineCnt" class="muted"></span></div><div id="mine"></div></div>';
     var dz = document.getElementById('dz'), fi = document.getElementById('fi'), nmI = document.getElementById('nm');
@@ -619,8 +619,8 @@
     files = Array.prototype.slice.call(files || []); if(!files.length) return;
     var nm = myName();
     if(!nm){ var ni = document.getElementById('nm'); ni.focus(); ni.classList.add('need'); setTimeout(function(){ ni.classList.remove('need'); }, 1200); return; }
-    var bad = files.filter(function(f){ return !/\.pdf$/i.test(f.name || ''); });
-    if(bad.length){ alert('PDF 파일만 올려 주세요.\n(제외: ' + bad.map(function(f){ return f.name; }).join(', ') + ')'); files = files.filter(function(f){ return /\.pdf$/i.test(f.name || ''); }); if(!files.length) return; }
+    var bad = files.filter(function(f){ return !/\.(pdf|pptx?)$/i.test(f.name || ''); });   /* [2026.12.03] PPT도 받음 — 교수 쪽 도구가 PDF로 바꿔 보관 */
+    if(bad.length){ alert('PDF 또는 PPT 파일만 올려 주세요.\n(제외: ' + bad.map(function(f){ return f.name; }).join(', ') + ')'); files = files.filter(function(f){ return /\.(pdf|pptx?)$/i.test(f.name || ''); }); if(!files.length) return; }
     var list = document.getElementById('list');
     for(var i=0;i<files.length;i++){
       var f = files[i];
@@ -631,7 +631,7 @@
       if(old){ mode = await askReplace(f, old); if(!mode){ row.firstChild.className = 'fa-solid fa-forward'; row.firstChild.style.color = '#94a3b8'; row.lastChild.textContent = '건너뜀'; continue; } }
       try{
         if(f.size > 100*1024*1024) throw new Error('100MB를 넘는 파일은 올릴 수 없습니다.');
-        var r = await fetch(API + '/upload?name=' + encodeURIComponent(f.name), { method:'POST', headers:{ 'X-Upload-Token': tok, 'Content-Type': f.type || 'application/octet-stream' }, body: f });
+        var r = await fetch(API + '/upload?name=' + encodeURIComponent(f.name) + '&by=' + encodeURIComponent(nm), {   /* [2026.12.03] 올린 사람 이름 — 교수 도구 자동등재용 */ method:'POST', headers:{ 'X-Upload-Token': tok, 'Content-Type': f.type || 'application/octet-stream' }, body: f });
         var j = await r.json().catch(function(){ return {}; });
         if(!r.ok || !j.ok) throw new Error(j.error || ('업로드 실패 (' + r.status + ')'));
         if(mode === 'replace' && old){
