@@ -10584,6 +10584,33 @@ const guideMgr = {
     _schedulePage: function() { return guideMgr._isOnline() ? 7 : 13; },
     // [J12] 비대면 PDF 교육개요(빈칸 채움) 페이지
     _overviewPage: function() { return 4; },
+    /* [20261203 입교안내 3종] 일반·신입사원·비대면 — 직무평가 도구가 교보재 폴더의 '(입교안내) 일반/신입사원/비대면' PPT를
+       PDF로 바꿔 Cloudflare(교재 자료실 Worker /guide)에 올린다. 플랫폼은 그 최신본을 먼저 쓰고, 없으면 배포 폴더 PDF를 쓴다.
+       고르는 규칙: 장소가 온라인(Zoom) → 비대면 / 과정명에 '신입' → 신입사원 / 그 밖 → 일반 */
+    _variantOf: function(roomDetailName, courseName) { if (/온라인|zoom/i.test(String(roomDetailName || ''))) return 'online'; return /신입/.test(String(courseName || '')) ? 'newbie' : 'offline'; },
+    _variant: function() { const s = guideMgr._slot() || {}; return guideMgr._variantOf(s.roomDetailName, (s.courseInfo && s.courseInfo.courseName) || ''); },
+    _variantName: function(v) { return v === 'online' ? '비대면' : v === 'newbie' ? '신입사원' : '일반'; },
+    _variantLabel: function(v) { return v === 'online' ? '비대면(온라인)' : v === 'newbie' ? '신입사원' : '대면(일반)'; },
+    _remoteGuides: null, _remoteAt: 0,
+    _loadRemoteGuides: async function() {
+        if (guideMgr._remoteGuides && Date.now() - guideMgr._remoteAt < 120000) return guideMgr._remoteGuides;   // 2분 캐시
+        try {
+            const base = window.KAC_MATERIALS_API; if (!base) return guideMgr._remoteGuides || {};
+            const r = await fetch(base + '/guidelist', { cache: 'no-store' }); const j = await r.json();
+            const m = {}; (j && j.items || []).forEach(function (it) { if (it && it.name) m[it.name] = it; });
+            guideMgr._remoteGuides = m; guideMgr._remoteAt = Date.now();
+        } catch (e) { guideMgr._remoteGuides = guideMgr._remoteGuides || {}; }
+        return guideMgr._remoteGuides;
+    },
+    _hasRemote: function(v) { const m = guideMgr._remoteGuides || {}; return !!(m[guideMgr._variantName(v)] && m[guideMgr._variantName(v)].url); },
+    // 설정(삽입 위치) 저장 칸 — 신입사원 PDF가 아직 없으면 일반 PDF를 쓰므로 일반(offline) 설정을 따른다
+    _settingsKey: function(v) { v = v || guideMgr._variant(); return (v === 'newbie' && !guideMgr._hasRemote('newbie')) ? 'offline' : v; },
+    _localUrl: function(v) { return v === 'online' ? guideMgr.GUIDE_PDF_ONLINE_URL : guideMgr.GUIDE_PDF_URL; },
+    _wantUrl: async function() {
+        const v = guideMgr._variant(); const m = await guideMgr._loadRemoteGuides(); const it = m[guideMgr._variantName(v)];
+        if (it && it.url) return it.url + (it.url.indexOf('?') < 0 ? '?' : '&') + 'view=1&v=' + encodeURIComponent(it.etag || it.uploaded || '');
+        return guideMgr._localUrl(v);
+    },
 
     // 1. 초기화 — Firebase DB 리스너 없음, 리사이즈 감시만 설정
     //    실제 PDF 로드는 사용자가 '입교안내' 탭을 클릭할 때 refresh()에서 수행
@@ -10802,7 +10829,7 @@ init: function() {
         await guideMgr._loadProfile();
         await guideMgr._loadCourseInfo();
         // [J12] 과정 장소가 온라인(Zoom)이면 비대면 입교안내 PDF 사용 (변형이 바뀌었으면 재로드)
-        const wantUrl = guideMgr._isOnline() ? guideMgr.GUIDE_PDF_ONLINE_URL : guideMgr.GUIDE_PDF_URL;
+        const wantUrl = await guideMgr._wantUrl();   // [20261203 입교안내 3종] Cloudflare 최신본 우선
         if (slot.pdfDoc && slot.pdfUrl === wantUrl) {
             guideMgr.isRendering = false;
             guideMgr._loadingOff();       // [J79] 이미 받아둔 PDF → 로딩 화면 없이 바로 표시
@@ -10851,8 +10878,11 @@ init: function() {
             /* [K47] 삽입 페이지 위치·표시는 '대면/비대면 각각 전체 공통' 설정을 우선 적용한다.
                공유값이 없으면 기존 과정별 설정(위 값)을 그대로 쓴다 → 기존 설정 무손실 전환. */
             try{
-                var _vk = /온라인|zoom/i.test(String(set.roomDetailName||'')) ? 'online' : 'offline';
+                await guideMgr._loadRemoteGuides();   // [20261203 입교안내 3종] 일반/신입사원/비대면 각각 공통 설정
+                var _vk = guideMgr._settingsKey(guideMgr._variantOf(set.roomDetailName, set.courseName));
                 var _sh = (await firebase.database().ref('system/sharedGuide/pagePos/'+_vk).once('value')).val() || {};
+                if (_vk === 'newbie' && !_sh.guidePagePos) _sh = (await firebase.database().ref('system/sharedGuide/pagePos/offline').once('value')).val() || {};   // 신입 설정을 아직 안 했으면 일반 설정으로 시작
+                slot._sharedPages = Number(_sh.pdfPages) || 0;   // 설정을 저장할 때의 PDF 쪽수 — 바뀌면 경고
                 if(_sh.guidePagePos)    slot.pagePos    = _sh.guidePagePos;
                 if(_sh.guidePageEnable) slot.pageEnable = _sh.guidePageEnable;
                 if(_sh.guideVenuePage)  set.guideVenuePage = _sh.guideVenuePage;   // 아래 venuePage 계산에 반영
@@ -11414,7 +11444,11 @@ init: function() {
         guideMgr.isRendering = false;
         try {
             const _fb = /비대면/.test(String(url || '')) ? guideMgr.GUIDE_PDF_ONLINE_FALLBACK_URL : guideMgr.GUIDE_PDF_FALLBACK_URL;   // [J12]
-            const candidates = [url, _fb]
+            // [20261203 입교안내 3종] Cloudflare 최신본을 못 받으면 배포 폴더 PDF → 깃허브 원본 순으로
+            const _api = String(window.KAC_MATERIALS_API || '');
+            const _remote = _api && String(url || '').indexOf(_api) === 0;
+            const _v = guideMgr._variant();
+            const candidates = (_remote ? [url, guideMgr._localUrl(_v), _v === 'online' ? guideMgr.GUIDE_PDF_ONLINE_FALLBACK_URL : guideMgr.GUIDE_PDF_FALLBACK_URL] : [url, _fb])
                 .filter((candidate, index, list) => candidate && list.indexOf(candidate) === index);
             let pdfDoc = null;
             let lastError = null;
@@ -11451,6 +11485,12 @@ init: function() {
             guideMgr._roomCache[targetRoom].pdfUrl = url;   // [J12] 어떤 변형(대면/비대면)이 로드됐는지 기록
             guideMgr._roomCache[targetRoom].pageNum = 1;
             if (badge) { badge.innerText = "✅ 가이드 로드 완료"; badge.style.color = "#10b981"; }
+            // [20261203 입교안내 3종] PDF 쪽수가 설정 저장 때와 다르면 삽입 위치가 밀릴 수 있다 — 배지로 알림(수업 방해 없게 팝업은 띄우지 않음)
+            try {
+                const _ps = (guideMgr._roomCache[targetRoom] && guideMgr._slot && guideMgr._slot()._sharedPages) || 0;
+                guideMgr._pageWarn = (_ps && pdfDoc.numPages && _ps !== pdfDoc.numPages) ? (_ps + '쪽 → ' + pdfDoc.numPages + '쪽') : null;
+                if (badge && guideMgr._pageWarn) { badge.innerText = '⚠ PDF 쪽수 변경(' + guideMgr._pageWarn + ') — ⚙ 삽입 위치 확인'; badge.style.color = '#ea580c'; badge.title = '입교안내 PDF 쪽수가 바뀌었습니다. 오른쪽 아래 ⚙에서 위치를 확인하고 [적용]을 누르면 사라집니다.'; }
+            } catch (we) {}
             // 로드 완료 시점에도 같은 방이면 렌더링
             if (guideMgr._room() === targetRoom) {
                 await guideMgr.renderPage(1);
@@ -16161,6 +16201,10 @@ ui.renderOverviewOverlay = async function () {
         if (gi.evaluation) ev = gi.evaluation;
         var stu = results[1].val() || {};
         count = new Set(Object.keys(stu).filter(function (k) { return kacIsRealStudent(stu[k], k); }).map(function (k) { return String(stu[k].name).trim(); })).size;
+        /* [20261203] 교육 인원 기준(⚙ 설정)을 비대면 교육개요에도 적용 — 예전엔 입교등록 수만 세서 '직접 입력 12명'이 0명으로 나왔음.
+           직접 입력 = 이 과정 수기 인원, 예정명단 = 대면 교육과정 안내와 같은 계산값(slot.courseInfo.count) */
+        if (set.countBasis === 'manual') count = Number(set.countManual) || 0;
+        else { try { var _sl = guideMgr._slot(); if (_sl && _sl.countBasis === 'roster' && _sl.courseInfo && typeof _sl.courseInfo.count === 'number') count = _sl.courseInfo.count; } catch (e2) {} }
         var zv = results[2].val() || {};
         var no = String(zv.no || '').trim(), pw = String(zv.pw || '').trim();
         if (no || pw) zoomTxt = (no || '-') + (pw ? '\u00A0\u00A0/\u00A0\u00A0' + pw : '');
@@ -17224,9 +17268,9 @@ ui.openGuidePageSettings = function(){
   var ov=document.createElement('div'); ov.id='guidePageSettingsModal';
   ov.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:21000;display:flex;align-items:center;justify-content:center;';
   ov.innerHTML='<div style="background:#fff;border-radius:18px;padding:26px 28px;width:480px;max-width:92vw;box-shadow:0 24px 70px rgba(0,0,0,.3);" onclick="event.stopPropagation()">'
-    +'<h3 style="margin:0 0 6px;font-size:19px;font-weight:900;color:#0f172a;"><i class="fa-solid fa-gear" style="color:#2563eb;"></i> 삽입 페이지 위치 설정'+(guideMgr._isOnline&&guideMgr._isOnline()?'<span style="display:inline-block;margin-left:7px;padding:2px 9px;border-radius:999px;background:#dcfce7;color:#15803d;font-size:11.5px;font-weight:900;vertical-align:middle;">🌐 비대면 과정 전체 공통</span>':'<span style="display:inline-block;margin-left:7px;padding:2px 9px;border-radius:999px;background:#dcfce7;color:#15803d;font-size:11.5px;font-weight:900;vertical-align:middle;">🌐 대면 과정 전체 공통</span>')+'</h3>'
+    +'<h3 style="margin:0 0 6px;font-size:19px;font-weight:900;color:#0f172a;"><i class="fa-solid fa-gear" style="color:#2563eb;"></i> 삽입 페이지 위치 설정'+('<span style="display:inline-block;margin-left:7px;padding:2px 9px;border-radius:999px;background:#dcfce7;color:#15803d;font-size:11.5px;font-weight:900;vertical-align:middle;">🌐 '+(guideMgr._settingsKey?guideMgr._variantLabel(guideMgr._settingsKey()):(guideMgr._isOnline&&guideMgr._isOnline()?'비대면':'대면'))+' 과정 전체 공통</span>')+'</h3>'
     +'<div style="margin:-2px 0 10px;font-size:12px;color:#64748b;font-weight:700;"><span style="display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#ffedd5;color:#c2410c;font-size:11px;font-weight:900;vertical-align:middle;">📌 이 과정만</span> 표시가 붙은 항목만 이 과정에만 저장됩니다.</div>'
-    +'<p style="margin:0 0 16px;font-size:12.5px;color:#64748b;font-weight:600;line-height:1.5;">삽입 위치는 <b>프로필</b> 기준 1곳만 정하면 됩니다. 오픈톡방 QR·채널 안내는 <b>프로필 바로 뒤</b>에 이어서 나오며, 체크 해제 시 표시되지 않습니다.'+(total?(' 현재 PDF 총 <b>'+total+'</b>페이지.'):'')+' <b>'+((typeof guideMgr!=="undefined"&&guideMgr._isOnline&&guideMgr._isOnline())?'비대면(온라인)':'대면')+' 입교안내 전 과정에 공통</b>으로 적용됩니다. (등록 조건이 맞을 때만 표시)</p>'
+    +'<p style="margin:0 0 16px;font-size:12.5px;color:#64748b;font-weight:600;line-height:1.5;">삽입 위치는 <b>프로필</b> 기준 1곳만 정하면 됩니다. 오픈톡방 QR·채널 안내는 <b>프로필 바로 뒤</b>에 이어서 나오며, 체크 해제 시 표시되지 않습니다.'+(total?(' 현재 PDF 총 <b>'+total+'</b>페이지.'):'')+' <b>'+((typeof guideMgr!=="undefined"&&guideMgr._settingsKey)?guideMgr._variantLabel(guideMgr._settingsKey()):((typeof guideMgr!=="undefined"&&guideMgr._isOnline&&guideMgr._isOnline())?'비대면(온라인)':'대면'))+' 입교안내 전 과정에 공통</b>으로 적용됩니다. (등록 조건이 맞을 때만 표시)</p>'
     +rowHtml
     +'<hr style="border:none;border-top:1px solid #eef2f7;margin:8px 0 12px;">'
     +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">'
@@ -17302,7 +17346,7 @@ ui.saveGuidePageSettings = function(){
      한 과정에서 정하면 같은 유형(대면 또는 비대면)의 모든 과정에 일괄 적용된다.
      저장 위치: system/sharedGuide/pagePos/{offline|online}
      ※ 교육장소 강의실 선택(venuePick)은 과정마다 강의실이 다르므로 기존대로 '과정별' 저장 유지. */
-  var _vk = (guideMgr._isOnline && guideMgr._isOnline()) ? 'online' : 'offline';
+  var _vk = guideMgr._settingsKey ? guideMgr._settingsKey() : ((guideMgr._isOnline && guideMgr._isOnline()) ? 'online' : 'offline');   // [20261203 입교안내 3종] 일반/신입사원/비대면
   var _sp = 'system/sharedGuide/pagePos/'+_vk+'/';
   var upd={};
   /* [K48/K52] 교육 인원 기준 — 입교등록 / 예정명단 / 직접 입력 */
@@ -17311,6 +17355,7 @@ ui.saveGuidePageSettings = function(){
   var _manualN = parseInt((document.getElementById('gpb-manualnum')||{}).value, 10);
   if(!(_manualN >= 0)) _manualN = 0; if(_manualN > 999) _manualN = 999;
   upd[_sp+'guidePagePos']=obj; upd[_sp+'guidePageEnable']=en; upd[_sp+'guideVenuePage']=vp;
+  try{ var _pdN=(guideMgr._slot().pdfDoc||{}).numPages; if(_pdN) upd[_sp+'pdfPages']=_pdN; }catch(e){}   // [20261203] 지금 PDF 쪽수 기록 — 나중에 바뀌면 경고
   upd['courses/'+state.room+'/settings/venuePick']=vpick;   // 강의실 선택만 과정별
   /* [K55] '직접 입력'은 과정마다 인원이 다르므로 '이 과정에만' 저장한다.
      입교등록/예정명단은 기존대로 대면·비대면 공통 저장 + 이 과정의 수기 지정은 해제한다. */
@@ -17332,7 +17377,7 @@ ui.saveGuidePageSettings = function(){
       // [K48] 인원 기준이 바뀌면 교육과정 안내(교육 인원)를 다시 계산해야 하므로 과정정보부터 재로드
       try{ if(typeof guideMgr._loadCourseInfo==='function'){ guideMgr._loadCourseInfo().then(function(){ if(typeof guideMgr.refresh==='function') guideMgr.refresh(); }); } else if(typeof guideMgr.refresh==='function'){ guideMgr.refresh(); } }catch(e){ if(typeof guideMgr.refresh==='function') guideMgr.refresh(); }
       ui.showAlert('✅ 삽입 페이지 위치가 저장되었습니다.\n\n'
-        + (_vk==='online'?'비대면(온라인)':'대면') + ' 입교안내 전 과정에 공통 적용됩니다.'
+        + (guideMgr._variantLabel ? guideMgr._variantLabel(_vk) : (_vk==='online'?'비대면(온라인)':'대면')) + ' 입교안내 전 과정에 공통 적용됩니다.'
         + (_basis==='manual' ? ('\n\n※ 교육 인원 ' + _manualN + '명(직접 입력)은 이 과정에만 적용됩니다.') : ''));
     })
     .catch(function(){ var msg=document.getElementById('gpp-msg'); if(msg) msg.textContent='저장 중 오류가 발생했습니다.'; });
