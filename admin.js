@@ -16187,6 +16187,7 @@ ui.renderOverviewOverlay = async function () {
     var renderToken = (ui._ovwRenderToken = (ui._ovwRenderToken || 0) + 1);
     // [J12.1] slot.courseInfo 의존 제거 — 진입 경로/타이밍과 무관하게 항상 최신 값을 직접 조회
     var name = '', period = '', cat = 'duty-general', ev = 'none', count = 0, zoomTxt = '미입력';
+    ui._ovwZoomNo = ''; ui._ovwZoomPw = '';   // [20261203] 다른 과정 값이 남지 않게
     try {
         var results = await Promise.all([
             firebase.database().ref('courses/' + room + '/settings').once('value'),
@@ -16207,7 +16208,13 @@ ui.renderOverviewOverlay = async function () {
         else { try { var _sl = guideMgr._slot(); if (_sl && _sl.countBasis === 'roster' && _sl.courseInfo && typeof _sl.courseInfo.count === 'number') count = _sl.courseInfo.count; } catch (e2) {} }
         var zv = results[2].val() || {};
         var no = String(zv.no || '').trim(), pw = String(zv.pw || '').trim();
+        /* [20261203] 회의 ID를 Zoom 표기대로 하이픈으로 끊는다 — 9자리 3-3-3 · 10자리 3-3-4 · 11자리 3-4-4 */
+        var _d = no.replace(/\D/g, '');
+        if (_d.length === 9) no = _d.slice(0, 3) + '-' + _d.slice(3, 6) + '-' + _d.slice(6);
+        else if (_d.length === 10) no = _d.slice(0, 3) + '-' + _d.slice(3, 6) + '-' + _d.slice(6);
+        else if (_d.length === 11) no = _d.slice(0, 3) + '-' + _d.slice(3, 7) + '-' + _d.slice(7);
         if (no || pw) zoomTxt = (no || '-') + (pw ? '\u00A0\u00A0/\u00A0\u00A0' + pw : '');
+        ui._ovwZoomNo = no; ui._ovwZoomPw = pw;   // [20261203] 비밀번호는 따로 둥근 블록으로 그린다
     } catch (e) { console.warn('[교육개요]', e); }
     if (renderToken !== ui._ovwRenderToken || state.room !== room) return;   // 늦게 도착한 응답 무시
     var catTxt = (cat === 'duty-legal') ? '직무 법정' : '직무 일반';
@@ -16231,7 +16238,14 @@ ui.renderOverviewOverlay = async function () {
         el.className = 'ovw-item';
         el.dataset.key = it.k;
         el.textContent = it.v;
-        el.style.fontSize = ((it.k === 'ev' || it.k === 'zoom') ? fsSub : fsMain) + 'px';
+        if (it.k === 'zoom' && ui._ovwZoomPw) {   // [20261203] 회의 ID 옆에 'PW : 1234' 둥근 블록
+            el.textContent = (ui._ovwZoomNo || '-') + '\u00A0\u00A0';
+            var pwb = document.createElement('span');
+            pwb.textContent = 'PW : ' + ui._ovwZoomPw;
+            pwb.style.cssText = 'display:inline-block;padding:.08em .6em;border-radius:999px;background:#1e3a8a;color:#fff;font-weight:800;line-height:1.35;vertical-align:middle;';
+            el.appendChild(pwb);
+        }
+        el.style.fontSize = (it.k === 'ev' ? fsSub : it.k === 'zoom' ? Math.round(fsMain * 1.08) : fsMain) + 'px';   // [20261203] 회의 ID·PW는 더 크게 — 교육생이 화면 보고 따라 입력
         el.title = (it.k === 'zoom' ? '클릭: 회의 ID/PW 입력·수정 (ZOOM 연동 화면 전체 적용)\n' : '') + '3초간 꾹 누르면 위치를 옮길 수 있습니다 (윈도우/전체화면 좌표 개별 저장 · 모든 과정 공통)';
         if (it.k === 'zoom') el.style.cursor = 'pointer';            // [J12.2] 회의정보는 클릭 입력 지원
         el.addEventListener('click', function (e) {
