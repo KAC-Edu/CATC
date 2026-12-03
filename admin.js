@@ -8432,9 +8432,64 @@ loadFile: function(e) {
         this.showQuiz();
     },
     
+    // [Q1 2026.12.03] 교보재 퀴즈 — 직무평가 도구가 자료실(Worker /quiz)에 올린 과정별 퀴즈를
+    //  방 과정명(settings/courseName)으로 찾아 '퀴즈 선택' 창 맨 위에 보여 준다. 열 때마다 새로 읽으므로 항상 최신본.
+    loadLibQuizList: function() {
+        var box = document.getElementById('savedQuizListContainer'); if (!box) return;
+        var holder = box.parentNode, sec = document.getElementById('libQuizSection');
+        if (!sec) { sec = document.createElement('div'); sec.id = 'libQuizSection'; sec.style.cssText = 'margin-bottom:18px;'; holder.insertBefore(sec, holder.firstChild); }
+        sec.style.display = 'none'; sec.innerHTML = '';
+        var api = window.KAC_MATERIALS_API; if (!api || !state.room || typeof fetch !== 'function') return;
+        var self = this, tok = (this._libTok = (this._libTok || 0) + 1), esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+        firebase.database().ref('courses/' + state.room + '/settings/courseName').once('value').then(function (s) {
+            var cn = String(s.val() || '').trim(); if (!cn || tok !== self._libTok) return;
+            return fetch(api + '/quizlist?match=' + encodeURIComponent(cn), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+                if (tok !== self._libTok || !d || !d.items || !d.items.length) return;
+                self._libItems = d.items.map(function (it) { return { title: String(it.name || '').replace(/\.txt$/i, ''), list: self._parseQuizText(it.text || '') }; })
+                                        .filter(function (it) { return it.list.length > 0; });
+                if (!self._libItems.length) return;
+                var html = '<label class="setting-label" style="display:block; margin-bottom:10px; font-weight:800; color:#334155;">'
+                    + '<i class="fa-solid fa-book-open" style="color:#0f766e;"></i> 교보재 퀴즈 · ' + esc(d.full || cn)
+                    + ' <span style="font-weight:600; font-size:11.5px; color:#64748b;">(' + self._libItems.length + '개 · 직무평가 도구 연동 · 항상 최신)</span></label>'
+                    + '<div style="display:flex; flex-direction:column; gap:7px;">';
+                self._libItems.forEach(function (it, i) {
+                    html += '<div onclick="quizMgr.useLibQuiz(' + i + ')" style="display:flex; align-items:center; gap:10px; padding:10px 12px; background:#f0fdfa; border:1.5px solid #ccfbf1; border-radius:12px; cursor:pointer;"'
+                        + ' onmouseover="this.style.borderColor=\'#14b8a6\'" onmouseout="this.style.borderColor=\'#ccfbf1\'">'
+                        + '<div style="flex:1; min-width:0; font-weight:800; font-size:14px; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + esc(it.title) + '</div>'
+                        + '<span style="flex-shrink:0; background:#ccfbf1; color:#0f766e; font-weight:900; font-size:11.5px; padding:2px 9px; border-radius:999px;">' + it.list.length + '문항</span>'
+                        + '<span style="flex-shrink:0; background:linear-gradient(135deg,#0f766e,#14b8a6); color:#fff; font-weight:900; font-size:12.5px; padding:6px 14px; border-radius:999px;">▶ 시작</span></div>';
+                });
+                sec.innerHTML = html + '</div>';
+                sec.style.display = 'block';
+            });
+        }).catch(function (e) { try { console.warn('[교보재 퀴즈] 불러오기 실패', e); } catch (x) {} });
+    },
+    // 퀴즈 .txt → 문항 배열 (loadFile 과 같은 규칙: 빈 줄로 문항 구분, 첫 줄 문제, 마지막 줄 정답 번호 또는 SURVEY)
+    _parseQuizText: function(text) {
+        var out = [];
+        String(text || '').replace(/\r\n?/g, '\n').trim().split(/\n\s*\n/).forEach(function (bl) {
+            var l = bl.split('\n').map(function (x) { return x.trim(); }).filter(function (x) { return x; });
+            if (l.length < 2) return;
+            var last = l[l.length - 1].toUpperCase(), isSurvey = (last === 'SURVEY' || last === 'S');
+            var options = l.slice(1, l.length - 1);
+            out.push({ text: l[0], options: options, correct: isSurvey ? 0 : parseInt(last, 10), checked: true, isSurvey: isSurvey,
+                       isOX: (options.length === 2 && /^\s*[Oo○]/.test(options[0]) && /^\s*[Xx✕×]/.test(options[1])) });
+        });
+        return out;
+    },
+    useLibQuiz: function(i) {
+        var it = this._libItems && this._libItems[i]; if (!it) return;
+        state.quizList = it.list.map(function (q) { return Object.assign({}, q); });
+        state.loadedQuizSetKey = null;
+        state.isExternalFileLoaded = true;
+        this.renderMiniList();
+        this.completeQuizLoading();
+    },
+
     loadSavedQuizList: function() {
         const container = document.getElementById('savedQuizListContainer');
         if(!container) return;
+        try { this.loadLibQuizList(); } catch(e) {}   // [Q1] 교보재 퀴즈(직무평가 도구 연동) 20261203
         firebase.database().ref(`courses/${state.room}/quizBank`).on('value', snap => {
             container.innerHTML = "";
             const data = snap.val();
