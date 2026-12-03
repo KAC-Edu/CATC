@@ -19139,6 +19139,12 @@ ui.watchMaterialCount = function(room){
         try{ if(window.kacRefreshDashSummary) window.kacRefreshDashSummary(); }catch(e){}
     });
     try{ ui.syncToolMaterials(room); }catch(e){}   // [M1] 직무평가 도구 교재 자동 연결 20261203
+    /* [M2] 강사 화면이 켜져 있는 동안 2분 30초마다 도구 교재를 다시 확인 — 새로고침 없이 교재실에 반영 */
+    if(ui._toolMatTimer){ clearInterval(ui._toolMatTimer); ui._toolMatTimer = null; }
+    ui._toolMatTimer = setInterval(function(){
+        if(state.room !== room){ clearInterval(ui._toolMatTimer); ui._toolMatTimer = null; return; }
+        if(document.visibilityState === 'visible'){ try{ ui.syncToolMaterials(room); }catch(e){} }
+    }, 150000);
 };
 
 /* [M1 2026.12.03] 직무평가 도구 교재 자동 연결 — 도구가 자료실(lib/<과정>/)에 올린 교육생용(워터마크) PDF를
@@ -19146,6 +19152,21 @@ ui.watchMaterialCount = function(room){
    · 같은 파일(키)이 이미 기록돼 있으면 크기·날짜만 갱신 — 주소는 그대로라 교육생은 늘 최신본을 받는다
    · 도구 쪽에서 빠진 파일은 이 방 연결을 풀고, 도구가 만든 기록이면 자료실 기록도 지운다
    · 도구가 연결한 것(tool:true)만 건드린다 — 강사가 직접 올리거나 연결한 교재는 그대로 */
+ui._toolKey = function(k){ return String(k || '').replace(/[.#$\[\]\/]/g, '_'); };
+/* [M2] 강사가 도구 연동 교재를 빼면(한 건·선택 빼기·휴지통 모두) 그 방에 기억해 두어 자동 연결이 다시 붙이지 않게 한다 */
+(function(){
+    var km = window.kacMaterials; if(!km || km._toolSkipWrapped) return;
+    var orig = km.unlink;
+    km.unlink = function(room, id){
+        return firebase.database().ref('courses/' + room + '/materials/' + id).once('value').then(function(s){
+            var l = s.val(); if(!l || !l.tool) return;
+            var m = (ui._matAll || []).filter(function(x){ return x.id === id; })[0];
+            var getKey = m && m.key ? Promise.resolve(m.key) : firebase.database().ref('system/materials/' + id + '/key').once('value').then(function(x){ return x.val(); });
+            return getKey.then(function(k){ if(k) return firebase.database().ref('courses/' + room + '/toolSkip/' + ui._toolKey(k)).set(Date.now()); });
+        }).catch(function(){}).then(function(){ return orig.call(km, room, id); });
+    };
+    km._toolSkipWrapped = true;
+})();
 ui.syncToolMaterials = function(room){
     if(!room || state.isObserver || typeof fetch !== 'function' || !window.KAC_MATERIALS_API || !window.kacMaterials) return;
     if(ui._toolMatBusy === room) return;
@@ -19158,11 +19179,14 @@ ui.syncToolMaterials = function(room){
             var items = d.items || [];
             var all = await window.kacMaterials.listAll();
             var linked = (await firebase.database().ref('courses/' + room + '/materials').once('value')).val() || {};
+            var skip = (await firebase.database().ref('courses/' + room + '/toolSkip').once('value')).val() || {};   // [M2] 강사가 직접 뺀 도구 교재
             var byKey = {}, byId = {}; all.forEach(function(m){ byId[m.id] = m; if(m.key) byKey[m.key] = m; });
             var who = ''; try{ who = String(ui._matWho() || '').trim(); }catch(e){}
             var keep = {}, upd = {}, now = Date.now(), n = 0;
             items.forEach(function(it){
+                if(skip[ui._toolKey(it.key)]) return;                       // [M2] 강사가 이 방에서 뺀 교재는 다시 붙이지 않는다
                 var m = byKey[it.key], id;
+                if(m && m.trashedAt) return;                               // 휴지통에 넣은 교재도 다시 붙이지 않는다
                 if(!m){
                     id = firebase.database().ref('system/materials').push().key;
                     upd['system/materials/' + id] = { title: String(it.name || '').replace(/\.pdf$/i, ''), fileName: it.name, size: Number(it.size) || 0,
@@ -19221,6 +19245,13 @@ ui._matRenderList = function(){
     }
     var byId = {}; (ui._matAll||[]).forEach(function(m){ byId[m.id]=m; });
     var me = ui._matWho();
+    /* [M2] 도구 연동 교재는 파일 이름 앞 번호(01·02… / 1일차…) 순으로 먼저, 직접 올린 교재는 그 뒤에 연결한 순서대로 */
+    ids.sort(function(a, b){
+        var la = ui._matCourse[a] || {}, lb = ui._matCourse[b] || {};
+        if(!!la.tool !== !!lb.tool) return la.tool ? -1 : 1;
+        if(la.tool){ var ta = (byId[a] && (byId[a].fileName || byId[a].title)) || '', tb = (byId[b] && (byId[b].fileName || byId[b].title)) || ''; return ta.localeCompare(tb, 'ko', { numeric: true }); }
+        return (la.linkedAt || 0) - (lb.linkedAt || 0);
+    });
     var rows = ids.map(function(id){
         var m = byId[id];
         if(!m) return '<div style="padding:12px 14px; color:#b91c1c; font-size:13px; font-weight:700;">삭제된 교재입니다 '
@@ -19235,11 +19266,13 @@ ui._matRenderList = function(){
           + '<input type="checkbox" class="matRowChk" value="'+id+'" onchange="ui._matSyncBulk()" style="width:17px; height:17px; flex-shrink:0; cursor:pointer;">'
           + ui._matFileIc(m.fileName, 22)   /* [K250] 파일 형식대로 아이콘·이름(한글/PDF/PPT…) */
           + '<div style="flex:1; min-width:0;">'
-            + '<div style="font-size:14.5px; font-weight:800; color:#0f172a; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">'+ui._esc(m.title||m.fileName)+'</div>'
+            + '<div style="font-size:14.5px; font-weight:800; color:#0f172a; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">'+ui._esc(m.title||m.fileName)
+              + ((ui._matCourse[id]||{}).tool ? ' <span title="직무평가 도구에서 자동으로 연결된 교재(이미 워터마크가 찍힌 교육생용 PDF)" style="margin-left:6px; padding:2px 8px; border-radius:999px; background:#ccfbf1; color:#0f766e; font-size:11px; font-weight:900; vertical-align:2px;">도구 연동</span>' : '')
+            + '</div>'
             + '<div style="font-size:11.5px; color:#94a3b8; font-weight:700; margin-top:3px;">'+ui._esc(m.uploader||'-')+' · '+ds+' · '+window.kacMaterials.fmtSize(m.size)+'</div>'
           + '</div>'
           /* [K120] 워터마크 — 켜면 교육생은 CATC 대각선 워터마크가 찍힌 사본을 받는다(PDF 만) */
-          + (isPdf ? '<label title="켜면 교육생이 받을 때 CATC 워터마크가 찍힌 PDF 로 받습니다" onclick="event.stopPropagation();" style="flex-shrink:0; display:inline-flex; align-items:center; gap:6px; padding:6px 11px; border-radius:999px; border:1px solid '+((ui._matCourse[id]||{}).wm?'#a5b4fc':'#e2e8f0')+'; background:'+((ui._matCourse[id]||{}).wm?'#eef2ff':'#fff')+'; color:'+((ui._matCourse[id]||{}).wm?'#4338ca':'#64748b')+'; font-size:12.5px; font-weight:800; cursor:pointer; white-space:nowrap;">'
+          + (isPdf && !(ui._matCourse[id]||{}).tool ? '<label title="켜면 교육생이 받을 때 CATC 워터마크가 찍힌 PDF 로 받습니다" onclick="event.stopPropagation();" style="flex-shrink:0; display:inline-flex; align-items:center; gap:6px; padding:6px 11px; border-radius:999px; border:1px solid '+((ui._matCourse[id]||{}).wm?'#a5b4fc':'#e2e8f0')+'; background:'+((ui._matCourse[id]||{}).wm?'#eef2ff':'#fff')+'; color:'+((ui._matCourse[id]||{}).wm?'#4338ca':'#64748b')+'; font-size:12.5px; font-weight:800; cursor:pointer; white-space:nowrap;">'
               + '<input type="checkbox" '+((ui._matCourse[id]||{}).wm?'checked':'')+' onchange="ui.matToggleWm(\''+id+'\', this.checked, this)" style="width:15px; height:15px; margin:0; cursor:pointer;"><i class="fa-solid fa-stamp"></i> 워터마크</label>' : '')
           /* [K126] 발표 — 이 화면에서 바로 전체화면 슬라이드(모니터 2대면 발표자 모드) */
           + (isPdf ? '<button onclick="ui.matPresent(\''+id+'\')" title="전체화면 슬라이드로 발표" style="flex-shrink:0; padding:7px 13px; border:none; border-radius:9px; background:linear-gradient(135deg,#7c3aed,#4f46e5); color:#fff; font-size:12.5px; font-weight:800; cursor:pointer;"><i class="fa-solid fa-person-chalkboard"></i> 발표</button>' : '')
