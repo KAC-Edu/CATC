@@ -19261,6 +19261,9 @@ ui.syncToolMaterials = function(room){
                     }
                 }
                 keep[id] = 1;
+                /* [M4] 공유 교재는 어느 방이 쓰는지 기록 — 마지막 방이 빼고, 같은 제목 새 판이 있으면 자료실 기록도 정리 */
+                if(it.shared && !m){ upd['system/materials/' + id].toolRooms = {}; upd['system/materials/' + id].toolRooms[room] = true; }
+                else if(it.shared && !(m.toolRooms && m.toolRooms[room])){ upd['system/materials/' + id + '/toolRooms/' + room] = true; n++; }
                 if(!linked[id]){ upd['courses/' + room + '/materials/' + id] = { linkedAt: now, linkedBy: '직무평가 도구', tool: true, name: it.name || '' }; n++; }
                 else if(linked[id].tool && (linked[id].name || '') !== (it.name || '')){ upd['courses/' + room + '/materials/' + id + '/name'] = it.name || ''; n++; }   // [M3] 번호·일차가 바뀌면 이름만
             });
@@ -19269,6 +19272,13 @@ ui.syncToolMaterials = function(room){
                 upd['courses/' + room + '/materials/' + id] = null; n++;
                 /* [M3] 예전 과정별 파일(lib/)만 자료실 기록도 지운다 — 공유 교재(libf/)는 다른 과정이 쓰거나 다시 쓸 수 있어 자료실에 남긴다 */
                 var m = byId[id]; if(m && m.tool && String(m.key || '').indexOf('lib/') === 0) upd['system/materials/' + id] = null;
+                else if(m && m.tool && String(m.key || '').indexOf('libf/') === 0){
+                    var rest = Object.keys(m.toolRooms || {}).filter(function(r){ return r !== room; });
+                    /* 다른 방이 안 쓰고, 같은 제목의 새 판(이번에 연결된 공유 교재)이 있으면 옛 판 기록은 지운다. 새 판이 없으면 자료실에 남겨 다시 쓸 수 있게 */
+                    var newer = items.some(function(x){ return x.shared && x.key !== m.key && String(x.title || '') === String(m.title || ''); });
+                    if(!rest.length && newer) upd['system/materials/' + id] = null;            // 한 업데이트에 부모·자식 경로를 같이 쓰면 거부되므로 둘 중 하나만
+                    else upd['system/materials/' + id + '/toolRooms/' + room] = null;
+                }
             });
             if(n){ await firebase.database().ref().update(upd); console.log('[교재 자동연결] ' + (d.full || cn) + ' — 변경 ' + n + '건'); }
         });
