@@ -6828,6 +6828,11 @@ body.night-mode .side-rail-lbl{ color:#cbd5e1; }
 
 /* [I33.4] ZOOM 안내판 세그먼트는 온라인(Zoom) 과정에서만 노출 (대면 과정에 안 뜨게) */
 body:not(.zoom-room-online) #dashZoomBoardBtn{ display:none !important; }
+/* [20261203] ZOOM 회의 ID·PW 입력 세그먼트 — 안내판 옆, 온라인 과정에만 */
+.info-splitpill .isp-meet{ background:linear-gradient(135deg,#7c3aed,#6d28d9); color:#fff; cursor:pointer; }
+.info-splitpill .isp-meet i, .info-splitpill .isp-meet b{ color:#fff; }
+.info-splitpill .isp-meet:hover{ filter:brightness(1.08); }
+body:not(.zoom-room-online) #dashZoomMeetBtn{ display:none !important; }
 
 
 /* [J58] 외출/외박 비활성 과정: 오늘의 운영 행을 '본 과정 해당없음'으로 표기 */
