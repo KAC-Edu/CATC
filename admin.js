@@ -19198,12 +19198,14 @@ ui.watchMaterialCount = function(room){
         try{ if(window.kacRefreshDashSummary) window.kacRefreshDashSummary(); }catch(e){}
     });
     try{ ui.syncToolMaterials(room); }catch(e){}   // [M1] 직무평가 도구 교재 자동 연결 20261203
-    /* [M2] 강사 화면이 켜져 있는 동안 2분 30초마다 도구 교재를 다시 확인 — 새로고침 없이 교재실에 반영 */
+    /* [M2] 강사 화면이 켜져 있는 동안 도구 교재를 다시 확인 — 새로고침 없이 교재실에 반영
+       [M6 2026.12.04] 2분 30초 → 30초, 다른 창에 있다가 이 화면으로 돌아오면 바로 확인 */
+    if(!ui._toolVisBound){ ui._toolVisBound = true; document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible' && state.room){ try{ ui.syncToolMaterials(state.room); }catch(e){} } }); }
     if(ui._toolMatTimer){ clearInterval(ui._toolMatTimer); ui._toolMatTimer = null; }
     ui._toolMatTimer = setInterval(function(){
         if(state.room !== room){ clearInterval(ui._toolMatTimer); ui._toolMatTimer = null; return; }
         if(document.visibilityState === 'visible'){ try{ ui.syncToolMaterials(room); }catch(e){} }
-    }, 150000);
+    }, 30000);
 };
 
 /* [M1 2026.12.03] 직무평가 도구 교재 자동 연결 — 도구가 자료실(lib/<과정>/)에 올린 교육생용(워터마크) PDF를
@@ -19234,8 +19236,13 @@ ui.syncToolMaterials = function(room){
     firebase.database().ref('courses/' + room + '/settings/courseName').once('value').then(function(s){
         var cn = String(s.val() || '').trim(); if(!cn) return;
         return fetch(api + '/liblist?match=' + encodeURIComponent(cn), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(async function(d){
-            if(state.room !== room || !d || !d.ok || !d.course) return;   // 맞는 과정이 없으면 아무것도 바꾸지 않는다
-            var items = d.items || [];
+            if(state.room !== room || !d || !d.ok) return;
+            /* [M6 2026.12.04] 도구에서 과정을 지워 맞는 과정이 없어지면 — 도구가 붙인 교재(tool)만 이 방에서 뗀다. 강사가 올린 교재·자료실 기록은 그대로 */
+            var items = d.course ? (d.items || []) : [];
+            /* [M6] 목록이 지난번과 똑같으면 Firebase를 읽지 않고 끝 — 30초마다 확인해도 가볍게 */
+            var sig = (d.course || '') + '|' + items.map(function(x){ return x.key + ':' + (x.name || '') + ':' + (x.etag || ''); }).join(',');
+            ui._toolSig = ui._toolSig || {};
+            if(ui._toolSig[room] === sig) return;
             var all = await window.kacMaterials.listAll();
             var linked = (await firebase.database().ref('courses/' + room + '/materials').once('value')).val() || {};
             var skip = (await firebase.database().ref('courses/' + room + '/toolSkip').once('value')).val() || {};   // [M2] 강사가 직접 뺀 도구 교재
@@ -19292,6 +19299,7 @@ ui.syncToolMaterials = function(room){
                 upd['system/materials/' + m.id] = null; n++;
             });
             if(n){ await firebase.database().ref().update(upd); console.log('[교재 자동연결] ' + (d.full || cn) + ' — 변경 ' + n + '건'); }
+            ui._toolSig[room] = sig;   // [M6] 반영이 끝난 목록만 기억
         });
     }).catch(function(e){ try{ console.warn('[교재 자동연결] 실패', e); }catch(x){} })
       .then(function(){ if(ui._toolMatBusy === room) ui._toolMatBusy = null; });
