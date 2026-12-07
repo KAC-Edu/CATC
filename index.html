@@ -2805,6 +2805,18 @@ function applyMenuFeatures(features) {
        출결·외출외박·차량·석식·비품·태블릿은 '누가' 신청했는지 알아야 운영되므로 제외. */
     try{ if(window.kacIsGuest && window.kacIsGuest()) _kacHideGuestBlockedMenus(); }catch(e){}
 }
+/* [K311] 입교등록(또는 과정 선택 후 게스트 입장)을 마친 사람만 퀴즈 화면을 띄운다.
+   카카오 버튼으로 바로 들어오면 지난번 과정이 자동으로 잡혀, 등록도 안 했는데 그 과정 퀴즈가 뜨던 문제 */
+window.kacCoreAllowed = function(){
+    try{
+        if(document.getElementById('kacEnrollGate')) return false;
+        var vis=function(id){ var e=document.getElementById(id); return !!e && getComputedStyle(e).display!=='none'; };
+        if(vis('keduEnroll') || vis('keduOtp') || vis('profileOverlay')) return false;
+        if(!localStorage.getItem('uToken')) return false;
+        if(window.kacIsGuest && window.kacIsGuest()) return true;
+        return !!(localStorage.getItem('kac_user_name')||'').trim() && /^\d{4,5}$/.test((localStorage.getItem('kac_user_phone')||'').trim());
+    }catch(e){ return true; }
+};
 /* [K61] 게스트 여부 — 파일 앞쪽 진입 판정에서도 쓰이므로 여기서 미리 정의한다 */
 window.kacIsGuest = function(){
     try{
@@ -2939,6 +2951,13 @@ function setupListeners() {
         // [C] 강사 상태 체크 및 퀴즈 모드 제어
         if (st.roomStatus !== 'active') {
             forceCloseQuiz();
+            return;
+        }
+        /* [K311] 입교등록 전이면 퀴즈를 띄우지 않고, 등록을 마치면 그때 다시 확인 */
+        if (st.mode === 'quiz' && window.kacCoreAllowed && !window.kacCoreAllowed()) {
+            forceCloseQuiz();
+            try{ if(typeof window.closeKacQuizWaiting === 'function') window.closeKacQuizWaiting(); }catch(e){}
+            if(!window._kacQuizHoldIv){ window._kacQuizHoldIv = setInterval(function(){ try{ if(window.kacCoreAllowed()){ clearInterval(window._kacQuizHoldIv); window._kacQuizHoldIv = null; setupListeners(); } }catch(e){} }, 1500); }
             return;
         }
 
@@ -3763,7 +3782,7 @@ function resetInput() {
 
 
         function showFinalRanking() {
-            const myToken = localStorage.getItem('uToken'); if(!myToken) return; if(rankingListener) return;
+            const myToken = localStorage.getItem('uToken'); if(!myToken) return; if(rankingListener) return; if(window.kacCoreAllowed && !window.kacCoreAllowed()) return;   /* [K311] */
             document.body.classList.add('kac-quiz-active');
             document.getElementById('quizOverlay').style.display = 'flex'; document.getElementById('quizActiveBox').style.display = 'block'; document.getElementById('quizResultBox').style.display = 'none';
             document.getElementById('quizStatusMsg').innerText = "📊 점수를 집계 중입니다. 잠시만 기다려주세요..."; document.getElementById('btnGroupMultiple').style.display = 'none'; document.getElementById('btnGroupOX').style.display = 'none'; document.getElementById('quizFeedback').innerText = "";
@@ -9981,6 +10000,7 @@ html.kac-core-screen .input-dock{ flex:0 0 auto !important; }
 
   window.openKacQuizWaiting=function(){
     if(menu!=='quiz') return;
+    if(window.kacCoreAllowed && !window.kacCoreAllowed()) return;   /* [K311] 입교등록 전엔 퀴즈 대기화면도 안 띄움 */
     resetCoreSurface();
     var alert=document.getElementById('customAlertModal');
     if(alert) alert.style.display='none';
