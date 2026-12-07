@@ -1226,12 +1226,10 @@ forceEnterRoom: async function(room) {
     // [연동] 교육운영부(admin_coord)가 설정한 청렴교육/노조교육 강의장 → 대시보드 피드에 한 줄로 표시
     firebase.database().ref('system/eduLocations').off();
     firebase.database().ref('system/eduLocations').on('value', snap => {
-        const ed = snap.val() || {};
-        const txt = v => { v = String(v == null ? '' : v).trim(); return v || '미정'; };
-        const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = txt(val); };
-        set('feedEduIntegrity', ed.integrity);
-        set('feedEduUnion', ed.union);
+        ui._eduGlobal = snap.val() || {};   /* [K311] 공통 장소 + 과정별 설정(합반/따로/없음)을 함께 표시 */
+        ui._eduRender();
     });
+    ui._eduWatch(cleanRoom);
 
     ui.autoResetShuttleIfNeeded(cleanRoom);
 
@@ -10871,7 +10869,7 @@ init: function() {
             ci.period = set.period || '';
             const gi = set.guideCourseInfo || {};
             if (gi.category) ci.category = gi.category; else ci.category = kacDefCat(ci.courseName);   // [K202] 기본값: 과정명으로(법정 과정은 직무 법정)
-            if (gi.evaluation) ci.evaluation = gi.evaluation; // 기본값: 없음(근태10%)
+            ci.evaluation = gi.evaluation || (ci.category === 'duty-legal' ? 'written' : 'none');   // [K311] 기본값은 교육구분을 따른다(법정 → 필기+근태)
             slot.pagePos = set.guidePagePos || {};            // 삽입 페이지 수동 위치
             slot.pageEnable = set.guidePageEnable || {};      // 오픈톡방 QR·채널안내 표시 여부(체크박스)
             slot.centerNoticeOnline = (set.centerNoticeOnline === true);   // [온라인 운영부공지] 온라인 과정은 기본 숨김, 이 토글이 켜지면 표시
@@ -10986,6 +10984,13 @@ init: function() {
         slot.courseInfo[field] = value;
         const upd = {};
         upd[`courses/${room}/settings/guideCourseInfo/${field}`] = value;
+        /* [K311] 교육구분을 바꾸면 평가도 같이 맞춘다(대시보드 토글과 동일) — 법정 → 필기+근태, 일반 → 근태만 */
+        if (field === 'category') {
+            const ev = (value === 'duty-legal') ? 'written' : 'none';
+            slot.courseInfo.evaluation = ev;
+            upd[`courses/${room}/settings/guideCourseInfo/evaluation`] = ev;
+            setTimeout(function(){ try{ document.querySelectorAll('.ci-select').forEach(function(sel){ if(sel.querySelector('option[value="written"]')) sel.value = ev; }); }catch(e){} }, 0);
+        }
         firebase.database().ref().update(upd).catch(function () {});
     },
 
@@ -16199,7 +16204,7 @@ ui.renderOverviewOverlay = async function () {
         period = String(set.period || '').trim();
         var gi = set.guideCourseInfo || {};
         if (gi.category) cat = gi.category; else cat = kacDefCat(name);   // [K202]
-        if (gi.evaluation) ev = gi.evaluation;
+        ev = gi.evaluation || (cat === 'duty-legal' ? 'written' : 'none');   // [K311] 법정 과정 기본 = 필기+근태
         var stu = results[1].val() || {};
         count = new Set(Object.keys(stu).filter(function (k) { return kacIsRealStudent(stu[k], k); }).map(function (k) { return String(stu[k].name).trim(); })).size;
         /* [20261203] 교육 인원 기준(⚙ 설정)을 비대면 교육개요에도 적용 — 예전엔 입교등록 수만 세서 '직접 입력 12명'이 0명으로 나왔음.
@@ -20963,9 +20968,9 @@ ui.preSurveyOpen = async function(){
         var nStay = keys.filter(function(x){ return resp[x].stay; }).length, nPk = keys.filter(function(x){ return resp[x].pickup; }).length;
         var nMat = keys.filter(function(x){ var n = normN(resp[x].name); return resp[x].mailSent || MATS.some(function(m){ return normN(m.uploader) === n; }); }).length;
         var stat = function(ic, col, lab, n, acc){ return '<div data-acc-go="' + (acc||'') + '" title="눌러서 상세 보기" style="cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:14px;background:' + col + '14;border:1px solid ' + col + '33"><i class="fa-solid ' + ic + '" style="color:' + col + ';font-size:18px"></i><span style="font-size:14px;font-weight:800;color:#475569">' + lab + '</span><b style="font-size:22px;color:' + col + '">' + n + '</b></div>'; };
-        var h = '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div style="flex:1;min-width:260px"><div style="font-size:24px;font-weight:900;color:#0f172a;letter-spacing:-.4px">' + esc(cname) + '</div>'
-          + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">' + stat('fa-user-check', '#ea580c', '응답', keys.length, 'resp') + stat('fa-bed', '#2563eb', '숙박', nStay, 'pick') + stat('fa-van-shuttle', '#ca8a04', '픽업', nPk, 'pick') + stat('fa-file-pdf', '#dc2626', '교재', nMat, 'resp') + '</div></div>'
-          + '<div style="display:flex;gap:8px;align-self:flex-start"><button id="psvCopy" class="psvLB" title="강사님께 보낼 링크 주소 복사(없으면 새로 만듦)"><i class="fa-solid fa-link"></i> 링크 복사</button><button id="psvMsgC" class="psvLB kk" title="링크가 들어간 안내 메시지 복사"><i class="fa-solid fa-comment"></i> 안내 메시지</button><button id="psvQr" class="psvLB qr" title="강사님이 지금 바로 휴대폰으로 들어오실 때 — 화면에 QR 띄우기"><i class="fa-solid fa-qrcode"></i> QR</button></div></div>';
+        var h = '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div style="flex:1;min-width:260px">'   /* [K311] 과정명은 화면 위에 이미 있어 뺌 */
+          + '<div style="display:flex;flex-wrap:wrap;gap:8px">' + stat('fa-user-check', '#ea580c', '응답', keys.length, 'resp') + stat('fa-bed', '#2563eb', '숙박', nStay, 'pick') + stat('fa-van-shuttle', '#ca8a04', '픽업', nPk, 'pick') + stat('fa-file-pdf', '#dc2626', '교재', nMat, 'resp') + '</div></div>'
+          + '<div style="display:flex;gap:8px;align-self:center"><button id="psvCopy" class="psvLB" title="강사님께 보낼 링크 주소 복사(없으면 새로 만듦)"><i class="fa-solid fa-link"></i> 링크 복사</button><button id="psvMsgC" class="psvLB kk" title="링크가 들어간 안내 메시지 복사"><i class="fa-solid fa-comment"></i> 안내 메시지</button><button id="psvQr" class="psvLB qr" title="강사님이 지금 바로 휴대폰으로 들어오실 때 — 화면에 QR 띄우기"><i class="fa-solid fa-qrcode"></i> QR</button></div></div>';
         if(stale) h += '<div style="margin-top:14px;padding:12px 14px;border-radius:12px;background:#fffbeb;border:1px solid #fde68a;font-size:13.5px;font-weight:800;color:#92400e;display:flex;align-items:center;gap:10px"><span style="flex:1">이전 과정(<b>' + esc(V.course) + '</b>)의 조사 결과입니다.</span><button id="psvReset" style="padding:7px 13px;border:none;border-radius:9px;background:#f59e0b;color:#fff;font-weight:900;cursor:pointer">비우고 새로 시작</button></div>';
         /* [K196] 기본값 — 회신 마감·교재 제출 기한 = 과정 시작 '전주 금요일'. 조사 기간 = 오늘 ~ 회신 마감 */
         var defDue = ui._prevFri(ps[0] || ''), defRep = ui._prevFri2(ps[0] || ''), dueR = V.replyBy || defRep, dueM = V.matDue || defDue, today0 = ui._ymd(new Date());
@@ -22290,6 +22295,94 @@ ui._svyPtWhy = function(id, k, pt){
     document.addEventListener('keydown', escW, true);
     box.querySelector('#svyPtX').onclick = closeW; box.querySelector('.wyBg').onclick = closeW;
     var hb = box.querySelector('#svyPtHide'); if(hb) hb.onclick = function(e){ e.preventDefault(); if(!confirm('이 값(' + (v != null ? f1(v) : '') + ')을 그래프·평균에서 뺄까요?\n(데이터는 지우지 않고 숨기기만 합니다)')) return; closeW(); ui._svyRef().child(id + '/hide/' + k).set(true).then(function(){ ui.surveyOpen(); }); };
+};
+
+/* ═══ [K311] 청렴·노조교육 — 강사도 과정별로 설정 ═══
+   · 운영부 공통 장소(system/eduLocations)는 '합반'으로 그대로 따른다(기본)
+   · 과정마다 courses/{방}/settings/eduOverride/{integrity|union} = {mode:'sep'|'none', place, when}
+     - sep  : 이 과정만 별도 시간·장소에서 진행
+     - none : 이 과정은 해당 교육 없음 */
+ui._eduGlobal = ui._eduGlobal || {};
+ui._eduOv = ui._eduOv || {};
+ui._EDU_NAME = { integrity: '청렴교육', union: '노조교육' };
+ui._eduRender = function(){
+    var g = ui._eduGlobal || {}, o = ui._eduOv || {};
+    [['integrity', 'feedEduIntegrity'], ['union', 'feedEduUnion']].forEach(function(p){
+        var t = p[0], el = document.getElementById(p[1]); if(!el) return;
+        var x = o[t] || {}, gv = String(g[t] == null ? '' : g[t]).trim(), txt, sub = '';
+        if(x.mode === 'none'){ txt = '이 과정 없음'; sub = ''; }
+        else if(x.mode === 'sep'){ txt = x.place || '장소 미정'; sub = '별도' + (x.when ? ' · ' + x.when : ''); }
+        else { txt = gv || '미정'; sub = gv ? '합반' : ''; }
+        el.textContent = txt; el.title = (sub ? sub + ' — ' : '') + txt + ' (눌러서 설정)';
+        el.style.opacity = (x.mode === 'none') ? '.55' : '';
+        var sb = document.getElementById(p[1] + 'Sub'); if(sb){ sb.textContent = sub; sb.style.display = sub ? '' : 'none'; }
+    });
+};
+ui._eduWatch = function(room){
+    try{
+        if(ui._eduOvRef) ui._eduOvRef.off();
+        ui._eduOv = {}; ui._eduRender();
+        if(!room) return;
+        ui._eduOvRef = firebase.database().ref('courses/' + room + '/settings/eduOverride');
+        ui._eduOvRef.on('value', function(s){ if(state.room !== room) return; ui._eduOv = s.val() || {}; ui._eduRender(); });
+    }catch(e){}
+};
+ui.eduPick = function(t){
+    if(!state.room) return;
+    if(state.isObserver) return ui.showAlert('👁️ 옵저버 모드에서는 변경할 수 없습니다.');
+    var E = function(v){ return String(v == null ? '' : v).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); };
+    var name = ui._EDU_NAME[t] || t, x = (ui._eduOv || {})[t] || {}, gv = String((ui._eduGlobal || {})[t] || '').trim();
+    var mode = x.mode === 'sep' || x.mode === 'none' ? x.mode : 'joint';
+    var opts = '';
+    try{
+        var sel = document.getElementById('setup-room-select');
+        if(sel) Array.prototype.forEach.call(sel.querySelectorAll('option'), function(op){ if(op.value && op.value !== 'direct') opts += '<option value="' + E(op.value) + '">'; });
+    }catch(e){}
+    var old = document.getElementById('eduPickOv'); if(old) old.remove();
+    var ov = document.createElement('div'); ov.id = 'eduPickOv';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:100090;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:18px';
+    var card = function(m, ic, col, title, desc, extra){
+        return '<label class="eduOpt" data-m="' + m + '" style="display:block;border:2px solid ' + (mode === m ? col : '#e2e8f0') + ';background:' + (mode === m ? col + '0f' : '#fff') + ';border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer">'
+          + '<div style="display:flex;align-items:center;gap:10px"><input type="radio" name="eduM" value="' + m + '"' + (mode === m ? ' checked' : '') + ' style="width:18px;height:18px;accent-color:' + col + '">'
+          + '<i class="fa-solid ' + ic + '" style="color:' + col + ';width:20px;text-align:center"></i><b style="font-size:16px;color:#0f172a">' + title + '</b></div>'
+          + '<div style="font-size:13px;color:#64748b;font-weight:700;margin:6px 0 0 30px;line-height:1.55">' + desc + '</div>' + (extra || '') + '</label>';
+    };
+    var inS = 'width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:14px;font-weight:700;margin-top:8px';
+    ov.innerHTML = '<div style="background:#fff;border-radius:18px;width:min(480px,94vw);max-height:88vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.45)">'
+      + '<div style="background:#0f2a4a;color:#fff;padding:16px 20px;font-size:18px;font-weight:900;display:flex;justify-content:space-between;align-items:center"><span>' + name + ' — 이 과정</span><span id="eduPickX" style="cursor:pointer;font-size:22px;line-height:1">&times;</span></div>'
+      + '<div style="padding:18px 18px 8px">'
+      + card('joint', 'fa-people-group', '#2563eb', '다른 과정과 합반', '운영부가 정한 공통 장소에서 함께 합니다.<br>현재 공통 장소: <b style="color:#1d4ed8">' + E(gv || '미정') + '</b>',
+             '<div style="margin:8px 0 0 30px"><input id="eduG" list="eduVen" placeholder="공통 장소 바꾸기(비워 두면 그대로)" style="' + inS + '"><div style="font-size:12px;color:#b45309;font-weight:800;margin-top:5px">공통 장소를 바꾸면 합반하는 모든 과정에 함께 바뀝니다.</div></div>')
+      + card('sep', 'fa-location-dot', '#ea580c', '이 과정만 따로', '다른 시간·장소에서 이 과정만 진행합니다.',
+             '<div style="margin:4px 0 0 30px"><input id="eduP" list="eduVen" placeholder="장소 (예: 하늘관 2층 C강의실)" value="' + E(x.place || '') + '" style="' + inS + '"><input id="eduW" placeholder="일시 (예: 12/9(화) 14:00)" value="' + E(x.when || '') + '" style="' + inS + '"></div>')
+      + card('none', 'fa-ban', '#64748b', '이 과정은 없음', '이번 과정에는 ' + name + '이 없습니다.')
+      + '<datalist id="eduVen">' + opts + '</datalist></div>'
+      + '<div style="display:flex;gap:8px;padding:6px 18px 18px"><button id="eduPickC" style="flex:1;padding:13px;border:1.5px solid #cbd5e1;border-radius:12px;background:#fff;font-size:15px;font-weight:900;color:#475569;cursor:pointer">취소</button>'
+      + '<button id="eduPickS" style="flex:2;padding:13px;border:none;border-radius:12px;background:#2563eb;color:#fff;font-size:15px;font-weight:900;cursor:pointer">저장</button></div></div>';
+    document.body.appendChild(ov);
+    var close = function(){ ov.remove(); };
+    ov.onclick = function(e){ if(e.target === ov) close(); };
+    ov.querySelector('#eduPickX').onclick = close; ov.querySelector('#eduPickC').onclick = close;
+    var COL = { joint: '#2563eb', sep: '#ea580c', none: '#64748b' };
+    ov.querySelectorAll('.eduOpt').forEach(function(lb){
+        lb.addEventListener('click', function(){ var m = lb.getAttribute('data-m'); var r = lb.querySelector('input[type=radio]'); if(r) r.checked = true;
+            ov.querySelectorAll('.eduOpt').forEach(function(o2){ var on = o2 === lb, c = COL[o2.getAttribute('data-m')]; o2.style.borderColor = on ? c : '#e2e8f0'; o2.style.background = on ? c + '0f' : '#fff'; }); });
+    });
+    ov.querySelector('#eduPickS').onclick = function(){
+        var r = ov.querySelector('input[name=eduM]:checked'), m = r ? r.value : 'joint', room = state.room, up = {};
+        if(m === 'sep'){
+            var pl = ov.querySelector('#eduP').value.trim(), wh = ov.querySelector('#eduW').value.trim();
+            if(!pl){ ov.querySelector('#eduP').focus(); ov.querySelector('#eduP').style.borderColor = '#dc2626'; return; }
+            up['courses/' + room + '/settings/eduOverride/' + t] = { mode: 'sep', place: pl, when: wh, updatedAt: Date.now() };
+        } else if(m === 'none'){
+            up['courses/' + room + '/settings/eduOverride/' + t] = { mode: 'none', updatedAt: Date.now() };
+        } else {
+            up['courses/' + room + '/settings/eduOverride/' + t] = null;
+            var ng = ov.querySelector('#eduG').value.trim();
+            if(ng && ng !== gv) up['system/eduLocations/' + t] = ng;
+        }
+        firebase.database().ref().update(up).then(close).catch(function(){ ui.showAlert('저장하지 못했습니다. 인터넷 연결을 확인해 주세요.'); });
+    };
 };
 
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
