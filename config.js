@@ -759,7 +759,7 @@ window.kacMaterials = (function () {
         course: String(course || ''),          // [K78] 어느 과정에서 올렸는지
         uploadedAt: Date.now()
       };
-      return ref.set(rec).then(function () { return Object.assign({ id: ref.key }, rec); });
+      return ref.set(rec).then(function () { try { listAll(); } catch (e) {} return Object.assign({ id: ref.key }, rec); });   /* [2026.12.08] 올리자마자 '올린 사람' 목록도 Worker 로 → 교수 도구가 자료실 화면을 안 열어도 받아 감 */
     });
   }
 
@@ -793,8 +793,27 @@ window.kacMaterials = (function () {
       var v = s.val() || {}, out = [];
       Object.keys(v).forEach(function (k) { out.push(Object.assign({ id: k }, v[k])); });
       out.sort(function (a, b) { return (b.uploadedAt || 0) - (a.uploadedAt || 0); });
-      try { pushOwners(out); } catch (e) {}
-      return out;
+      return applyRenames(out).catch(function () {}).then(function () { try { pushOwners(out); } catch (e) {} return out; });
+    });
+  }
+
+  /* [2026.12.08] 교수 도구에서 바꾼 교재 이름을 자료실 제목에 반영 (Worker /renames — 관리자 암호가 있을 때만) */
+  function applyRenames(out) {
+    var key = getKey(); if (!key) return Promise.resolve();
+    return fetch(API + '/renames', { headers: { 'X-Upload-Key': key } }).then(function (r) { return r.ok ? r.json() : { items: [] }; }).then(function (j) {
+      var items = (j && j.items) || []; if (!items.length) return;
+      var done = [], jobs = [];
+      items.forEach(function (x) {
+        var m = out.filter(function (o) { return o.key === x.key; })[0];
+        if (!m) return;
+        done.push(x.key);
+        if (m.title === x.title) return;
+        m.title = x.title;
+        jobs.push(firebase.database().ref('system/materials/' + m.id).update({ title: x.title }));
+      });
+      return Promise.all(jobs).then(function () {
+        if (done.length) return fetch(API + '/renames?keys=' + encodeURIComponent(done.join(',')), { method: 'DELETE', headers: { 'X-Upload-Key': key } });
+      });
     });
   }
 
