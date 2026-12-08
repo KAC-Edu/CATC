@@ -19364,6 +19364,7 @@ ui._matRenderList = function(){
           + '<div style="flex:1; min-width:0;">'
             + '<div style="font-size:14.5px; font-weight:800; color:#0f172a; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">'+ui._esc(((ui._matCourse[id]||{}).tool && (ui._matCourse[id]||{}).name) ? String(ui._matCourse[id].name).replace(/\.pdf$/i, '') : (m.title||m.fileName))   /* [M3] 도구 교재는 이 과정 번호·일차 이름으로 */
               + ((ui._matCourse[id]||{}).tool ? ' <span title="직무평가 도구에서 자동으로 연결된 교재(이미 워터마크가 찍힌 교육생용 PDF)" style="margin-left:6px; padding:2px 8px; border-radius:999px; background:#ccfbf1; color:#0f766e; font-size:11px; font-weight:900; vertical-align:2px;">도구 연동</span>' : '')
+              + ((!(ui._matCourse[id]||{}).tool && m.toolGot) ? ' <span title="교수 직무평가 도구의 교보재 편성으로 받아 간 교재" style="margin-left:6px; padding:2px 8px; border-radius:999px; background:#e0e7ff; color:#4338ca; font-size:11px; font-weight:900; vertical-align:2px;">✓ 교보재 연동</span>' : '')   /* [2026.12.08] 도구가 받아 가면 표시 */
             + '</div>'
             + '<div style="font-size:11.5px; color:#94a3b8; font-weight:700; margin-top:3px;">'+ui._esc(m.uploader||'-')+' · '+ds+' · '+window.kacMaterials.fmtSize(m.size)+'</div>'
           + '</div>'
