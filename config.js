@@ -793,8 +793,22 @@ window.kacMaterials = (function () {
       var v = s.val() || {}, out = [];
       Object.keys(v).forEach(function (k) { out.push(Object.assign({ id: k }, v[k])); });
       out.sort(function (a, b) { return (b.uploadedAt || 0) - (a.uploadedAt || 0); });
+      try { pushOwners(out); } catch (e) {}
       return out;
     });
+  }
+
+  /* [2026.12.08] 자료실 '올린 사람' 목록을 Worker 에 보관 → 교수 직무평가 도구가 '내가 올린 교재'만 받아 감
+     (휴지통에 넣은 것은 빼고, 목록이 바뀌었을 때만 보낸다 · 관리자 암호가 있을 때만) */
+  function pushOwners(all) {
+    var key = getKey(); if (!key) return;
+    var arr = (all || []).filter(function (m) { return m && m.key && !m.trashedAt; })
+      .map(function (m) { return { key: String(m.key), by: String(m.uploader || ''), title: String(m.title || '') }; })
+      .sort(function (a, b) { return a.key < b.key ? -1 : a.key > b.key ? 1 : 0; });
+    var body = JSON.stringify(arr), sig = body.length + ':' + body.split('').reduce(function (h, c) { return (h * 31 + c.charCodeAt(0)) | 0; }, 7);
+    try { if (localStorage.getItem('kac_owners_sig') === sig) return; } catch (e) {}
+    fetch(API + '/owners', { method: 'POST', headers: { 'X-Upload-Key': key, 'Content-Type': 'application/json' }, body: body })
+      .then(function (r) { if (r.ok) { try { localStorage.setItem('kac_owners_sig', sig); } catch (e) {} } }).catch(function () {});
   }
 
   /* 과정에 연결 / 연결 해제 — 파일은 그대로 두고 연결만 바꾼다 */
