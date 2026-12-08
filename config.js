@@ -793,7 +793,15 @@ window.kacMaterials = (function () {
       var v = s.val() || {}, out = [];
       Object.keys(v).forEach(function (k) { out.push(Object.assign({ id: k }, v[k])); });
       out.sort(function (a, b) { return (b.uploadedAt || 0) - (a.uploadedAt || 0); });
-      return applyRenames(out).catch(function () {}).then(function () { try { pushOwners(out); } catch (e) {} return out; });
+      return applyRenames(out).catch(function () {}).then(function () { return markSynced(out).catch(function () {}); }).then(function () { try { pushOwners(out); } catch (e) {} return out; });
+    });
+  }
+
+  /* [2026.12.08] 교수 도구가 받아 간 교재 표시 (Worker /synced — 관리자 암호가 있을 때만) */
+  function markSynced(out) {
+    var key = getKey(); if (!key) return Promise.resolve();
+    return fetch(API + '/synced', { headers: { 'X-Upload-Key': key } }).then(function (r) { return r.ok ? r.json() : { keys: [] }; }).then(function (j) {
+      var ks = (j && j.keys) || []; out.forEach(function (m) { m.toolGot = ks.indexOf(m.key) >= 0; });
     });
   }
 
