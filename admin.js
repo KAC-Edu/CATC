@@ -2001,6 +2001,21 @@ const profMgr = {
 // [리포트 반영] 상세 프로필 저장 (영문 성함 데이터 포함)
     saveFullProfile: function() {
         const name = document.getElementById('pp-name').value;
+        // [연도 점검] 4자리·범위·순서가 틀린 줄이 있으면 저장 전에 알려 줌 20261210
+        try {
+            const maxY = new Date().getFullYear() + 1, bad = [];
+            document.querySelectorAll('#pp-bio-rows .bio-row').forEach((r, i) => {
+                const v = c => { const e = r.querySelector(c); return e ? String(e.value || '').trim() : ''; };
+                const y1 = v('.bio-y1'), y2 = v('.bio-y2'), t = v('.bio-text-in');
+                if(!y1 && !y2 && !t) return;
+                const ok = y => /^\d{4}$/.test(y) && +y >= 1960 && +y <= maxY;
+                if(!y1) bad.push((i+1) + '번째 줄: 시작 연도가 비어 있습니다');
+                else if(!ok(y1)) bad.push((i+1) + '번째 줄: 시작 연도 "' + y1 + '" — 4자리 연도로 넣어 주세요');
+                else if(y2 && !ok(y2)) bad.push((i+1) + '번째 줄: 끝 연도 "' + y2 + '" — 4자리 연도로 넣어 주세요');
+                else if(y2 && +y2 < +y1) bad.push((i+1) + '번째 줄: 끝 연도가 시작 연도보다 앞섭니다');
+            });
+            if(bad.length) { ui.showAlert('약력 연도를 확인해 주세요.\n\n' + bad.join('\n')); return; }
+        } catch(e) {}
         const fileInput = document.getElementById('pp-photo-file');
         
         const doSave = (photoData) => {
@@ -2015,6 +2030,7 @@ const profMgr = {
             };
             firebase.database().ref(`system/professorProfiles/${name}`).set(profileData).then(() => {
                 try { ui.clearProfAvatarCache(name); } catch(e) {}   // [K76] 바뀐 사진 즉시 반영
+                try { if (state.currentMode === 'prof-presentation' && ui._lastProfName === name) ui.showProfPresentation(name); } catch(e) {}   // 프로필 화면에서 [수정]으로 고쳤으면 바로 다시 그림 20261210
                 ui.showAlert("✅ 담임 교수 프로필이 성공적으로 저장되었습니다.", () => ui.closeProfProfileModal());
             });
         };
@@ -2031,11 +2047,25 @@ const profMgr = {
 profMgr.addBioRow = function(year, text){
     const wrap = document.getElementById('pp-bio-rows'); if(!wrap) return;
     const esc = s => String(s==null?'':s).replace(/"/g,'&quot;');
+    // [연도 표준 입력] 시작·끝 연도(4자리) + '현재' 체크 — 누가 넣어도 같은 형식으로 저장 20261210
+    const f = profMgr.fmtYear(year || '');            // 예전 값('17~'21 · 2021~ 등)도 4자리로 풀어서 칸에 넣음
+    const m = f.match(/^(\d{4})(?:~(\d{4}|현재|Present))?$/);
+    const y1 = m ? m[1] : '', y2 = m && /^\d{4}$/.test(m[2] || '') ? m[2] : '', now = !!(m && m[2] && !/^\d{4}$/.test(m[2]));
     const row = document.createElement('div');
     row.className = 'bio-row';
-    row.style.gridTemplateColumns = '22px 90px minmax(0, 1fr) 34px';
+    row.style.gridTemplateColumns = '22px 232px minmax(0, 1fr) 34px';
+    const yin = (cls, ph, v, dis) => '<input class="bio-year-in '+cls+'" inputmode="numeric" maxlength="4" placeholder="'+ph+'" value="'+esc(v)+'"'+(dis?' disabled':'')
+        + ' style="width:66px;flex:0 0 66px;'+(dis?'opacity:.45;':'')+'" oninput="this.value=this.value.replace(/[^0-9]/g,\'\')"'
+        + ' onblur="if(/^\\d{2}$/.test(this.value)) this.value=(+this.value>50?\'19\':\'20\')+this.value">';
     row.innerHTML = '<span class="bio-grip" title="끌어서 순서 바꾸기" style="cursor:grab;color:#94a3b8;text-align:center;touch-action:none;user-select:none"><i class="fa-solid fa-grip-vertical"></i></span>'
-        + '<input class="bio-year-in" placeholder="2017~2021" title="예) 2017~2021 · 2021~ (현재까지) · 2011 — 화면에는 4자리로 맞춰 표시됩니다" aria-label="연도" value="'+esc(year)+'">'
+        + '<div class="bio-year-box" style="display:flex;align-items:center;gap:5px;min-width:0" title="시작 연도만 넣으면 한 해(예: 2011) · 끝 연도까지 넣으면 기간 · 지금도 계속이면 [현재] 체크">'
+        +   yin('bio-y1', '시작', y1, false)
+        +   '<span style="color:#94a3b8;font-weight:800">~</span>'
+        +   yin('bio-y2', '끝', y2, now)
+        +   '<label style="display:flex;align-items:center;gap:3px;font-size:12.5px;font-weight:700;color:#475569;white-space:nowrap;cursor:pointer">'
+        +     '<input type="checkbox" class="bio-now"'+(now?' checked':'')+' style="width:15px;height:15px;margin:0;cursor:pointer"'
+        +     ' onchange="var e=this.closest(\'.bio-row\').querySelector(\'.bio-y2\'); e.disabled=this.checked; e.style.opacity=this.checked?\'.45\':\'\'; if(this.checked) e.value=\'\';"> 현재</label>'
+        + '</div>'
         + '<input class="bio-text-in" placeholder="경력사항을 입력하세요" aria-label="경력사항" value="'+esc(text)+'">'
         + '<button type="button" title="이 줄 삭제" aria-label="이 줄 삭제" onclick="this.closest(\'.bio-row\').remove()"><i class="fa-solid fa-xmark"></i></button>';
     wrap.appendChild(row);
@@ -2101,10 +2131,17 @@ profMgr.renderBioRows = function(list){
     if(!arr.length){ this.addBioRow('',''); return; }
     arr.forEach(it => this.addBioRow((it&&it.year)||'', (it&&it.text)||''));
 };
+// 연도 칸 → 저장 문자열: 2017~2021 · 2021~(현재) · 2011
+profMgr._rowYear = function(r){
+    const g = c => { const e = r.querySelector(c); let v = e ? String(e.value || '').replace(/\D/g, '') : ''; if(v.length === 2) v = (+v > 50 ? '19' : '20') + v; return v; };
+    const y1 = g('.bio-y1'), y2 = g('.bio-y2'), now = !!(r.querySelector('.bio-now') || {}).checked;
+    if(!y1) return y2;
+    return now ? y1 + '~' : (y2 && y2 !== y1 ? y1 + '~' + y2 : y1);
+};
 profMgr.collectBioRows = function(){
     const wrap = document.getElementById('pp-bio-rows'); if(!wrap) return [];
     return Array.from(wrap.querySelectorAll('.bio-row')).map(r => ({
-        year: (r.querySelector('.bio-year-in') ? r.querySelector('.bio-year-in').value : '').trim(),
+        year: profMgr._rowYear(r),
         text: (r.querySelector('.bio-text-in') ? r.querySelector('.bio-text-in').value : '').trim()
     })).filter(o => o.year || o.text);
 };
