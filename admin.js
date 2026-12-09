@@ -19590,9 +19590,8 @@ ui.matRemoveSelected = function(){
 ui._matBulkRun = async function(destroy){
     var ids = ui._matBulkIds || []; if(!ids.length) return;
     var byId = {}; (ui._matAll||[]).forEach(function(m){ byId[m.id]=m; });
-    if(destroy && !confirm('정말 자료실에서 ' + ids.length + '건을 완전히 삭제할까요?\n되돌릴 수 없습니다.')) return;
+    if(destroy && !confirm('자료실에서 ' + ids.length + '건을 휴지통으로 옮길까요?\n3일 뒤 자동으로 삭제되며, 그 전에는 되돌릴 수 있습니다.')) return;
     if(destroy && !(await ui._matToolGuard(ids.map(function(id){ return byId[id]; })))) return;   // 20261210
-    if(destroy && !(await ui._matEnsureKey())) return;
 
     var pb = document.getElementById('matProgress');
     var show = function(msg, bg){
@@ -19605,7 +19604,7 @@ ui._matBulkRun = async function(destroy){
         var m = byId[ids[i]];
         show('<i class="fa-solid fa-spinner fa-spin"></i> ('+(i+1)+'/'+ids.length+') 처리 중…');
         try{
-            if(destroy && m) await window.kacMaterials.destroy(m);
+            if(destroy && m) await firebase.database().ref('system/materials/' + ids[i]).update({ trashedAt: Date.now(), trashedBy: ui._matWho() });   // 20261210 휴지통으로
             await window.kacMaterials.unlink(state.room, ids[i]);
             ok++;
         }catch(e){ fail++; console.warn('[교재 일괄] 실패', e); }
@@ -20351,17 +20350,18 @@ ui.matLibDeleteSelected = async function(){
     var linked = ids.filter(function(id){ return !!(ui._matCourse||{})[id]; }).length;
     var names  = ids.map(function(id){ var m=byId[id]; return m ? (m.title||m.fileName) : '(알 수 없음)'; });
 
-    var msg = '자료실에서 ' + ids.length + '건을 완전히 삭제합니다.\n\n'
+    var msg = '자료실에서 ' + ids.length + '건을 휴지통으로 옮깁니다.\n\n'
         + names.slice(0,6).map(function(n){ return '· ' + n; }).join('\n')
         + (names.length > 6 ? '\n· 외 ' + (names.length-6) + '건' : '')
-        + '\n\n· 파일이 지워지며 되돌릴 수 없습니다.'
-        + '\n· 이 교재를 쓰는 다른 과정에서도 사라집니다.'
+        + '\n\n· 바로 지우지 않고 휴지통에 3일 보관한 뒤 자동으로 완전 삭제됩니다.'
+        + '\n· 그 전에는 이 창 아래 [휴지통]에서 되돌릴 수 있습니다.'
+        + '\n· 휴지통에 있는 동안 이 교재를 쓰는 다른 과정에서도 보이지 않습니다.'
         + (others ? '\n\n⚠️ 이 중 ' + others + '건은 다른 분이 올린 자료입니다.' : '')
         + (linked ? '\n⚠️ 이 중 ' + linked + '건은 이번 과정에서 쓰고 있습니다.' : '')
         + '\n\n계속할까요?';
     if(!confirm(msg)) return;
-    if(!(await ui._matEnsureKey())) return;
 
+    /* [20261210] 일괄 삭제도 바로 지우지 않고 휴지통으로 — 3일 뒤 자동 삭제(한 건 삭제 K295와 같은 방식) */
     var ok = 0, fail = 0;
     var box = document.getElementById('matLibList');
     var note = function(html){
@@ -20369,14 +20369,14 @@ ui.matLibDeleteSelected = async function(){
     };
     for(var i=0;i<ids.length;i++){
         var m = byId[ids[i]];
-        note('<i class="fa-solid fa-spinner fa-spin"></i> (' + (i+1) + '/' + ids.length + ') 삭제 중…');
+        note('<i class="fa-solid fa-spinner fa-spin"></i> (' + (i+1) + '/' + ids.length + ') 휴지통으로 옮기는 중…');
         try{
-            if(m) await window.kacMaterials.destroy(m);
+            if(m) await firebase.database().ref('system/materials/' + ids[i]).update({ trashedAt: Date.now(), trashedBy: me });
             await window.kacMaterials.unlink(state.room, ids[i]);   // 이번 과정 연결도 함께 정리
             ok++;
         }catch(e){ fail++; console.warn('[자료실 삭제] 실패', e); }
     }
-    ui.showAlert('🗑️ ' + ok + '건을 자료실에서 삭제했습니다.' + (fail ? '\n실패 ' + fail + '건' : ''));
+    ui.showAlert('🗑️ ' + ok + '건을 휴지통으로 옮겼습니다.\n3일 뒤 자동으로 삭제되며, 그 전에는 [휴지통]에서 되돌릴 수 있습니다.' + (fail ? '\n실패 ' + fail + '건' : ''));
     var all = await window.kacMaterials.listAll();
     ui._matAll = all;
     ui.matRenderLibrary();
