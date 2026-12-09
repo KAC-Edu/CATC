@@ -19364,7 +19364,7 @@ ui.syncToolMaterials = function(room){
             var who = ''; try{ who = String(ui._matWho() || '').trim(); }catch(e){}
             var keep = {}, upd = {}, now = Date.now(), n = 0;
             items.forEach(function(it){
-                if(skip[ui._toolKey(it.key)]) return;                       // [M2] 강사가 이 방에서 뺀 교재는 다시 붙이지 않는다
+                var skipped = !!skip[ui._toolKey(it.key)];                 // [M2] 강사가 이 방에서 뺀 교재는 다시 붙이지 않는다
                 var m = byKey[it.key], id;
                 if(m && m.trashedAt) return;                               // 휴지통에 넣은 교재도 다시 붙이지 않는다
                 if(!m){
@@ -19381,6 +19381,8 @@ ui.syncToolMaterials = function(room){
                         upd['system/materials/' + id + '/toolEtag'] = it.etag || ''; n++;
                     }
                 }
+                if(skipped && !m) n++;
+                if(skipped) return;                                          // [20261210] 자료실 기록은 다시 만들되(가져오기에 보이게) 이 방에는 붙이지 않음
                 keep[id] = 1;
                 /* [M4] 공유 교재는 어느 방이 쓰는지 기록 — 마지막 방이 빼고, 같은 제목 새 판이 있으면 자료실 기록도 정리 */
                 if(it.shared && !m){ upd['system/materials/' + id].toolRooms = {}; upd['system/materials/' + id].toolRooms[room] = true; }
