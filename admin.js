@@ -2035,11 +2035,21 @@ profMgr.addBioRow = function(year, text){
     row.className = 'bio-row';
     row.style.gridTemplateColumns = '22px 90px minmax(0, 1fr) 34px';
     row.innerHTML = '<span class="bio-grip" title="끌어서 순서 바꾸기" style="cursor:grab;color:#94a3b8;text-align:center;touch-action:none;user-select:none"><i class="fa-solid fa-grip-vertical"></i></span>'
-        + '<input class="bio-year-in" placeholder="연도" aria-label="연도" value="'+esc(year)+'">'
+        + '<input class="bio-year-in" placeholder="2017~2021" title="예) 2017~2021 · 2021~ (현재까지) · 2011 — 화면에는 4자리로 맞춰 표시됩니다" aria-label="연도" value="'+esc(year)+'">'
         + '<input class="bio-text-in" placeholder="경력사항을 입력하세요" aria-label="경력사항" value="'+esc(text)+'">'
         + '<button type="button" title="이 줄 삭제" aria-label="이 줄 삭제" onclick="this.closest(\'.bio-row\').remove()"><i class="fa-solid fa-xmark"></i></button>';
     wrap.appendChild(row);
     profMgr._bindBioDrag(row);
+};
+// [약력 연도 표기] 입력이 '17~'21 · 2021~ · 2009 2010 등 제각각이어도 화면엔 4자리로 맞춤 20261210
+//  · 두 해 → 2017~2021  · 한 해 + '~'(또는 '현재') → 2021~현재  · 한 해 → 2011
+profMgr.fmtYear = function(raw, en){
+    const s = String(raw == null ? '' : raw).replace(/`/g, "'").trim(); if(!s) return '';
+    const nums = s.match(/\d{4}|\d{2}/g) || []; if(!nums.length) return s;
+    const full = n => n.length === 4 ? n : ((+n > 50 ? '19' : '20') + n);
+    const ys = nums.slice(0, 2).map(full);
+    if(ys.length >= 2) return ys[0] + '~' + ys[1];
+    return (/[~\-–]\s*$/.test(s) || /현재|present/i.test(s)) ? ys[0] + '~' + (en ? 'Present' : '현재') : ys[0];
 };
 // [약력 순서] 왼쪽 손잡이(⋮⋮)를 끌어 위·아래로 옮김 — 저장 순서 = 화면 순서 20261210
 profMgr._bindBioDrag = function(row){
@@ -2925,7 +2935,7 @@ let _entries = [];
                 }
                 if (_entries.length) {
                     bioArea.innerHTML = _entries.map(e => e.year
-                        ? '<div class="bio-line"><span class="bio-year">'+esc(e.year)+'</span><span class="bio-text">'+esc(e.text)+'</span></div>'
+                        ? '<div class="bio-line"><span class="bio-year" style="flex:0 0 auto;min-width:118px;text-align:center;box-sizing:border-box;font-variant-numeric:tabular-nums;">'+esc(profMgr.fmtYear(e.year,_EN))+'</span><span class="bio-text">'+esc(e.text)+'</span></div>'
                         : '<div class="bio-line"><span class="bio-text">'+esc(e.text)+'</span></div>').join('');
                 } else {
                     bioArea.innerText = _EN ? "No career registered." : "등록된 약력이 없습니다.";
@@ -11315,7 +11325,7 @@ init: function() {
             }).filter(Boolean);
         }
         const bioRows = bio.map(r => `<div class="guide-profile-bio-row">
-            <span class="guide-profile-year">${esc(r.year || '·')}</span>
+            <span class="guide-profile-year">${esc(r.year ? profMgr.fmtYear(r.year) : '·')}</span>
             <span class="guide-profile-bio-text">${esc(r.text || '')}</span>
         </div>`).join('');
         const bioHtml = bio.length ? `<div class="guide-profile-bio">
