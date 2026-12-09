@@ -20366,7 +20366,7 @@ ui._matMakeWatermark = async function(buf){
     var L = await ui._loadPdfLib();
     var doc = await L.PDFDocument.load(buf, { ignoreEncryption: true });
     var font = await doc.embedFont(L.StandardFonts.HelveticaBold);
-    var TEXT = 'CATC';
+    var TEXT = 'KAC \u00B7 CATC';   /* [2026.12.09] 직무평가 도구·통역플랫폼과 같은 모양으로 통일 */
     doc.getPages().forEach(function(pg){
         var sz = pg.getSize(), w = sz.width, h = sz.height;
         var ang = Math.atan2(h, w);                                   // 왼쪽 아래 → 오른쪽 위 대각선
@@ -20377,8 +20377,9 @@ ui._matMakeWatermark = async function(buf){
         var y = h/2 - (tw/2)*Math.sin(ang) - (th/2)*Math.cos(ang);
         pg.drawText(TEXT, { x: x, y: y, size: size, font: font, color: L.rgb(0.42, 0.47, 0.58), opacity: 0.12, rotate: L.degrees(ang * 180 / Math.PI) });
         // 아래 오른쪽 작은 표기(인쇄해도 출처가 남도록)
-        var s2 = Math.max(7, Math.min(w, h) * 0.018), t2 = 'KAC CATC - Korea Airports Corporation Civil Aviation Training Center';
-        pg.drawText(t2, { x: w - font.widthOfTextAtSize(t2, s2) - s2*1.2, y: s2*1.1, size: s2, font: font, color: L.rgb(0.42, 0.47, 0.58), opacity: 0.35 });
+        var s2 = Math.max(7, Math.min(w, h) * 0.018), t1 = 'For training use only  \u00B7  Unauthorized copying or distribution is prohibited', t2 = 'KAC CATC';
+        pg.drawText(t1, { x: s2*1.2, y: s2*1.1, size: s2, font: font, color: L.rgb(0.42, 0.47, 0.58), opacity: 0.45 });
+        pg.drawText(t2, { x: w - font.widthOfTextAtSize(t2, s2) - s2*1.2, y: s2*1.1, size: s2, font: font, color: L.rgb(0.42, 0.47, 0.58), opacity: 0.45 });
     });
     return await doc.save();
 };
