@@ -22387,30 +22387,35 @@ ui.eduPick = function(t){
 };
 
 /* [J74 · 2026-12-09] 연간계획 사본을 교재 자료실(Cloudflare /plan)에 올린다 — 직무평가 도구(외부망) 일정 달력이 받아 감.
-   관리자 화면이 열린 뒤 20초에 한 번 + 1시간마다, 내용이 바뀐 경우에만 보낸다 (once 읽기 1회, 상시 구독 없음).
+   연간계획이 바뀌면 3초 안에 보낸다 (system/annualPlan 구독 — 바뀔 때만 내려받음), 내용이 같으면 안 보냄.
    과정명·기간·담임·폐강 여부만 보냄. 실패해도 플랫폼 동작에는 영향 없음. */
 (function () {
     var API = 'https://catcmaterials.jds0616.workers.dev/plan', LS = 'kac_plan_push_sig';
     function sig(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return s.length + ':' + h; }
-    function push() {
+    var timer = null;
+    function send(v) {
         try {
-            if (!window.firebase || !firebase.database) return;
-            firebase.database().ref('system/annualPlan').once('value').then(function (snap) {
-                var v = snap.val() || {}, keys = Array.isArray(v) ? v.map(function (_, i) { return i; }) : Object.keys(v), items = [];
-                keys.forEach(function (k) {
-                    var c = v[k]; if (!c || !c.name || !c.startDate || !c.endDate) return;
-                    items.push({ name: String(c.name).trim(), startDate: String(c.startDate), endDate: String(c.endDate),
-                                 prof: String(c.prof || ''), coord: String(c.coord || ''), cancelled: !!c.cancelled });
-                });
-                items.sort(function (a, b) { return a.startDate < b.startDate ? -1 : a.startDate > b.startDate ? 1 : (a.name < b.name ? -1 : 1); });
-                var body = JSON.stringify(items), s = sig(body);
-                if (localStorage.getItem(LS) === s) return;
-                fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body })
-                    .then(function (r) { if (r.ok) localStorage.setItem(LS, s); }).catch(function () {});
-            }).catch(function () {});
+            v = v || {};
+            var keys = Array.isArray(v) ? v.map(function (_, i) { return i; }) : Object.keys(v), items = [];
+            keys.forEach(function (k) {
+                var c = v[k]; if (!c || !c.name || !c.startDate || !c.endDate) return;
+                items.push({ name: String(c.name).trim(), startDate: String(c.startDate), endDate: String(c.endDate),
+                             prof: String(c.prof || ''), coord: String(c.coord || ''), cancelled: !!c.cancelled });
+            });
+            items.sort(function (a, b) { return a.startDate < b.startDate ? -1 : a.startDate > b.startDate ? 1 : (a.name < b.name ? -1 : 1); });
+            var body = JSON.stringify(items), s = sig(body);
+            if (localStorage.getItem(LS) === s) return;
+            fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body })
+                .then(function (r) { if (r.ok) localStorage.setItem(LS, s); }).catch(function () {});
         } catch (e) {}
     }
-    setTimeout(push, 20000); setInterval(push, 3600000);
+    function start() {
+        if (!window.firebase || !firebase.database) { setTimeout(start, 5000); return; }
+        firebase.database().ref('system/annualPlan').on('value', function (snap) {
+            var v = snap.val(); clearTimeout(timer); timer = setTimeout(function () { send(v); }, 3000);
+        }, function () {});
+    }
+    setTimeout(start, 8000);
 })();
 
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
