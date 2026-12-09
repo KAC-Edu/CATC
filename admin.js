@@ -14760,6 +14760,7 @@ annualPlanMgr.openEditorModal = async function() {
             .filter(c => c && (c.name || c.startDate))
             .map(c => ({
                 _origName: c.name || '',   // [K286] 편집기에서 과정명만 바꾼 경우를 '이름 교체'로 알아보기 위해
+                _origPeriod: c.period || ((c.startDate && c.endDate) ? `${c.startDate} ~ ${c.endDate}` : ''),   // [K312] 편집기에서 기간을 바꾼 경우 방에도 반영
                 no:        c.no || 0,
                 name:      c.name || '',
                 startDate: c.startDate || '',
@@ -15149,6 +15150,23 @@ annualPlanMgr.saveAndSync = async function() {
                 if (Object.keys(ru).length) { await firebase.database().ref().update(ru); console.log('[annualPlanMgr] 과정명 교체 반영:', ru); }
             }
         } catch (e) { console.warn('[annualPlanMgr] 과정명 교체 반영 실패', e); }
+
+        /* [K312] ① 행 번호가 날짜순으로 다시 매겨졌으므로 방에 적힌 연결고리(planId)는 지운다(다음에 이름·기간으로 다시 찾음)
+                  ② 편집기에서 기간을 바꾼 과정은 그 과정 방의 기간도 같이 바꾼다(강사가 예전에 직접 고친 기간보다 우선) */
+        try {
+            const N = x => String(x || '').replace(/\s+/g, '').toLowerCase();
+            const pchg = this.currentEditingData.filter(c => c && c.name && c.startDate && c.endDate && c._origPeriod && N(c._origPeriod) !== N(`${c.startDate} ~ ${c.endDate}`))
+                .map(c => ({ name: N(c.name), oname: N(c._origName || c.name), from: N(c._origPeriod), to: `${c.startDate} ~ ${c.endDate}` }));
+            const rs = (await firebase.database().ref('courses').once('value')).val() || {}, pu = {};
+            Object.keys(rs).forEach(r => {
+                const st = (rs[r] || {}).settings || {};
+                if (st.planId) pu[`courses/${r}/settings/planId`] = null;
+                const nm = N(st.courseName), pd = N(st.period);
+                const hit = pchg.find(x => (x.name === nm || x.oname === nm) && x.from === pd) || (pchg.filter(x => x.name === nm || x.oname === nm).length === 1 ? pchg.find(x => x.name === nm || x.oname === nm) : null);
+                if (hit && nm) { pu[`courses/${r}/settings/period`] = hit.to; pu[`courses/${r}/status/periodManual`] = null; }
+            });
+            if (Object.keys(pu).length) { await firebase.database().ref().update(pu); console.log('[annualPlanMgr] 기간 변경·연결 초기화 반영:', pu); }
+        } catch (e) { console.warn('[annualPlanMgr] 기간 변경 반영 실패', e); }
 
         // 2) 잠금 인식 룸 재배치
         const syncRes = await this._syncRoomsLockAware(clean);
@@ -18851,12 +18869,17 @@ var kacPlanLink = {
         try {
             if (!room) return null;
             var s = (await firebase.database().ref('courses/' + room + '/settings').once('value')).val() || {};
-            if (s.planId) return s.planId;                       // 이미 연결돼 있으면 그대로 사용
-
             var pdata = (await firebase.database().ref('system/annualPlan').once('value')).val();
             if (!pdata) return null;
             var keys = Array.isArray(pdata) ? pdata.map(function (_, i) { return String(i); }) : Object.keys(pdata);
             var N = kacPlanLink._norm;
+            /* [K312] 연간계획 편집기에서 저장하면 행 번호(c0,c1…)가 날짜순으로 다시 매겨진다.
+               예전엔 방에 적힌 planId 를 그대로 믿어, 엉뚱한 과정 행의 기간을 고치거나 아무 반영이 안 됐다.
+               → planId 행의 과정명이 이 방(또는 찾는 이름)과 같을 때만 쓴다. */
+            if (s.planId && pdata[s.planId] && !pdata[s.planId].cancelled) {
+                var pn = N(pdata[s.planId].name), okNames = [N(s.courseName)].concat((tries || []).map(function (t) { return N(t && t.name); }));
+                if (pn && okNames.indexOf(pn) >= 0) return s.planId;
+            }
 
             for (var t = 0; t < (tries || []).length; t++) {
                 var wantName = N(tries[t] && tries[t].name);
@@ -18874,6 +18897,15 @@ var kacPlanLink = {
                     hit = k;
                 });
                 if (hit) return hit;
+            }
+            /* [K312] 기간이 이미 어긋나 있으면 — 같은 이름 중 시작일이 가장 가까운 행 */
+            var want = N(s.courseName) || N(tries && tries[0] && tries[0].name), ref = String(s.period || '').split('~')[0].trim();
+            var cands = keys.filter(function (k) { var c = pdata[k]; return c && !c.cancelled && N(c.name) === want; });
+            if (cands.length === 1) return cands[0];
+            if (cands.length > 1 && /^\d{4}-\d{2}-\d{2}$/.test(ref)) {
+                var t0 = new Date(ref).getTime();
+                cands.sort(function (a, b) { return Math.abs(new Date(pdata[a].startDate || 0) - t0) - Math.abs(new Date(pdata[b].startDate || 0) - t0); });
+                return cands[0];
             }
             return null;
         } catch (e) { try { console.warn('[planLink] resolveKey 실패', e); } catch (_) {} return null; }
