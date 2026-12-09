@@ -19591,6 +19591,7 @@ ui._matBulkRun = async function(destroy){
     var ids = ui._matBulkIds || []; if(!ids.length) return;
     var byId = {}; (ui._matAll||[]).forEach(function(m){ byId[m.id]=m; });
     if(destroy && !confirm('정말 자료실에서 ' + ids.length + '건을 완전히 삭제할까요?\n되돌릴 수 없습니다.')) return;
+    if(destroy && !(await ui._matToolGuard(ids.map(function(id){ return byId[id]; })))) return;   // 20261210
     if(destroy && !(await ui._matEnsureKey())) return;
 
     var pb = document.getElementById('matProgress');
@@ -19950,12 +19951,55 @@ ui.matUnlink = function(id, skipConfirm){
     if(!skipConfirm && !confirm('이번 과정에서만 뺍니다.\n\n· 자료실에는 그대로 남아 다음에 다시 쓸 수 있습니다.\n· 교육생 화면에서는 사라집니다.')) return;
     window.kacMaterials.unlink(state.room, id);
 };
+/* [20261210] 직무평가 도구가 올린 공용 교재(tool:true)는 보기·가져다 쓰기는 그대로, 삭제만 비밀번호.
+   · 비밀번호는 처음 지울 때 화면에서 한 번 정함 → 해시만 system/instructorPins/matToolDelete 에 저장
+   · 한 번 맞히면 이 브라우저 창을 닫을 때까지 다시 묻지 않음(sessionStorage) */
+ui._matToolGuard = async function(items){
+    var tools = (items||[]).filter(function(m){ return m && m.tool; });
+    if(!tools.length) return true;
+    try{ if(sessionStorage.getItem('kacMatToolOk') === '1') return true; }catch(e){}
+    var ref = firebase.database().ref('system/instructorPins/matToolDelete');
+    var saved = null; try{ saved = (await ref.get()).val(); }catch(e){}
+    var ask = function(title, sub){ return new Promise(function(res){
+        var ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:2147483300;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:20px';
+        ov.innerHTML = '<div style="background:#fff;border-radius:20px;padding:24px 26px;width:100%;max-width:420px;box-shadow:0 24px 60px rgba(15,23,42,.35)">'
+            + '<div style="font-size:18px;font-weight:900;color:#1e3a8a"><i class="fa-solid fa-lock"></i> ' + title + '</div>'
+            + '<div style="margin-top:8px;font-size:13.5px;font-weight:700;color:#475569;line-height:1.6;word-break:keep-all">' + sub + '</div>'
+            + '<input type="password" inputmode="numeric" maxlength="8" autocomplete="off" style="margin-top:14px;width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid #cbd5e1;border-radius:11px;font-size:20px;font-weight:800;letter-spacing:6px;text-align:center">'
+            + '<div style="display:flex;gap:8px;margin-top:16px"><button data-x style="flex:1;padding:12px;border:1px solid #cbd5e1;border-radius:11px;background:#fff;color:#475569;font:inherit;font-weight:800;cursor:pointer">취소</button>'
+            + '<button data-ok style="flex:1.4;padding:12px;border:none;border-radius:11px;background:#2563eb;color:#fff;font:inherit;font-weight:800;cursor:pointer">확인</button></div></div>';
+        document.body.appendChild(ov);
+        var inp = ov.querySelector('input'); setTimeout(function(){ inp.focus(); }, 50);
+        var done = function(v){ ov.remove(); res(v); };
+        ov.querySelector('[data-x]').onclick = function(){ done(null); };
+        ov.querySelector('[data-ok]').onclick = function(){ done(inp.value.trim()); };
+        inp.onkeydown = function(e){ if(e.key === 'Enter') done(inp.value.trim()); if(e.key === 'Escape') done(null); };
+    }); };
+    var names = tools.slice(0,3).map(function(m){ return '· ' + ui._esc(m.title || m.fileName); }).join('<br>') + (tools.length > 3 ? '<br>· 외 ' + (tools.length-3) + '건' : '');
+    if(!saved || !saved.hash){
+        var a = await ask('삭제 비밀번호 정하기', '직무평가 도구 교재를 지우려면 비밀번호가 필요합니다.<br>처음이라 지금 정합니다 (숫자 4~8자리).<br><br>' + names);
+        if(a == null) return false;
+        if(!/^\d{4,8}$/.test(a)){ ui.showAlert('숫자 4~8자리로 정해 주세요.'); return false; }
+        var b = await ask('비밀번호 한 번 더', '확인을 위해 같은 번호를 다시 넣어 주세요.');
+        if(b == null) return false;
+        if(a !== b){ ui.showAlert('두 번 넣은 번호가 다릅니다. 다시 해 주세요.'); return false; }
+        try{ await ref.set({ hash: kacHash('kac-mattool:' + a), setAt: Date.now(), setBy: ui._matWho() }); }
+        catch(e){ ui.showAlert('비밀번호를 저장하지 못했습니다. ' + ((e && e.message) || '')); return false; }
+    } else {
+        var v = await ask('직무평가 도구 교재 삭제', '아래 교재는 직무평가 도구가 올린 공용 교재입니다.<br>지우려면 삭제 비밀번호를 넣어 주세요.<br><br>' + names);
+        if(v == null) return false;
+        if(kacHash('kac-mattool:' + v) !== saved.hash){ ui.showAlert('🔒 비밀번호가 맞지 않습니다.'); return false; }
+    }
+    try{ sessionStorage.setItem('kacMatToolOk', '1'); }catch(e){}
+    return true;
+};
 /* [K69] 삭제 권한은 강사 전원 — 올린 교수가 전보·퇴직해도 정리할 수 있어야 하기 때문.
          대신 '남의 자료'를 지울 때는 누가 올린 것인지와 파급을 분명히 알린다. */
 ui.matDestroy = async function(id){
     if(state.isObserver) return ui.showAlert('👁️ 옵저버 모드에서는 삭제할 수 없습니다.');
     var m = (ui._matAll||[]).filter(function(x){ return x.id===id; })[0];
     if(!m) return;
+    if(!(await ui._matToolGuard([m]))) return;   // 직무평가 도구 교재는 비밀번호 20261210
     /* [K293] 브라우저 기본 확인창은 글이 길면 잘려서 — 플랫폼 창으로 한눈에 */
     var mine = (m.uploader === ui._matWho()) || !ui._matHasProf();   // 담임 미정 과정에서는 '내 것 아님'으로 단정하지 않음
     var ok = await new Promise(function(res){
@@ -20301,6 +20345,7 @@ ui.matLibDeleteSelected = async function(){
     if(!ids.length) return ui.showAlert('삭제할 교재를 선택해 주세요.');
 
     var byId = {}; (ui._matAll||[]).forEach(function(m){ byId[m.id]=m; });
+    if(!(await ui._matToolGuard(ids.map(function(id){ return byId[id]; })))) return;   // 직무평가 도구 교재는 비밀번호 20261210
     var me = ui._matWho();
     var others = ids.filter(function(id){ var m=byId[id]; return m && m.uploader !== me; }).length;
     var linked = ids.filter(function(id){ return !!(ui._matCourse||{})[id]; }).length;
