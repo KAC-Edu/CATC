@@ -20033,7 +20033,36 @@ ui.matOpenLibrary = function(){
     f.style.display='flex';
     ui._matLibPath = null;                                        // [K78] 항상 교수 폴더 목록부터
     var sb = document.getElementById('matLibSearch'); if(sb) sb.value = '';
-    window.kacMaterials.listAll().then(function(all){ ui._matAll=all; ui.matRenderLibrary(); });
+    window.kacMaterials.listAll().then(function(all){ ui._matAll=all; ui.matRenderLibrary(); return ui._toolLibRefill(all); })
+        .then(function(n){ if(n) window.kacMaterials.listAll().then(function(all){ ui._matAll=all; ui.matRenderLibrary(); }); }).catch(function(){});
+};
+/* [20261210] 직무평가 도구 교재가 서버에는 있는데 자료실 기록이 없으면(지웠다가 도구가 다시 올린 경우 등) 기록만 다시 만든다.
+   방 과정명과 상관없이 도구 과정 전체를 확인 — 이 방에는 붙이지 않음(가져오기에서 골라 연결) */
+ui._toolLibRefill = async function(all){
+    var api = window.KAC_MATERIALS_API; if(!api || typeof fetch !== 'function' || state.isObserver) return 0;
+    var byKey = {}, byTitle = {}; (all||[]).forEach(function(m){ if(m.key) byKey[m.key] = m; if(m.tool && !m.trashedAt) byTitle[String(m.title || '').trim()] = 1; });
+    var names = ['항공정보통신 초기', '항공정보통신 정기', 'ICAO Fellowship Datalink', '현지파견교육', '드론 일반이론 및 실무'];
+    var who = ''; try{ who = String(ui._matWho() || '').trim(); }catch(e){}
+    var upd = {}, n = 0, now = Date.now(), seen = {};
+    for(var i = 0; i < names.length; i++){
+        var d = null; try{ d = await (await fetch(api + '/liblist?match=' + encodeURIComponent(names[i]), { cache: 'no-store' })).json(); }catch(e){}
+        if(!d || !d.ok || !d.course) continue;
+        /* 같은 제목이 여러 판이면 가장 최근 것 하나만 — 예전 판은 되살리지 않는다 */
+        var best = {};
+        (d.items || []).forEach(function(it){ if(!it || !it.shared || !it.key) return; var t = String(it.title || it.name || '').replace(/\.pdf$/i, '').trim(); if(!best[t] || (it.uploaded || 0) > (best[t].uploaded || 0)) best[t] = it; });
+        Object.keys(best).map(function(t){ return best[t]; }).forEach(function(it){
+            var tt = String(it.title || it.name || '').replace(/\.pdf$/i, '').trim();
+            if(byKey[it.key] || seen[it.key] || byTitle[tt]) return;
+            seen[it.key] = 1; byTitle[tt] = 1;
+            var id = firebase.database().ref('system/materials').push().key;
+            var t = String(it.title || it.name || '').replace(/\.pdf$/i, '');
+            upd['system/materials/' + id] = { title: t, fileName: t + '.pdf', size: Number(it.size) || 0, url: it.url, key: it.key,
+                uploader: who || '직무평가 도구', course: '직무평가 도구 교재 (공용)', uploadedAt: it.uploaded || now, tool: true, toolEtag: it.etag || '' };
+            n++;
+        });
+    }
+    if(n) { try{ await firebase.database().ref().update(upd); }catch(e){ return 0; } }
+    return n;
 };
 ui.matCloseLibrary = function(){ var f=document.getElementById('matLibModal'); if(f) f.style.display='none'; };
 ui.matSetLibFilter = function(v){
