@@ -6293,8 +6293,8 @@ body.night-mode .side-rail-lbl{ color:#cbd5e1; }
 }
 .guide-profile-bio-title i { color: #2563eb; }
 .guide-profile-bio-list { display: flex; flex-direction: column; gap: 12px; position: relative; }
-.guide-profile-bio-list::before { content: ''; position: absolute; left: 41px; top: 15px; bottom: 15px; width: 2px; background: #dbeafe; z-index: 0; }
-.guide-profile-bio-row { display: grid; grid-template-columns: 82px minmax(0,1fr); align-items: center; gap: 16px; position: relative; z-index: 1; }
+.guide-profile-bio-list::before { content: ''; position: absolute; left: 52px; top: 15px; bottom: 15px; width: 2px; background: #dbeafe; z-index: 0; }
+.guide-profile-bio-row { display: grid; grid-template-columns: 104px minmax(0,1fr); align-items: center; gap: 16px; position: relative; z-index: 1; }
 .guide-profile-year {
     width: 100%;
     padding: 6px 6px;
@@ -6308,6 +6308,7 @@ body.night-mode .side-rail-lbl{ color:#cbd5e1; }
     text-align: center;
     white-space: nowrap;
     box-sizing: border-box;
+    font-variant-numeric: tabular-nums;
 }
 .guide-profile-bio-text {
     color: #334155;
