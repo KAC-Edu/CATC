@@ -2033,10 +2033,40 @@ profMgr.addBioRow = function(year, text){
     const esc = s => String(s==null?'':s).replace(/"/g,'&quot;');
     const row = document.createElement('div');
     row.className = 'bio-row';
-    row.innerHTML = '<input class="bio-year-in" placeholder="연도" aria-label="연도" value="'+esc(year)+'">'
+    row.style.gridTemplateColumns = '22px 90px minmax(0, 1fr) 34px';
+    row.innerHTML = '<span class="bio-grip" title="끌어서 순서 바꾸기" style="cursor:grab;color:#94a3b8;text-align:center;touch-action:none;user-select:none"><i class="fa-solid fa-grip-vertical"></i></span>'
+        + '<input class="bio-year-in" placeholder="연도" aria-label="연도" value="'+esc(year)+'">'
         + '<input class="bio-text-in" placeholder="경력사항을 입력하세요" aria-label="경력사항" value="'+esc(text)+'">'
         + '<button type="button" title="이 줄 삭제" aria-label="이 줄 삭제" onclick="this.closest(\'.bio-row\').remove()"><i class="fa-solid fa-xmark"></i></button>';
     wrap.appendChild(row);
+    profMgr._bindBioDrag(row);
+};
+// [약력 순서] 왼쪽 손잡이(⋮⋮)를 끌어 위·아래로 옮김 — 저장 순서 = 화면 순서 20261210
+profMgr._bindBioDrag = function(row){
+    const grip = row.querySelector('.bio-grip'); if(!grip) return;
+    grip.addEventListener('pointerdown', function(e){
+        e.preventDefault();
+        const wrap = row.parentNode; if(!wrap) return;
+        grip.setPointerCapture(e.pointerId);
+        grip.style.cursor = 'grabbing';
+        row.style.opacity = '0.6'; row.style.background = '#eff6ff'; row.style.borderRadius = '8px';
+        const move = function(ev){
+            const rows = Array.from(wrap.querySelectorAll('.bio-row')).filter(r => r !== row);
+            let before = null;
+            for(const r of rows){ const b = r.getBoundingClientRect(); if(ev.clientY < b.top + b.height/2){ before = r; break; } }
+            if(before){ if(row.nextSibling !== before) wrap.insertBefore(row, before); }
+            else if(wrap.lastElementChild !== row) wrap.appendChild(row);
+        };
+        const up = function(){
+            grip.removeEventListener('pointermove', move);
+            grip.removeEventListener('pointerup', up);
+            grip.removeEventListener('pointercancel', up);
+            grip.style.cursor = 'grab'; row.style.opacity = ''; row.style.background = '';
+        };
+        grip.addEventListener('pointermove', move);
+        grip.addEventListener('pointerup', up);
+        grip.addEventListener('pointercancel', up);
+    });
 };
 profMgr.bindPhotoPreview = function(){
     const fileInput = document.getElementById('pp-photo-file');
@@ -7610,7 +7640,7 @@ resetShuttleRequests: function() {
               + '<div class="prof-swap-list" id="profSwapList"></div>'
               + '<div class="prof-swap-foot">'
               + '<span id="profSwapSum" class="prof-swap-sum"></span>'
-              + '<button class="prof-swap-save" onclick="ui._profSwapSave()">저장</button>'
+              + '<button class="prof-swap-save" onclick="ui._profSwapSave()"><i class="fa-solid fa-check"></i> 저장</button>'
               + '</div>'
               + '</div>';
             modal.addEventListener('click', function(ev2){ if(ev2.target===modal) modal.remove(); });
