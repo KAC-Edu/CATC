@@ -6145,8 +6145,16 @@ function handleInternalAttendance(room) {
 
     // 복수 강의실 등록자 확인 - students DB에서 이 사람이 등록된 모든 방 조회
     const attendKey = `${myName}_${myPhone}`;
-    firebase.database().ref('courses').once('value', snap => {
-        const courses = snap.val() || {};
+    /* [K313] 예전엔 출결할 때마다 모든 과정 데이터(courses 전체)를 통째로 받았다 — 142명이면 그만큼 곱해져 서버 사용량이 크게 늘었다.
+       이제 ① 내 과정 설정 ② 각 방에 '내 이름'이 있는지만 받는다(합쳐 수 KB). 판단 로직은 그대로. */
+    const _kacRooms = []; for (let _i = 65; _i <= 90; _i++) _kacRooms.push(String.fromCharCode(_i));
+    const _kacDb = firebase.database();
+    Promise.all([_kacDb.ref(`courses/${targetRoom}/settings`).once('value').then(s => s.val() || {}).catch(() => ({}))]
+      .concat(_kacRooms.map(r => { try { return _kacDb.ref(`courses/${r}/students/${attendKey}`).once('value').then(s => s.exists()).catch(() => false); } catch (e) { return Promise.resolve(false); } })))
+    .then(_res => {
+        const courses = {};
+        courses[targetRoom] = { settings: _res[0] };
+        _kacRooms.forEach((r, i) => { if (_res[i + 1]) { courses[r] = courses[r] || {}; courses[r].students = {}; courses[r].students[attendKey] = true; } });
 
         // [출결 가능일 검사 ②] 오늘이 해당 강의실의 교육기간(period) 내인지 확인
         const _settings = (courses[targetRoom] && courses[targetRoom].settings) || {};
@@ -6888,8 +6896,17 @@ window.kacExpireEndedCourses = async function(){
     var today=(function(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');})();
     try{ if(localStorage.getItem('kac_expire_done')===today) return; }catch(e){}
     if(typeof firebase==='undefined'||!firebase.database) return;
-    var snap=await firebase.database().ref('courses').once('value');
-    var rooms=snap.val()||{};
+    /* [K313] 교육생 폰마다 하루 한 번 '모든 과정 데이터'를 통째로 받던 것을 줄인다 —
+       각 방의 설정·상태(작음)만 먼저 보고, 실제로 끝난 방만 전체를 받아 보관·정리한다. 정리 규칙은 그대로. */
+    var _db=firebase.database(), rooms={}, _R=[]; for(var _i=65;_i<=90;_i++) _R.push(String.fromCharCode(_i));
+    var _heads=await Promise.all(_R.map(function(r){ return Promise.all([_db.ref('courses/'+r+'/settings').once('value'), _db.ref('courses/'+r+'/status').once('value')])
+      .then(function(x){ return { r:r, settings:x[0].val(), status:x[1].val() }; }).catch(function(){ return { r:r }; }); }));
+    for(var _h=0; _h<_heads.length; _h++){
+      var H=_heads[_h]; if(!H.settings && !H.status) continue;
+      var _st=H.settings||{}, _stt=H.status||{}, _pd=String(_st.period||'').trim(), _end=_pd.indexOf('~')>=0?_pd.split('~').pop().trim():'';
+      var _due = !_st.autoAssignLocked && _stt.roomStatus==='active' && String(_st.courseName||'').trim() && _end && _end < today;
+      rooms[H.r] = _due ? ((await _db.ref('courses/'+H.r).once('value')).val() || { settings:_st, status:_stt }) : { settings:_st, status:_stt };
+    }
     var updates={}; var archives=[];
     for(var i=65;i<=90;i++){
       var room=String.fromCharCode(i); var rd=rooms[room]; if(!rd) continue;
@@ -8658,11 +8675,10 @@ body.kac-noanim #noticeModal > .menu-box, body.kac-noanim #surveyModal > .menu-b
     }
   }
   function recoverRoom(token, cb){
-    firebase.database().ref('courses').once('value').then(function(snap){
-      var rooms=snap.val()||{}; var found=null;
-      for(var i=65;i<=90;i++){ var r=String.fromCharCode(i); var rd=rooms[r]; if(rd&&rd.students&&rd.students[token]){ found=r; break; } }
-      cb(found);
-    }).catch(function(){ cb(null); });
+    /* [K313] 모든 과정 데이터를 받지 않고, 각 방에 내 등록 기록이 있는지만 확인 */
+    var R=[]; for(var i=65;i<=90;i++) R.push(String.fromCharCode(i));
+    Promise.all(R.map(function(r){ try{ return firebase.database().ref('courses/'+r+'/students/'+token).once('value').then(function(s){ return s.exists()?r:null; }).catch(function(){ return null; }); }catch(e){ return Promise.resolve(null); } }))
+      .then(function(res){ cb(res.filter(Boolean)[0] || null); }).catch(function(){ cb(null); });
   }
   function tryClose(){
     // 인앱 브라우저에서 닫기가 막히면 화면(안내문구)은 그대로 유지됨
