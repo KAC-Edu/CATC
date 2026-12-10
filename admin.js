@@ -19442,6 +19442,9 @@ ui.loadMaterials = function(){
 ui._matRenderList = function(){
     var box = document.getElementById('matList'); if(!box) return;
     var ids = Object.keys(ui._matCourse||{});
+    /* [K314] 자료실에서 지웠거나 휴지통에 있는 교재는 '삭제된 교재입니다' 줄로 보이지 않게 숨긴다.
+       (연결 기록은 남겨 둬서, 휴지통에서 되살리면 다시 보인다) */
+    if(Array.isArray(ui._matAll) && ui._matAll.length){ var _have = {}; ui._matAll.forEach(function(m){ _have[m.id] = 1; }); ids = ids.filter(function(id){ return _have[id]; }); }
     if(!ids.length){
         box.innerHTML = '<div style="text-align:center; padding:34px 18px; color:#94a3b8;">'
             + '<i class="fa-regular fa-folder-open" style="font-size:34px; display:block; margin-bottom:10px; color:#cbd5e1;"></i>'
