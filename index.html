@@ -2938,19 +2938,14 @@ function setupListeners() {
             }
             renderList(window._ownQData);
             if (m.on && m.instructor && today(m.since)) {
-                if (window._mergeSince !== m.since) {
-                    window._mergeSince = m.since;
-                    let tries = 0;
-                    const pick = () => {
-                        const sel = document.getElementById('subjectSelect');
-                        const ok = sel && Array.prototype.some.call(sel.options, o => o.value === m.instructor);
-                        if (ok) { try { selectSubject(m.instructor); } catch (e) {} }
-                        else if (++tries < 20) setTimeout(pick, 500);
-                    };
-                    pick();
-                }
+                // [K-합반] 합반 중에는 질문 대상을 진행 강사로 잠근다
+                window._mergeLock = String(m.instructor);
+                window._mergeSince = m.since;
+                try { selectSubject(window._mergeLock); } catch (e) {}
             } else {
-                if (window._mergeSince) { window._mergeSince = null; try { selectSubject('공통질문'); } catch (e) {} }
+                const was = window._mergeLock;
+                window._mergeLock = null; window._mergeSince = null;
+                if (was) { try { selectSubject('공통질문'); } catch (e) {} }
             }
         });
     } catch (e) {}
@@ -3591,8 +3586,10 @@ function renderSubjectUI(data){
         opt += '<option value="'+name+'">'+_subjHonorific(name)+'</option>';
         items.push({v:name, label:_subjHonorific(name)});
     });
+    var _lk = window._mergeLock;
+    if(_lk && !Object.values(data).some(function(n){ return String(n)===_lk; })){ opt += '<option value="'+_lk+'">'+_subjHonorific(_lk)+'</option>'; items.push({v:_lk, label:_subjHonorific(_lk)}); }
     sel.innerHTML=opt;
-    sel.value = cur;
+    sel.value = _lk || cur;
     if(list){
         list.innerHTML = items.map(function(it){
             var ic=_subjIcon(it.v);
@@ -3611,12 +3608,19 @@ function _syncSubjectBtn(){
     var v=sel.value||'공통질문';
     var lbl=document.getElementById('subjectDropLabel');
     var icoWrap=document.getElementById('subjectDropIcon');
+    if(window._mergeLock){   // [K-합반] 잠금 표시
+        if(lbl) lbl.textContent = '합반 수업 중 · ' + _subjHonorific(window._mergeLock) + '께 질문합니다';
+        if(icoWrap) icoWrap.innerHTML = '<i class="fa-solid fa-lock" style="font-size:12px;color:#7c3aed;"></i>';
+        return;
+    }
     if(lbl) lbl.textContent = (v==='공통질문') ? '질문 대상 선택 (기본: 공통질문)' : _subjHonorific(v);
     if(icoWrap) icoWrap.innerHTML = '<i class="fa-solid '+_subjIcon(v)+'" style="font-size:12px;color:#2563eb;"></i>';
 }
-function toggleSubjectDrop(e){ if(e) e.stopPropagation(); var list=document.getElementById('subjectDropList'); if(!list) return; list.style.display=(list.style.display==='block')?'none':'block'; }
+function toggleSubjectDrop(e){ if(e) e.stopPropagation(); if(window._mergeLock){ var _l=document.getElementById('subjectDropList'); if(_l) _l.style.display='none'; return; } var list=document.getElementById('subjectDropList'); if(!list) return; list.style.display=(list.style.display==='block')?'none':'block'; }
 function selectSubject(v){
     var sel=document.getElementById('subjectSelect'); if(!sel) return;
+    if(window._mergeLock) v = window._mergeLock;   // [K-합반] 합반 중에는 진행 강사로 고정
+    if(!Array.prototype.some.call(sel.options, function(o){ return o.value===v; })){ var o=document.createElement('option'); o.value=v; o.textContent=_subjHonorific(v); sel.appendChild(o); }
     sel.value=v;
     var list=document.getElementById('subjectDropList'); if(list) list.style.display='none';
     _syncSubjectBtn();
@@ -3690,7 +3694,7 @@ function submitQ() {
 
     if(!txt) return;
 
-    const subject = document.getElementById('subjectSelect').value;
+    const subject = window._mergeLock || document.getElementById('subjectSelect').value;   // [K-합반] 잠금 시 진행 강사
     const now = Date.now();
     
     // 선택한 강사(대상)에 대한 마지막 질문 시간 체크
