@@ -7053,8 +7053,8 @@ body:not(.zoom-room-online) #dashZoomMeetBtn{ display:none !important; }
 #cgLeftPanel .cg-count-box .cg-count-label{ font-size:1.3em; margin:0; }
 #cgLeftPanel .cg-count-box .cg-count-num b{ font-size:3.4em; }
 #cgLeftPanel .cg-count-box .cg-count-unit{ font-size:1.5em; }
-.cg-kqr{ margin-top:1.8em; display:flex; align-items:center; gap:1.6em; }
-.cg-kqr-box{ flex-shrink:0; width:15em; height:15em; background:#fff; border-radius:1em; padding:.8em; box-sizing:border-box; box-shadow:0 0 0 .3em #FEE500; }
+.cg-kqr{ margin-top:1.4em; display:flex; align-items:center; gap:1.8em; }
+.cg-kqr-box{ flex-shrink:0; width:30em; height:30em; background:#fff; border-radius:1.2em; padding:1.2em;   /* [K321] 강의장 스크린에서 뒷자리도 찍히게 15em→30em */ box-sizing:border-box; box-shadow:0 0 0 .3em #FEE500; }
 .cg-kqr-box canvas, .cg-kqr-box img{ width:100% !important; height:100% !important; image-rendering:pixelated; display:block; }
 .cg-kqr-txt{ display:flex; flex-direction:column; gap:.5em; min-width:0; }
 .cg-kqr-txt b{ font-size:1.35em; font-weight:900; color:#FEE500; white-space:nowrap; }
