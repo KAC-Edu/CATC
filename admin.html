@@ -3292,7 +3292,7 @@ function setupAcc(btn){
 
 
 
-    <script src="admin.js?v=261212K318"></script>
+    <script src="admin.js?v=261212K319"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <!-- ── 화면 자동 맞춤(auto-fit): 가로+세로 모두 화면에 맞게 자동 축소 · JDS260613 ──
      원인: Windows 디스플레이 배율(125%/150%)·저해상도 화면에서 유효 뷰포트가 작아져
@@ -3437,25 +3437,31 @@ var opsCfg = (function(){
     {k:'quiz',     n:'퀴즈모드'}
   ];
   var DEFAULT=['otp','action','dinner','shuttle'];
-  var cur=DEFAULT.slice(), reorder=false, lpT=null;
+  var cur=DEFAULT.slice(), reorder=false, lpT=null, mergeAt=1;
 
   function rows(){ return Array.prototype.slice.call(document.querySelectorAll('.ops-list .ops-row[data-key]')); }
-  function apply(items){
+  /* [K319] 합반 행(#opsMergeRow)도 드래그로 옮길 수 있게 — 보이고 숨는 건 합반 기능(mergeMgr)이 정하고, 여기서는 '자리'만 정한다 */
+  function mergeRow(){ return document.getElementById('opsMergeRow'); }
+  function keyOf(r){ return r ? (r.getAttribute('data-key') || (r.id==='opsMergeRow' ? 'merge' : null)) : null; }
+  function rowOf(k){ return k==='merge' ? mergeRow() : document.querySelector('.ops-list .ops-row[data-key="'+k+'"]'); }
+  function apply(items, mAt){
     cur=(Array.isArray(items)&&items.length)?items.filter(function(k){return CATALOG.some(function(c){return c.k===k;});}):DEFAULT.slice();
+    if(typeof mAt==='number') mergeAt=mAt;
     rows().forEach(function(r){
       var k=r.getAttribute('data-key'), idx=cur.indexOf(k);
       r.style.display=(idx>=0)?'flex':'none';
-      r.style.order=(idx>=0)?idx:999;
+      r.style.order=(idx>=0)?idx*2:999;
     });
+    var mr=mergeRow(); if(mr) mr.style.order=mergeAt*2-1;   // 합반 행은 mergeAt 번째 자리(기본: OTP 바로 아래)
   }
-  function save(items){
-    try{ firebase.database().ref(PATH).set({ items:items, updatedAt:Date.now() }); }catch(e){}
+  function save(items, mAt){
+    try{ var o={ items:items, updatedAt:Date.now() }; if(typeof mAt==='number') o.mergeAt=mAt; firebase.database().ref(PATH).set(o); }catch(e){}
   }
   function subscribe(){
     try{
       firebase.database().ref(PATH).on('value', function(s){
         var v=s.val();
-        if(!reorder) apply(v && v.items);
+        if(!reorder) apply(v && v.items, v && typeof v.mergeAt==='number' ? v.mergeAt : undefined);
       });
     }catch(e){ setTimeout(subscribe, 1500); }
   }
@@ -3517,6 +3523,7 @@ var opsCfg = (function(){
     list.classList.add('ops-reorder');
     try{ if(!document.getElementById('opsReorderCss')){ var st=document.createElement('style'); st.id='opsReorderCss'; st.textContent='.ops-reorder .ops-row{ user-select:none; cursor:grab; } .ops-reorder .ops-row.ops-dragging{ opacity:.45; }'; document.head.appendChild(st); } }catch(e){}   /* [K319] 끄는 동안 글자 선택 방지 */
     rows().forEach(function(r){ if(r.style.display!=='none') r.setAttribute('draggable','true'); });
+    var _mr=mergeRow(); if(_mr && _mr.style.display!=='none') _mr.setAttribute('draggable','true');
     banner(true);
   }
   function _done(saveIt){
@@ -3524,13 +3531,16 @@ var opsCfg = (function(){
     var list=document.querySelector('.ops-list');
     if(list) list.classList.remove('ops-reorder');
     rows().forEach(function(r){ r.removeAttribute('draggable'); });
+    var _mr=mergeRow(); if(_mr) _mr.removeAttribute('draggable');
     banner(false);
     if(saveIt){
-      // 화면(order값) 기준 현재 표시 행 순서 수집
+      // 화면(order값) 기준 현재 표시 행 순서 수집 (합반 행은 자리만 따로 기억)
       var vis=rows().filter(function(r){ return r.style.display!=='none'; });
+      if(_mr && _mr.style.display!=='none') vis.push(_mr);
       vis.sort(function(a,b){ return (parseInt(a.style.order)||0)-(parseInt(b.style.order)||0); });
-      var items=vis.map(function(r){ return r.getAttribute('data-key'); });
-      apply(items); save(items);
+      var mi=vis.indexOf(_mr), items=vis.filter(function(r){ return r!==_mr; }).map(function(r){ return r.getAttribute('data-key'); });
+      var mAt=(mi>=0)?mi:mergeAt;
+      apply(items, mAt); save(items, mAt);
     } else {
       apply(cur);
     }
@@ -3556,7 +3566,7 @@ var opsCfg = (function(){
     var dragKey=null;
     list.addEventListener('dragstart', function(e){
       var row=e.target.closest && e.target.closest('.ops-row'); if(!row||!reorder){ e.preventDefault(); return; }
-      dragKey=row.getAttribute('data-key');
+      dragKey=keyOf(row); if(!dragKey){ e.preventDefault(); return; }
       try{ e.dataTransfer.setData('text/plain', dragKey); e.dataTransfer.effectAllowed='move'; }catch(err){}
       row.classList.add('ops-dragging');
     });
@@ -3568,8 +3578,8 @@ var opsCfg = (function(){
       if(!reorder||!dragKey) return;
       e.preventDefault();
       var over=e.target.closest && e.target.closest('.ops-row'); if(!over) return;
-      var ok=over.getAttribute('data-key'); if(ok===dragKey) return;
-      var dragRow=list.querySelector('.ops-row[data-key="'+dragKey+'"]'); if(!dragRow) return;
+      var ok=keyOf(over); if(!ok || ok===dragKey) return;
+      var dragRow=rowOf(dragKey); if(!dragRow) return;
       /* [K319] 예전엔 다른 행 위에 닿기만 해도 바로 자리를 바꿔서, 바뀐 자리 위에서 또 바뀌며 왔다 갔다 떨렸다.
          → 아래로 끌 때는 그 행의 절반을 넘어야, 위로 끌 때는 절반 위로 올라가야 바꾼다. */
       var o1=parseInt(dragRow.style.order)||0, o2=parseInt(over.style.order)||0, rc=over.getBoundingClientRect(), mid=rc.top+rc.height/2;
