@@ -11310,7 +11310,7 @@ init: function() {
         // [영상 대체] 카카오채널 입교/출결 등록방법 안내를 GitHub에 올린 start.mp4 영상으로 상영.
         // 전체화면/윈도우 어느 쪽이든 화면을 꽉 채워 재생. 영상 파일이 없으면 안내 문구 표시.
         return `<div class="guide-channel-slide guide-video-slide">
-          <video id="cgVideo" class="cg-video" src="start.mp4?t=${Date.now()}" playsinline controls loop preload="auto"
+          <video id="cgVideo" class="cg-video" src="start.mp4?t=${Date.now()}" playsinline controls preload="auto" style="transition:opacity .45s ease;"
                  onerror="var f=document.getElementById('cgVideoFallback'); if(f) f.style.display='flex'; this.style.display='none';"></video>
           <div id="cgVideoFallback" class="cg-video-fallback" style="display:none;">
             <i class="fa-solid fa-video-slash"></i>
@@ -11952,6 +11952,14 @@ init: function() {
                     /* [K320] 영상은 12초부터(앞부분 인트로 생략). 아직 길이를 모르면 불러온 뒤 맞춘다 */
                     const _seek = function(){ try{ if(!(_v.duration > 12) || _v.currentTime < 12) _v.currentTime = Math.min(12, (_v.duration || 13) - 0.5); }catch(e){} };
                     if (_v.readyState >= 1) _seek(); else _v.addEventListener('loadedmetadata', _seek, { once: true });
+                    /* [K321] 끝나면 처음(0초)이 아니라 12초로 — 끝나기 직전 살짝 어두워졌다가 12초에서 다시 밝아진다(초반부가 비치지 않게) */
+                    if (!_v._k321) { _v._k321 = true; _v.loop = false;
+                        const _wrap = function(){ if (_v._fading) return; _v._fading = true; _v.style.opacity = '0';
+                            setTimeout(function(){ try{ _v.currentTime = 12; const pp = _v.play(); if (pp && pp.catch) pp.catch(function(){}); }catch(e){}
+                                setTimeout(function(){ _v.style.opacity = '1'; _v._fading = false; }, 120); }, 470); };
+                        _v.addEventListener('timeupdate', function(){ if (_v.duration > 13 && _v.duration - _v.currentTime < 0.5) _wrap(); });
+                        _v.addEventListener('ended', _wrap);
+                    }
                     const _p = _v.play();
                     if (_p && _p.catch) { _p.catch(function () { try { _v.muted = true; _v.play(); } catch (e) {} }); }
                 }
