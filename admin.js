@@ -11340,6 +11340,7 @@ init: function() {
             <input id="cgVolSlider" class="cg-vol-slider" type="range" min="0" max="100" value="20"
                    oninput="try{guideMgr._setChannelVolume(this.value/100);}catch(e){}"
                    onchange="try{guideMgr._setChannelVolume(this.value/100,{commit:true});}catch(e){}">
+            <span class="cg-vol-note" title="여기서 바꾼 음량·음소거는 저장되어 다른 과정(모든 강의실)에도 똑같이 적용됩니다"><i class="fa-solid fa-globe"></i> 음량·음소거는 모든 과정 공통</span>
           </div>
         </div>`;
     },
