@@ -22090,7 +22090,8 @@ ui.kakaoChOpen = function(){
     var ov = document.createElement('div'); ov.id = 'kakaoChBig'; ov.title = '누르면 닫힘';
     ov.style.cssText = 'position:fixed;inset:0;z-index:2147483500;background:rgba(15,23,42,.82);display:flex;align-items:center;justify-content:center;cursor:pointer;animation:kchIn .2s ease';
     var sz = Math.min(window.innerWidth, window.innerHeight) * 0.62;
-    ov.innerHTML = '<div style="background:#FEE500;border-radius:32px;padding:34px 40px 26px;text-align:center;box-shadow:0 30px 90px rgba(0,0,0,.45)">'
+    ov.innerHTML = '<div style="position:relative;background:#FEE500;border-radius:32px;padding:34px 40px 26px;text-align:center;box-shadow:0 30px 90px rgba(0,0,0,.45)">'
+        + '<button id="kakaoChSave" title="이미지로 저장 (다른 분께 전달용)" style="position:absolute;top:14px;right:14px;width:46px;height:46px;border:none;border-radius:14px;background:rgba(25,25,25,.1);color:#191919;font-size:20px;cursor:pointer"><i class="fa-solid fa-download"></i></button>'
         + '<div style="font-size:' + Math.round(sz/12) + 'px;font-weight:900;color:#191919"><i class="fa-solid fa-comment"></i> ' + '카카오톡 채널로 바로 입장' + '</div>'
         + '<div id="kakaoChBigQr" style="display:inline-block;margin-top:18px;padding:18px;background:#fff;border-radius:20px"></div>'
         + '<div style="margin-top:16px;font-size:' + Math.round(sz/19) + 'px;font-weight:900;color:#191919">휴대폰 카메라로 비춰 주세요</div>'
@@ -22102,6 +22103,27 @@ ui.kakaoChOpen = function(){
     var close = function(){ ov.remove(); document.removeEventListener('keydown', esc, true); }, esc = function(e){ if(e.key === 'Escape'){ e.stopPropagation(); close(); } };
     ov.onclick = close; document.addEventListener('keydown', esc, true);
     var ed = ov.querySelector('#kakaoChEdit'); if(ed) ed.onclick = function(e){ e.preventDefault(); e.stopPropagation(); close(); if(ui.kakaoChSet()) ui.kakaoChOpen(); };
+    /* [K315] 노란 카드(제목~QR~안내문)를 그림 파일(PNG)로 저장 — 다른 분께 보내 교육생에게 보여 주게 */
+    var sv = ov.querySelector('#kakaoChSave'); if(sv) sv.onclick = function(e){ e.stopPropagation(); ui._kakaoChSavePng(); };
+};
+ui._kakaoChSavePng = function(){
+    try{
+        var box = document.getElementById('kakaoChBigQr'); if(!box) return;
+        var src = box.querySelector('canvas') || box.querySelector('img'); if(!src) return ui.showAlert('QR이 아직 준비되지 않았습니다. 잠시 후 다시 눌러 주세요.');
+        var W = 1080, H = 1400, Q = 760, c = document.createElement('canvas'); c.width = W; c.height = H;
+        var g = c.getContext('2d'), F = getComputedStyle(document.body).fontFamily || 'sans-serif';
+        var rr = function(x, y, w, h, r){ g.beginPath(); g.moveTo(x+r, y); g.arcTo(x+w, y, x+w, y+h, r); g.arcTo(x+w, y+h, x, y+h, r); g.arcTo(x, y+h, x, y, r); g.arcTo(x, y, x+w, y, r); g.closePath(); };
+        g.fillStyle = '#FEE500'; rr(0, 0, W, H, 60); g.fill();
+        g.fillStyle = '#191919'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.font = '900 72px ' + F; g.fillText('카카오톡 채널로 바로 입장', W/2, 120);
+        var qx = (W - Q - 72)/2, qy = 210; g.fillStyle = '#fff'; rr(qx, qy, Q + 72, Q + 72, 40); g.fill();
+        g.imageSmoothingEnabled = false; g.drawImage(src, qx + 36, qy + 36, Q, Q);
+        g.fillStyle = '#191919'; g.font = '900 58px ' + F; g.fillText('휴대폰 카메라로 비춰 주세요', W/2, qy + Q + 72 + 100);
+        g.fillStyle = '#3b3b3b'; g.font = '800 34px ' + F; g.fillText('채널 채팅방에서 과정을 고른 뒤 입교등록을 해 주세요', W/2, qy + Q + 72 + 178);
+        g.font = '800 30px ' + F; g.fillText('질문하기 · 퀴즈(게스트 입장)도 이용할 수 있습니다', W/2, qy + Q + 72 + 228);
+        var a = document.createElement('a'); a.download = '카카오톡 채널 입장 QR.png'; a.href = c.toDataURL('image/png');
+        document.body.appendChild(a); a.click(); a.remove();
+    }catch(err){ ui.showAlert('이미지를 만들지 못했습니다.'); }
 };
 setTimeout(function(){ try{ ui.kakaoChInit(); }catch(e){} }, 1500);
 /* [K282] 교육운영 결과보고(1쪽) — 교수가 과정 종료 후 쓰던 한글 양식과 같은 모양. 설문 결과로 자동 작성 + 칸마다 고쳐 쓰기 + 저장 + 인쇄/PDF */
