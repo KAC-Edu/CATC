@@ -917,6 +917,7 @@ forceEnterRoom: async function(room) {
         try {
             const rawData = snap.val() || {};
             state.qaData = rawData;
+            try { if (window.mergeMgr) mergeMgr.inject(); } catch (e) {}   // [K-합반] 상대 반 질문 합치기
             ui.renderQaList();
             // [J74] 강사가 지금 Q&A 화면을 보고 있으면 → 새 질문도 즉시 '읽음'(배지 안 뜸)
             //  다른 화면(과정현황 등)에 있으면 → 미확인으로 남아 빨간 배지가 뜬다
@@ -1402,7 +1403,11 @@ deactivateAllRooms: async function() {
         return;
     }
 
-    const targetRef = firebase.database().ref(`courses/${activeRoom}/questions/${state.activeQaKey}`);
+    // [K-합반] 상대 반 질문(~방~키)은 그 방 경로로 고친다
+    let _qRoom = activeRoom, _qKey = state.activeQaKey;
+    const _qm = /^~([^~]+)~(.+)$/.exec(String(_qKey || ''));
+    if (_qm) { _qRoom = _qm[1]; _qKey = _qm[2]; }
+    const targetRef = firebase.database().ref(`courses/${_qRoom}/questions/${_qKey}`);
 
     if (action === 'delete') { 
         if (confirm("이 질문을 완전히 삭제하시겠습니까?")) { 
@@ -3032,6 +3037,7 @@ loadDashboardStats: function() {
         // 더보기 '도움이 되는 소식(맛집)' — 항상 노출 (요청에 따라 기본 ON)
         try { var _fsSec=document.getElementById('moreFoodSection'); if(_fsSec) _fsSec.style.display = ''; } catch(e){}
         if (document.getElementById('dashCourseTitle')) document.getElementById('dashCourseTitle').innerText = s.courseName || "과정명을 설정해주세요.";
+        try { if (window.mergeMgr) mergeMgr.onSettings(room, s); } catch (e) {}   // [K-합반 20261211]
         var _topT = document.getElementById('displayCourseTitle'); if (_topT) _topT.innerText = s.courseName || "";
         if (document.getElementById('dashPeriod')) document.getElementById('dashPeriod').innerText = s.period || "기간 미설정";
         if (document.getElementById('dashRoomDetail')) document.getElementById('dashRoomDetail').innerText = s.roomDetailName || "장소 미설정";
@@ -12129,7 +12135,7 @@ const printMgr = {
             prof:    _profFull
         };
         // Q&A 수집 (대상 강사 subject 없으면 '공통질문')
-        const items = Object.values(state.qaData || {}).filter(q => q && q.status !== 'delete');
+        const items = Object.values(state.qaData || {}).filter(q => q && q.status !== 'delete' && !q._room);   // [K-합반] 상대 반 질문은 그 반 리포트에만
         this._qa = items.map(q => ({
             text: String(q.text || ''),
             likes: (q.likes || 0),
@@ -14937,6 +14943,7 @@ annualPlanMgr.openEditorModal = async function() {
                 coord:     c.coord || '',
                 roomDetail: c.roomDetail || c.classroom || c.roomName || '',
                 preAssign: !!c.preAssign,
+                merge:     !!c.merge,   // [K-합반 20261211]
                 cancelled: !!c.cancelled,
                 weekKey:   c.weekKey || (c.startDate ? this._getMondayOf(c.startDate) : '')
             }))
@@ -15012,6 +15019,7 @@ annualPlanMgr.renderEditor = function(keepIdx) {
                     <th style="min-width:170px; padding:10px; border:1px solid #e2e8f0;">강의실</th>
                     <th style="width:72px; padding:10px; border:1px solid #e2e8f0;" title="체크하면 자동 배정과 운영 노출에서 제외됩니다.">폐강</th>
                     <th style="width:92px; padding:10px; border:1px solid #e2e8f0;" title="체크하면 기간과 무관하게 저장 즉시 방에 배정됩니다">사전배정</th>
+                    <th style="width:72px; padding:10px; border:1px solid #e2e8f0;" title="2개 이상 체크하면 그 과정들이 합반이 됩니다 — 강사 화면 '오늘의 운영'에 합반 스위치가 생기고, 켜면 지정한 강사 앞으로 두 반 질문이 함께 모입니다">합반</th>
                     <th style="width:50px; padding:10px; border:1px solid #e2e8f0;">삭제</th>
                 </tr>
             </thead>
@@ -15045,7 +15053,7 @@ annualPlanMgr.renderEditor = function(keepIdx) {
             _prevWeekKey = wk;
             html += `
             <tr class="annual-week-sep">
-                <td colspan="9" style="padding:10px 12px 8px; border-top:2px dashed #93c5fd; border-bottom:1px solid #dbeafe; background:#f8fbff; color:#1d4ed8; font-size:13px; font-weight:900;">${weekLabelOf(wk)} 주차</td>
+                <td colspan="10" style="padding:10px 12px 8px; border-top:2px dashed #93c5fd; border-bottom:1px solid #dbeafe; background:#f8fbff; color:#1d4ed8; font-size:13px; font-weight:900;">${weekLabelOf(wk)} 주차</td>
             </tr>`;
         }
         html += `
@@ -15058,6 +15066,7 @@ annualPlanMgr.renderEditor = function(keepIdx) {
                 <td style="${cellStyle}">${classroomDetailSelectHtmlInstructor(c.roomDetail || '', "annualPlanMgr.onRoomPick(" + idx + ",this)", inpStyle + cancelStyle, annualPlanMgr._roomsInUse(idx))}</td>
                 <td style="${cellStyle} text-align:center;"><input type="checkbox" ${cancelled ? 'checked' : ''} onchange="annualPlanMgr.updateLocalData(${idx},'cancelled',this.checked); annualPlanMgr.renderEditor(${idx});" title="폐강 처리: 자동 배정과 운영 노출에서 제외" style="width:18px; height:18px; cursor:pointer; accent-color:#ef4444;"></td>
                 <td style="${cellStyle} text-align:center;"><input type="checkbox" ${c.preAssign ? 'checked' : ''} onchange="annualPlanMgr.updateLocalData(${idx},'preAssign',this.checked)" title="체크하면 기간과 무관하게 저장 즉시 방에 배정됩니다" style="width:18px; height:18px; cursor:pointer; accent-color:#2563eb;"></td>
+                <td style="${cellStyle} text-align:center;"><input type="checkbox" ${c.merge ? 'checked' : ''} onchange="annualPlanMgr.updateLocalData(${idx},'merge',this.checked)" title="2개 이상 체크하면 합반 — 강사 화면에서 합반을 켜면 질문이 한 강사 앞으로 함께 모입니다" style="width:18px; height:18px; cursor:pointer; accent-color:#7c3aed;"></td>
                 <td style="${cellStyle} text-align:center;"><button onclick="annualPlanMgr.deleteRow(${idx})" title="삭제" style="color:#ef4444; border:none; background:none; cursor:pointer; font-size:16px; font-weight:800;">✕</button></td>
             </tr>`;
     });
@@ -15297,6 +15306,7 @@ annualPlanMgr.saveAndSync = async function() {
                 coord:     (c.coord || '').trim(),
                 roomDetail: (c.roomDetail || c.classroom || c.roomName || '').trim(),
                 preAssign: !!c.preAssign,
+                merge:     !!c.merge,   // [K-합반 20261211]
                 cancelled: !!c.cancelled,
                 weekKey:   this._getMondayOf(c.startDate)
             }));
@@ -22722,5 +22732,149 @@ ui.eduPick = function(t){
     }
     setTimeout(start, 8000);
 })();
+
+
+/* ───────── [K-합반 20261211] 합반 ─────────
+   · 연간 교육운영계획에서 '합반'을 체크한 과정(2개 이상)끼리 묶인다.
+   · 강사 화면 과정현황 '오늘의 운영'의 [합반] 줄에서 켜고 끈다. 켤 때 진행 강사를 고른다.
+   · 켜면: 그 시각 이후 상대 반 질문도 이 화면 질문 목록에 함께 보이고, 교육생 질문 대상이 그 강사로 바뀐다.
+   · 끄면: 그 시각부터 다시 반별로. 켠 날이 지나면 자동으로 꺼진 것으로 본다.
+   · 질문은 원래 반에 그대로 저장된다(상대 반 질문은 화면에만 합쳐 보임). */
+window.mergeMgr = {
+    _flag: false, _cfg: null, _extra: {}, _offs: [], _room: null, _plan: null, _planAt: 0,
+    _N: function (v) { return String(v || '').replace(/\s+/g, '').toLowerCase(); },
+    _today: function () { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); },
+    _isToday: function (ts) { try { return new Date(Number(ts || 0)).toDateString() === new Date().toDateString(); } catch (e) { return false; } },
+    _loadPlan: async function () {
+        if (this._plan && Date.now() - this._planAt < 60000) return this._plan;
+        var v = (await firebase.database().ref('system/annualPlan').once('value')).val() || {};
+        var t = this._today();
+        this._plan = Object.keys(v).map(function (k) { return v[k]; }).filter(function (c) { return c && c.merge && !c.cancelled && String(c.endDate || '') >= t; });
+        this._planAt = Date.now();
+        return this._plan;
+    },
+    onSettings: async function (room, s) {
+        try {
+            this._room = room;
+            var plan = await this._loadPlan();
+            if (state.room !== room) return;
+            var N = this._N, cn = N(s.courseName);
+            this._flag = !!cn && plan.length >= 2 && plan.some(function (c) { return N(c.name) === cn; });
+            var m = s.merge || null;
+            this._cfg = (m && m.on && m.instructor && this._isToday(m.since)) ? m : null;
+            this._attach();
+            this._renderRow();
+        } catch (e) { console.warn('[합반] 설정 반영 실패', e); }
+    },
+    _renderRow: function () {
+        var row = document.getElementById('opsMergeRow');
+        if (!row) return;
+        row.style.display = (this._flag || this._cfg) ? 'flex' : 'none';   // data-key 없음 → '오늘의 운영' 표시 메뉴 설정과 무관하게 합반 과정에만 보임
+        var val = document.getElementById('opsMergeVal'), sub = document.getElementById('opsMergeSub');
+        if (this._cfg) {
+            row.classList.add('merge-on');
+            if (val) { val.textContent = '합반 중'; val.style.color = '#7c3aed'; }
+            if (sub) sub.textContent = String(this._cfg.instructor) + ' · 누르면 비합반';
+        } else {
+            row.classList.remove('merge-on');
+            if (val) { val.textContent = '비합반'; val.style.color = '#64748b'; }
+            if (sub) sub.textContent = '누르면 합반 (진행 강사 선택)';
+        }
+    },
+    _detach: function () { this._offs.forEach(function (f) { try { f(); } catch (e) {} }); this._offs = []; },
+    _attach: function () {
+        var self = this, cfg = this._cfg, own = state.room;
+        var sig = cfg ? (cfg.since + '|' + (cfg.rooms || []).join(',')) : '';
+        if (sig === this._sig) return;
+        this._sig = sig;
+        this._detach(); this._extra = {};
+        if (cfg) {
+            (cfg.rooms || []).filter(function (r) { return r && r !== own; }).forEach(function (r) {
+                var ref = firebase.database().ref('courses/' + r + '/questions');
+                var cb = function (snap) {
+                    if (state.room !== own) return;
+                    var v = snap.val() || {}, since = Number(cfg.since || 0), o = {};
+                    Object.keys(v).forEach(function (k) { var q = v[k]; if (q && Number(q.timestamp || 0) >= since) o[k] = q; });
+                    self._extra[r] = o;
+                    self.inject();
+                    try { ui.renderQaList(); ui.updateQaCountBadge(); } catch (e) {}
+                };
+                ref.on('value', cb);
+                self._offs.push(function () { ref.off('value', cb); });
+            });
+        }
+        this.inject();
+        try { ui.renderQaList(); ui.updateQaCountBadge(); } catch (e) {}
+    },
+    // state.qaData 에서 예전에 넣은 상대 반 질문(~방~키)을 빼고, 지금 것을 다시 넣는다
+    inject: function () {
+        if (!state.qaData) state.qaData = {};
+        var d = state.qaData;
+        Object.keys(d).forEach(function (k) { if (k.charAt(0) === '~') delete d[k]; });
+        var ex = this._extra || {};
+        Object.keys(ex).forEach(function (r) {
+            Object.keys(ex[r] || {}).forEach(function (k) {
+                var q = Object.assign({}, ex[r][k], { _room: r });
+                d['~' + r + '~' + k] = q;
+            });
+        });
+    },
+    toggle: async function () {
+        if (state.isObserver) return ui.showAlert('👁️ 옵저버 모드에서는 합반을 바꿀 수 없습니다.');
+        if (!state.room) return;
+        if (this._cfg) {
+            if (!confirm('합반을 끄고 비합반으로 돌아갈까요?\n지금부터 질문은 각 반별로 올라갑니다.')) return;
+            var rooms = this._cfg.rooms || [state.room], up = {};
+            rooms.forEach(function (r) { up['courses/' + r + '/settings/merge'] = { on: false, offAt: Date.now(), by: state.room }; });
+            try { await firebase.database().ref().update(up); } catch (e) { ui.showAlert('합반 끄기 실패: ' + e.message); }
+            return;
+        }
+        // 합반으로 묶인 방 찾기 — 연간계획에서 '합반' 체크된 과정이 지금 들어 있는 방
+        var plan = await this._loadPlan(), N = this._N;
+        var names = plan.map(function (c) { return N(c.name); });
+        var rs = (await firebase.database().ref('courses').once('value')).val() || {};
+        var rooms = Object.keys(rs).filter(function (r) { var st = (rs[r] || {}).settings || {}; return st.courseName && names.indexOf(N(st.courseName)) >= 0; });
+        if (rooms.indexOf(state.room) < 0) rooms.unshift(state.room);
+        if (rooms.length < 2) return ui.showAlert('합반으로 묶인 다른 반을 찾지 못했습니다.\n연간 교육운영계획에서 두 과정 모두 \'합반\'이 체크되어 있고, 두 과정이 방에 배정되어 있는지 확인해 주세요.');
+        // 두 방의 출강 강사 목록을 합쳐 보여 준다
+        var names2 = [];
+        rooms.forEach(function (r) { var sb = (((rs[r] || {}).settings || {}).subjects) || {}; Object.keys(sb).forEach(function (k) { var v = String(sb[k] || '').trim(); if (v && names2.indexOf(v) < 0) names2.push(v); }); });
+        var self = this;
+        this._pick(names2, rooms, function (who) {
+            if (!who) return;
+            var up = {}, since = Date.now();
+            rooms.forEach(function (r) {
+                var sb = (((rs[r] || {}).settings || {}).subjects) || {};
+                var has = Object.keys(sb).some(function (k) { return String(sb[k] || '').trim() === who; });
+                if (!has) up['courses/' + r + '/settings/subjects/' + firebase.database().ref().push().key] = who;   // 상대 반 목록에 없으면 추가
+                up['courses/' + r + '/settings/merge'] = { on: true, instructor: who, since: since, rooms: rooms, by: state.room };
+            });
+            firebase.database().ref().update(up).then(function () {
+                ui.showAlert('🔗 합반을 켰습니다.\n진행 강사: ' + who + '\n지금부터 ' + rooms.length + '개 반의 질문이 함께 보입니다.');
+            }).catch(function (e) { ui.showAlert('합반 켜기 실패: ' + e.message); });
+        });
+    },
+    // 진행 강사 고르기 창 (목록 + 직접 입력)
+    _pick: function (list, rooms, done) {
+        var old = document.getElementById('mergePickModal'); if (old) old.remove();
+        var esc = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+        var w = document.createElement('div');
+        w.id = 'mergePickModal';
+        w.style.cssText = 'position:fixed; inset:0; background:rgba(15,23,42,.55); z-index:100000; display:flex; align-items:center; justify-content:center;';
+        w.innerHTML = '<div style="background:#fff; border-radius:18px; padding:26px 26px 20px; width:min(460px,92vw); max-height:80vh; overflow:auto; box-shadow:0 20px 60px rgba(0,0,0,.25);">'
+            + '<div style="font-size:19px; font-weight:900; color:#0f172a; margin-bottom:6px;"><i class="fa-solid fa-link" style="color:#7c3aed;"></i> 합반 — 진행 강사 선택</div>'
+            + '<div style="font-size:13px; color:#64748b; margin-bottom:16px; line-height:1.6;">이 강사 앞으로 ' + rooms.length + '개 반의 질문이 함께 모입니다. 교육생 질문 대상도 이 강사로 바뀝니다.</div>'
+            + (list.length ? list.map(function (n, i) { return '<button type="button" data-i="' + i + '" style="display:block; width:100%; text-align:left; padding:12px 14px; margin-bottom:8px; border:1px solid #e2e8f0; border-radius:12px; background:#f8fafc; font-size:15px; font-weight:800; color:#1e293b; cursor:pointer;"><i class="fa-solid fa-chalkboard-user" style="color:#7c3aed; margin-right:8px;"></i>' + esc(n) + '</button>'; }).join('') : '<div style="font-size:13px; color:#94a3b8; margin-bottom:10px;">등록된 출강 강사가 없습니다. 아래에 입력해 주세요.</div>')
+            + '<div style="display:flex; gap:8px; margin-top:10px;"><input id="mergePickInput" type="text" placeholder="강사명 또는 과목명 직접 입력" style="flex:1; padding:11px 12px; border:1.5px solid #c4b5fd; border-radius:10px; font-size:14px;"><button type="button" id="mergePickAdd" style="padding:0 16px; border:none; border-radius:10px; background:#7c3aed; color:#fff; font-weight:800; cursor:pointer;">선택</button></div>'
+            + '<div style="text-align:right; margin-top:16px;"><button type="button" id="mergePickCancel" style="padding:10px 18px; border:1px solid #e2e8f0; border-radius:10px; background:#fff; font-weight:800; color:#475569; cursor:pointer;">취소</button></div></div>';
+        document.body.appendChild(w);
+        var close = function (v) { try { w.remove(); } catch (e) {} done(v); };
+        w.querySelectorAll('button[data-i]').forEach(function (b) { b.onclick = function () { close(list[Number(b.dataset.i)]); }; });
+        w.querySelector('#mergePickAdd').onclick = function () { var v = String(w.querySelector('#mergePickInput').value || '').trim(); if (v) close(v); };
+        w.querySelector('#mergePickInput').onkeydown = function (e) { if (e.key === 'Enter') { var v = String(this.value || '').trim(); if (v) close(v); } };
+        w.querySelector('#mergePickCancel').onclick = function () { close(null); };
+        w.onclick = function (e) { if (e.target === w) close(null); };
+    }
+};
 
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
