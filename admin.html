@@ -1175,6 +1175,15 @@ body.in-course #moreToggleTab{ display:flex !important; }
                         <span class="ops-val" style="color:#2563eb; font-weight:900;">퀴즈 열기</span>
                         <i class="fa-solid fa-arrow-right ops-go"></i>
                     </div>
+<!-- [K-합반 20261211] 합반/비합반 스위치 — 연간계획에서 '합반' 체크된 과정 방에만 보임(admin.js mergeMgr) -->
+<div id="opsMergeRow" class="ops-row" style="display:none;" onclick="mergeMgr.toggle()">
+<span class="ops-ic" style="color:#7c3aed; background:#f5f3ff;"><i class="fa-solid fa-link"></i></span>
+<span class="ops-name">합반
+<span class="ops-subline" id="opsMergeSub">누르면 합반 (진행 강사 선택)</span>
+</span>
+<span class="ops-val" id="opsMergeVal" style="font-weight:900; color:#64748b;">비합반</span>
+<i class="fa-solid fa-arrow-right ops-go"></i>
+</div>
                     <!-- [J81] 수강생 현황 — 입교 인원 + 입교율(입교/총원). 인원이 바뀌면 실시간 반영 -->
                     <div class="ops-row" data-key="students" style="display:none;" onclick="ui.setMode('students')">
                         <span class="ops-ic" style="color:#0ea5e9; background:#f0f9ff;"><i class="fa-solid fa-user-graduate"></i></span>
