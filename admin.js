@@ -22820,6 +22820,9 @@ window.mergeMgr = {
         });
     },
     toggle: async function () {
+        try { return await this._toggle(); } catch (e) { console.error('[합반]', e); ui.showAlert('합반 전환 중 오류: ' + (e && e.message || e)); }
+    },
+    _toggle: async function () {
         if (state.isObserver) return ui.showAlert('👁️ 옵저버 모드에서는 합반을 바꿀 수 없습니다.');
         if (!state.room) return;
         if (this._cfg) {
