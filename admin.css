@@ -7042,12 +7042,22 @@ body:not(.zoom-room-online) #dashZoomMeetBtn{ display:none !important; }
 .edu-tile .et-badge{ width:100%; }
 .edu-tile:hover{ filter:brightness(.98); box-shadow:0 4px 12px rgba(15,23,42,.08); }
 
-/* [K320] 입교등록 영상 — 왼쪽 단계 안내 글자 자리를 덮는 카카오톡 채널 QR 카드 (영상 바탕색과 같은 남색으로 글자를 가림) */
-.cg-kqr{ position:absolute; left:3%; top:47%; width:46%; height:40%; z-index:5; display:flex; align-items:center; gap:3%;
-  padding:2% 2.5%; box-sizing:border-box; border-radius:18px; background:#16223f; }
-.cg-kqr-box{ flex-shrink:0; height:100%; aspect-ratio:1/1; background:#fff; border-radius:14px; padding:3%; box-sizing:border-box; display:flex; align-items:center; justify-content:center; }
-.cg-kqr-box canvas, .cg-kqr-box img{ width:100% !important; height:100% !important; image-rendering:pixelated; }
-.cg-kqr-txt{ display:flex; flex-direction:column; gap:.8vh; min-width:0; color:#e2e8f0; }
-.cg-kqr-txt b{ font-size:clamp(14px,1.6vw,28px); font-weight:900; color:#FEE500; white-space:nowrap; }
-.cg-kqr-txt span{ font-size:clamp(12px,1.25vw,22px); font-weight:900; color:#fff; }
-.cg-kqr-txt em{ font-style:normal; font-size:clamp(11px,1vw,18px); font-weight:700; color:#94a3b8; line-height:1.5; }
+/* [K320] 입교등록 영상 — 왼쪽 절반(단계 안내 글자)을 덮는 패널. 크기는 em 단위(영상 높이 기준으로 JS가 font-size 지정)라 창·전체화면 어디서나 같은 비율 */
+.cg-left{ position:absolute; z-index:5; box-sizing:border-box; padding:3.2em 3.4em 0; background:#152240; display:flex; flex-direction:column; align-items:flex-start; overflow:hidden; color:#e2e8f0; }
+.cg-left-brand{ display:flex; align-items:center; gap:.6em; font-size:1em; font-weight:800; color:#cbd5e1; }
+.cg-left-brand img{ height:2.2em; border-radius:.4em; }
+.cg-left-kicker{ margin-top:2.4em; font-size:1.2em; font-weight:900; color:#FEE500; }
+.cg-left-title{ margin-top:.3em; font-size:2.6em; font-weight:900; color:#fff; letter-spacing:-.02em; line-height:1.2; }
+#cgLeftPanel .cg-count-box{ position:static !important; left:auto !important; top:auto !important; transform:none !important; margin-top:1.6em; cursor:default;
+  display:flex; align-items:center; gap:1em; padding:.7em 1.4em; border-radius:1em; }
+#cgLeftPanel .cg-count-box .cg-count-label{ font-size:1.3em; margin:0; }
+#cgLeftPanel .cg-count-box .cg-count-num b{ font-size:3.4em; }
+#cgLeftPanel .cg-count-box .cg-count-unit{ font-size:1.5em; }
+.cg-kqr{ margin-top:1.8em; display:flex; align-items:center; gap:1.6em; }
+.cg-kqr-box{ flex-shrink:0; width:15em; height:15em; background:#fff; border-radius:1em; padding:.8em; box-sizing:border-box; box-shadow:0 0 0 .3em #FEE500; }
+.cg-kqr-box canvas, .cg-kqr-box img{ width:100% !important; height:100% !important; image-rendering:pixelated; display:block; }
+.cg-kqr-txt{ display:flex; flex-direction:column; gap:.5em; min-width:0; }
+.cg-kqr-txt b{ font-size:1.35em; font-weight:900; color:#FEE500; white-space:nowrap; }
+.cg-kqr-txt span{ font-size:1.25em; font-weight:900; color:#fff; line-height:1.35; }
+.cg-kqr-txt ol{ margin:.4em 0 0; padding-left:1.3em; font-size:1em; font-weight:700; color:#cbd5e1; line-height:1.7; }
+.cg-kqr-txt u{ text-decoration:none; color:#FEE500; font-weight:900; }
