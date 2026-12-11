@@ -11980,7 +11980,7 @@ init: function() {
             _showGuideLayer('pdf');
             // [학생장 룰렛] PDF 23페이지(학생장 선출)에서만 룰렛 버튼 노출
             var _rBtn = document.getElementById('guideRouletteBtn');
-            if (_rBtn) _rBtn.style.display = (guideMgr._toPdfPage(num) === 23) ? 'inline-flex' : 'none';
+            if (_rBtn) { var _nb = false; try { _nb = guideMgr._settingsKey() === 'newbie'; } catch (e) {} _rBtn.style.display = (!_nb && guideMgr._toPdfPage(num) === 23) ? 'inline-flex' : 'none'; }   // [K321] 신입사원 입교안내엔 학생장 선출 쪽이 없음
             // [교육 시간표/J11] PDF 13페이지: 판독 grid → 녹색 '교육시간표 보기', 없으면 사진 보기/QR 업로드 (통합 토글)
             guideMgr._slot().pageNum = num;
             try { guideMgr._refreshScheduleBtns(); } catch (e) {}
