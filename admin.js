@@ -13783,7 +13783,7 @@ const bgmPlayer = {
     _BASE_URL: 'https://raw.githubusercontent.com/kac-edu/CATC/main/',
     _LS_VOL: 'kac_bgm_vol',
     _SS_STATE: 'kac_bgm_state',     // sessionStorage: 새로고침 시 이어듣기용
-    _LS_TRACKS: 'kac_bgm_tracks',   // localStorage: 음원 목록 캐시
+    _LS_TRACKS: 'kac_bgm_tracks_v261211',   // localStorage: 음원 목록 캐시 — [K317] 배경음 전면 교체로 이름을 바꿔 옛 목록(6시간 캐시)을 버림
     _TRACKS_TTL: 6 * 60 * 60 * 1000,// 캐시 유효시간 6시간
     _AUDIO_EXT: ['mp3','m4a','aac','ogg','oga','wav','opus','flac'],
 
@@ -13889,7 +13889,7 @@ const bgmPlayer = {
     // 트랙 번호 → URL (실제 파일명 우선, 없으면 배경음N.mp3)
     _url: function(num) {
         const fname = this._fileByNum[num] || `배경음${num}.mp3`;
-        return this._BASE_URL + encodeURIComponent(fname);
+        return this._BASE_URL + encodeURIComponent(fname) + '?v=261211';   // [K317] 같은 이름의 새 곡 — 브라우저에 남은 옛 곡 대신 새로 받게
     },
 
     // 현재 재생 상태를 sessionStorage에 저장 (새로고침 후 이어듣기)
