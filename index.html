@@ -2913,6 +2913,31 @@ function setupListeners() {
         if (typeof renderSubjectUI === 'function') renderSubjectUI(window._subjectData);
     });
 
+    // [K-합반 20261211] 합반이 켜지면 질문 대상을 진행 강사로 바꿔 둔다 (교육생이 다시 바꿀 수는 있음)
+    try {
+        const mergeRef = firebase.database().ref(`courses/${currentRoom}/settings/merge`);
+        mergeRef.off();
+        mergeRef.on('value', s => {
+            const m = s.val() || {};
+            const today = (ts) => { try { return new Date(Number(ts || 0)).toDateString() === new Date().toDateString(); } catch (e) { return false; } };
+            if (m.on && m.instructor && today(m.since)) {
+                if (window._mergeSince !== m.since) {
+                    window._mergeSince = m.since;
+                    let tries = 0;
+                    const pick = () => {
+                        const sel = document.getElementById('subjectSelect');
+                        const ok = sel && Array.prototype.some.call(sel.options, o => o.value === m.instructor);
+                        if (ok) { try { selectSubject(m.instructor); } catch (e) {} }
+                        else if (++tries < 20) setTimeout(pick, 500);
+                    };
+                    pick();
+                }
+            } else {
+                if (window._mergeSince) { window._mergeSince = null; try { selectSubject('공통질문'); } catch (e) {} }
+            }
+        });
+    } catch (e) {}
+
     // 5. 강의실 상태 감시 (모드 전환 및 강제 퇴출)
     dbRef.status.off();
     dbRef.status.on('value', snap => {
