@@ -5397,7 +5397,8 @@ async function openKacSchedule(){
         r2Img = (window.kacMaterials && pdf.imgKey) ? window.kacMaterials.fileUrl({ key: pdf.imgKey }) : pdf.imgUrl;
         r2Img += (r2Img.indexOf('?') >= 0 ? '&' : '?') + 'view=1&v=2';
     }
-    if(!imgAt && !r2Img && pdfUrl){ try{ window.open(pdfUrl, '_blank') || (location.href = pdfUrl); }catch(e){ location.href = pdfUrl; } return; }
+    var ttPdfOnly = !!(pdf && pdf.fromTT && !pdf.imgUrl);   // [K317] 직무평가 도구에서 올린 PDF 시간표 — 그림 없이 PDF 로 바로
+    if((!imgAt || ttPdfOnly) && !r2Img && pdfUrl){ try{ window.open(pdfUrl, '_blank') || (location.href = pdfUrl); }catch(e){ location.href = pdfUrl; } return; }
     // 이미지로 보기 — 화면 전체, 두 손가락으로 확대 가능
     var ov = document.getElementById('kacSchOv'); if(ov) ov.remove();
     ov = document.createElement('div'); ov.id = 'kacSchOv';
