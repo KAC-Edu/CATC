@@ -19393,7 +19393,11 @@ ui.watchMaterialCount = function(room){
     ui._matCntRef = firebase.database().ref('courses/'+room+'/materials');
     ui._matCntRef.on('value', function(s){
         if(state.room !== room) return;
-        window.kacDashMatCount = Object.keys(s.val() || {}).length;
+        /* [K316] 자료실에서 지웠거나 휴지통에 있는 교재는 세지 않는다(교재실 화면과 같은 기준) */
+        var _ids = Object.keys(s.val() || {});
+        window.kacDashMatCount = _ids.length;
+        if(_ids.length) Promise.all(_ids.map(function(id){ return firebase.database().ref('system/materials/' + id).once('value').then(function(x){ var v = x.val(); return !!(v && !v.trashedAt); }).catch(function(){ return true; }); }))
+            .then(function(ok){ if(state.room !== room) return; var n = ok.filter(Boolean).length; if(n !== window.kacDashMatCount){ window.kacDashMatCount = n; try{ if(window.kacRefreshDashSummary) window.kacRefreshDashSummary(); }catch(e){} } });
         // 요약줄 갱신 트리거 (admin.html 의 MutationObserver 가 다시 그린다)
         try{
             var el = document.getElementById('dashQaCount');
