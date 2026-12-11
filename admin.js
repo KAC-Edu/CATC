@@ -22937,4 +22937,31 @@ window.mergeMgr = {
     }
 };
 
+/* [J75 · 2026-12-12] 설문결과(항공정보통신시설 초기·정기) 사본을 교재 자료실(Cloudflare /svy)에 올린다 — 직무평가 도구(외부망) 등록 현황이 받아 감.
+   Firebase는 App Check가 있어 도구가 직접 못 읽음. 결과지가 바뀌면 5초 뒤 보냄, 내용이 같으면 안 보냄. 점수와 이미 가린 의견만. 실패해도 플랫폼 동작에는 영향 없음. */
+(function () {
+    var API = 'https://catcmaterials.jds0616.workers.dev/svy', LS = 'kac_svy_push_sig', timer = null;
+    function sig(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return s.length + ':' + h; }
+    function isIC(r) { var t = String((r && r.seriesName) || '') + ' ' + String((r && r.title) || ''); return /항공정보통신/.test(t) && /초기|정기/.test(t) && !(r && r.off); }
+    async function send(all) {
+        try {
+            all = all || {}; var recs = {}, cm = {};
+            Object.keys(all).sort().forEach(function (k) { if (isIC(all[k])) recs[k] = all[k]; });
+            var ks = Object.keys(recs);
+            for (var i = 0; i < ks.length; i++) { try { var c = (await firebase.database().ref('system/coord/surveyComments/' + ks[i]).once('value')).val(); if (c) cm[ks[i]] = Array.isArray(c) ? c : Object.values(c); } catch (e) {} }
+            var body = JSON.stringify({ recs: recs, cm: cm }), s = sig(body);
+            if (localStorage.getItem(LS) === s) return;
+            fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body })
+                .then(function (r) { if (r.ok) localStorage.setItem(LS, s); }).catch(function () {});
+        } catch (e) {}
+    }
+    function start() {
+        if (!window.firebase || !firebase.database) { setTimeout(start, 5000); return; }
+        firebase.database().ref('system/coord/surveyResults').on('value', function (snap) {
+            var v = snap.val(); clearTimeout(timer); timer = setTimeout(function () { send(v); }, 5000);
+        }, function () {});
+    }
+    setTimeout(start, 12000);
+})();
+
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
