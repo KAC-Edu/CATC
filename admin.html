@@ -3515,6 +3515,7 @@ var opsCfg = (function(){
     if(reorder) return; reorder=true;
     var list=document.querySelector('.ops-list'); if(!list) return;
     list.classList.add('ops-reorder');
+    try{ if(!document.getElementById('opsReorderCss')){ var st=document.createElement('style'); st.id='opsReorderCss'; st.textContent='.ops-reorder .ops-row{ user-select:none; cursor:grab; } .ops-reorder .ops-row.ops-dragging{ opacity:.45; }'; document.head.appendChild(st); } }catch(e){}   /* [K319] 끄는 동안 글자 선택 방지 */
     rows().forEach(function(r){ if(r.style.display!=='none') r.setAttribute('draggable','true'); });
     banner(true);
   }
@@ -3543,7 +3544,7 @@ var opsCfg = (function(){
       clearTimeout(lpT);
       lpT=setTimeout(function(){ enterReorder(); }, 5000);
       var cancel=function(ev){
-        if(ev.type==='pointermove' && Math.hypot(ev.clientX-sx,ev.clientY-sy)<9) return;
+        if(ev.type==='pointermove' && Math.hypot(ev.clientX-sx,ev.clientY-sy)<18) return;   /* [K319] 손이 조금 떨려도 꾹 누르기가 끊기지 않게(9→18px) */
         clearTimeout(lpT);
         list.removeEventListener('pointermove',cancel); list.removeEventListener('pointerup',cancel); list.removeEventListener('pointerleave',cancel);
       };
@@ -3568,9 +3569,12 @@ var opsCfg = (function(){
       e.preventDefault();
       var over=e.target.closest && e.target.closest('.ops-row'); if(!over) return;
       var ok=over.getAttribute('data-key'); if(ok===dragKey) return;
-      // order 값 스왑
       var dragRow=list.querySelector('.ops-row[data-key="'+dragKey+'"]'); if(!dragRow) return;
-      var o1=dragRow.style.order, o2=over.style.order;
+      /* [K319] 예전엔 다른 행 위에 닿기만 해도 바로 자리를 바꿔서, 바뀐 자리 위에서 또 바뀌며 왔다 갔다 떨렸다.
+         → 아래로 끌 때는 그 행의 절반을 넘어야, 위로 끌 때는 절반 위로 올라가야 바꾼다. */
+      var o1=parseInt(dragRow.style.order)||0, o2=parseInt(over.style.order)||0, rc=over.getBoundingClientRect(), mid=rc.top+rc.height/2;
+      if(o1<o2 && e.clientY<mid) return;
+      if(o1>o2 && e.clientY>mid) return;
       dragRow.style.order=o2; over.style.order=o1;
     });
   }
