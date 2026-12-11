@@ -6111,6 +6111,7 @@ body.night-mode .side-rail-lbl{ color:#cbd5e1; }
     width:100% !important; height:100% !important;
     max-width:100% !important; max-height:100% !important;
     object-fit:contain; background:#000; display:block;
+    transition:opacity .4s ease;   /* [K321] 끝→12초로 넘어갈 때 부드럽게 어두워졌다 밝아지게 */
 }
 .guide-video-slide .cg-video-fallback{
     width:100%; height:100%; flex-direction:column; align-items:center; justify-content:center;
