@@ -2920,6 +2920,23 @@ function setupListeners() {
         mergeRef.on('value', s => {
             const m = s.val() || {};
             const today = (ts) => { try { return new Date(Number(ts || 0)).toDateString() === new Date().toDateString(); } catch (e) { return false; } };
+            // 상대 반 질문 듣기 (켤 때마다 다시 연결)
+            (window._mergeOffs || []).forEach(f => { try { f(); } catch (e) {} });
+            window._mergeOffs = []; window._mergeQ = {};
+            if (m.on && m.instructor && today(m.since)) {
+                (m.rooms || []).filter(r => r && r !== currentRoom).forEach(r => {
+                    const ref = firebase.database().ref(`courses/${r}/questions`);
+                    const cb = snap => {
+                        const v = snap.val() || {}, o = {};
+                        Object.keys(v).forEach(k => { const q = v[k]; if (q && Number(q.timestamp || 0) >= Number(m.since || 0)) o[k] = q; });
+                        window._mergeQ[r] = o;
+                        renderList(window._ownQData);
+                    };
+                    ref.on('value', cb);
+                    window._mergeOffs.push(() => ref.off('value', cb));
+                });
+            }
+            renderList(window._ownQData);
             if (m.on && m.instructor && today(m.since)) {
                 if (window._mergeSince !== m.since) {
                     window._mergeSince = m.since;
@@ -3426,7 +3443,19 @@ function qScrollTop(){ var c=document.getElementById('scrollContainer'); if(c) c
 window.qScrollTop=qScrollTop;
 
 // [최종 수정] 질문 목록 렌더링 (정렬 및 레이아웃 보정 버전)
+// [K-합반 20261211] 합반 중에는 상대 반 질문(켠 시각 이후)도 함께 보여 준다. 질문은 각 반에 그대로 저장
+window._ownQData = {}; window._mergeQ = {};
 function renderList(data) {
+    window._ownQData = data || {};
+    var d = Object.assign({}, window._ownQData), ex = window._mergeQ || {};
+    Object.keys(ex).forEach(function (r) { Object.keys(ex[r] || {}).forEach(function (k) { d['~' + r + '~' + k] = ex[r][k]; }); });
+    return _renderListOwn(d);
+}
+function _qRef(key) {
+    var m = /^~([^~]+)~(.+)$/.exec(String(key || ''));
+    return m ? firebase.database().ref('courses/' + m[1] + '/questions/' + m[2]) : _qRef(key);
+}
+function _renderListOwn(data) {
     var _c=document.getElementById('scrollContainer');
     var _prevTop=_c?_c.scrollTop:0, _prevH=_c?_c.scrollHeight:0, _nearTop=_prevTop<=48;
     const list = document.getElementById('qList'); 
@@ -3669,7 +3698,7 @@ function submitQ() {
 
     // 수정 모드일 때 로직
     if(editingKey) {
-        dbRef.qa.child(editingKey).update({ text: txt, subject: subject }).then(() => { 
+        _qRef(editingKey).update({ text: txt, subject: subject }).then(() => { 
             showKacAlert("질문이 수정되었습니다."); 
             resetInput(); 
         });
@@ -3720,7 +3749,7 @@ function submitQ() {
 
 
 
-        function toggleLike(key) { if(myLikes[key]) { delete myLikes[key]; dbRef.qa.child(key).transaction(p => { if(p) p.likes = (p.likes||0)-1; return p; }); } else { myLikes[key] = true; dbRef.qa.child(key).transaction(p => { if(p) p.likes = (p.likes||0)+1; return p; }); } localStorage.setItem(`likes_${currentRoom}`, JSON.stringify(myLikes)); }
+        function toggleLike(key) { if(myLikes[key]) { delete myLikes[key]; _qRef(key).transaction(p => { if(p) p.likes = (p.likes||0)-1; return p; }); } else { myLikes[key] = true; _qRef(key).transaction(p => { if(p) p.likes = (p.likes||0)+1; return p; }); } localStorage.setItem(`likes_${currentRoom}`, JSON.stringify(myLikes)); }
 // [수정] 수정 모드 진입 (5분 경과 여부 재검사)
         function editQ(key) {
             // 클릭 시점에 다시 한번 시간 체크
@@ -3731,7 +3760,7 @@ function submitQ() {
                 return;
             }
 
-            dbRef.qa.child(key).once('value', s => {
+            _qRef(key).once('value', s => {
                 const v = s.val() || {};
                 const el = document.getElementById('qInput');
                 el.value = v.text;
@@ -3748,7 +3777,7 @@ function submitQ() {
                 checkCooldown();
             });
         }
-        function deleteQ(key) { showKacConfirm("삭제하시겠습니까?", function(){ dbRef.qa.child(key).remove(); }); }
+        function deleteQ(key) { showKacConfirm("삭제하시겠습니까?", function(){ _qRef(key).remove(); }); }
 function resetInput() {
     const el = document.getElementById('qInput');
     el.value = "";
