@@ -10079,6 +10079,7 @@ const scheduleMgr = {
             const blob = await (await fetch(dataUrl)).blob();
             const up = await window.kacMaterials.uploadRaw(new File([blob], '교육시간표.jpg', { type: 'image/jpeg' }), 'schedule');
             await firebase.database().ref('media/' + room + '/schedulePdf').set({ key: null, url: null, name: '교육시간표(휴대폰).jpg', size: blob.size, imgKey: up.key, imgUrl: up.url, updatedAt: Date.now() });
+            this._ttPush(room, { key: null, imgKey: up.key, fname: '교육시간표(휴대폰).jpg' });   // [K316] 도구 달력과 연동
             [cur.key, cur.imgKey].forEach(k => { if (k && k !== up.key) window.kacMaterials.removeKey(k); });
         } catch (e) { console.warn('[시간표] 휴대폰 사진 R2 복사 실패 — 교육생은 Firebase 이미지로 봅니다', e); }
     },
@@ -10120,6 +10121,7 @@ const scheduleMgr = {
             const _reveal = () => { try { if (_ph) _ph.remove(); if (_img && document.body.contains(_img)) _img.style.display = ''; if (_hintBox) _hintBox.style.visibility = ''; } catch (e) {} };
             const _guard = setTimeout(_reveal, 8000);   // PDF 가 너무 늦으면 일단 그림이라도
             this._tryPdfPager(block, Number(data.updatedAt || 0)).then((ok) => { clearTimeout(_guard); _reveal(); }).catch(() => { clearTimeout(_guard); _reveal(); });
+            if (state.room) this._ttCheck(state.room, Number(data.updatedAt || 0) || 1);   // [K316] 도구에서 더 새 시간표를 올렸나
         } else {
             block.innerHTML = `
                 <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:18px 0;">
@@ -10130,6 +10132,7 @@ const scheduleMgr = {
                     </div>
                     <div style="font-size:12.5px; color:#94a3b8; font-weight:700;">PDF는 이미지로 변환해 등록되므로 교육생 화면에서도 그대로 보입니다.</div>
                 </div>`;
+            if (state.room) this._ttCheck(state.room, 0);   // [K316] 도구 일정에 올린 시간표가 있나
         }
     },
     /* [K124] 시간표 PDF 뷰어 — 여러 장을 한 장에 이어붙인 이미지 대신, PDF 원본을 '한 쪽씩' 크게 보여준다.
@@ -10287,6 +10290,85 @@ const scheduleMgr = {
         } else if (qrDiv) { qrDiv.textContent = url; }
     },
     /* ══════════════════════════════════════════════════════════════════════
+       [K316 · 2026-12-11] 과정별 시간표 연동 — 직무평가 도구 '일정·출장' 달력과 같은 시간표를 쓴다
+       · 이 방에 시간표를 올리면 Cloudflare /tt 에 '과정명+기간'으로도 등록 → 도구 달력의 과정 띠에 [시간표] 표시
+       · 도구에서 올린 시간표가 있고 이 방에 시간표가 없으면 → 관리자 암호가 이 창에 있으면 자동으로, 없으면 [불러오기] 단추로 등록
+       · 도구에서 더 새 시간표를 올렸으면 → [새 시간표로 바꾸기] 단추
+       · 이 방에서 지우면 도구 쪽 같은 과정 시간표도 지움 (남겨 두면 다시 불러와지므로)
+       실패해도 기존 시간표 기능에는 영향 없음.
+       ══════════════════════════════════════════════════════════════════════ */
+    _TT_API: 'https://catcmaterials.jds0616.workers.dev',
+    _ttCourse: async function(room) {
+        const s = (await firebase.database().ref('courses/' + room + '/settings').once('value')).val() || {};
+        const name = String(s.courseName || '').trim();
+        const ds = String(s.period || '').match(/\d{4}\s*[-.\/]\s*\d{1,2}\s*[-.\/]\s*\d{1,2}/g) || [];
+        const iso = v => { const m = v.match(/(\d{4})\s*[-.\/]\s*(\d{1,2})\s*[-.\/]\s*(\d{1,2})/); return m ? m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0') : ''; };
+        if (!name || !ds.length) return null;
+        return { name: name, s: iso(ds[0]), e: iso(ds[ds.length - 1]) };
+    },
+    _ttSame: function(a, b) {
+        const n = v => String(v || '').normalize('NFC').replace(/\(\s*\d+\s*차\s*\)|제?\s*\d+\s*[차기]|과정|[\s·ㆍ・•\-_,.()\[\]（）]/g, '').toLowerCase();
+        const x = n(a.name), y = n(b.name); if (x.length < 2 || y.length < 2) return false;
+        if (!(x === y || x.indexOf(y) >= 0 || y.indexOf(x) >= 0)) return false;
+        return a.s <= (b.e || b.s) && b.s <= (a.e || a.s);
+    },
+    _ttList: async function(withKey) {
+        const h = {}; const k = withKey && window.kacMaterials ? window.kacMaterials.getKey() : '';
+        if (k) h['X-Upload-Key'] = k;
+        const r = await fetch(this._TT_API + '/tt?t=' + Date.now(), { headers: h, cache: 'no-store' });
+        const j = await r.json(); return (j && j.items) || [];
+    },
+    _ttPush: async function(room, keys) {
+        try {
+            const c = await this._ttCourse(room); const k = window.kacMaterials && window.kacMaterials.getKey();
+            if (!c || !k) return;
+            await fetch(this._TT_API + '/tt', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Upload-Key': k }, body: JSON.stringify(Object.assign({ src: 'catc' }, c, keys)) });
+        } catch (e) { console.warn('[시간표 연동] 보내기 실패', e); }
+    },
+    _ttDelete: async function(room) {
+        try {
+            const c = await this._ttCourse(room); if (!c || !window.kacMaterials) return;
+            if (!(await this._ttList(false)).some(t => this._ttSame(t, c))) return;   // 도구 쪽에 없으면 끝
+            if (!window.kacMaterials.getKey() && !(await ui._matEnsureKey())) return;
+            const k = window.kacMaterials.getKey(); if (!k) return;
+            await fetch(this._TT_API + '/tt?name=' + encodeURIComponent(c.name) + '&s=' + c.s + '&e=' + c.e, { method: 'DELETE', headers: { 'X-Upload-Key': k } });
+        } catch (e) { console.warn('[시간표 연동] 지우기 실패', e); }
+    },
+    /* 도구 쪽 시간표 확인 — curTs: 이 방 시간표 올린 시각(없으면 0) */
+    _ttCheck: async function(room, curTs) {
+        try {
+            if (state.isObserver) return;
+            const c = await this._ttCourse(room); if (!c || state.room !== room) return;
+            const it = (await this._ttList(false)).find(t => this._ttSame(t, c));
+            if (!it || state.room !== room) return;
+            const newer = curTs && it.src !== 'catc' && Number(it.at || 0) > Number(curTs) + 60000;
+            if (curTs && !newer) return;
+            if (!curTs && window.kacMaterials && window.kacMaterials.getKey() && this._ttAutoTried !== room + it.at) {
+                this._ttAutoTried = room + it.at;   // 같은 시간표는 한 번만 자동으로
+                return this._ttImport(room, true);
+            }
+            const block = document.getElementById('schedulePhotoBlock'); if (!block || document.getElementById('ttOfferBox')) return;
+            const box = document.createElement('div'); box.id = 'ttOfferBox';
+            box.style.cssText = 'margin:0 auto 14px; max-width:620px; display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; padding:12px 16px; border-radius:12px; background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; font-weight:800; font-size:14px;';
+            box.innerHTML = '<span><i class="fa-solid fa-link"></i> ' + (newer ? '직무평가 도구에서 더 새 시간표를 올렸습니다.' : '직무평가 도구 일정에 이 과정 시간표가 있습니다.') + '</span>'
+                + '<button type="button" style="background:#059669; color:#fff; border:none; border-radius:10px; padding:9px 16px; font-weight:900; cursor:pointer;">' + (newer ? '새 시간표로 바꾸기' : '불러와서 등록') + '</button>';
+            box.querySelector('button').onclick = () => { box.remove(); this._ttImport(room, false); };
+            block.insertBefore(box, block.firstChild);
+        } catch (e) { console.warn('[시간표 연동] 확인 실패', e); }
+    },
+    _ttImport: async function(room, auto) {
+        try {
+            if (!auto) { const ok = await ui._matEnsureKey(); if (!ok) return; }
+            const c = await this._ttCourse(room); if (!c) return;
+            const it = (await this._ttList(true)).find(t => this._ttSame(t, c));
+            const u = it && (it.pdfUrl || it.imgUrl); if (!u || state.room !== room) return;
+            const blob = await (await fetch(u + (u.indexOf('?') < 0 ? '?' : '&') + 'v=' + (it.at || 0))).blob();
+            const nm = it.pdfUrl ? (/\.pdf$/i.test(it.fname || '') ? it.fname : '교육시간표.pdf') : '교육시간표.jpg';
+            const file = new File([blob], nm, { type: it.pdfUrl ? 'application/pdf' : (blob.type || 'image/jpeg') });
+            await this._uploadLocalFile(file, { fromTT: true });
+        } catch (e) { console.warn('[시간표 연동] 불러오기 실패', e); if (!auto) ui.showAlert('시간표를 불러오지 못했습니다.\n' + ((e && e.message) || '')); }
+    },
+    /* ══════════════════════════════════════════════════════════════════════
        [K67] 교육 시간표 — PC에서 PDF·이미지 직접 올리기
        ────────────────────────────────────────────────────────────────────
        기존엔 휴대폰 QR 촬영만 가능했다. 시간표를 PDF로 받는 경우가 많아
@@ -10330,7 +10412,8 @@ const scheduleMgr = {
         if (!file) return;
         await this._uploadLocalFile(file);
     },
-    _uploadLocalFile: async function(file) {
+    _uploadLocalFile: async function(file, opts) {
+        opts = opts || {};
         const room = state.room;
         const isPdf = /pdf$/i.test(file.type) || /\.pdf$/i.test(file.name || '');
         const block = document.getElementById('schedulePhotoBlock');
@@ -10363,7 +10446,9 @@ const scheduleMgr = {
             [prev.key, prev.imgKey].forEach(k => { if (k && k !== upImg.key && (!upPdf || k !== upPdf.key)) window.kacMaterials.removeKey(k); });
             try { await this._idbSet(room, { updatedAt: updatedAt, dataUrl: imgView }); } catch (e) {}
             if (state.room === room) this._renderPhoto({ dataUrl: imgView, updatedAt: updatedAt });
-            ui.showAlert('✅ 교육 시간표를 등록했습니다. (Cloudflare 저장)\n교육생 화면의 [교육 시간표]에도 바로 반영됩니다.');
+            if (!opts.fromTT) this._ttPush(room, { key: upPdf ? upPdf.key : null, imgKey: upImg.key, fname: file.name || '' });   // [K316] 도구 달력과 연동
+            ui.showAlert(opts.fromTT ? '✅ 직무평가 도구에 올린 시간표를 이 과정에 등록했습니다.\n교육생 화면의 [교육 시간표]에도 바로 반영됩니다.'
+                                     : '✅ 교육 시간표를 등록했습니다. (Cloudflare 저장)\n교육생 화면의 [교육 시간표]에도 바로 반영됩니다.');
         } catch (e) {
             console.warn('[시간표 업로드] 실패', e);
             ui.showAlert('등록에 실패했습니다.\n' + ((e && e.message) ? e.message : '파일을 다시 확인해 주세요.'));
@@ -10430,7 +10515,8 @@ const scheduleMgr = {
         if (state.isObserver) return ui.showAlert("👁️ 옵저버 모드에서는 수정할 수 없습니다.");
         const room = state.room;
         if (!room) return;
-        if (!confirm('등록된 시간표를 삭제할까요?')) return;
+        if (!confirm('등록된 시간표를 삭제할까요?\n(직무평가 도구 일정에 연동된 같은 과정 시간표도 함께 지워집니다)')) return;
+        this._ttDelete(room);   // [K316] 남겨 두면 다시 불러와지므로 함께 지움
         // [J16] media 주경로 + 레거시 양쪽 모두 삭제
         // [K104] 교육생용 PDF(R2)도 함께 정리
         firebase.database().ref('media/' + room + '/schedulePdf').once('value').then(s => {
