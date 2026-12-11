@@ -6150,6 +6150,7 @@ body.night-mode .side-rail-lbl{ color:#cbd5e1; }
 .cg-vol-btn:hover{ background:rgba(37,99,235,.85); }
 .cg-vol-btn.cg-vol-pressing{ outline:3px dashed rgba(255,255,255,.8); outline-offset:3px; background:#f59e0b; }
 .cg-vol-slider{ width:0; opacity:0; margin-left:0; height:6px; transition:width .2s, opacity .2s, margin-left .2s; -webkit-appearance:none; appearance:none; background:linear-gradient(90deg,#60a5fa,#93c5fd); border-radius:999px; cursor:pointer; pointer-events:none; }
+.cg-vol-note{ position:absolute; top:100%; left:0; margin-top:8px; white-space:nowrap; font-size:12px; font-weight:800; color:#fff; background:rgba(15,23,42,.62); padding:4px 10px; border-radius:999px; pointer-events:none; }   /* [K321] 음량은 모든 과정 공통임을 표시 */
 .cg-vol-wrap.open .cg-vol-slider{ width:130px; opacity:1; margin-left:12px; pointer-events:auto; }
 .cg-vol-slider::-webkit-slider-thumb{ -webkit-appearance:none; appearance:none; width:18px; height:18px; border-radius:50%; background:#fff; border:2px solid #2563eb; box-shadow:0 2px 6px rgba(0,0,0,.3); cursor:pointer; }
 .cg-vol-slider::-moz-range-thumb{ width:18px; height:18px; border-radius:50%; background:#fff; border:2px solid #2563eb; cursor:pointer; }
