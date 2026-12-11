@@ -9627,7 +9627,7 @@ body.kac-noanim #noticeModal > .menu-box, body.kac-noanim #surveyModal > .menu-b
           '<div><span>과정</span><b id="khCourse">-</b></div>'+
           '<div><span>기간</span><b id="khPeriod">-</b></div>'+
           '<div><span>이름</span><b id="khName">-</b></div>'+
-          '<div><span>식별ID</span><b id="khSabun">-</b></div>'+
+          '<div style="display:none;"><span>식별ID</span><b id="khSabun">-</b></div>'+   /* [K314] 식별ID 행은 교육생에게 필요 없어 숨김(값은 내부에서만 사용) */
           '<div><span>생활관</span><b id="khDorm">확인 중...</b></div>'+
           '<div><span>담임</span><b id="khProf">-</b></div>'+
         '</div>'+
@@ -9641,7 +9641,8 @@ body.kac-noanim #noticeModal > .menu-box, body.kac-noanim #surveyModal > .menu-b
         '<button class="kh-edit" onclick="keduEditInfo()"><i class="fa-solid fa-pen-to-square"></i> 정보 수정하기</button>'+
         '<button class="kh-att" id="keduGradBtn" style="display:none; background:linear-gradient(135deg,#0f2057,#1a3a8a);" onclick="keduDownloadGradPhoto()"><i class="fa-solid fa-camera-retro"></i> 수료 기념사진 받기</button>'+
         /* [K61] 실명 입교자 → 게스트 전환(로그아웃 역할). 기기에 저장된 이름·사번을 지운다. */
-        '<button class="kh-edit" id="keduToGuestBtn" style="background:#f0fdfa;border-color:#99f6e4;color:#0f766e;" onclick="kacSwitchToGuest()"><i class="fa-solid fa-user-secret"></i> 게스트 모드로 전환 (내 정보 지우기)</button>'+
+        /* [K314] 이름·번호를 넣고 들어온 사람에게는 게스트 전환이 필요 없어 버튼을 숨김 */
+        '<button class="kh-edit" id="keduToGuestBtn" style="display:none;background:#f0fdfa;border-color:#99f6e4;color:#0f766e;" onclick="kacSwitchToGuest()"><i class="fa-solid fa-user-secret"></i> 게스트 모드로 전환 (내 정보 지우기)</button>'+
         '<button class="kh-close" id="keduHomeClose">닫기</button></div></div>'+
         '<div id="khLeaderPanel" class="kh-leader" style="display:none;"></div>';
       document.body.appendChild(h);
