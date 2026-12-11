@@ -1407,7 +1407,11 @@ deactivateAllRooms: async function() {
     let _qRoom = activeRoom, _qKey = state.activeQaKey;
     const _qm = /^~([^~]+)~(.+)$/.exec(String(_qKey || ''));
     if (_qm) { _qRoom = _qm[1]; _qKey = _qm[2]; }
-    const targetRef = firebase.database().ref(`courses/${_qRoom}/questions/${_qKey}`);
+    // [K-합반] 여러 반에 함께 저장된 질문(mergeRooms)은 상태 변경·삭제를 모든 반에 같이 반영
+    const _mr = ((state.qaData || {})[state.activeQaKey] || {}).mergeRooms;
+    const _rooms = _mr ? Object.values(_mr).filter(Boolean) : [];
+    const _refs = (_rooms.length > 1 ? _rooms : [_qRoom]).map(r => firebase.database().ref(`courses/${r}/questions/${_qKey}`));
+    const targetRef = { remove: () => Promise.all(_refs.map(r => r.remove())), update: (v) => Promise.all(_refs.map(r => r.update(v))) };
 
     if (action === 'delete') { 
         if (confirm("이 질문을 완전히 삭제하시겠습니까?")) { 
