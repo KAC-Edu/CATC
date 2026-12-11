@@ -122,31 +122,51 @@
 </div>
 
 
-<!-- 통합 배경음 플레이어 (주황 바 하나 — body 직속, 최상위 노출) -->
-<div id="bgmNowBubble" style="display:none; position:fixed; top:96px; right:24px; background:linear-gradient(135deg,#f97316,#fb923c); color:#fff; padding:12px 16px; border-radius:18px; font-size:13px; font-weight:800; box-shadow:0 10px 32px rgba(249,115,22,0.5); z-index:2147483647; flex-direction:column; gap:10px; border:2px solid rgba(255,255,255,0.85); min-width:280px;">
-    <!-- 상단: 상태 + 닫기 -->
-    <div style="display:flex; align-items:center; gap:10px; width:100%;">
-        <span style="display:inline-flex; gap:2px; align-items:flex-end; height:15px;">
-            <span class="bgm-eq" style="width:3px; background:#fff; border-radius:2px;"></span>
-            <span class="bgm-eq" style="width:3px; background:#fff; border-radius:2px;"></span>
-            <span class="bgm-eq" style="width:3px; background:#fff; border-radius:2px;"></span>
-            <span class="bgm-eq" style="width:3px; background:#fff; border-radius:2px;"></span>
-        </span>
-        <span id="bgmNowBubbleText" style="font-size:14px; font-weight:900;">배경음 재생 중</span>
-        <button onclick="bgmPlayer.togglePanel()" style="margin-left:auto; background:rgba(255,255,255,0.25); border:none; color:#fff; cursor:pointer; width:24px; height:24px; border-radius:50%; font-size:13px; line-height:1;">✕</button>
+<!-- [K318] 배경음 플레이어 — 어두운 유리 카드(헤더와 같은 남색 톤). ID는 그대로라 기존 동작 유지 -->
+<style>
+#bgmNowBubble{ display:none; position:fixed; top:96px; right:24px; width:300px; z-index:2147483647; flex-direction:column; gap:14px;
+  padding:16px 16px 14px; border-radius:20px; color:#e2e8f0; font-family:inherit;
+  background:linear-gradient(160deg,rgba(15,30,58,.96),rgba(30,41,82,.96)); border:1px solid rgba(148,163,184,.22);
+  box-shadow:0 18px 50px rgba(2,6,23,.45); backdrop-filter:blur(10px); }
+#bgmNowBubble .bgmTop{ display:flex; align-items:center; gap:12px; }
+#bgmNowBubble .bgmArt{ width:44px; height:44px; border-radius:12px; flex-shrink:0; display:flex; align-items:flex-end; justify-content:center; gap:3px; padding-bottom:11px; box-sizing:border-box;
+  background:linear-gradient(135deg,#6366f1,#8b5cf6); box-shadow:0 6px 16px rgba(99,102,241,.45); }
+#bgmNowBubble .bgm-eq{ width:4px; height:6px; background:#fff; border-radius:2px; }
+#bgmNowBubble .bgmMeta{ flex:1; min-width:0; }
+#bgmNowBubble .bgmSub{ font-size:11px; font-weight:800; color:#94a3b8; letter-spacing:.3px; }
+#bgmNowBubbleText{ display:block; font-size:15px; font-weight:900; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px; }
+#bgmNowBubble .bgmX{ width:28px; height:28px; border:none; border-radius:50%; background:rgba(255,255,255,.08); color:#cbd5e1; cursor:pointer; font-size:13px; flex-shrink:0; }
+#bgmNowBubble .bgmX:hover{ background:rgba(255,255,255,.18); color:#fff; }
+#bgmNowBubble .bgmCtl{ display:flex; align-items:center; gap:12px; }
+#bgmToggleBtn{ width:52px !important; height:52px !important; flex:none !important; border:none; border-radius:50% !important; cursor:pointer; font-size:20px !important;
+  display:flex; align-items:center; justify-content:center; padding:0; transition:transform .1s, box-shadow .15s; }
+#bgmToggleBtn #bgmToggleLabel{ display:none; }
+#bgmToggleBtn.bgm-on{ background:#fff !important; color:#1e293b !important; box-shadow:0 6px 18px rgba(255,255,255,.25) !important; }
+#bgmToggleBtn.bgm-off{ background:linear-gradient(135deg,#6366f1,#8b5cf6) !important; color:#fff !important; box-shadow:0 6px 18px rgba(99,102,241,.45) !important; }
+#bgmToggleBtn.bgm-on i{ animation:none !important; }
+#bgmToggleBtn:active{ transform:scale(.94); }
+#bgmNowBubble .bgmNext{ width:40px; height:40px; border:none; border-radius:50%; background:rgba(255,255,255,.08); color:#e2e8f0; cursor:pointer; font-size:15px; }
+#bgmNowBubble .bgmNext:hover{ background:rgba(255,255,255,.18); color:#fff; }
+#bgmNowBubble .bgmVol{ flex:1; display:flex; align-items:center; gap:8px; color:#94a3b8; font-size:13px; }
+#bgmVolume{ -webkit-appearance:none; appearance:none; flex:1; height:4px; border-radius:4px; background:rgba(148,163,184,.35); outline:none; cursor:pointer; }
+#bgmVolume::-webkit-slider-thumb{ -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.4); }
+#bgmVolume::-moz-range-thumb{ width:14px; height:14px; border:none; border-radius:50%; background:#fff; }
+#bgmNowBubble .bgmCredit{ font-size:10.5px; font-weight:700; color:#64748b; text-align:right; margin-top:-4px; }
+</style>
+<div id="bgmNowBubble">
+    <div class="bgmTop">
+        <span class="bgmArt"><span class="bgm-eq"></span><span class="bgm-eq"></span><span class="bgm-eq"></span><span class="bgm-eq"></span></span>
+        <div class="bgmMeta"><span class="bgmSub" id="bgmNowSub">배경음악</span><span id="bgmNowBubbleText">배경음악</span></div>
+        <button class="bgmX" onclick="bgmPlayer.togglePanel()" title="닫기 (음악은 계속 나옵니다)"><i class="fa-solid fa-xmark"></i></button>
     </div>
-    <!-- 컨트롤: 배경음 켜기/끄기 토글 (켜면 무작위로 끊김없이 계속 재생) -->
-    <div style="display:flex; align-items:center; gap:7px; width:100%;">
-        <!-- [J88] ON/OFF가 색으로 확 구분되는 토글 (스타일은 admin.css 의 .bgm-on / .bgm-off) -->
-        <button id="bgmToggleBtn" class="bgm-off" onclick="bgmPlayer.toggleBgm()">
-            <i id="bgmToggleIcon" class="fa-solid fa-volume-xmark"></i> <span id="bgmToggleLabel">MUSIC <b>OFF</b></span>
+    <div class="bgmCtl">
+        <button id="bgmToggleBtn" class="bgm-off" onclick="bgmPlayer.toggleBgm()" title="배경음악 켜기">
+            <i id="bgmToggleIcon" class="fa-solid fa-play"></i><span id="bgmToggleLabel">MUSIC <b>OFF</b></span>
         </button>
+        <button class="bgmNext" onclick="bgmPlayer.playRandom()" title="다른 곡"><i class="fa-solid fa-forward-step"></i></button>
+        <div class="bgmVol"><i class="fa-solid fa-volume-low"></i><input type="range" id="bgmVolume" min="0" max="100" value="40" oninput="bgmPlayer.setVolume(this.value)"></div>
     </div>
-    <!-- 볼륨 -->
-    <div style="display:flex; align-items:center; gap:8px; width:100%;">
-        <i class="fa-solid fa-volume-low" style="font-size:12px;"></i>
-        <input type="range" id="bgmVolume" min="0" max="100" value="40" oninput="bgmPlayer.setVolume(this.value)" style="flex:1; height:4px; accent-color:#fff; cursor:pointer;">
-    </div>
+    <div class="bgmCredit">Music by Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
 </div>
 
 <!-- 전역 로딩 스피너 -->
@@ -3272,7 +3292,7 @@ function setupAcc(btn){
 
 
 
-    <script src="admin.js?v=261211MRG3"></script>
+    <script src="admin.js?v=261212K318"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <!-- ── 화면 자동 맞춤(auto-fit): 가로+세로 모두 화면에 맞게 자동 축소 · JDS260613 ──
      원인: Windows 디스플레이 배율(125%/150%)·저해상도 화면에서 유효 뷰포트가 작아져
