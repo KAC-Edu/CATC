@@ -10079,7 +10079,7 @@ const scheduleMgr = {
             const blob = await (await fetch(dataUrl)).blob();
             const up = await window.kacMaterials.uploadRaw(new File([blob], '교육시간표.jpg', { type: 'image/jpeg' }), 'schedule');
             await firebase.database().ref('media/' + room + '/schedulePdf').set({ key: null, url: null, name: '교육시간표(휴대폰).jpg', size: blob.size, imgKey: up.key, imgUrl: up.url, updatedAt: Date.now() });
-            this._ttPush(room, { key: null, imgKey: up.key, fname: '교육시간표(휴대폰).jpg' });   // [K316] 도구 달력과 연동
+            this._ttPush(room, { key: null, imgKey: up.key, fname: '교육시간표(휴대폰).jpg' });   // (K316)   // [K316] 도구 달력과 연동
             [cur.key, cur.imgKey].forEach(k => { if (k && k !== up.key) window.kacMaterials.removeKey(k); });
         } catch (e) { console.warn('[시간표] 휴대폰 사진 R2 복사 실패 — 교육생은 Firebase 이미지로 봅니다', e); }
     },
@@ -10343,18 +10343,22 @@ const scheduleMgr = {
             if (!it || state.room !== room) return;
             const newer = curTs && it.src !== 'catc' && Number(it.at || 0) > Number(curTs) + 60000;
             if (curTs && !newer) return;
-            if (!curTs && window.kacMaterials && window.kacMaterials.getKey() && this._ttAutoTried !== room + it.at) {
-                this._ttAutoTried = room + it.at;   // 같은 시간표는 한 번만 자동으로
-                return this._ttImport(room, true);
-            }
-            const block = document.getElementById('schedulePhotoBlock'); if (!block || document.getElementById('ttOfferBox')) return;
-            const box = document.createElement('div'); box.id = 'ttOfferBox';
-            box.style.cssText = 'margin:0 auto 14px; max-width:620px; display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; padding:12px 16px; border-radius:12px; background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; font-weight:800; font-size:14px;';
-            box.innerHTML = '<span><i class="fa-solid fa-link"></i> ' + (newer ? '직무평가 도구에서 더 새 시간표를 올렸습니다.' : '직무평가 도구 일정에 이 과정 시간표가 있습니다.') + '</span>'
-                + '<button type="button" style="background:#059669; color:#fff; border:none; border-radius:10px; padding:9px 16px; font-weight:900; cursor:pointer;">' + (newer ? '새 시간표로 바꾸기' : '불러와서 등록') + '</button>';
-            box.querySelector('button').onclick = () => { box.remove(); this._ttImport(room, false); };
-            block.insertBefore(box, block.firstChild);
+            if (this._ttLinked === room + ':' + it.at) return;   // 같은 판은 한 번만
+            this._ttLinked = room + ':' + it.at;
+            await this._ttLink(room, it);
         } catch (e) { console.warn('[시간표 연동] 확인 실패', e); }
+    },
+    /* [K317] 도구에서 올린 시간표를 이 방에 '바로' 건다 — 다시 올리지 않고 같은 파일 주소만 기록(관리자 암호 불필요).
+       PDF 만 있으면 강사 화면은 PDF 뷰어로, 교육생은 PDF 원본으로 본다. */
+    _ttLink: async function(room, it) {
+        if (!it || (!it.pdfKey && !it.imgKey) || state.room !== room) return;
+        const view = k => this._TT_API + '/f/' + String(k).split('/').map(encodeURIComponent).join('/') + '?view=1&v=2';
+        const at = Number(it.at || 0) || Date.now();
+        await firebase.database().ref('media/' + room + '/schedulePdf').set({
+            key: it.pdfKey || null, url: it.pdfUrl || null, name: it.fname || '', size: 0,
+            imgKey: it.imgKey || null, imgUrl: it.imgUrl || null, updatedAt: at, fromTT: true
+        });
+        await kacMedia.write(room, 'scheduleImage', { dataUrl: view(it.imgKey || it.pdfKey), r2Key: it.imgKey || it.pdfKey, updatedAt: at, fromTT: true, pdfOnly: !it.imgKey });
     },
     _ttImport: async function(room, auto) {
         try {
