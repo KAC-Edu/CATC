@@ -3449,7 +3449,14 @@ function renderList(data) {
 }
 function _qRef(key) {
     var m = /^~([^~]+)~(.+)$/.exec(String(key || ''));
-    return m ? firebase.database().ref('courses/' + m[1] + '/questions/' + m[2]) : _qRef(key);
+    return m ? firebase.database().ref('courses/' + m[1] + '/questions/' + m[2]) : dbRef.qa.child(key);
+}
+// [K-합반] 합반 때 여러 반에 함께 저장된 질문은 추천·수정·삭제도 모든 반에 같이 반영
+function _qRefs(key) {
+    var it = (window._ownQData || {})[key] || {};
+    var rooms = it.mergeRooms ? Object.values(it.mergeRooms).filter(Boolean) : [];
+    if (rooms.length < 2) return [_qRef(key)];
+    return rooms.map(function (r) { return firebase.database().ref('courses/' + r + '/questions/' + key); });
 }
 function _renderListOwn(data) {
     var _c=document.getElementById('scrollContainer');
@@ -3703,7 +3710,7 @@ function submitQ() {
 
     // 수정 모드일 때 로직
     if(editingKey) {
-        _qRef(editingKey).update({ text: txt, subject: subject }).then(() => { 
+        Promise.all(_qRefs(editingKey).map(r => r.update({ text: txt, subject: subject }))).then(() => { 
             showKacAlert("질문이 수정되었습니다."); 
             resetInput(); 
         });
@@ -3721,10 +3728,12 @@ function submitQ() {
     const ref = dbRef.qa.push();
     _qForceTop = true;
     // [K-합반] 합반 중이면 같은 질문을 합반된 다른 강의실에도 함께 올린다 (각 반 질문 목록에 모두 보임)
+    const _mRooms = window._mergeLock ? (window._mergeRooms || []).filter(Boolean) : [];
+    const _mExtra = _mRooms.length > 1 ? { mergeRooms: _mRooms, fromRoom: currentRoom } : {};
     try {
-        (window._mergeLock ? (window._mergeRooms || []) : []).filter(r => r && r !== currentRoom).forEach(r => {
+        _mRooms.filter(r => r !== currentRoom).forEach(r => {
             firebase.database().ref(`courses/${r}/questions/${ref.key}`).set({
-                text: txt, subject: subject, likes: 0, fromRoom: currentRoom,
+                text: txt, subject: subject, likes: 0, ..._mExtra,
                 timestamp: firebase.database.ServerValue.TIMESTAMP
             }).catch(e => console.warn('[합반] 상대 반 저장 실패', r, e));
         });
@@ -3733,6 +3742,7 @@ function submitQ() {
         text: txt,
         subject: subject,
         likes: 0,
+        ..._mExtra,
         timestamp: firebase.database.ServerValue.TIMESTAMP
     }).then(() => {
         // 전송 완료 후 처리
@@ -3763,7 +3773,7 @@ function submitQ() {
 
 
 
-        function toggleLike(key) { if(myLikes[key]) { delete myLikes[key]; _qRef(key).transaction(p => { if(p) p.likes = (p.likes||0)-1; return p; }); } else { myLikes[key] = true; _qRef(key).transaction(p => { if(p) p.likes = (p.likes||0)+1; return p; }); } localStorage.setItem(`likes_${currentRoom}`, JSON.stringify(myLikes)); }
+        function toggleLike(key) { if(myLikes[key]) { delete myLikes[key]; _qRefs(key).forEach(r => r.transaction(p => { if(p) p.likes = (p.likes||0)-1; return p; })); } else { myLikes[key] = true; _qRefs(key).forEach(r => r.transaction(p => { if(p) p.likes = (p.likes||0)+1; return p; })); } localStorage.setItem(`likes_${currentRoom}`, JSON.stringify(myLikes)); }
 // [수정] 수정 모드 진입 (5분 경과 여부 재검사)
         function editQ(key) {
             // 클릭 시점에 다시 한번 시간 체크
@@ -3791,7 +3801,7 @@ function submitQ() {
                 checkCooldown();
             });
         }
-        function deleteQ(key) { showKacConfirm("삭제하시겠습니까?", function(){ _qRef(key).remove(); }); }
+        function deleteQ(key) { showKacConfirm("삭제하시겠습니까?", function(){ _qRefs(key).forEach(r => r.remove()); }); }
 function resetInput() {
     const el = document.getElementById('qInput');
     el.value = "";
