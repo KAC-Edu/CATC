@@ -11317,6 +11317,11 @@ init: function() {
             <p><b>영상(start.mp4)</b>을 불러오지 못했습니다.</p>
             <span>GitHub 저장소에 <b>start.mp4</b> 파일이 업로드되었는지 확인해 주세요.</span>
           </div>
+          <!-- [K320] 영상 왼쪽의 단계 안내 글자 대신 카카오톡 채널 QR — 교육생이 바로 찍고 들어오게 (입교등록 인원 칸은 그대로 위에) -->
+          <div id="cgKakaoQr" class="cg-kqr" style="display:none;">
+            <div id="cgKakaoQrBox" class="cg-kqr-box"></div>
+            <div class="cg-kqr-txt"><b><i class="fa-solid fa-comment"></i> 카카오톡 채널로 입장</b><span>휴대폰 카메라로 비춰 주세요</span><em>채널 채팅방에서 과정을 고른 뒤<br>입교등록을 해 주세요</em></div>
+          </div>
           <div id="cgCountBox" class="cg-count-box" title="3초간 꾹 누르면 위치를 옮길 수 있습니다 (모든 과정 공통)">
             <div class="cg-count-label">현재 입교등록</div>
             <div class="cg-count-num"><b id="cgCountNum">0</b><span class="cg-count-unit">명</span></div>
@@ -11906,6 +11911,15 @@ init: function() {
                 const _cb = document.getElementById('cgCountBox');
                 if (_cb && ui._bindVideoCountDrag) ui._bindVideoCountDrag(_cb);
             } catch (e) {}
+            // [K320] 카카오톡 채널 QR (채널 주소가 등록돼 있을 때만)
+            try {
+                const _kq = document.getElementById('cgKakaoQr'), _kb = document.getElementById('cgKakaoQrBox');
+                const _ku = (ui._kakaoChUrl && ui._kakaoChUrl()) || '';
+                if (_kq && _kb && _ku && typeof QRCode !== 'undefined') {
+                    _kq.style.display = 'flex';
+                    setTimeout(function(){ try{ _kb.innerHTML = ''; const _sz = Math.max(110, Math.round(_kq.clientHeight * 0.78)); new QRCode(_kb, { text: _ku, width: _sz, height: _sz, correctLevel: QRCode.CorrectLevel.M }); }catch(e){} }, 60);
+                }
+            } catch (e) {}
             // [음량] 저장된 초기 음량 로드 → 슬라이더/아이콘 반영 + 3초 롱프레스 저장 바인딩
             try { if (ui._initChannelVolUI) ui._initChannelVolUI(); } catch (e) {}
             // 페이지 진입 시 영상 자동 재생 시도(내비게이션 클릭이 사용자 제스처로 인정되어 대부분 재생됨).
@@ -11913,7 +11927,9 @@ init: function() {
             try {
                 const _v = document.getElementById('cgVideo');
                 if (_v) {
-                    _v.currentTime = 0;
+                    /* [K320] 영상은 12초부터(앞부분 인트로 생략). 아직 길이를 모르면 불러온 뒤 맞춘다 */
+                    const _seek = function(){ try{ if(!(_v.duration > 12) || _v.currentTime < 12) _v.currentTime = Math.min(12, (_v.duration || 13) - 0.5); }catch(e){} };
+                    if (_v.readyState >= 1) _seek(); else _v.addEventListener('loadedmetadata', _seek, { once: true });
                     const _p = _v.play();
                     if (_p && _p.catch) { _p.catch(function () { try { _v.muted = true; _v.play(); } catch (e) {} }); }
                 }
