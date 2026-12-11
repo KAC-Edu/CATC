@@ -22664,7 +22664,7 @@ ui.eduPick = function(t){
     }catch(e){}
     var old = document.getElementById('eduPickOv'); if(old) old.remove();
     var ov = document.createElement('div'); ov.id = 'eduPickOv';
-    ov.style.cssText = 'position:fixed;inset:0;z-index:100090;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:18px';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:100090;background:rgba(15,23,42,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:18px';   /* [K319] 뒤 화면(남색)과 겹쳐 보이지 않게 더 어둡게+흐리게 */
     var card = function(m, ic, col, title, desc, extra){
         return '<label class="eduOpt" data-m="' + m + '" style="display:block;border:2px solid ' + (mode === m ? col : '#e2e8f0') + ';background:' + (mode === m ? col + '0f' : '#fff') + ';border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer">'
           + '<div style="display:flex;align-items:center;gap:10px"><input type="radio" name="eduM" value="' + m + '"' + (mode === m ? ' checked' : '') + ' style="width:18px;height:18px;accent-color:' + col + '">'
@@ -22672,8 +22672,10 @@ ui.eduPick = function(t){
           + '<div style="font-size:13px;color:#64748b;font-weight:700;margin:6px 0 0 30px;line-height:1.55">' + desc + '</div>' + (extra || '') + '</label>';
     };
     var inS = 'width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:14px;font-weight:700;margin-top:8px';
-    ov.innerHTML = '<div style="background:#fff;border-radius:18px;width:min(480px,94vw);max-height:88vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.45)">'
-      + '<div style="background:#0f2a4a;color:#fff;padding:16px 20px;font-size:18px;font-weight:900;display:flex;justify-content:space-between;align-items:center"><span>' + name + ' — 이 과정</span><span id="eduPickX" style="cursor:pointer;font-size:22px;line-height:1">&times;</span></div>'
+    var _hc = (t === 'union') ? '#15803d' : '#b45309', _hb = (t === 'union') ? '#f0fdf4' : '#fffbeb', _hi = (t === 'union') ? 'fa-handshake' : 'fa-scale-balanced';
+    ov.innerHTML = '<div style="background:#fff;border-radius:20px;width:min(480px,94vw);max-height:88vh;overflow:auto;box-shadow:0 0 0 1px rgba(255,255,255,.6),0 28px 70px rgba(0,0,0,.55)">'
+      /* [K319] 머리 부분을 남색 → 밝은 색으로(뒤의 남색 화면과 구분되게), 청렴=주황 · 노조=초록 */
+      + '<div style="background:' + _hb + ';color:' + _hc + ';padding:16px 20px;font-size:18px;font-weight:900;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0"><span><i class="fa-solid ' + _hi + '" style="margin-right:8px"></i>' + name + ' — 이 과정</span><span id="eduPickX" style="cursor:pointer;font-size:24px;line-height:1;color:#64748b">&times;</span></div>'
       + '<div style="padding:18px 18px 8px">'
       + card('joint', 'fa-people-group', '#2563eb', '다른 과정과 합반', '운영부가 정한 공통 장소에서 함께 합니다.<br>현재 공통 장소: <b style="color:#1d4ed8">' + E(gv || '미정') + '</b>',
              '<div style="margin:8px 0 0 30px"><input id="eduG" list="eduVen" placeholder="공통 장소 바꾸기(비워 두면 그대로)" style="' + inS + '"><div style="font-size:12px;color:#b45309;font-weight:800;margin-top:5px">공통 장소를 바꾸면 합반하는 모든 과정에 함께 바뀝니다.</div></div>')
