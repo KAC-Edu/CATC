@@ -22788,7 +22788,7 @@ window.mergeMgr = {
         if (sig === this._sig) return;
         this._sig = sig;
         this._detach(); this._extra = {};
-        if (cfg) {
+        if (false) {   // [K-합반] 교육생 질문이 합반된 각 반에 복사 저장되므로 화면 합치기는 끔(중복 방지)
             (cfg.rooms || []).filter(function (r) { return r && r !== own; }).forEach(function (r) {
                 var ref = firebase.database().ref('courses/' + r + '/questions');
                 var cb = function (snap) {
