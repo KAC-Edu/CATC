@@ -11317,14 +11317,23 @@ init: function() {
             <p><b>영상(start.mp4)</b>을 불러오지 못했습니다.</p>
             <span>GitHub 저장소에 <b>start.mp4</b> 파일이 업로드되었는지 확인해 주세요.</span>
           </div>
-          <!-- [K320] 영상 왼쪽의 단계 안내 글자 대신 카카오톡 채널 QR — 교육생이 바로 찍고 들어오게 (입교등록 인원 칸은 그대로 위에) -->
-          <div id="cgKakaoQr" class="cg-kqr" style="display:none;">
-            <div id="cgKakaoQrBox" class="cg-kqr-box"></div>
-            <div class="cg-kqr-txt"><b><i class="fa-solid fa-comment"></i> 카카오톡 채널로 입장</b><span>휴대폰 카메라로 비춰 주세요</span><em>채널 채팅방에서 과정을 고른 뒤<br>입교등록을 해 주세요</em></div>
-          </div>
-          <div id="cgCountBox" class="cg-count-box" title="3초간 꾹 누르면 위치를 옮길 수 있습니다 (모든 과정 공통)">
-            <div class="cg-count-label">현재 입교등록</div>
-            <div class="cg-count-num"><b id="cgCountNum">0</b><span class="cg-count-unit">명</span></div>
+          <!-- [K320] 영상 왼쪽(단계 안내 글자)을 통째로 덮는 패널 — 현재 입교등록 인원 + 카카오톡 채널 QR. 오른쪽 휴대폰 화면만 영상으로 보인다 -->
+          <div id="cgLeftPanel" class="cg-left">
+            <div class="cg-left-brand"><img src="catc.webp" alt="" onerror="this.style.display='none'"> 항공기술훈련원 교육생(CATC) 플랫폼</div>
+            <div class="cg-left-kicker">카카오톡으로 3분 만에</div>
+            <div class="cg-left-title">입교등록 이렇게 하세요</div>
+            <div id="cgCountBox" class="cg-count-box">
+              <div class="cg-count-label">현재 입교등록</div>
+              <div class="cg-count-num"><b id="cgCountNum">0</b><span class="cg-count-unit">명</span></div>
+            </div>
+            <div id="cgKakaoQr" class="cg-kqr" style="display:none;">
+              <div id="cgKakaoQrBox" class="cg-kqr-box"></div>
+              <div class="cg-kqr-txt">
+                <b><i class="fa-solid fa-comment"></i> 카카오톡 채널</b>
+                <span>휴대폰 카메라로<br>QR을 비춰 주세요</span>
+                <ol><li>채널 채팅방 열기</li><li>과정 선택</li><li>이름·번호 입력 후 <u>입교 등록</u></li></ol>
+              </div>
+            </div>
           </div>
           <div id="cgVolWrap" class="cg-vol-wrap" title="음량을 조절하면 자동 저장됩니다 (모든 과정 공통)  ·  3초 꾹: 위치 이동">
             <button id="cgVolBtn" class="cg-vol-btn" type="button"><i id="cgVolIco" class="fa-solid fa-volume-low"></i></button>
@@ -11917,8 +11926,21 @@ init: function() {
                 const _ku = (ui._kakaoChUrl && ui._kakaoChUrl()) || '';
                 if (_kq && _kb && _ku && typeof QRCode !== 'undefined') {
                     _kq.style.display = 'flex';
-                    setTimeout(function(){ try{ _kb.innerHTML = ''; const _sz = Math.max(110, Math.round(_kq.clientHeight * 0.78)); new QRCode(_kb, { text: _ku, width: _sz, height: _sz, correctLevel: QRCode.CorrectLevel.M }); }catch(e){} }, 60);
+                    setTimeout(function(){ try{ _kb.innerHTML = ''; new QRCode(_kb, { text: _ku, width: 512, height: 512, correctLevel: QRCode.CorrectLevel.M }); }catch(e){} }, 60);
                 }
+                /* 패널을 영상의 실제 왼쪽 절반에 정확히 맞춘다(창 크기·전체화면에 따라 영상 위치가 달라지므로) */
+                const _fit = function(){ try{
+                    const v = document.getElementById('cgVideo'), pn = document.getElementById('cgLeftPanel'); if(!v || !pn) return;
+                    const cw = v.clientWidth, ch = v.clientHeight, vr = (v.videoWidth && v.videoHeight) ? v.videoWidth / v.videoHeight : 16/9;
+                    let w = cw, h = cw / vr; if (h > ch) { h = ch; w = ch * vr; }
+                    pn.style.left = (v.offsetLeft + (cw - w) / 2) + 'px'; pn.style.top = (v.offsetTop + (ch - h) / 2) + 'px';
+                    pn.style.width = Math.ceil(w * 0.503) + 'px'; pn.style.height = Math.ceil(h * 0.9) + 'px';
+                    pn.style.fontSize = Math.max(9, h / 60) + 'px';
+                }catch(e){} };
+                _fit(); setTimeout(_fit, 300);
+                const _v2 = document.getElementById('cgVideo'); if (_v2) _v2.addEventListener('loadedmetadata', _fit);
+                if (!window._cgFitBound) { window._cgFitBound = true; window.addEventListener('resize', function(){ setTimeout(_fit, 50); }); document.addEventListener('fullscreenchange', function(){ setTimeout(_fit, 120); }); }
+                window._cgFit = _fit;
             } catch (e) {}
             // [음량] 저장된 초기 음량 로드 → 슬라이더/아이콘 반영 + 3초 롱프레스 저장 바인딩
             try { if (ui._initChannelVolUI) ui._initChannelVolUI(); } catch (e) {}
