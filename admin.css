@@ -7041,3 +7041,13 @@ body:not(.zoom-room-online) #dashZoomMeetBtn{ display:none !important; }
 .edu-tile .et-sub{ margin-left:auto; font-size:11px; font-weight:900; padding:2px 8px; border-radius:999px; background:rgba(255,255,255,.85); border:1px solid currentColor; white-space:nowrap; max-width:60%; overflow:hidden; text-overflow:ellipsis; }
 .edu-tile .et-badge{ width:100%; }
 .edu-tile:hover{ filter:brightness(.98); box-shadow:0 4px 12px rgba(15,23,42,.08); }
+
+/* [K320] 입교등록 영상 — 왼쪽 단계 안내 글자 자리를 덮는 카카오톡 채널 QR 카드 (영상 바탕색과 같은 남색으로 글자를 가림) */
+.cg-kqr{ position:absolute; left:3%; top:47%; width:46%; height:40%; z-index:5; display:flex; align-items:center; gap:3%;
+  padding:2% 2.5%; box-sizing:border-box; border-radius:18px; background:#16223f; }
+.cg-kqr-box{ flex-shrink:0; height:100%; aspect-ratio:1/1; background:#fff; border-radius:14px; padding:3%; box-sizing:border-box; display:flex; align-items:center; justify-content:center; }
+.cg-kqr-box canvas, .cg-kqr-box img{ width:100% !important; height:100% !important; image-rendering:pixelated; }
+.cg-kqr-txt{ display:flex; flex-direction:column; gap:.8vh; min-width:0; color:#e2e8f0; }
+.cg-kqr-txt b{ font-size:clamp(14px,1.6vw,28px); font-weight:900; color:#FEE500; white-space:nowrap; }
+.cg-kqr-txt span{ font-size:clamp(12px,1.25vw,22px); font-weight:900; color:#fff; }
+.cg-kqr-txt em{ font-style:normal; font-size:clamp(11px,1vw,18px); font-weight:700; color:#94a3b8; line-height:1.5; }
