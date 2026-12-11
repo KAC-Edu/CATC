@@ -13772,6 +13772,9 @@ const examTimer = {
 const bgmPlayer = {
     _audio: null,
     _currentNum: -1,   // 현재 재생 중인 트랙 번호
+    /* [K318] 곡 이름 — 플레이어에 '배경음 8번' 대신 곡명으로 보인다(없으면 번호) */
+    _TITLES: { 1:'Airport Lounge', 2:'Backbay Lounge', 3:'Bossa Antigua', 4:'Dispersion Relation', 5:'Easy Lemon', 6:'George Street Shuffle', 7:'Lobby Time', 8:'Off to Osaka', 9:'Poppers and Prosecco', 10:'Sidewalk Shade', 11:'Vivacity' },
+    _title: function(n){ return this._TITLES[n] || ('배경음 ' + n + '번'); },
     _prevNum: -1,       // 중복 방지용 이전 번호
     _panelOpen: false,
     _isPlaying: false,
@@ -14039,7 +14042,8 @@ const bgmPlayer = {
         const barText = document.getElementById('bgmNowBubbleText');
         if (bar) {
             if (this._isPlaying && this._currentNum > 0) {
-                if (barText) barText.innerText = `배경음 ${this._currentNum}번 재생 중`;
+                if (barText) barText.innerText = this._title(this._currentNum);
+                try{ var _sb = document.getElementById('bgmNowSub'); if(_sb) _sb.textContent = '재생 중'; }catch(e){}
                 bar.style.display = 'flex';
                 bar.classList.add('playing');   // 재생 중 → 이퀄라이저 움직임
                 this._panelOpen = true;
@@ -14047,7 +14051,8 @@ const bgmPlayer = {
                 // 일시정지/정지/대기 → 막대 정지
                 bar.classList.remove('playing');
                 if (this._currentNum > 0) {
-                    if (barText) barText.innerText = `배경음 ${this._currentNum}번 (일시정지)`;
+                    if (barText) barText.innerText = this._title(this._currentNum);
+                    try{ var _sb2 = document.getElementById('bgmNowSub'); if(_sb2) _sb2.textContent = '일시정지'; }catch(e){}
                 } else {
                     if (barText) barText.innerText = '배경음악';
                 }
@@ -14062,7 +14067,7 @@ const bgmPlayer = {
         if (tLabel) tLabel.innerHTML = on
             ? 'MUSIC <b style="letter-spacing:.5px;">ON</b>'
             : 'MUSIC <b style="letter-spacing:.5px;">OFF</b>';
-        if (tIcon)  tIcon.className  = on ? 'fa-solid fa-circle-play' : 'fa-solid fa-volume-xmark';
+        if (tIcon)  tIcon.className  = on ? 'fa-solid fa-pause' : 'fa-solid fa-play';   // [K318] 재생 중엔 일시정지 모양, 꺼져 있으면 재생 모양
         if (tBtn) {
             tBtn.classList.toggle('bgm-on',  on);
             tBtn.classList.toggle('bgm-off', !on);
@@ -14168,8 +14173,7 @@ const bgmPlayer = {
         bar.style.display = this._panelOpen ? 'flex' : 'none';
         if (this._panelOpen) {
             const txt = document.getElementById('bgmNowBubbleText');
-            if (txt) txt.innerText = (this._isPlaying && this._currentNum > 0)
-                ? `배경음 ${this._currentNum}번 재생 중` : '배경음악';
+            if (txt) txt.innerText = (this._currentNum > 0) ? this._title(this._currentNum) : '배경음악';
         }
     }
 };
