@@ -2923,7 +2923,8 @@ function setupListeners() {
             // 상대 반 질문 듣기 (켤 때마다 다시 연결)
             (window._mergeOffs || []).forEach(f => { try { f(); } catch (e) {} });
             window._mergeOffs = []; window._mergeQ = {};
-            if (m.on && m.instructor && today(m.since)) {
+            window._mergeRooms = (m.on && Array.isArray(m.rooms)) ? m.rooms : [];
+            if (false) {   // [K-합반] 질문을 각 반에 복사 저장하므로 화면 합치기는 쓰지 않음(중복 방지)
                 (m.rooms || []).filter(r => r && r !== currentRoom).forEach(r => {
                     const ref = firebase.database().ref(`courses/${r}/questions`);
                     const cb = snap => {
@@ -3719,6 +3720,15 @@ function submitQ() {
     // 데이터 전송 및 저장
     const ref = dbRef.qa.push();
     _qForceTop = true;
+    // [K-합반] 합반 중이면 같은 질문을 합반된 다른 강의실에도 함께 올린다 (각 반 질문 목록에 모두 보임)
+    try {
+        (window._mergeLock ? (window._mergeRooms || []) : []).filter(r => r && r !== currentRoom).forEach(r => {
+            firebase.database().ref(`courses/${r}/questions/${ref.key}`).set({
+                text: txt, subject: subject, likes: 0, fromRoom: currentRoom,
+                timestamp: firebase.database.ServerValue.TIMESTAMP
+            }).catch(e => console.warn('[합반] 상대 반 저장 실패', r, e));
+        });
+    } catch (e) {}
     ref.set({
         text: txt,
         subject: subject,
