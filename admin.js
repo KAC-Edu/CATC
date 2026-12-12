@@ -11231,14 +11231,16 @@ init: function() {
             <div class="ci-head-center"><span class="ci-emblem"><i class="fa-solid fa-plane-up"></i></span><span class="ci-header-title">입교 안내</span></div>
             <div class="ci-head-right"><img src="logo.png" class="ci-logo" alt="KAC" onerror="this.style.display='none'"></div>
           </div>
-          <div class="ci-body">
-            <div class="ci-section"><span class="ci-section-bar"></span> 2. 교육과정 안내</div>
-            <div class="ci-fields">
-              ${row('과 정 명 :', `<span class="ci-strong">${courseName}</span>`)}
-              ${row('교육 인원 :', `<span class="ci-strong"><b id="ciCount">${count}</b>명</span>`)}
-              ${row('교육 기간 :', `<span class="ci-strong">${period}</span>`)}
-              ${row('교육 구분 :', catSel)}
-              ${row('교육 평가 :', evSel)}
+          <div class="ci-body ci2-wrap">
+            <div class="ci2-card">
+              <div class="ci2-head"><div class="ci2-title">교육과정 안내</div><div class="ci2-sub">이번 과정의 기본 정보입니다</div></div>
+              <div class="ci2-name"><i class="fa-solid fa-graduation-cap"></i><span>${courseName}</span></div>
+              <div class="ci2-grid">
+                <div class="ci2-tile"><span class="ci2-ic"><i class="fa-solid fa-users"></i></span><div class="ci2-tx"><div class="ci2-lb">교육 인원</div><div class="ci2-v"><b id="ciCount">${count}</b>명</div></div></div>
+                <div class="ci2-tile"><span class="ci2-ic"><i class="fa-solid fa-calendar-days"></i></span><div class="ci2-tx"><div class="ci2-lb">교육 기간</div><div class="ci2-v ci2-v-sm">${period}</div></div></div>
+                <div class="ci2-tile"><span class="ci2-ic"><i class="fa-solid fa-tags"></i></span><div class="ci2-tx"><div class="ci2-lb">교육 구분</div><div class="ci2-v">${catSel}</div></div></div>
+                <div class="ci2-tile"><span class="ci2-ic"><i class="fa-solid fa-clipboard-check"></i></span><div class="ci2-tx"><div class="ci2-lb">교육 평가</div><div class="ci2-v">${evSel}</div></div></div>
+              </div>
             </div>
           </div>
         </div>`;
