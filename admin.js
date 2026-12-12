@@ -22985,4 +22985,89 @@ window.mergeMgr = {
     setTimeout(start, 12000);
 })();
 
+/* [J77 · 2026-12-12] 입교안내 '교육 시간표' 버튼 — 과정운영현황 시간표와 같은 방식으로 크게 보여 준다.
+   PDF로 등록된 시간표는 PDF 원본을 한 쪽씩(◀ ▶·방향키), 사진 시간표는 사진 그대로. 모니터 전체화면으로 바로 띄우고,
+   닫으면 보던 입교안내 전체화면으로 되돌아간다. (예전 방식은 ui._openScheduleViewOld 로 남겨 둠) */
+ui._openScheduleViewOld = ui.openScheduleView;
+ui.openScheduleView = function(){
+  var room = state.room; if(!room) return;
+  try{ ui.closeScheduleGuide && ui.closeScheduleGuide(); }catch(e){}
+  var prevFs = document.fullscreenElement || document.webkitFullscreenElement || null;
+  var ex = document.getElementById('guideTtFs'); if(ex) ex.remove();
+  var ov = document.createElement('div'); ov.id = 'guideTtFs';
+  ov.style.cssText = 'position:fixed;inset:0;background:#0b1220;z-index:2147483600;display:flex;align-items:center;justify-content:center;';
+  ov.innerHTML = '<div id="gtfMsg" style="color:#e2e8f0;font-size:18px;font-weight:800;"><i class="fa-solid fa-circle-notch fa-spin" style="margin-right:9px;"></i>교육 시간표 불러오는 중…</div>'
+    + '<canvas id="gtfCv" style="display:none;max-width:100%;max-height:100%;background:#fff;"></canvas>'
+    + '<img id="gtfImg" alt="교육 시간표" style="display:none;width:100%;height:100%;object-fit:contain;">'
+    + '<button id="gtfClose" type="button" title="닫기 (Esc)" style="position:fixed;top:18px;right:18px;z-index:3;height:46px;padding:0 18px;border:none;border-radius:999px;background:rgba(255,255,255,.92);color:#0f172a;font-size:16px;font-weight:900;cursor:pointer;"><i class="fa-solid fa-xmark" style="margin-right:6px;"></i>시간표 닫기</button>'
+    + '<div id="gtfNav" style="display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:3;align-items:center;gap:14px;background:rgba(15,23,42,.75);padding:8px 14px;border-radius:999px;">'
+    +   '<button id="gtfPrev" type="button" style="width:44px;height:44px;border:none;border-radius:50%;background:#fff;color:#1e3a8a;font-size:16px;cursor:pointer;"><i class="fa-solid fa-chevron-left"></i></button>'
+    +   '<span id="gtfNo" style="min-width:70px;text-align:center;color:#fff;font-size:16px;font-weight:900;"></span>'
+    +   '<button id="gtfNext" type="button" style="width:44px;height:44px;border:none;border-radius:50%;background:#fff;color:#1e3a8a;font-size:16px;cursor:pointer;"><i class="fa-solid fa-chevron-right"></i></button>'
+    + '</div>';
+  ['click','pointerdown','mousedown','contextmenu','wheel'].forEach(function(t){ ov.addEventListener(t, function(e){ e.stopPropagation(); }); });
+  document.body.appendChild(ov);
+  try{ ui._undoPageZoom && ui._undoPageZoom(ov); }catch(e){}
+  try{ var rf = ov.requestFullscreen || ov.webkitRequestFullscreen; if(rf){ var p = rf.call(ov); if(p && p.catch) p.catch(function(){}); } }catch(e){}
+  var pdf = null, cur = 1, busy = false;
+  var close = function(){
+    document.removeEventListener('keydown', onKey, true);
+    var still = document.getElementById('guideTtFs'); if(still) still.remove();
+    try{
+      var fsNow = document.fullscreenElement || document.webkitFullscreenElement;
+      if(prevFs && document.contains(prevFs)){ var r = prevFs.requestFullscreen || prevFs.webkitRequestFullscreen; if(r){ var q = r.call(prevFs); if(q && q.catch) q.catch(function(){}); } }
+      else if(fsNow && document.exitFullscreen){ document.exitFullscreen().catch(function(){}); }
+    }catch(e){}
+  };
+  var draw = async function(n){
+    if(!pdf || busy) return; busy = true;
+    try{
+      var cv = document.getElementById('gtfCv'); if(!cv) return;
+      await ui._pdfDrawTo(pdf, n, cv, window.innerWidth, window.innerHeight);
+      cv.style.display = 'block'; cv.style.width = ''; cv.style.height = '';
+      var r = Math.min(window.innerWidth / cv.width, window.innerHeight / cv.height);
+      cv.style.width = Math.floor(cv.width * r) + 'px'; cv.style.height = Math.floor(cv.height * r) + 'px';
+      cur = n; var no = document.getElementById('gtfNo'); if(no) no.textContent = n + ' / ' + pdf.numPages;
+    } catch(e){} finally { busy = false; }
+  };
+  var go = function(d){ if(pdf){ var n = cur + d; if(n >= 1 && n <= pdf.numPages) draw(n); } };
+  var onKey = function(e){
+    if(!document.getElementById('guideTtFs')) return;
+    if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); close(); }
+    else if(e.key === 'ArrowRight' || e.key === 'PageDown'){ e.preventDefault(); e.stopPropagation(); go(1); }
+    else if(e.key === 'ArrowLeft' || e.key === 'PageUp'){ e.preventDefault(); e.stopPropagation(); go(-1); }
+  };
+  document.addEventListener('keydown', onKey, true);
+  ov.querySelector('#gtfClose').addEventListener('click', function(e){ e.stopPropagation(); close(); });
+  ov.querySelector('#gtfPrev').addEventListener('click', function(e){ e.stopPropagation(); go(-1); });
+  ov.querySelector('#gtfNext').addEventListener('click', function(e){ e.stopPropagation(); go(1); });
+  var fail = function(t){ var m = document.getElementById('gtfMsg'); if(m) m.innerHTML = t; };
+  (async function(){
+    await new Promise(function(r){ setTimeout(r, 350); });   // 전체화면 크기가 잡힌 뒤 그린다
+    var rec = null;
+    try{ rec = (await firebase.database().ref('media/' + room + '/schedulePdf').once('value')).val(); }catch(e){}
+    if(!document.getElementById('guideTtFs')) return;
+    if(rec && rec.key && window.kacMaterials && typeof pdfjsLib !== 'undefined'){
+      try{
+        try{ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js'; }catch(e){}
+        pdf = await pdfjsLib.getDocument({ url: window.kacMaterials.fileUrl({ key: rec.key }) + '?view=1&v=2' }).promise;
+        if(!document.getElementById('guideTtFs')) return;
+        var m = document.getElementById('gtfMsg'); if(m) m.style.display = 'none';
+        if(pdf.numPages > 1){ var nav = document.getElementById('gtfNav'); if(nav) nav.style.display = 'flex'; }
+        await draw(1);
+        return;
+      }catch(e){ pdf = null; }
+    }
+    var src = '';
+    try{ src = await kacMedia.read(room, 'scheduleImage', 'dataUrl'); }catch(e){}
+    if(!src){ try{ src = scheduleMgr._lastPhotoSrc || ''; }catch(e){} }
+    if(!document.getElementById('guideTtFs')) return;
+    if(!src){ fail('등록된 교육 시간표가 없습니다.<br><span style="font-size:14px;opacity:.7">과정운영현황에서 시간표를 먼저 등록해 주세요.</span>'); return; }
+    var im = document.getElementById('gtfImg');
+    im.onload = function(){ var m2 = document.getElementById('gtfMsg'); if(m2) m2.style.display = 'none'; im.style.display = 'block'; };
+    im.onerror = function(){ fail('시간표 사진을 불러오지 못했습니다.'); };
+    im.src = src;
+  })();
+};
+
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
