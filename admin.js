@@ -23203,8 +23203,8 @@ guideMgr._stampPageNo = function(canvas, num){
   if(!(navy(W*0.30, H*0.045) && navy(W*0.06, H*0.045) && navy(W*0.12, H*0.02))) return;   // 상단바 있는 페이지만
   var lit = false; [0.15, 0.2, 0.25].forEach(function(fy){ for(var i = 5; i <= 95 && !lit; i += 5){ var d = g.getImageData(Math.round(W*i/100), Math.round(H*fy), 1, 1).data; if(d[0]+d[1]+d[2] > 690) lit = true; } });
   if(!lit) return;                                                                            // 전체가 어두운 표지·환영 페이지 제외
-  var x0 = 0, y0 = Math.round(H*0.008), w = Math.round(W*0.085), h = Math.round(H*0.08);
-  g.drawImage(canvas, Math.round(W*0.15), y0, w, h, x0, y0, w, h);                            // 옆의 무늬 없는 남색으로 덮기
+  var x0 = 0, y0 = Math.round(H*0.008), w = Math.round(W*0.05), h = Math.round(H*0.08);   // [K327] 새 상단바: 번호 옆 구분선·제목을 덮지 않게 폭 축소
+  g.drawImage(canvas, Math.round(W*0.6), y0, w, h, x0, y0, w, h);                            // 옆의 무늬 없는 남색으로 덮기
   var fs = Math.max(10, Math.round(W*0.0205));
   g.font = '700 ' + fs + "px 'Noto Sans KR','Pretendard','Malgun Gothic',sans-serif";
   g.fillStyle = '#ffffff'; g.textBaseline = 'middle'; g.textAlign = 'left';
