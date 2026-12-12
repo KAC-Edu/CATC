@@ -1912,7 +1912,8 @@ body.in-course #moreToggleTab{ display:flex !important; }
 #view-home.kh2>*{flex-shrink:0 !important;}
 #view-home.kh2 .kh2-stats,#view-home.kh2 .kh2-stats .home-stat-card{height:auto !important;max-height:none !important;}
 .kh2-head{text-align:left;}
-.kh2-hero{position:relative;z-index:10;display:flex;align-items:flex-start;overflow:hidden;border-radius:30px;background:linear-gradient(120deg,#0c1a34 0%,#12274a 55%,#17355a 100%);box-shadow:0 18px 44px rgba(15,23,42,.16);}
+.kh2-hero{position:relative;z-index:10;display:flex;align-items:flex-start;}
+.kh2-bg{position:absolute;left:0;right:0;top:0;height:100%;border-radius:30px;overflow:hidden;background:linear-gradient(120deg,#0c1a34 0%,#12274a 55%,#17355a 100%);box-shadow:0 18px 44px rgba(15,23,42,.16);pointer-events:none;will-change:height;}
 .kh2-photo{position:absolute;top:0;right:0;bottom:0;width:57%;border-radius:0 30px 30px 0;background:url('catc.png') center/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.5) 13%,#000 32%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.5) 13%,#000 32%);pointer-events:none;}
 .kh2-main{position:relative;z-index:2;width:54%;box-sizing:border-box;align-self:flex-start;min-height:clamp(380px,46vh,560px);display:flex;flex-direction:column;justify-content:center;padding:clamp(36px,6vh,76px) clamp(34px,4vw,78px);}
 .kh2-eyebrow{color:#8fb4ff;font-size:clamp(16px,1.35vw,22px);font-weight:800;letter-spacing:-.2px;}
@@ -1925,9 +1926,9 @@ body.in-course #moreToggleTab{ display:flex !important; }
 #view-home.kh2.home-search-active .kh2-norm{display:none !important;}
 #view-home.kh2.home-search-active .kh2-srch{display:inline;}
 #view-home.kh2.home-search-active .kh2-photo{opacity:0 !important;}
-#view-home.kh2.home-search-active .kh2-main{min-height:0;width:100%;flex-direction:row;align-items:center;justify-content:space-between;gap:40px;padding:clamp(34px,5.4vh,66px) clamp(34px,4vw,66px);}
+#view-home.kh2.home-search-active .kh2-main{min-height:0;padding-top:clamp(30px,4.6vh,54px);padding-bottom:clamp(30px,4.6vh,54px);}
+#view-home.kh2.home-search-active .kh2-head{margin-bottom:clamp(18px,2.6vh,28px);}
 #view-home.kh2.home-search-active h1.kh2-title{font-size:clamp(36px,3.4vw,62px) !important;margin-top:10px !important;}
-#view-home.kh2.home-search-active #homeSearchWrap{width:min(46%,760px);}
 #view-home.kh2.home-search-active .kh2-sec,#view-home.kh2.home-search-active .kh2-stats,#view-home.kh2.home-search-active .kh2-bottom{display:none !important;}
 .kh2-bottom{display:flex;align-items:stretch;gap:clamp(16px,1.6vw,28px);margin-top:clamp(22px,3vh,36px);}
 .kh2-bottom>.kh2-wx{flex:1 1 auto;min-width:0;margin-top:0 !important;}
@@ -1942,7 +1943,7 @@ body.in-course #moreToggleTab{ display:flex !important; }
 .kh2-ktxt span{display:block;margin-top:4px;font-size:clamp(14px,1.1vw,17px);font-weight:700;color:#6b5a1e;}
 .kh2-kgo{flex:none;width:44px;height:44px;border-radius:12px;background:#fde68a;color:#7a5b00;display:flex;align-items:center;justify-content:center;font-size:17px;}
 /* 검색창 */
-#view-home.kh2 #homeSearchWrap{width:100%;max-width:820px;margin:0 !important;transform:none !important;}
+#view-home.kh2 #homeSearchWrap{width:100%;max-width:820px;will-change:translate;margin:0 !important;transform:none !important;}
 #view-home.kh2 #homeSearchWrap::before{display:none !important;}
 #view-home.kh2 #homeSearchInput{min-height:0 !important;height:clamp(64px,7.4vh,84px);padding:0 190px 0 66px !important;border:none !important;border-radius:16px !important;font-size:clamp(18px,1.45vw,23px) !important;font-weight:700 !important;color:#0f172a;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.12) !important;animation:none !important;}
 #view-home.kh2 #homeSearchInput::placeholder{font-size:inherit !important;font-weight:500 !important;color:#8a94a6 !important;}
@@ -1978,7 +1979,8 @@ body.in-course #moreToggleTab{ display:flex !important; }
 .hsr-headline{display:flex;align-items:center;gap:16px;font-size:clamp(24px,2vw,34px);font-weight:900;color:#0f172a;letter-spacing:-.6px;}
 .hsr-headline span{font-size:clamp(14px,1.1vw,17px);font-weight:800;color:#2b4a8b;background:#e5ecf8;padding:7px 14px;border-radius:10px;letter-spacing:0;}
 #view-home.kh2 .hsr-card.hsr-v2{padding:0 !important;border:1px solid #dfe6f0 !important;border-radius:24px !important;box-shadow:0 6px 22px rgba(15,23,42,.05) !important;overflow:hidden;background:#fff !important;transform:none !important;}
-#view-home.kh2 .hsr-card.hsr-v2:hover{box-shadow:0 12px 30px rgba(15,23,42,.09) !important;}
+#view-home.kh2 .hsr-card.hsr-v2{cursor:pointer !important;}
+#view-home.kh2 .hsr-card.hsr-v2:hover{box-shadow:0 12px 30px rgba(15,23,42,.12) !important;border-color:#bcd0ee !important;}
 #view-home.kh2 .hsr-v2 .hsr2-head{padding:clamp(22px,3vh,32px) clamp(24px,2.4vw,40px) clamp(18px,2.6vh,28px);align-items:flex-start;gap:20px;}
 #view-home.kh2 .hsr-v2 .hsr2-title-row{flex-wrap:wrap;gap:10px;}
 #view-home.kh2 .hsr-v2 .hsr2-title{flex:1 1 100%;margin-top:6px;font-size:clamp(26px,2.3vw,38px) !important;letter-spacing:-1px;}
@@ -2012,8 +2014,6 @@ body.in-course #moreToggleTab{ display:flex !important; }
   .kh2-photo{width:100%;border-radius:30px;opacity:.28;-webkit-mask-image:none;mask-image:none;}
   #view-home.kh2 .kh2-stats{grid-template-columns:repeat(2,minmax(0,1fr));}
   #view-home.kh2 .kh2-stats .home-stat-card{border-bottom:1px solid #e6ecf3 !important;}
-  #view-home.kh2.home-search-active .kh2-main{flex-direction:column;align-items:stretch;}
-  #view-home.kh2.home-search-active #homeSearchWrap{width:100%;}
   #view-home.kh2 .hsr2-menu{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
   .kh2-bottom{flex-direction:column;}
   .kh2-kakao{width:100%;}
@@ -2021,7 +2021,7 @@ body.in-course #moreToggleTab{ display:flex !important; }
 </style>
     <!-- [K300] 상단 히어로: 제목 + 담임교수 검색 (검색 중에는 '담임교수 검색' 띠로 줄어듦) -->
     <section class="kh2-hero">
-        <div class="kh2-photo" role="img" aria-label="항공기술훈련원 전경"></div>
+        <div class="kh2-bg"><div class="kh2-photo" role="img" aria-label="항공기술훈련원 전경"></div></div>
         <div class="kh2-main">
             <div class="kh2-head">
                 <div class="kh2-eyebrow"><span class="kh2-norm"><i class="kh2-dash"></i>항공기술훈련원</span><span class="kh2-srch">통합 교육 현황판</span></div>
@@ -2105,30 +2105,31 @@ setTimeout(function(){ try{ if(window._homeStatsReady) return; var b=document.ge
 
 </div> <!-- view-home 끝 -->
 <script>
-/* [K301] 검색 시작/종료 때 부드럽게 전환 — 검색창이 제자리에서 위 띠 위치로 미끄러져 올라가고 과정 목록이 아래에서 떠오름 */
+/* [K301→K305] 검색 시작/종료 전환 — 검색창은 제자리(좌측)에서 위로만 곧게 이동.
+   끊김 방지: 문서 높이는 한 번에 바꾸고, 움직임은 배경판(.kh2-bg) 높이와 translate/opacity 만 애니메이션 */
 (function(){
-  var v=document.getElementById('view-home'); if(!v||!window.ResizeObserver||!Element.prototype.animate) return;
-  var hero=v.querySelector('.kh2-hero'), wrap=document.getElementById('homeSearchWrap'), head=v.querySelector('.kh2-head'), photo=v.querySelector('.kh2-photo');
-  if(!hero||!wrap) return;
-  var on=v.classList.contains('home-search-active'), snap=null, busy=false, tm=null;
-  function take(){ var h=hero.getBoundingClientRect(), w=wrap.getBoundingClientRect(); if(!h.height||!w.width) return null; return {h:h.height, x:w.left-h.left, y:w.top-h.top, w:w.width}; }
+  var v=document.getElementById('view-home'); if(!v||!Element.prototype.animate) return;
+  var hero=v.querySelector('.kh2-hero'), bg=v.querySelector('.kh2-bg'), wrap=document.getElementById('homeSearchWrap'), head=v.querySelector('.kh2-head'), photo=v.querySelector('.kh2-photo');
+  if(!hero||!bg||!wrap) return;
+  var on=v.classList.contains('home-search-active'), snap=null, busy=false, tm=null, anims=[];
+  function take(){ var h=hero.getBoundingClientRect(), w=wrap.getBoundingClientRect(); if(!h.height||!w.width) return null; return {h:h.height, y:w.top-h.top}; }
   function keep(){ if(!busy){ var t=take(); if(t) snap=t; } }
-  try{ new ResizeObserver(keep).observe(hero); }catch(e){}
+  try{ if(window.ResizeObserver) new ResizeObserver(keep).observe(hero); }catch(e){}
   window.addEventListener('resize', keep);
   new MutationObserver(function(){
     var now=v.classList.contains('home-search-active'); if(now===on) return; on=now;
+    anims.forEach(function(a){ try{ a.cancel(); }catch(e){} }); anims=[];
     var a=snap, b=take(); if(!a||!b){ snap=b; return; }
     busy=true; clearTimeout(tm);
-    var D=560, E='cubic-bezier(.22,.8,.24,1)';
-    try{
-      hero.animate([{height:a.h+'px'},{height:b.h+'px'}],{duration:D,easing:E});
-      wrap.animate([{translate:(a.x-b.x)+'px '+(a.y-b.y)+'px',width:a.w+'px'},{translate:'0px 0px',width:b.w+'px'}],{duration:D,easing:E});
-      if(head) head.animate([{opacity:0,translate:'0 12px'},{opacity:1,translate:'0 0'}],{duration:D*0.75,delay:D*0.3,easing:E,fill:'backwards'});
-      if(photo) photo.animate(now?[{opacity:1},{opacity:0}]:[{opacity:0},{opacity:1}],{duration:D,easing:'ease'});
-      var list = now ? [document.getElementById('homeSearchResults')] : Array.prototype.slice.call(v.querySelectorAll('.kh2-sec,.kh2-stats,.kh2-bottom'));
-      list.forEach(function(el){ if(el) el.animate([{opacity:0,translate:'0 24px'},{opacity:1,translate:'0 0'}],{duration:460,delay:D*0.45,easing:E,fill:'backwards'}); });
-    }catch(e){}
-    tm=setTimeout(function(){ busy=false; keep(); }, D+80);
+    var D=480, E='cubic-bezier(.25,.8,.25,1)';
+    function go(el,k,o){ try{ anims.push(el.animate(k,o)); }catch(e){} }
+    go(bg,[{height:a.h+'px'},{height:b.h+'px'}],{duration:D,easing:E});
+    go(wrap,[{translate:'0px '+(a.y-b.y)+'px'},{translate:'0px 0px'}],{duration:D,easing:E});
+    if(head) go(head,[{opacity:0},{opacity:1}],{duration:D*0.6,delay:D*0.35,easing:'ease-out',fill:'backwards'});
+    if(photo) go(photo, now?[{opacity:1},{opacity:0}]:[{opacity:0},{opacity:1}], {duration:D*0.8,easing:'ease-out'});
+    var list = now ? [document.getElementById('homeSearchResults')] : Array.prototype.slice.call(v.querySelectorAll('.kh2-sec,.kh2-stats,.kh2-bottom'));
+    list.forEach(function(el){ if(el) go(el,[{opacity:0,translate:'0 16px'},{opacity:1,translate:'0 0'}],{duration:360,delay:D*0.55,easing:'ease-out',fill:'backwards'}); });
+    tm=setTimeout(function(){ busy=false; anims=[]; keep(); }, D+80);
   }).observe(v,{attributes:true,attributeFilter:['class']});
   setTimeout(keep, 400);
 })();
@@ -3417,7 +3418,7 @@ function setupAcc(btn){
 
 
 
-    <script src="admin.js?v=261212S12"></script>
+    <script src="admin.js?v=261212S14"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <!-- ── 화면 자동 맞춤(auto-fit): 가로+세로 모두 화면에 맞게 자동 축소 · JDS260613 ──
      원인: Windows 디스플레이 배율(125%/150%)·저해상도 화면에서 유효 뷰포트가 작아져
