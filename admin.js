@@ -23058,9 +23058,18 @@ ui.openScheduleView = function(){
     np.style.cssText = 'flex:0 0 36vw;height:100%;overflow:auto;background:#f8fafc;border-left:4px solid #1e3a8a;padding:30px 30px 90px;box-sizing:border-box;';
     np.innerHTML = ui._gtfNotesHTML(0);
     ov.appendChild(np);
-    var gc = ov.querySelector('#gtfClose'); if(gc){ gc.style.right = 'calc(36vw + 18px)'; }
+    var gc = ov.querySelector('#gtfClose'); if(gc){ gc.style.right = '18px'; gc.style.zIndex = '5'; gc.style.boxShadow = '0 4px 14px rgba(15,23,42,.18)'; }
   }
   var SW = function(){ var s = document.getElementById('gtfStage'); return s ? s.clientWidth : window.innerWidth; };
+  try{   /* [K323] 닫기 버튼을 플랫폼 공통 X(.x-close: 마우스 대면 빨갛게+회전)로 */
+    var gx = ov.querySelector('#gtfClose');
+    if(gx){ gx.className = 'x-close'; gx.innerHTML = '<i class="fa-solid fa-xmark"></i>'; gx.setAttribute('aria-label','시간표 닫기');
+      gx.style.cssText = 'position:fixed;top:18px;right:18px;z-index:5;width:54px;height:54px;padding:0;border:none;border-radius:50%;background:#fff;color:#334155;font-size:24px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px rgba(15,23,42,.25);'; }
+  }catch(e){}
+  try{   /* [K324] 쪽 넘김(◀ 1/2 ▶)은 시간표를 가리지 않게 오른쪽 아래로 */
+    var gn = ov.querySelector('#gtfNav');
+    if(gn){ ov.appendChild(gn); gn.style.position = 'fixed'; gn.style.left = 'auto'; gn.style.right = '22px'; gn.style.bottom = '22px'; gn.style.transform = 'none'; gn.style.zIndex = '5'; }
+  }catch(e){}
   try{ ui._undoPageZoom && ui._undoPageZoom(ov); }catch(e){}
   try{ var rf = ov.requestFullscreen || ov.webkitRequestFullscreen; if(rf){ var p = rf.call(ov); if(p && p.catch) p.catch(function(){}); } }catch(e){}
   var pdf = null, cur = 1, busy = false;
