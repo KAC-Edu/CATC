@@ -22284,17 +22284,21 @@ ui.kakaoChOpen = function(){
     ov.style.cssText = 'position:fixed;inset:0;z-index:2147483500;background:rgba(15,23,42,.82);display:flex;align-items:center;justify-content:center;cursor:pointer;animation:kchIn .2s ease';
     var sz = Math.min(window.innerWidth, window.innerHeight) * 0.62;
     ov.innerHTML = '<div style="position:relative;background:#FEE500;border-radius:32px;padding:34px 40px 26px;text-align:center;box-shadow:0 30px 90px rgba(0,0,0,.45)">'
-        + '<button id="kakaoChSave" title="이미지로 저장 (다른 분께 전달용)" style="position:absolute;top:14px;right:14px;width:46px;height:46px;border:none;border-radius:14px;background:rgba(25,25,25,.1);color:#191919;font-size:20px;cursor:pointer"><i class="fa-solid fa-download"></i></button>'
+        + '<button id="kakaoChX" title="닫기 (Esc)" style="position:absolute;top:14px;right:14px;width:46px;height:46px;border:none;border-radius:50%;background:rgba(25,25,25,.12);color:#191919;font-size:22px;cursor:pointer"><i class="fa-solid fa-xmark"></i></button>'   /* [J79] 위는 닫기, 저장은 아래로 */
         + '<div style="font-size:' + Math.round(sz/12) + 'px;font-weight:900;color:#191919"><i class="fa-solid fa-comment"></i> ' + '카카오톡 채널로 바로 입장' + '</div>'
         + '<div id="kakaoChBigQr" style="display:inline-block;margin-top:18px;padding:18px;background:#fff;border-radius:20px"></div>'
         + '<div style="margin-top:16px;font-size:' + Math.round(sz/19) + 'px;font-weight:900;color:#191919">휴대폰 카메라로 비춰 주세요</div>'
         + '<div style="margin-top:6px;font-size:14px;font-weight:800;color:#3b3b3b">' + '채널 채팅방에서 입교등록 · 질문하기 · 퀴즈(게스트 입장)를 이용하세요' + '</div>'
-        + (state.isObserver ? '' : '<a href="#" id="kakaoChEdit" style="display:inline-block;margin-top:12px;font-size:12.5px;font-weight:800;color:#6b5d00">채널 주소 바꾸기</a>') + '</div>'
+        + '<div style="margin-top:14px;display:flex;align-items:center;justify-content:center;gap:16px;">'
+        +   '<button id="kakaoChSave" title="이미지로 저장 (다른 분께 전달용)" style="height:40px;padding:0 18px;border:none;border-radius:999px;background:rgba(25,25,25,.12);color:#191919;font-size:14px;font-weight:900;cursor:pointer"><i class="fa-solid fa-download" style="margin-right:7px;"></i>이미지로 저장</button>'
+        +   (state.isObserver ? '' : '<a href="#" id="kakaoChEdit" style="font-size:12.5px;font-weight:800;color:#6b5d00">채널 주소 바꾸기</a>')
+        + '</div></div>'
         + '<style>@keyframes kchIn{from{opacity:0}to{opacity:1}}</style>';
     document.body.appendChild(ov);
     try{ new QRCode(ov.querySelector('#kakaoChBigQr'), { text: url, width: Math.round(sz), height: Math.round(sz), correctLevel: QRCode.CorrectLevel.M }); }catch(e){}
     var close = function(){ ov.remove(); document.removeEventListener('keydown', esc, true); }, esc = function(e){ if(e.key === 'Escape'){ e.stopPropagation(); close(); } };
     ov.onclick = close; document.addEventListener('keydown', esc, true);
+    var xb = ov.querySelector('#kakaoChX'); if(xb) xb.onclick = function(e){ e.stopPropagation(); close(); };
     var ed = ov.querySelector('#kakaoChEdit'); if(ed) ed.onclick = function(e){ e.preventDefault(); e.stopPropagation(); close(); if(ui.kakaoChSet()) ui.kakaoChOpen(); };
     /* [K315] 노란 카드(제목~QR~안내문)를 그림 파일(PNG)로 저장 — 다른 분께 보내 교육생에게 보여 주게 */
     var sv = ov.querySelector('#kakaoChSave'); if(sv) sv.onclick = function(e){ e.stopPropagation(); ui._kakaoChSavePng(); };
