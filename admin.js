@@ -227,18 +227,31 @@ logout: async function() {
     },
 
     executeChangePw: async function() {
+        /* [J78] 현재 비밀번호로 본인 확인 후 변경 — 로그인한 지 오래되면 Firebase가 변경을 거절(requires-recent-login)하므로 재인증을 먼저 한다 */
+        if (state.isObserver) return ui.showAlert("👁️ 옵저버 모드에서는 비밀번호를 바꿀 수 없습니다.");
         const user = firebase.auth().currentUser;
-        const newPw = document.getElementById('cp-new').value;
-        const confirmPw = document.getElementById('cp-confirm').value;
-        if(!user) return ui.showAlert("로그인 상태가 아닙니다.");
-        if(!newPw || !confirmPw) return ui.showAlert("모든 필드를 입력해주세요.");
-        if(newPw !== confirmPw) return ui.showAlert("새 비밀번호가 일치하지 않습니다.");
-        try { 
-            await user.updatePassword(newPw); 
-            ui.showAlert("비밀번호가 변경되었습니다."); 
-            ui.closePwModal(); 
-        } catch (e) { 
-            ui.showAlert("변경 실패: " + e.message); 
+        const curPw = (document.getElementById('cp-current') || {}).value || '';
+        const newPw = (document.getElementById('cp-new') || {}).value || '';
+        const confirmPw = (document.getElementById('cp-confirm') || {}).value || '';
+        if(!user) return ui.showAlert("로그인 상태가 아닙니다. 다시 로그인한 뒤 바꿔 주세요.");
+        if(!curPw || !newPw || !confirmPw) return ui.showAlert("모든 칸을 입력해 주세요.");
+        if(newPw.length < 6) return ui.showAlert("새 비밀번호는 6자리 이상이어야 합니다.");
+        if(newPw !== confirmPw) return ui.showAlert("새 비밀번호가 서로 다릅니다.");
+        if(newPw === curPw) return ui.showAlert("현재 비밀번호와 다른 비밀번호를 입력해 주세요.");
+        try {
+            const cred = firebase.auth.EmailAuthProvider.credential(user.email, curPw);
+            await user.reauthenticateWithCredential(cred);
+        } catch (e) {
+            const c = String((e && e.code) || '');
+            return ui.showAlert(/wrong-password|invalid-credential|invalid-login/.test(c) ? "현재 비밀번호가 맞지 않습니다." : ("본인 확인 실패: " + (e && e.message || e)));
+        }
+        try {
+            await user.updatePassword(newPw);
+            ['cp-current','cp-new','cp-confirm'].forEach(function(id){ var el = document.getElementById(id); if(el) el.value = ''; });
+            ui.closePwModal();
+            ui.showAlert("✅ 로그인 비밀번호가 변경되었습니다.\n\n다른 PC는 다음 로그인부터 새 비밀번호를 씁니다.");
+        } catch (e) {
+            ui.showAlert("변경 실패: " + (e && e.message || e));
         }
     }
 };
