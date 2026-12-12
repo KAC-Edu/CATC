@@ -12069,6 +12069,7 @@ init: function() {
             const ctx = canvas.getContext('2d');
             ctx.setTransform(1, 0, 0, 1, 0, 0);
             ctx.drawImage(offscreen, 0, 0);
+            try { guideMgr._stampPageNo(canvas, num); } catch (e) {}   // [K315] 상단바 쪽번호 = 플랫폼 쪽수
 
             // 새 페이지 렌더가 끝난 지금 화면을 PDF로 전환 → 직전 페이지 잔상 없이 곧바로 새 페이지가 보인다.
             _revealPdfLayer();
@@ -23110,5 +23111,21 @@ ui._hsrCardGo = function(ev, room){
     var sel = window.getSelection && String(window.getSelection()); if(sel && sel.trim()) return;   // 글자 드래그 선택은 이동 안 함
     ui.enterCourseMode(room, 'dashboard');
   }catch(e){}
+};
+/* [K315] 입교안내 PDF 상단바의 쪽번호를 플랫폼 쪽수(하단 'n / 전체')로 덮어 씀.
+   PPT에 박힌 번호는 플랫폼이 끼워 넣는 페이지(프로필·교육과정 안내·공지 등) 때문에 어긋나므로, 화면에서는 항상 플랫폼 번호로 통일. 상단바가 없는 페이지는 건드리지 않음. */
+guideMgr._stampPageNo = function(canvas, num){
+  var W = canvas.width, H = canvas.height; if(!W || !H) return;
+  var g = canvas.getContext('2d');
+  var navy = function(x, y){ var d = g.getImageData(Math.round(x), Math.round(y), 1, 1).data; return d[2] > 55 && d[0] < 50 && d[1] < 80; };
+  if(!(navy(W*0.30, H*0.045) && navy(W*0.06, H*0.045) && navy(W*0.12, H*0.02))) return;   // 상단바 있는 페이지만
+  var lit = false; [0.15, 0.2, 0.25].forEach(function(fy){ for(var i = 5; i <= 95 && !lit; i += 5){ var d = g.getImageData(Math.round(W*i/100), Math.round(H*fy), 1, 1).data; if(d[0]+d[1]+d[2] > 690) lit = true; } });
+  if(!lit) return;                                                                            // 전체가 어두운 표지·환영 페이지 제외
+  var x0 = 0, y0 = Math.round(H*0.008), w = Math.round(W*0.085), h = Math.round(H*0.08);
+  g.drawImage(canvas, Math.round(W*0.15), y0, w, h, x0, y0, w, h);                            // 옆의 무늬 없는 남색으로 덮기
+  var fs = Math.max(10, Math.round(W*0.0205));
+  g.font = '700 ' + fs + "px 'Noto Sans KR','Pretendard','Malgun Gothic',sans-serif";
+  g.fillStyle = '#ffffff'; g.textBaseline = 'middle'; g.textAlign = 'left';
+  g.fillText(String(num), Math.round(W*0.0156), Math.round(H*0.0467));
 };
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
