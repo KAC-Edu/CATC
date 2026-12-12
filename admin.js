@@ -7292,7 +7292,8 @@ resetShuttleRequests: function() {
                 try {
                     const _cn = String(settings.courseName||'').trim(); let _best=null;
                     for (const _k in dorm){ const _dv=dorm[_k]; if(_dv && Array.isArray(_dv.list) && _dv.list.length &&!(window.kacRosterStale&&window.kacRosterStale(_dv))&& String(_dv.courseName||'').trim()===_cn){ if(!_best||(_dv.updatedAt||0)>(_best.updatedAt||0)) _best=_dv; } }
-                    if(_best) plannedTotal += _best.list.length;
+                    /* [K332] 예정 = 과정현황 '명단 인원'과 같은 기준(지원부 명단 ∪ 강사 예정명단 ∪ '명단 포함' 체크) */
+                    plannedTotal += Object.keys(_rset2).length;
                 } catch(e){}
                 Object.keys(_allActs).forEach(_dt=>{
                     Object.values(_allActs[_dt]||{}).forEach(a=>{
@@ -8154,7 +8155,12 @@ resetShuttleRequests: function() {
                 // 소속 분포 집계 (예정 명단 소속 기준)
                 list.forEach(function(pp){ var reg=ui._deptToRegion((pp&&pp.dept)||''); if(reg){ _agg[reg]=(_agg[reg]||0)+1; _aggTotal++; } else { _aggUnknown++; } });
                 const _arrivedSet=new Set(Object.keys(r.students||{}).filter(k=>kacIsRealStudent((r.students||{})[k],k)).map(k=>String((r.students||{})[k].name).trim()));
-                const cnt=list.length;
+                /* [K332] 예정 = 과정현황 '명단 인원'과 같은 기준(지원부 명단 ∪ 강사 예정명단 ∪ '명단 포함' 체크된 입교자) */
+                const _pn={}; const _pnorm=function(n){ return String(n==null?'':n).replace(/\s+/g,'').toLowerCase(); };
+                list.forEach(function(x){ if(x&&x.name) _pn[_pnorm(x.name)]=1; });
+                try{ const _es=Array.isArray(r.expectedStudents)?r.expectedStudents:(r.expectedStudents?Object.values(r.expectedStudents):[]); _es.forEach(function(n){ if(String(n||'').trim()) _pn[_pnorm(n)]=1; }); }catch(_){}
+                try{ const _ic=r.rosterInclude||{}; Object.keys(r.students||{}).forEach(function(k){ const st=(r.students||{})[k]; const nm=String(st&&st.name||'').trim(); if(nm && kacIsRealStudent(st,k) && _ic[nm.replace(/[.#$\[\]\/]/g,'_')]) _pn[_pnorm(nm)]=1; }); }catch(_){}
+                const cnt=Object.keys(_pn).length;
                 const uid='hsR_'+room;
                 // 명단(예정)에 없어도 QR로 입교한 교육생은 표에 추가 표시
                 const _rosterNm=new Set(list.map(x=>String(x&&x.name||'').trim()).filter(Boolean));
