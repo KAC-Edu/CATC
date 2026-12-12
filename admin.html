@@ -91,6 +91,23 @@
       [250,900,1800,3200].forEach(function(ms){ setTimeout(fit, ms); });
     })();
     </script>
+<style>/* [K322] 입교안내 '교육과정 안내' 가상 페이지 — 다른 쪽처럼 카드형으로 */
+.guide-courseinfo-slide .ci2-wrap{padding:2.2cqw 3.6cqw !important;background:#eef3f9;justify-content:stretch !important;}
+.guide-courseinfo-slide .ci2-card{flex:1 1 auto;min-height:0;background:#fff;border:.38cqw solid #0e2252;border-radius:2.6cqw;padding:2.6cqw 4cqw;display:flex;flex-direction:column;justify-content:center;gap:2cqw;box-shadow:0 .6cqw 2cqw rgba(14,34,82,.08);}
+.guide-courseinfo-slide .ci2-title{font-size:4.2cqw;font-weight:900;color:#0e2252;line-height:1.15;letter-spacing:-.05cqw;}
+.guide-courseinfo-slide .ci2-sub{font-size:1.75cqw;font-weight:600;color:#475569;margin-top:.6cqw;}
+.guide-courseinfo-slide .ci2-name{display:flex;align-items:center;gap:1.4cqw;background:linear-gradient(90deg,#0e2252,#1d4ed8);color:#fff;border-radius:1.6cqw;padding:1.5cqw 2.4cqw;font-size:3.1cqw;font-weight:900;}
+.guide-courseinfo-slide .ci2-name i{font-size:2.8cqw;color:#fde047;}
+.guide-courseinfo-slide .ci2-grid{display:grid;grid-template-columns:1fr 1.55fr;gap:1.4cqw;}
+.guide-courseinfo-slide .ci2-tile{display:flex;align-items:center;gap:1.5cqw;background:#f8fafc;border:.16cqw solid #dbe4ef;border-radius:1.6cqw;padding:1.4cqw 1.8cqw;min-width:0;}
+.guide-courseinfo-slide .ci2-ic{flex:0 0 4.8cqw;width:4.8cqw;height:4.8cqw;border-radius:50%;background:#1d4ed8;color:#fff;display:flex;align-items:center;justify-content:center;font-size:2.2cqw;}
+.guide-courseinfo-slide .ci2-tx{min-width:0;}
+.guide-courseinfo-slide .ci2-lb{font-size:1.6cqw;font-weight:800;color:#64748b;margin-bottom:.3cqw;}
+.guide-courseinfo-slide .ci2-v{font-size:2.6cqw;font-weight:900;color:#0e2252;white-space:nowrap;}
+.guide-courseinfo-slide .ci2-v b{color:#1d4ed8;}
+.guide-courseinfo-slide .ci2-v-sm{font-size:2.25cqw;}
+.guide-courseinfo-slide .ci2-v .ci-select{font-size:2.1cqw;padding:.35cqw 4cqw .35cqw 1.3cqw;border-radius:1.1cqw;background-size:2cqw;background-position:right 1.2cqw center;}
+</style>
 </head>
 <body class="day-mode sidebar-hidden">
 <!-- 강의 모니터링 마이크 권한 안내 배너: 중복 팝업 방지를 위해 화면 표시하지 않음 -->
@@ -3448,7 +3465,7 @@ function setupAcc(btn){
 
 
 
-    <script src="admin.js?v=261212S37"></script>
+    <script src="admin.js?v=261212S38"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <!-- ── 화면 자동 맞춤(auto-fit): 가로+세로 모두 화면에 맞게 자동 축소 · JDS260613 ──
      원인: Windows 디스플레이 배율(125%/150%)·저해상도 화면에서 유효 뷰포트가 작아져
