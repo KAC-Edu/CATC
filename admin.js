@@ -19243,7 +19243,7 @@ ui.applyShuttleFilter = function () {
                 b.classList.add('is-back');
             } else {
                 b.innerHTML = 'KAC Training Platform';
-                b.title = '누르면 통합 교육 현황판 · 5초 길게 누르면 키오스크 화면';
+                b.title = '누르면 통합 교육 현황판';
                 b.classList.remove('is-back');
             }
         }
@@ -19262,29 +19262,28 @@ ui.applyShuttleFilter = function () {
             if (window._kacBrandLongFired) { window._kacBrandLongFired = false; return; }
             try { ui.goHomePortal(); } catch (e) {}
         };
+        /* [K311] 키오스크 진입: 가운데 날짜·시계 블록을 5초 길게 누르기 (예전: 좌측 'KAC Training Platform') */
         (function () {
-            var b = document.getElementById('kacBrandBtn');
+            var b = document.getElementById('headerDateTime');
             if (!b || b._kacLong) return; b._kacLong = true;
             try {
                 var st = document.createElement('style');
-                st.textContent = '#kacBrandBtn{position:relative;}#kacBrandBtn .kac-brand-bar{position:absolute;left:0;bottom:-4px;height:3px;width:0;border-radius:3px;background:linear-gradient(90deg,#60a5fa,#fbbf24);pointer-events:none;}#kacBrandBtn.kac-pressing .kac-brand-bar{width:100%;transition:width 5s linear;}';
+                st.textContent = '#headerDateTime{pointer-events:auto !important;cursor:pointer;user-select:none;-webkit-user-select:none;overflow:hidden;}#headerDateTime::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:0;border-radius:3px;background:linear-gradient(90deg,#60a5fa,#fbbf24);pointer-events:none;}#headerDateTime.kac-pressing::after{width:100%;transition:width 5s linear;}';
                 document.head.appendChild(st);
             } catch (e) {}
+            b.title = '5초 길게 누르면 키오스크 화면';
             var t = null;
-            function bar() { var x = b.querySelector('.kac-brand-bar'); if (!x) { x = document.createElement('span'); x.className = 'kac-brand-bar'; b.appendChild(x); } return x; }
             function cancel() { if (t) { clearTimeout(t); t = null; } b.classList.remove('kac-pressing'); }
             b.addEventListener('pointerdown', function (e) {
-                if (_onWaiting() || (e.button !== undefined && e.button !== 0)) return;
-                window._kacBrandLongFired = false;
-                bar(); void b.offsetWidth; b.classList.add('kac-pressing');
+                if (e.button !== undefined && e.button !== 0) return;
+                void b.offsetWidth; b.classList.add('kac-pressing');
                 t = setTimeout(function () {
                     t = null; b.classList.remove('kac-pressing');
-                    window._kacBrandLongFired = true;
                     try { kiosk.openTemp(); } catch (er) {}
                 }, 5000);
             });
             ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, cancel); });
-            b.addEventListener('contextmenu', function (e) { if (t) e.preventDefault(); });
+            b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
         })();
 
         // setMode 를 감싸서 '현황판에 어디서 들어왔는지'를 기억한다
