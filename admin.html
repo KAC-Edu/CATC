@@ -1900,24 +1900,135 @@ body.in-course #moreToggleTab{ display:flex !important; }
 
 
 <!-- ══ 홈 화면 (#view-home) ══ -->
-<div id="view-home" class="full-dashboard" style="display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:70vh;">
-    <!-- 타이틀 -->
-    <div class="view-header">
-        <h1 style="font-size:42px;"><i id="kioskPlaneBtn" class="fa-solid fa-plane-departure" title="3초간 꾹 누르면 키오스크 전체화면" style="cursor:pointer;"></i> 항공기술훈련원 통합 교육 현황판</h1>
-        <p>CATC Integrated Education Management System</p>
-    </div>
-
-    <!-- [홈 통합검색] 담임교수 이름 검색 → 이번주 과정 바로가기 (포커스 시 아래 이미지·통계 숨김) -->
-    <div id="homeSearchWrap">
-        <i class="fa-solid fa-magnifying-glass home-search-ico"></i>
-        <input id="homeSearchInput" type="text" autocomplete="off" spellcheck="false"
-               placeholder="담임교수 이름을 검색하세요 (예: 홍길동)"
-               oninput="ui.renderHomeSearch(this.value)" onfocus="ui.homeSearchFocus(true)" onblur="ui.homeSearchFocus(false)">
-        <button id="homeSearchClear" type="button" aria-label="검색어 지우기"
-                onpointerdown="event.stopPropagation()" ondblclick="event.stopPropagation()"
-                onclick="event.preventDefault();event.stopPropagation();ui.clearHomeSearch(event)"><i class="fa-solid fa-xmark"></i></button>
-        <div id="homeSearchResults"></div>
-    </div>
+<div id="view-home" class="full-dashboard kh2" style="display:flex; flex-direction:column; align-items:center; justify-content:flex-start;">
+<style>
+/* [K300] 홈(통합 교육 현황판) 새 디자인 — 기능·ID·클릭 동작은 그대로, 겉모양만 */
+#appFooter{display:none !important;}
+#homeWxStrip{scrollbar-width:none;-ms-overflow-style:none;overflow-y:hidden;}
+#homeWxStrip::-webkit-scrollbar{display:none;width:0;height:0;}
+#view-home.kh2{justify-content:flex-start !important;min-height:auto !important;margin-top:0 !important;padding:clamp(24px,4.4vh,60px) 0 70px;}
+#view-home.kh2>.kh2-hero,#view-home.kh2>.kh2-sec,#view-home.kh2>.kh2-stats,#view-home.kh2>.kh2-wx,#view-home.kh2>#homeSearchResults{width:min(1500px,calc(100% - 64px)) !important;max-width:none !important;box-sizing:border-box;}
+#view-home.kh2.home-search-active::before{display:none !important;}
+#view-home.kh2>*{flex-shrink:0 !important;}
+#view-home.kh2 .kh2-stats,#view-home.kh2 .kh2-stats .home-stat-card{height:auto !important;max-height:none !important;}
+.kh2-head{text-align:left;}
+.kh2-hero{position:relative;z-index:10;display:flex;align-items:stretch;min-height:clamp(380px,46vh,560px);border-radius:30px;background:linear-gradient(120deg,#0c1a34 0%,#12274a 55%,#17355a 100%);box-shadow:0 18px 44px rgba(15,23,42,.16);}
+.kh2-photo{position:absolute;top:0;right:0;bottom:0;width:57%;border-radius:0 30px 30px 0;background:url('catc.png') center/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.5) 13%,#000 32%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.5) 13%,#000 32%);pointer-events:none;}
+.kh2-main{position:relative;z-index:2;width:54%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:clamp(36px,6vh,76px) clamp(34px,4vw,78px);}
+.kh2-eyebrow{color:#8fb4ff;font-size:clamp(16px,1.35vw,22px);font-weight:800;letter-spacing:-.2px;}
+.kh2-eyebrow .kh2-norm{display:inline-flex;align-items:center;gap:14px;}
+.kh2-dash{display:inline-block;width:34px;height:3px;border-radius:2px;background:#5b8def;}
+#view-home.kh2 h1.kh2-title{margin:14px 0 0 !important;color:#fff !important;font-size:clamp(40px,4.3vw,76px) !important;font-weight:900;letter-spacing:-2px;line-height:1.12;text-align:left;}
+.kh2-title #kioskPlaneBtn{cursor:pointer;user-select:none;-webkit-user-select:none;}
+.kh2-label{margin:clamp(26px,4.6vh,54px) 0 14px;color:#fff;font-size:clamp(16px,1.3vw,21px);font-weight:800;}
+.kh2-srch{display:none;}
+#view-home.kh2.home-search-active .kh2-norm{display:none !important;}
+#view-home.kh2.home-search-active .kh2-srch{display:inline;}
+#view-home.kh2.home-search-active .kh2-hero{min-height:0;}
+#view-home.kh2.home-search-active .kh2-photo{display:none;}
+#view-home.kh2.home-search-active .kh2-main{width:100%;flex-direction:row;align-items:center;justify-content:space-between;gap:40px;padding:clamp(34px,5.4vh,66px) clamp(34px,4vw,66px);}
+#view-home.kh2.home-search-active h1.kh2-title{font-size:clamp(36px,3.4vw,62px) !important;margin-top:10px !important;}
+#view-home.kh2.home-search-active #homeSearchWrap{width:min(46%,760px) !important;}
+#view-home.kh2.home-search-active .kh2-sec,#view-home.kh2.home-search-active .kh2-stats,#view-home.kh2.home-search-active .kh2-wx{display:none !important;}
+/* 검색창 */
+#view-home.kh2 #homeSearchWrap{width:100% !important;max-width:820px;margin:0 !important;transform:none !important;}
+#view-home.kh2 #homeSearchWrap::before{display:none !important;}
+#view-home.kh2 #homeSearchInput{min-height:0 !important;height:clamp(64px,7.4vh,84px);padding:0 190px 0 66px !important;border:none !important;border-radius:16px !important;font-size:clamp(18px,1.45vw,23px) !important;font-weight:700 !important;color:#0f172a;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.12) !important;animation:none !important;}
+#view-home.kh2 #homeSearchInput::placeholder{font-size:inherit !important;font-weight:500 !important;color:#8a94a6 !important;}
+#view-home.kh2 #homeSearchInput:focus{box-shadow:0 0 0 5px rgba(91,141,239,.45) !important;animation:none !important;}
+#view-home.kh2 .home-search-ico{left:26px;font-size:22px;color:#64748b;}
+#view-home.kh2 #homeSearchWrap #homeSearchClear{right:clamp(118px,9.2vw,148px) !important;background:transparent !important;font-size:20px;}
+.kh2-go{position:absolute;top:8px;bottom:8px;right:8px;width:clamp(96px,8vw,128px);border:none;border-radius:12px;background:#2156d9;color:#fff;font-size:clamp(17px,1.35vw,21px);font-weight:900;cursor:pointer;font-family:inherit;z-index:3;}
+.kh2-go:hover{background:#1a47b8;}
+/* 운영 현황 */
+.kh2-sec{display:flex;align-items:center;gap:14px;margin:clamp(34px,5.4vh,62px) 0 18px !important;font-size:clamp(24px,1.9vw,32px);font-weight:900;color:#0f172a;letter-spacing:-.6px;}
+.kh2-sec::before{content:'';width:5px;height:1.05em;border-radius:3px;background:#2563eb;}
+#view-home.kh2 .kh2-stats{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 !important;margin:0 !important;background:#fff;border:1px solid #dfe6f0;border-radius:24px;overflow:hidden;box-shadow:0 6px 22px rgba(15,23,42,.05);}
+#view-home.kh2 .kh2-stats .home-stat-card{flex:none !important;min-width:0 !important;margin:0 !important;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:clamp(26px,4vh,42px) 18px !important;background:transparent !important;border:none !important;border-right:1px solid #e6ecf3 !important;border-radius:0 !important;box-shadow:none !important;transform:none !important;transition:background .15s;}
+#view-home.kh2 .kh2-stats .home-stat-card:last-child{border-right:none !important;}
+#view-home.kh2 .kh2-stats .home-stat-card:hover{background:#f7faff !important;}
+#view-home.kh2 .kh2-stats .stat-card-inner{gap:12px;margin:0;}
+#view-home.kh2 .kh2-stats .stat-icon-box{width:46px;height:46px;border-radius:12px;font-size:19px;}
+#view-home.kh2 .kh2-stats .stat-label{font-size:clamp(17px,1.35vw,22px);font-weight:800;color:#1e293b;}
+#view-home.kh2 .kh2-stats .stat-value-row{margin-top:clamp(16px,2.4vh,26px);gap:8px;}
+#view-home.kh2 .kh2-stats .stat-number{font-size:clamp(46px,4.2vw,70px) !important;color:#0f1d3a !important;letter-spacing:-1.5px;}
+#view-home.kh2 .kh2-stats .stat-unit{font-size:clamp(18px,1.4vw,24px) !important;font-weight:800;color:#334155;}
+#view-home.kh2 .kh2-ssub{margin-top:14px !important;font-size:clamp(14px,1.15vw,18px) !important;font-weight:600 !important;color:#64748b !important;}
+/* 날씨 */
+#view-home.kh2 .kh2-wx{margin-top:clamp(22px,3vh,36px);background:#fff;border:1px solid #dfe6f0;border-radius:22px;padding:clamp(16px,2.2vh,24px) clamp(20px,2vw,32px);box-shadow:0 6px 22px rgba(15,23,42,.05);}
+#view-home.kh2 .kh2-wx>div:first-child{gap:16px !important;}
+.kh2-ico{width:48px;height:48px;border-radius:12px;background:#eef4ff;color:#2556c9;display:inline-flex;align-items:center;justify-content:center;font-size:20px;flex:none;}
+#view-home.kh2 .kh2-wx b{font-size:clamp(17px,1.4vw,22px) !important;}
+#view-home.kh2 #homeWxUpdated{font-size:clamp(13px,1vw,16px) !important;color:#64748b !important;}
+#view-home.kh2 .kh2-wx a{margin-left:auto;background:none !important;border:none !important;font-size:clamp(15px,1.15vw,18px) !important;color:#1d4ed8 !important;}
+#view-home.kh2 #homeWxChevron{margin-left:18px !important;font-size:16px !important;}
+/* 검색 결과 */
+#view-home.kh2 #homeSearchResults{position:relative !important;top:auto !important;left:auto !important;right:auto !important;max-height:none !important;overflow:visible !important;z-index:10;margin:clamp(28px,4.4vh,50px) 0 0 !important;padding:0 0 40px !important;gap:22px !important;}
+.hsr-headline{display:flex;align-items:center;gap:16px;font-size:clamp(24px,2vw,34px);font-weight:900;color:#0f172a;letter-spacing:-.6px;}
+.hsr-headline span{font-size:clamp(14px,1.1vw,17px);font-weight:800;color:#2b4a8b;background:#e5ecf8;padding:7px 14px;border-radius:10px;letter-spacing:0;}
+#view-home.kh2 .hsr-card.hsr-v2{padding:0 !important;border:1px solid #dfe6f0 !important;border-radius:24px !important;box-shadow:0 6px 22px rgba(15,23,42,.05) !important;overflow:hidden;background:#fff !important;transform:none !important;}
+#view-home.kh2 .hsr-card.hsr-v2:hover{box-shadow:0 12px 30px rgba(15,23,42,.09) !important;}
+#view-home.kh2 .hsr-v2 .hsr2-head{padding:clamp(22px,3vh,32px) clamp(24px,2.4vw,40px) clamp(18px,2.6vh,28px);align-items:flex-start;gap:20px;}
+#view-home.kh2 .hsr-v2 .hsr2-title-row{flex-wrap:wrap;gap:10px;}
+#view-home.kh2 .hsr-v2 .hsr2-title{flex:1 1 100%;margin-top:6px;font-size:clamp(26px,2.3vw,38px) !important;letter-spacing:-1px;}
+.hsr2-stat{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:9px;font-size:15px;font-weight:800;}
+.hsr2-stat::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;}
+.hsr2-stat.on{background:#e6f6ec;color:#16803c;}
+.hsr2-stat.plan{background:#e8effc;color:#2453b8;}
+#view-home.kh2 .hsr-v2 .hsr2-room{height:34px !important;padding:0 13px !important;border-radius:9px !important;border:none !important;background:#f1f4f8 !important;color:#475569 !important;font-size:15px !important;font-weight:800 !important;letter-spacing:0;}
+#view-home.kh2 .hsr-v2 .hsr2-meta{margin-top:10px !important;gap:14px;font-size:clamp(14px,1.15vw,18px) !important;color:#475569 !important;}
+#view-home.kh2 .hsr-v2 .hsr2-venue{font-size:inherit !important;}
+#view-home.kh2 .hsr-v2 .hsr2-seg button{font-size:clamp(13px,1vw,16px);padding:6px 14px;}
+#view-home.kh2 .hsr2-pill{height:auto !important;min-width:0 !important;gap:12px !important;filter:none !important;}
+#view-home.kh2 .hsr2-pill .hp-left,#view-home.kh2 .hsr2-pill .hp-right{height:clamp(50px,6vh,60px);clip-path:none !important;margin:0 !important;border-radius:12px !important;font-size:clamp(15px,1.25vw,19px) !important;padding:0 clamp(18px,1.6vw,26px) !important;}
+#view-home.kh2 .hsr2-pill .hp-left{background:#2156d9 !important;color:#fff !important;}
+#view-home.kh2 .hsr2-pill .hp-right{background:#fff !important;color:#1e293b !important;border:1.5px solid #dbe2ec !important;}
+#view-home.kh2 .hsr2-pill:not(.no-kakao) .hp-right i{color:#c79a00;}
+#view-home.kh2 .hsr-v2 .hsr-info{margin:0 !important;padding:0 clamp(24px,2.4vw,40px) 18px;justify-content:flex-end;}
+#view-home.kh2 .hsr2-menu{margin:0 !important;padding:clamp(14px,1.8vh,20px) clamp(14px,1.2vw,22px) !important;gap:14px !important;border-top:1px solid #e6ecf3 !important;background:#fff;}
+#view-home.kh2 .hsr2-menu .hsr-btn{min-height:clamp(56px,7vh,72px);gap:14px !important;padding:0 clamp(16px,1.6vw,26px) !important;border:none !important;border-radius:12px !important;font-size:clamp(15px,1.3vw,20px) !important;font-weight:800 !important;transition:filter .15s,box-shadow .15s;}
+#view-home.kh2 .hsr2-menu .hsr-btn:nth-child(1){background:#eaf1fd !important;color:#1e3a8a !important;}
+#view-home.kh2 .hsr2-menu .hsr-btn:nth-child(2){background:#fdf0e3 !important;color:#8a4210 !important;}
+#view-home.kh2 .hsr2-menu .hsr-btn:nth-child(3){background:#e8f5ec !important;color:#1d6b3a !important;}
+#view-home.kh2 .hsr2-menu .hsr-btn:nth-child(4){background:#f1ecfb !important;color:#5b3a9a !important;}
+#view-home.kh2 .hsr2-menu .hsr-btn:hover{filter:brightness(.97);transform:none !important;box-shadow:none !important;}
+#view-home.kh2 .hsr2-menu .hsr-btn.is-open{filter:brightness(.94);box-shadow:inset 0 0 0 2px currentColor !important;}
+#view-home.kh2 .hsr2-menu .hsr2-ico{width:auto !important;height:auto !important;background:none !important;color:inherit !important;font-size:20px !important;border-radius:0 !important;opacity:.85;}
+#view-home.kh2 .hsr2-menu .hsr2-hint{margin-left:auto !important;font-size:14px !important;opacity:.5 !important;}
+#view-home.kh2 .hsr-v2 .hsr-detail{margin:0 !important;border:none !important;border-top:1px solid #e6ecf3 !important;border-radius:0 !important;}
+@media (max-width:1100px){
+  .kh2-main{width:100%;}
+  .kh2-photo{width:100%;border-radius:30px;opacity:.28;-webkit-mask-image:none;mask-image:none;}
+  #view-home.kh2 .kh2-stats{grid-template-columns:repeat(2,minmax(0,1fr));}
+  #view-home.kh2 .kh2-stats .home-stat-card{border-bottom:1px solid #e6ecf3 !important;}
+  #view-home.kh2.home-search-active .kh2-main{flex-direction:column;align-items:stretch;}
+  #view-home.kh2.home-search-active #homeSearchWrap{width:100% !important;}
+  #view-home.kh2 .hsr2-menu{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
+}
+</style>
+    <!-- [K300] 상단 히어로: 제목 + 담임교수 검색 (검색 중에는 '담임교수 검색' 띠로 줄어듦) -->
+    <section class="kh2-hero">
+        <div class="kh2-photo" role="img" aria-label="항공기술훈련원 전경"></div>
+        <div class="kh2-main">
+            <div class="kh2-head">
+                <div class="kh2-eyebrow"><span class="kh2-norm"><i class="kh2-dash"></i>항공기술훈련원</span><span class="kh2-srch">통합 교육 현황판</span></div>
+                <h1 class="kh2-title"><span class="kh2-norm" id="kioskPlaneBtn" title="5초간 꾹 누르면 키오스크 전체화면">통합 교육 현황판</span><span class="kh2-srch">담임교수 검색</span></h1>
+                <div class="kh2-label kh2-norm">담임교수 찾기</div>
+            </div>
+            <div id="homeSearchWrap">
+                <i class="fa-solid fa-magnifying-glass home-search-ico"></i>
+                <input id="homeSearchInput" type="text" autocomplete="off" spellcheck="false"
+                       placeholder="교수 이름을 입력하세요"
+                       oninput="ui.renderHomeSearch(this.value)" onfocus="ui.homeSearchFocus(true)" onblur="ui.homeSearchFocus(false)"
+                       onkeydown="if(event.key==='Enter'){ui.renderHomeSearch(this.value);}">
+                <button id="homeSearchClear" type="button" aria-label="검색어 지우기"
+                        onpointerdown="event.stopPropagation()" ondblclick="event.stopPropagation()"
+                        onclick="event.preventDefault();event.stopPropagation();ui.clearHomeSearch(event)"><i class="fa-solid fa-xmark"></i></button>
+                <button class="kh2-go" type="button" onpointerdown="event.stopPropagation()" onmousedown="event.preventDefault()"
+                        onclick="event.stopPropagation();var i=document.getElementById('homeSearchInput');i.focus();ui.renderHomeSearch(i.value);">검색</button>
+            </div>
+        </div>
+    </section>
 
     <!-- [홈 로딩] Firebase 실시간 데이터 도착 전까지 표시 → 검색 빈결과 방지 안내 -->
     <div id="homeSyncBadge"><div class="hsb-inner"><span class="hsb-spin"></span> 실시간 데이터 불러오는 중…</div></div><script>/* [K99] 실시간 데이터가 15초 넘게 안 오면 무한 대기 대신 새로고침 버튼 */
@@ -1925,81 +2036,39 @@ setTimeout(function(){ try{ if(window._homeStatsReady) return; var b=document.ge
  var i=b.querySelector('.hsb-inner'); if(i) i.innerHTML='<span style="font-size:20px;">⚠️</span> 연결이 지연되고 있어요 <button type="button" onclick="location.reload()" style="margin-left:6px;border:none;border-radius:999px;padding:10px 20px;background:#2563eb;color:#fff;font-size:18px;font-weight:800;cursor:pointer;">새로고침</button>';
 }catch(e){} }, 15000);</script>
 
-    <!-- catc.png: 원본 전체 비율 노출 -->
-    <div class="dashboard-campus-banner dashboard-campus-image" style="max-width:1100px; width:100%; margin-bottom:20px;">
-        <img src="catc.png" alt="항공기술훈련원 전경"
-             style="max-width:100%; max-height:46vh; width:auto; height:auto; object-fit:contain; display:block; margin:0 auto; border-radius:18px;">
-    </div>
+    <!-- 검색 결과 (검색 중에만 채워짐) -->
+    <div id="homeSearchResults"></div>
 
-    <!-- 4개 통계 블록 (슬림) — [K185] 교육생 의견 추가 -->
-    <div class="home-stat-row" style="display:flex; gap:16px; width:100%; max-width:1100px; flex-wrap:wrap; margin-bottom:40px;">
-
+    <h2 class="kh2-sec">운영 현황</h2>
+    <div class="home-stat-row kh2-stats">
         <div onclick="ui.openHomeStatModal('active')" class="home-stat-card">
-            <div class="stat-card-inner">
-                <div class="stat-icon-box blue"><i class="fa-solid fa-chalkboard-user"></i></div>
-                <span class="stat-label">운영 과정</span>
-            </div>
-            <div class="stat-value-row">
-                <span class="stat-number" id="stat-active-count">-</span>
-                <span class="stat-unit">개 과정 진행 중</span>
-            </div>
+            <div class="stat-card-inner"><div class="stat-icon-box blue"><i class="fa-solid fa-chalkboard-user"></i></div><span class="stat-label">운영 과정</span></div>
+            <div class="stat-value-row"><span class="stat-number" id="stat-active-count">-</span><span class="stat-unit">개</span></div>
+            <div class="kh2-ssub">현재 진행 중</div>
         </div>
-
         <div onclick="ui.openHomeStatModal('students')" class="home-stat-card">
-            <div class="stat-card-inner">
-                <div class="stat-icon-box green"><i class="fa-solid fa-users"></i></div>
-                <span class="stat-label">교육 인원</span>
-            </div>
-            <div class="stat-value-row">
-                <span class="stat-number" id="stat-student-count">-</span>
-                <span class="stat-unit">명 (입교/예정)</span>
-            </div>
+            <div class="stat-card-inner"><div class="stat-icon-box green"><i class="fa-solid fa-users"></i></div><span class="stat-label">교육 인원</span></div>
+            <div class="stat-value-row"><span class="stat-number" id="stat-student-count">-</span><span class="stat-unit">명</span></div>
+            <div class="kh2-ssub">입교 / 예정</div>
         </div>
-
         <div onclick="ui.openHomeStatModal('outing')" class="home-stat-card">
-            <div class="stat-card-inner">
-                <div class="stat-icon-box orange"><i class="fa-solid fa-person-walking-arrow-right"></i></div>
-                <span class="stat-label">외출/외박</span>
-            </div>
-            <div class="stat-value-row">
-                <span class="stat-number" id="stat-outing-count">-</span>
-                <span class="stat-unit">건 접수 (09시 기준)</span>
-            </div>
+            <div class="stat-card-inner"><div class="stat-icon-box orange"><i class="fa-solid fa-person-walking-arrow-right"></i></div><span class="stat-label">외출·외박</span></div>
+            <div class="stat-value-row"><span class="stat-number" id="stat-outing-count">-</span><span class="stat-unit">건</span></div>
+            <div class="kh2-ssub">접수 · 09시 기준</div>
         </div>
-
-        <!-- [K185] 교육생 의견 · 추이 분석 -->
         <div onclick="ui.setMode('survey')" class="home-stat-card">
-            <div class="stat-card-inner">
-                <div class="stat-icon-box" style="background:#fdf2f8; color:#db2777;"><i class="fa-solid fa-comments"></i></div>
-                <span class="stat-label">교육생 만족도</span>
-            </div>
-            <div class="stat-value-row">
-                <span class="stat-number" id="stat-survey-count">-</span>
-                <span class="stat-unit">점</span>
-            </div>
-            <div id="stat-survey-sub" style="margin-top:4px; font-size:12px; font-weight:700; color:#94a3b8;">&nbsp;</div>
+            <div class="stat-card-inner"><div class="stat-icon-box pink" style="background:#fdf2f8; color:#db2777;"><i class="fa-solid fa-comments"></i></div><span class="stat-label">교육생 만족도</span></div>
+            <div class="stat-value-row"><span class="stat-number" id="stat-survey-count">-</span><span class="stat-unit">점</span></div>
+            <div class="kh2-ssub" id="stat-survey-sub">&nbsp;</div>
         </div>
-
     </div>
-
-    <!-- [I25] 홈 전용 여백 압축 + 날씨 스트립 스크롤바 숨김 (스크롤 기능은 휠/드래그로 유지) -->
-    <style>
-        /* [I29] 하단바(푸터) 제거 + 그만큼 홈 콘텐츠(제목·검색·사진·통계) 아래로 내림 */
-        #appFooter{ display:none !important; }
-        #view-home{ margin-top:56px; }
-        #view-home .view-header{ margin-top:12px; margin-bottom:6px; }
-        #view-home #homeSearchWrap{ margin:12px auto 18px; }
-        #view-home .dashboard-campus-banner{ margin-bottom:14px !important; }
-        #homeWxStrip{ scrollbar-width:none; -ms-overflow-style:none; overflow-y:hidden; }
-        #homeWxStrip::-webkit-scrollbar{ display:none; width:0; height:0; }
-    </style>
 
     <!-- [I24] 청주 문의면 날씨 예보 스트립 — 시간·기온·강수(mm)만 컴팩트 표시 (Open-Meteo, 데이터 도착 시 표시) -->
     <!-- [I30] 클릭 시 Windy(청주시 문의면) 상세 예보 새 탭으로 열기 -->
     <!-- [I43] 날씨: 평상시 가로바(접힘) → 클릭 시 아래로 펼침(현황판이 밀려 내려감). Windy 링크는 별도 버튼(펼침 토글과 분리) -->
-    <div id="homeWxCard" style="width:100%; max-width:1100px; background:#fff; border-radius:18px; box-shadow:0 4px 20px rgba(0,51,102,.08); padding:13px 18px; margin:-18px 0 24px; display:none;">
+    <div id="homeWxCard" class="kh2-wx" style="display:none;">
         <div onclick="var b=document.getElementById('homeWxBody'),c=document.getElementById('homeWxChevron');var o=(b.style.display!=='none');b.style.display=o?'none':'block';if(c)c.style.transform=o?'':'rotate(180deg)';" title="클릭하면 날씨 예보가 펼쳐집니다" style="display:flex; align-items:center; gap:8px; cursor:pointer; user-select:none;">
-            <i class="fa-solid fa-cloud-sun" style="color:#3b82f6;"></i>
+            <span class="kh2-ico"><i class="fa-solid fa-cloud-sun"></i></span>
             <b style="font-size:14.5px; color:#0f172a;">청주 문의면 날씨 예보</b>
             <span id="homeWxUpdated" style="font-size:11px; color:#94a3b8;"></span>
             <!-- [I44] Windy 링크를 'Open-Meteo' 표기 바로 우측으로 이동(펼침 화살표와 분리 → 오클릭 방지) + 교육원 위치/축척으로 고정 -->
@@ -3297,7 +3366,7 @@ function setupAcc(btn){
 
 
 
-    <script src="admin.js?v=261212S6"></script>
+    <script src="admin.js?v=261212S7"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <!-- ── 화면 자동 맞춤(auto-fit): 가로+세로 모두 화면에 맞게 자동 축소 · JDS260613 ──
      원인: Windows 디스플레이 배율(125%/150%)·저해상도 화면에서 유효 뷰포트가 작아져
