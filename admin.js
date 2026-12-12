@@ -8139,6 +8139,7 @@ resetShuttleRequests: function() {
         } else if(type==='students'){
             title.innerHTML='<div class="hsm-head"><div class="hsm-eyebrow">항공기술훈련원</div><div class="hsm-title">교육생 현황</div><div class="hsm-date"><i class="fa-regular fa-calendar"></i> '+_wkRange+'</div></div>';   /* [K330] */
             let _sumIn=0, _sumPlan=0;
+            try{ const _bx=modal.querySelector('div'); if(_bx){ _bx.style.width='95%'; _bx.style.maxWidth='1560px'; } }catch(_){}   /* [K331] 과정명이 한 줄에 들어가도록 넓게 */
             const _legend='';
             let dormAll={};
             try{ dormAll=(await firebase.database().ref('system/dorm/rosters').once('value')).val()||{}; }catch(e){}
@@ -8210,7 +8211,7 @@ resetShuttleRequests: function() {
                 + _unknownNote
                 + `</div>`;
             body.innerHTML = `<div style="display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;">`
-                + `<div style="flex:1.3 1 360px;min-width:0;">${_listHtml}</div>`
+                + `<div style="flex:1.55 1 420px;min-width:0;">${_listHtml}</div>`
                 + `<div style="flex:1 1 340px;min-width:0;">${_mapPanel}</div>`
                 + `</div>`
                 /* [K147] '보는 방법'은 접어 두고 ⓘ 를 누를 때만 펼친다(팝업이 한 화면에 들어가도록) */
