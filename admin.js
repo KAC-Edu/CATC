@@ -8049,7 +8049,7 @@ resetShuttleRequests: function() {
                 +'<div class="hsr2-right" onclick="event.stopPropagation();">'
                 +'<div class="hsr2-pill'+(x.kakao?'':' no-kakao')+'">'
                 +'<button class="hp-left" onclick="ui.enterCourseMode(\''+e(x.room)+'\',\'guide\',true)" title="입교안내 전체화면"><i class="fa-solid fa-file-pdf"></i> 입교안내 <i class="fa-solid fa-expand hp-x"></i></button>'
-                +'<button class="hp-right" onclick="event.stopPropagation();ui._openProfSwap(\''+e(x.room)+'\',\''+e(x.prof||'')+'\',event)" title="'+(x.kakao?'오픈톡방 등록됨 · ':'')+'클릭하여 담임교수 교체 · 프로필 편집"><i class="fa-solid '+(x.kakao?'fa-comment':'fa-user-tie')+'"></i> '+e(x.prof||'-')+' 교수</button>'
+                +'<button class="hp-right" onclick="event.stopPropagation();ui._openProfSwap(\''+e(x.room)+'\',\''+e(x.prof||'')+'\',event)" title="'+(x.kakao?'오픈톡방 등록됨 · ':'')+'클릭하여 담임교수 교체 · 프로필 편집"><span class="hsr2-av" data-pname="'+e(String(x.prof||'').trim().split(/[\s,·\/]+/)[0]||'')+'"><i class="fa-solid fa-user-tie"></i></span> '+e(x.prof||'-')+' 교수</button>'
                 +'</div>'
                 +'</div>'
                 +'</div>'
@@ -8061,6 +8061,7 @@ resetShuttleRequests: function() {
                 +'<button class="hsr-btn" onclick="ui.enterCourseMode(\''+e(x.room)+'\',\'dashboard\')"><i class="fa-solid fa-gauge-high hsr2-ico"></i>과정현황<i class="fa-solid fa-arrow-up-right-from-square hsr2-hint"></i></button>'
                 +'</div><div class="hsr-detail" id="hsrDetail'+e(x.room)+'" style="display:none;"></div></div>';
         }).join('');
+        try{ ui._hsrAvatars(box); }catch(_){}   // [K317] 교수 버튼 동그라미에 프로필 사진
     },
 
     openHomeStatModal: async function(type) {
@@ -22867,6 +22868,8 @@ window.mergeMgr = {
             var plan = await this._loadPlan();
             if (state.room !== room) return;
             var N = this._N, cn = N(s.courseName);
+            // [K318] 과정명을 바꾼 직후엔 60초 캐시가 옛 이름이라 합반 줄이 사라졌다 — 못 찾으면 계획을 새로 읽는다
+            if (cn && !plan.some(function (c) { return N(c.name) === cn; })) { this._planAt = 0; plan = await this._loadPlan(); if (state.room !== room) return; }
             this._flag = !!cn && plan.length >= 2 && plan.some(function (c) { return N(c.name) === cn; });
             var m = s.merge || null;
             this._cfg = (m && m.on && m.instructor && this._isToday(m.since)) ? m : null;
@@ -23137,5 +23140,17 @@ guideMgr._stampPageNo = function(canvas, num){
   g.font = '700 ' + fs + "px 'Noto Sans KR','Pretendard','Malgun Gothic',sans-serif";
   g.fillStyle = '#ffffff'; g.textBaseline = 'middle'; g.textAlign = 'left';
   g.fillText(String(num), Math.round(W*0.0156), Math.round(H*0.0467));
+};
+/* [K317] 홈 검색카드 담임교수 버튼 — 말풍선 대신 프로필 사진(과정현황 동그라미와 같은 사진, 캐시 공유) */
+ui._hsrAvatars = function(root){
+    (root||document).querySelectorAll('.hsr2-av[data-pname]').forEach(function(el){
+        var name = String(el.getAttribute('data-pname')||'').trim();
+        if(!name || name==='-') return;
+        var paint = function(src){ if(src && el.isConnected){ el.innerHTML = '<img alt="" src="'+src+'" onerror="this.remove()">'; } };
+        if(Object.prototype.hasOwnProperty.call(ui._profPhotoCache||{}, name)){ paint(ui._profPhotoCache[name]); return; }
+        firebase.database().ref('system/professorProfiles/' + name + '/photo').once('value')
+            .then(function(s){ var v = s.val() || ''; ui._profPhotoCache[name] = v; paint(v); })
+            .catch(function(){});
+    });
 };
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
