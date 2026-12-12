@@ -23058,6 +23058,12 @@ ui.openScheduleView = function(){
     np.style.cssText = 'flex:0 0 36vw;height:100%;overflow:auto;background:#f8fafc;border-left:4px solid #1e3a8a;padding:30px 30px 90px;box-sizing:border-box;';
     np.innerHTML = ui._gtfNotesHTML(0);
     ov.appendChild(np);
+    var eb = document.createElement('button'); eb.id = 'gtfEditBtn'; eb.type = 'button'; eb.title = '전달 사항 내용 수정';   // [K325]
+    eb.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> 내용 수정';
+    eb.style.cssText = 'position:fixed;top:26px;right:88px;z-index:5;height:46px;padding:0 18px;border:none;border-radius:999px;background:#1d4ed8;color:#fff;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 4px 14px rgba(29,78,216,.3);';
+    eb.addEventListener('click', function(e){ e.stopPropagation(); ui._gtfOpenEditor && ui._gtfOpenEditor(); });
+    ov.appendChild(eb);
+    try{ ui._gtfLoadCustom && ui._gtfLoadCustom(); }catch(e){}
     var gc = ov.querySelector('#gtfClose'); if(gc){ gc.style.right = '18px'; gc.style.zIndex = '5'; gc.style.boxShadow = '0 4px 14px rgba(15,23,42,.18)'; }
   }
   var SW = function(){ var s = document.getElementById('gtfStage'); return s ? s.clientWidth : window.innerWidth; };
@@ -23074,6 +23080,7 @@ ui.openScheduleView = function(){
   try{ var rf = ov.requestFullscreen || ov.webkitRequestFullscreen; if(rf){ var p = rf.call(ov); if(p && p.catch) p.catch(function(){}); } }catch(e){}
   var pdf = null, cur = 1, busy = false;
   var close = function(){
+    ui._gtfDraft = null; ui._gtfWeek = 0;
     document.removeEventListener('keydown', onKey, true);
     var still = document.getElementById('guideTtFs'); if(still) still.remove();
     try{
@@ -23092,7 +23099,7 @@ ui.openScheduleView = function(){
     cv.style.width = Math.floor(cv.width * r) + 'px'; cv.style.height = Math.floor(cv.height * r) + 'px';
     cur = n;
     if(split){
-      var wk = (pdf.numPages >= 2 && n <= 2) ? n : 0;
+      var wk = (pdf.numPages >= 2 && n <= 2) ? n : 0; ui._gtfWeek = wk;
       var npx = document.getElementById('gtfNotes'); if(npx){ npx.innerHTML = ui._gtfNotesHTML(wk); npx.scrollTop = 0; }
       var bd = document.getElementById('gtfWeek'); if(bd){ bd.style.display = wk ? 'flex' : 'none'; bd.innerHTML = '<span style="display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;border-radius:50%;background:#fff;color:' + (wk === 2 ? '#c2410c' : '#1d4ed8') + ';margin-right:.4em;">' + wk + '</span>주차'; bd.style.background = wk === 2 ? '#ea580c' : '#2563eb'; }
     }
@@ -23116,6 +23123,7 @@ ui.openScheduleView = function(){
   var go = function(d){ if(pdf){ var n = cur + d; if(n >= 1 && n <= pdf.numPages) draw(n); } };
   var onKey = function(e){
     if(!document.getElementById('guideTtFs')) return;
+    if(document.getElementById('gtfEd')) return;   // [K325] 전달 사항 수정 중에는 방향키·Esc로 넘기지 않음
     if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); close(); }
     else if(e.key === 'ArrowRight' || e.key === 'PageDown'){ e.preventDefault(); e.stopPropagation(); go(1); }
     else if(e.key === 'ArrowLeft' || e.key === 'PageUp'){ e.preventDefault(); e.stopPropagation(); go(-1); }
@@ -23256,4 +23264,172 @@ ui._gtfNotesHTML = function(week){
   h += '<div style="font-size:clamp(13px,1vw,17px);color:#94a3b8;font-weight:700;">' + N.foot + '</div>';
   return h;
 };
+/* [K325] 신입사원 시간표 '전달 사항' 직접 수정 — 시간표 화면의 [내용 수정] → 공통/1주차/2주차 칸에 입력(굵게·색·크기·형광펜),
+   입력하는 동안 오른쪽에 실제 화면 그대로 미리보기, [저장]하면 system/sharedGuide/newhireTtNotes 에 저장(신입 반 전체 공통). */
+ui._gtfCustom = null; ui._gtfDraft = null; ui._gtfWeek = 0;
+ui._gtfSan = function(html){
+  var box = document.createElement('div'); box.innerHTML = String(html || '');
+  var OK = { B:1, STRONG:1, I:1, EM:1, U:1, SPAN:1, FONT:1, BR:1, DIV:1, P:1 };
+  var cleanStyle = function(st){
+    var out = [];
+    String(st || '').split(';').forEach(function(kv){
+      var p = kv.split(':'); if(p.length < 2) return;
+      var k = p[0].trim().toLowerCase(), v = p.slice(1).join(':').trim();
+      if(/^(color|background-color|font-weight|font-size)$/.test(k) && !/url|expression|[<>"]/i.test(v)) out.push(k + ':' + v);
+    });
+    return out.join(';');
+  };
+  var walk = function(n){
+    Array.prototype.slice.call(n.childNodes).forEach(function(c){
+      if(c.nodeType === 3) return;
+      if(c.nodeType !== 1){ c.remove(); return; }
+      walk(c);
+      if(!OK[c.tagName]){ while(c.firstChild) c.parentNode.insertBefore(c.firstChild, c); c.remove(); return; }
+      if(c.tagName === 'FONT'){
+        var sp = document.createElement('span'), css = [];
+        if(c.getAttribute('color')) css.push('color:' + c.getAttribute('color'));
+        var sz = { '1':'.75em','2':'.85em','3':'1em','4':'1.12em','5':'1.25em','6':'1.45em','7':'1.7em' }[c.getAttribute('size') || ''];
+        if(sz) css.push('font-size:' + sz);
+        var s2 = cleanStyle(c.getAttribute('style')); if(s2) css.push(s2);
+        if(css.length) sp.setAttribute('style', css.join(';'));
+        while(c.firstChild) sp.appendChild(c.firstChild);
+        c.parentNode.replaceChild(sp, c); return;
+      }
+      var ic = c.getAttribute('data-ic'), st = cleanStyle(c.getAttribute('style'));
+      Array.prototype.slice.call(c.attributes).forEach(function(a){ c.removeAttribute(a.name); });
+      if(st) c.setAttribute('style', st);
+      if(ic && /^fa-[a-z0-9-]+$/.test(ic) && (c.tagName === 'DIV' || c.tagName === 'P')) c.setAttribute('data-ic', ic);
+    });
+  };
+  walk(box);
+  return box.innerHTML;
+};
+/* 기본 문구(ui._gtfNotes)를 편집기용 HTML로 */
+ui._gtfDefaultData = function(){
+  var N = ui._gtfNotes;
+  var fx = function(t){ return String(t).replace(/<R>/g, '<span style="color:#dc2626;font-weight:800">').replace(/<\/R>/g, '</span>').replace(/<B>/g, '<span style="color:#1d4ed8;font-weight:800">').replace(/<\/B>/g, '</span>'); };
+  var h = function(items){ return items.map(function(it){ return '<div data-ic="' + it[0] + '">' + fx(it[1]) + '</div>'; }).join(''); };
+  return { common: h(N.common), w1: h(N.w1.items), w2: h(N.w2.items), foot: N.foot };
+};
+/* 편집 HTML → [아이콘, 내용] 줄 목록 */
+ui._gtfItems = function(html){
+  var d = document.createElement('div'); d.innerHTML = ui._gtfSan(html);
+  var out = [], buf = '';
+  var flush = function(){ if(buf.replace(/<br\s*\/?>/gi, '').replace(/&nbsp;/g, ' ').trim()) out.push(['fa-circle-check', buf]); buf = ''; };
+  Array.prototype.slice.call(d.childNodes).forEach(function(n){
+    if(n.nodeType === 1 && (n.tagName === 'DIV' || n.tagName === 'P')){
+      flush();
+      if(String(n.textContent || '').trim()) out.push([n.getAttribute('data-ic') || 'fa-circle-check', n.innerHTML]);
+    } else if(n.nodeType === 3){ buf += String(n.textContent).replace(/[&<>]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;' }[c]; }); }
+    else if(n.nodeType === 1){ buf += n.outerHTML; }
+  });
+  flush();
+  return out;
+};
+(function(){
+  var _orig = ui._gtfNotesHTML;
+  ui._gtfNotesHTML = function(week){
+    var data = ui._gtfDraft || ui._gtfCustom;
+    if(!data) return _orig(week);
+    var keep = ui._gtfNotes;
+    try{
+      ui._gtfNotes = {
+        common: ui._gtfItems(data.common),
+        w1: { title: '1주차', items: ui._gtfItems(data.w1) },
+        w2: { title: '2주차', items: ui._gtfItems(data.w2) },
+        foot: String(data.foot == null ? keep.foot : data.foot).replace(/[<>]/g, '')
+      };
+      return _orig(week);
+    } finally { ui._gtfNotes = keep; }
+  };
+})();
+ui._gtfRefresh = function(){ var np = document.getElementById('gtfNotes'); if(np) np.innerHTML = ui._gtfNotesHTML(ui._gtfWeek || 0); };
+ui._gtfLoadCustom = function(){
+  try{
+    firebase.database().ref('system/sharedGuide/newhireTtNotes').once('value').then(function(s){
+      var v = s.val(); ui._gtfCustom = (v && (v.common || v.w1 || v.w2)) ? v : null; ui._gtfRefresh();
+    }).catch(function(){});
+  }catch(e){}
+};
+ui._gtfOpenEditor = function(){
+  if(window.state && state.isObserver){ alert('옵저버 모드에서는 수정할 수 없습니다.'); return; }
+  var ov = document.getElementById('guideTtFs'); if(!ov) return;
+  var old = document.getElementById('gtfEd'); if(old) old.remove();
+  var base = ui._gtfCustom || ui._gtfDefaultData();
+  var ed = document.createElement('div'); ed.id = 'gtfEd';
+  ed.style.cssText = 'position:fixed;left:0;top:0;bottom:0;right:36vw;z-index:6;background:#f1f5f9;display:flex;flex-direction:column;font-family:inherit;';
+  var sw = function(c, t){ return '<button type="button" data-col="' + c + '" title="' + t + '" style="width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #cbd5e1;background:' + c + ';cursor:pointer;"></button>'; };
+  var tb = function(cmd, html, t){ return '<button type="button" data-cmd="' + cmd + '" title="' + t + '" style="height:38px;min-width:42px;padding:0 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a;font-size:16px;font-weight:800;cursor:pointer;">' + html + '</button>'; };
+  var field = function(key, label){ return '<div style="margin:0 0 16px;"><div style="font-size:15px;font-weight:900;color:#0e2252;margin:0 0 6px;">' + label + ' <span style="font-weight:600;color:#64748b;font-size:13px;">— 한 줄이 한 항목입니다 (Enter로 줄 추가)</span></div><div class="gtf-f" data-key="' + key + '" contenteditable="true" style="min-height:70px;background:#fff;border:2px solid #cbd5e1;border-radius:12px;padding:12px 16px;font-size:18px;line-height:1.6;color:#1e293b;outline:none;"></div></div>'; };
+  ed.innerHTML =
+      '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 20px;background:#0e2252;color:#fff;">'
+    +   '<div style="font-size:20px;font-weight:900;margin-right:10px;"><i class="fa-solid fa-pen-to-square"></i> 전달 사항 수정</div>'
+    +   tb('bold', '<b>B</b> 굵게', '굵게 (Ctrl+B)') + tb('big', '가<sup>+</sup> 크게', '선택한 글자 크게') + tb('normal', '가 보통', '보통 크기') + tb('small', '<span style="font-size:12px">가</span> 작게', '작게')
+    +   tb('hilite', '<span style="background:#fef08a;padding:0 4px;">형광펜</span>', '노란 형광펜') + tb('clear', '<i class="fa-solid fa-eraser"></i> 서식 지우기', '선택한 부분 서식 지우기')
+    +   '<span style="display:inline-flex;gap:6px;align-items:center;margin-left:6px;">' + sw('#dc2626','빨강') + sw('#1d4ed8','파랑') + sw('#0e2252','남색') + sw('#ea580c','주황') + sw('#16a34a','초록') + sw('#1e293b','검정') + '</span>'
+    + '</div>'
+    + '<div style="flex:1 1 auto;overflow:auto;padding:18px 22px;">'
+    +   '<div style="font-size:14px;color:#475569;font-weight:700;margin:0 0 14px;"><i class="fa-solid fa-eye"></i> 고치는 대로 오른쪽에 실제 화면이 바로 보입니다. 글자를 드래그해 고른 뒤 위 버튼으로 꾸미세요.</div>'
+    +   field('common', '공통') + field('w1', '1주차') + field('w2', '2주차')
+    +   '<div style="font-size:15px;font-weight:900;color:#0e2252;margin:0 0 6px;">맨 아래 안내 문구</div><input id="gtfFoot" type="text" style="width:100%;box-sizing:border-box;height:44px;border:2px solid #cbd5e1;border-radius:12px;padding:0 14px;font-size:16px;font-family:inherit;">'
+    + '</div>'
+    + '<div style="display:flex;gap:10px;justify-content:flex-end;padding:12px 20px;background:#fff;border-top:1px solid #e2e8f0;">'
+    +   '<button type="button" id="gtfEdReset" style="margin-right:auto;height:46px;padding:0 18px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;color:#475569;font-size:15px;font-weight:800;cursor:pointer;"><i class="fa-solid fa-rotate-left"></i> 기본 문구로</button>'
+    +   '<button type="button" id="gtfEdCancel" style="height:46px;padding:0 22px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;color:#0f172a;font-size:16px;font-weight:800;cursor:pointer;">취소</button>'
+    +   '<button type="button" id="gtfEdSave" style="height:46px;padding:0 26px;border:none;border-radius:12px;background:#1d4ed8;color:#fff;font-size:16px;font-weight:900;cursor:pointer;"><i class="fa-solid fa-floppy-disk"></i> 저장</button>'
+    + '</div>';
+  ['pointerdown','pointerup','click','contextmenu','keydown'].forEach(function(t){ ed.addEventListener(t, function(e){ e.stopPropagation(); }); });
+  ov.appendChild(ed);
+  var fill = function(d){
+    ed.querySelectorAll('.gtf-f').forEach(function(f){ f.innerHTML = ui._gtfSan(d[f.getAttribute('data-key')] || ''); });
+    ed.querySelector('#gtfFoot').value = d.foot == null ? '' : d.foot;
+  };
+  var collect = function(){
+    var d = {};
+    ed.querySelectorAll('.gtf-f').forEach(function(f){ d[f.getAttribute('data-key')] = ui._gtfSan(f.innerHTML); });
+    d.foot = ed.querySelector('#gtfFoot').value || '';
+    return d;
+  };
+  var preview = function(){ ui._gtfDraft = collect(); ui._gtfRefresh(); };
+  fill(base); preview();
+  try{ document.execCommand('styleWithCSS', false, true); }catch(e){}
+  var lastRange = null;
+  document.addEventListener('selectionchange', function onSel(){
+    if(!document.getElementById('gtfEd')){ document.removeEventListener('selectionchange', onSel); return; }
+    var s = window.getSelection(); if(s && s.rangeCount){ var r = s.getRangeAt(0); var n = r.commonAncestorContainer; if(n && n.nodeType === 3) n = n.parentNode; if(n && n.closest && n.closest('.gtf-f')) lastRange = r.cloneRange(); }
+  });
+  var restore = function(){ if(!lastRange) return false; var s = window.getSelection(); s.removeAllRanges(); s.addRange(lastRange); return true; };
+  var wrapSize = function(sz){
+    if(!restore()) return; var s = window.getSelection(); if(s.isCollapsed) return;
+    var r = s.getRangeAt(0), sp = document.createElement('span'); sp.style.fontSize = sz;
+    sp.appendChild(r.extractContents()); r.insertNode(sp);
+    var nr = document.createRange(); nr.selectNodeContents(sp); s.removeAllRanges(); s.addRange(nr); lastRange = nr.cloneRange();
+  };
+  ed.querySelectorAll('[data-cmd],[data-col]').forEach(function(b){
+    b.addEventListener('mousedown', function(e){ e.preventDefault(); });   // 누를 때 글자 선택이 풀리지 않게
+    b.addEventListener('click', function(){
+      var c = b.getAttribute('data-cmd'), col = b.getAttribute('data-col');
+      if(col){ restore(); document.execCommand('foreColor', false, col); }
+      else if(c === 'bold'){ restore(); document.execCommand('bold'); }
+      else if(c === 'big') wrapSize('1.25em');
+      else if(c === 'normal') wrapSize('1em');
+      else if(c === 'small') wrapSize('.85em');
+      else if(c === 'hilite'){ restore(); if(!document.execCommand('hiliteColor', false, '#fef08a')) document.execCommand('backColor', false, '#fef08a'); }
+      else if(c === 'clear'){ restore(); document.execCommand('removeFormat'); }
+      preview();
+    });
+  });
+  ed.addEventListener('input', preview);
+  var close = function(){ ui._gtfDraft = null; var e2 = document.getElementById('gtfEd'); if(e2) e2.remove(); ui._gtfRefresh(); };
+  ed.querySelector('#gtfEdCancel').addEventListener('click', close);
+  ed.querySelector('#gtfEdReset').addEventListener('click', function(){ if(confirm('기본 문구로 되돌릴까요? (저장을 눌러야 반영됩니다)')){ fill(ui._gtfDefaultData()); preview(); } });
+  ed.querySelector('#gtfEdSave').addEventListener('click', function(){
+    var d = collect(); d.at = Date.now();
+    var btn = ed.querySelector('#gtfEdSave'); btn.disabled = true; btn.textContent = '저장 중…';
+    firebase.database().ref('system/sharedGuide/newhireTtNotes').set(d).then(function(){
+      ui._gtfCustom = d; close();
+    }).catch(function(e){ btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> 저장'; alert('저장하지 못했습니다: ' + (e && e.message || e)); });
+  });
+};
+
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
