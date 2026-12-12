@@ -11057,13 +11057,13 @@ init: function() {
                 var _vk = guideMgr._settingsKey(guideMgr._variantOf(set.roomDetailName, set.courseName));
                 var _sh = (await firebase.database().ref('system/sharedGuide/pagePos/'+_vk).once('value')).val() || {};
                 /* [J76] 신입사원 입교안내는 일반과 쪽 구성이 다르므로 일반 설정을 물려받지 않는다(카카오 구간·공지 위치 등이 엉뚱한 쪽에 걸리던 위험). 아직 저장 전이면 신입 기본값으로 시작 */
-                if (_vk === 'newbie' && !_sh.guidePagePos) _sh = { guidePagePos: { profile: 1, courseinfo: 12 }, guidePageEnable: { kakaoguide: true }, guideVenuePage: 14, guideSchedulePage: 13, guideNoticePage: 21 };
+                if (_vk === 'newbie' && !_sh.guidePagePos) _sh = { guidePagePos: { profile: 2, courseinfo: 13 }, guidePageEnable: { kakaoguide: true, kakaoGuideFrom: 23, kakaoGuideTo: 28 }, guideVenuePage: 15, guideSchedulePage: 14, guideNoticePage: 22 };   // 신입 PDF: 2쪽 환영 페이지 포함 기준
                 slot._sharedPages = Number(_sh.pdfPages) || 0;   // 설정을 저장할 때의 PDF 쪽수 — 바뀌면 경고
                 if(_sh.guidePagePos)    slot.pagePos    = _sh.guidePagePos;
                 if(_sh.guidePageEnable) slot.pageEnable = _sh.guidePageEnable;
                 if(_sh.guideVenuePage)  set.guideVenuePage = _sh.guideVenuePage;   // 아래 venuePage 계산에 반영
                 slot.schedPage  = Number(_sh.guideSchedulePage) || 0;   // [J76] 교육시간표 쪽 (없으면 13)
-                slot.noticePage = Number(_sh.guideNoticePage) || (_vk === 'newbie' ? 21 : 0);   // [J76] 입교안내 공지 들어갈 쪽 (일반 23 · 신입 21 — 신입은 학생장 쪽이 없음)
+                slot.noticePage = Number(_sh.guideNoticePage) || (_vk === 'newbie' ? 22 : 0);   // [J76] 입교안내 공지 들어갈 쪽 (일반 23 · 신입 22 — 신입은 학생장 쪽이 없고 2쪽에 환영 페이지)
                 if(typeof _sh.centerNoticeOnline === 'boolean') slot.centerNoticeOnline = _sh.centerNoticeOnline;
                 /* [K48] 교육 인원 기준(기본=입교등록) — 공통 설정은 '입교등록/예정명단'만 담는다.
                    [K55] '직접 입력'은 과정마다 인원이 다르므로 공통이 아니라 '과정별 설정'에 저장한다.
