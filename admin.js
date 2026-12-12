@@ -23089,4 +23089,17 @@ ui.openScheduleView = function(){
   })();
 };
 
+/* [K302] 홈(통합 교육 현황판) 카카오톡 채널 QR 카드 — 기존 채널 QR 그리기에 함께 그림 */
+(function(){
+  var _o = ui._kakaoChDraw;
+  ui._kakaoChDraw = function(){
+    try{ if(_o) _o.apply(this, arguments); }catch(e){}
+    try{
+      var b = document.getElementById('homeKakaoQr'); if(!b || typeof QRCode === 'undefined') return;
+      var u = ui._kakaoChUrl(); if(b._u === u) return; b._u = u; b.innerHTML = '';
+      if(u) new QRCode(b, { text: u, width: 160, height: 160, correctLevel: QRCode.CorrectLevel.M }); else b.textContent = '등록';
+    }catch(e){}
+  };
+  setTimeout(function(){ try{ ui._kakaoChDraw(); }catch(e){} }, 1700);
+})();
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
