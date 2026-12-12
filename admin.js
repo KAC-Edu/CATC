@@ -12017,11 +12017,16 @@ init: function() {
                 else _oOv.style.display = 'none';
             }
         };
-        if (guideMgr.isRendering) return;
+        // [K316] 렌더가 걸려 isRendering이 영구 true로 남아 페이지 이동이 막히던 문제 — 3초 넘으면 이전 렌더 취소 후 진행
+        if (guideMgr.isRendering && (Date.now() - (guideMgr._renderStart || 0)) < 3000) return;
+        try { if (guideMgr._renderTask) guideMgr._renderTask.cancel(); } catch (e) {}
         guideMgr.isRendering = true;
+        guideMgr._renderStart = Date.now();
+        const _rTok = guideMgr._rTok = (guideMgr._rTok || 0) + 1;
 
         try {
             const page = await slot.pdfDoc.getPage(guideMgr._toPdfPage(num));
+            if (_rTok !== guideMgr._rTok) return;
             const canvas = document.getElementById('guideCanvas');
             if (!canvas) { guideMgr.isRendering = false; return; }
 
@@ -12057,7 +12062,9 @@ init: function() {
             offCtx.setTransform(1, 0, 0, 1, 0, 0);
 
             const renderTask = page.render({canvasContext: offCtx, viewport: viewport});
-            await renderTask.promise;
+            guideMgr._renderTask = renderTask;
+            await Promise.race([renderTask.promise, new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('render timeout')); }, 8000); })]);
+            if (_rTok !== guideMgr._rTok) return;   // 더 새 렌더가 시작됨 → 이 결과는 버림
 
             // 렌더링 완료 후 한 번에 교체 (깜빡임 없음)
             canvas.width  = viewport.width;
@@ -12085,7 +12092,7 @@ init: function() {
             if (err && err.name !== 'RenderingCancelledException') {
                 console.error("PDF 렌더링 오류:", err);
             }
-            guideMgr.isRendering = false;
+            if (_rTok === guideMgr._rTok) { guideMgr.isRendering = false; try { if (guideMgr._renderTask) guideMgr._renderTask.cancel(); } catch (e) {} }
         }
     },
 
@@ -12095,6 +12102,7 @@ init: function() {
         if (!slot.pdfDoc) return;
         // [J29] 렌더 중 클릭을 버리지 않고 큐잉 — 빠르게 연속 클릭하면 렌더(수백ms) 중 클릭이
         //  무시되어 '눌렀는데 안 넘어가는' 문제. 렌더가 끝나면 누적 이동량을 한 번에 반영.
+        if (guideMgr.isRendering && (Date.now() - (guideMgr._renderStart || 0)) > 3000) guideMgr.isRendering = false;   // [K316] 걸린 렌더 해제
         if (guideMgr.isRendering) {
             guideMgr._pendOffset = (guideMgr._pendOffset || 0) + offset;
             clearTimeout(guideMgr._pendT);
@@ -12113,7 +12121,9 @@ init: function() {
     // 첫 페이지로 이동
     goFirst: function() {
         const slot = guideMgr._slot();
-        if (!slot.pdfDoc || guideMgr.isRendering) return;
+        if (!slot.pdfDoc) return;
+        if (guideMgr.isRendering && (Date.now() - (guideMgr._renderStart || 0)) < 3000) return;
+        guideMgr.isRendering = false;
         guideMgr.renderPage(1);
     },
 
