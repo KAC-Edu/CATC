@@ -1906,7 +1906,7 @@ body.in-course #moreToggleTab{ display:flex !important; }
 #appFooter{display:none !important;}
 #homeWxStrip{scrollbar-width:none;-ms-overflow-style:none;overflow-y:hidden;}
 #homeWxStrip::-webkit-scrollbar{display:none;width:0;height:0;}
-#view-home.kh2{justify-content:flex-start !important;min-height:auto !important;margin-top:0 !important;padding:clamp(24px,4.4vh,60px) 0 70px;}
+#view-home.kh2{justify-content:flex-start !important;min-height:auto !important;margin-top:0 !important;padding:clamp(44px,6.6vh,88px) 0 70px;}
 #view-home.kh2>.kh2-hero,#view-home.kh2>.kh2-sec,#view-home.kh2>.kh2-stats,#view-home.kh2>.kh2-bottom,#view-home.kh2>#homeSearchResults{width:min(1500px,calc(100% - 64px)) !important;max-width:none !important;box-sizing:border-box;}
 #view-home.kh2.home-search-active::before{display:none !important;}
 #view-home.kh2>*{flex-shrink:0 !important;}
@@ -1931,6 +1931,7 @@ body.in-course #moreToggleTab{ display:flex !important; }
 #view-home.kh2.home-search-active .kh2-sec,#view-home.kh2.home-search-active .kh2-stats,#view-home.kh2.home-search-active .kh2-bottom{display:none !important;}
 .kh2-bottom{display:flex;align-items:stretch;gap:clamp(16px,1.6vw,28px);margin-top:clamp(22px,3vh,36px);}
 .kh2-bottom>.kh2-wx{flex:1 1 auto;min-width:0;margin-top:0 !important;}
+#view-home.kh2 .kh2-bottom>.kh2-wx[style*="block"]{display:flex !important;flex-direction:column;justify-content:center;}
 .kh2-kakao{flex:0 0 auto;width:clamp(300px,24vw,420px);box-sizing:border-box;display:flex;align-items:center;gap:clamp(14px,1.2vw,20px);padding:clamp(12px,1.6vh,18px) clamp(16px,1.4vw,24px);background:#fdf6d6;border:1px solid #f1df95;border-radius:22px;cursor:pointer;box-shadow:0 6px 22px rgba(15,23,42,.05);transition:filter .15s,box-shadow .15s;}
 .kh2-kakao:hover{filter:brightness(.98);box-shadow:0 10px 26px rgba(15,23,42,.09);}
 .kh2-kqr{flex:none;width:clamp(76px,6vw,104px);height:clamp(76px,6vw,104px);background:#fff;border-radius:14px;padding:8px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:12px;font-weight:800;}
@@ -1971,7 +1972,7 @@ body.in-course #moreToggleTab{ display:flex !important; }
 #view-home.kh2 .kh2-wx b{font-size:clamp(17px,1.4vw,22px) !important;}
 #view-home.kh2 #homeWxUpdated{font-size:clamp(13px,1vw,16px) !important;color:#64748b !important;}
 #view-home.kh2 .kh2-wx a{margin-left:auto;background:none !important;border:none !important;font-size:clamp(15px,1.15vw,18px) !important;color:#1d4ed8 !important;}
-#view-home.kh2 #homeWxChevron{margin-left:18px !important;font-size:16px !important;}
+#view-home.kh2 #homeWxChevron{margin-left:auto !important;font-size:16px !important;}
 /* 검색 결과 */
 #view-home.kh2 #homeSearchResults{position:relative !important;top:auto !important;left:auto !important;right:auto !important;max-height:none !important;overflow:visible !important;z-index:10;margin:clamp(28px,4.4vh,50px) 0 0 !important;padding:0 0 40px !important;gap:22px !important;}
 .hsr-headline{display:flex;align-items:center;gap:16px;font-size:clamp(24px,2vw,34px);font-weight:900;color:#0f172a;letter-spacing:-.6px;}
@@ -2085,7 +2086,6 @@ setTimeout(function(){ try{ if(window._homeStatsReady) return; var b=document.ge
             <b style="font-size:14.5px; color:#0f172a;">청주 문의면 날씨 예보</b>
             <span id="homeWxUpdated" style="font-size:11px; color:#94a3b8;"></span>
             <!-- [I44] Windy 링크를 'Open-Meteo' 표기 바로 우측으로 이동(펼침 화살표와 분리 → 오클릭 방지) + 교육원 위치/축척으로 고정 -->
-            <a onclick="event.stopPropagation(); window.open('https://www.windy.com/36.529/127.503?36.527,127.503,16','_blank','noopener');" title="Windy 상세 예보(교육원 위치) — 새 탭" style="font-size:11px; color:#2563eb; font-weight:800; cursor:pointer; white-space:nowrap; background:#eff6ff; border:1px solid #bfdbfe; border-radius:999px; padding:3px 10px; line-height:1.5;"><i class="fa-solid fa-up-right-from-square" style="font-size:10px;"></i> Windy 상세</a>
             <i id="homeWxChevron" class="fa-solid fa-chevron-down" style="font-size:12px; color:#94a3b8; transition:transform .2s ease; margin-left:auto;"></i>
         </div>
         <div id="homeWxBody" style="display:none; margin-top:12px;">
@@ -3417,7 +3417,7 @@ function setupAcc(btn){
 
 
 
-    <script src="admin.js?v=261212S9"></script>
+    <script src="admin.js?v=261212S12"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <!-- ── 화면 자동 맞춤(auto-fit): 가로+세로 모두 화면에 맞게 자동 축소 · JDS260613 ──
      원인: Windows 디스플레이 배율(125%/150%)·저해상도 화면에서 유효 뷰포트가 작아져
@@ -4453,6 +4453,15 @@ var opsCfg = (function(){
   function cell(h, inner, extra){ return '<div style="width:'+CW+'px; flex:0 0 '+CW+'px; height:'+h+'px; line-height:'+h+'px; text-align:center; '+(extra||'')+'">'+inner+'</div>'; }
   function lbl(h, txt){ return '<div style="height:'+h+'px; line-height:'+h+'px; font-size:10.5px; font-weight:800; color:#94a3b8; text-align:right; padding-right:7px;">'+txt+'</div>'; }
 
+  /* [K303] 토·일·공휴일 표시 — 공휴일은 config.js 의 kacComputeHolidays(대체공휴일 포함)로 계산 (Firebase 조회 없음) */
+  var _holY={};
+  function offDay(d){
+    var w=d.getDay(), ymd=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2), nm='';
+    try{ var y=d.getFullYear(); if(!(y in _holY)) _holY[y]=(window.kacComputeHolidays?window.kacComputeHolidays(y):{})||{}; var v=_holY[y][ymd]; if(v) nm=(typeof v==='string')?v:(v.name||v.title||'공휴일'); }catch(e){}
+    if(nm) return nm;
+    if(w===0||w===6) return '휴일';
+    return '';
+  }
   function render(H){
     var strip=document.getElementById('homeWxStrip'), labels=document.getElementById('homeWxLabels');
     if(!strip||!labels||!H||!H.time) return false;
@@ -4471,17 +4480,20 @@ var opsCfg = (function(){
       rain=Math.round(rain*10)/10;
       cols.push({ h:d.getHours(), t:Math.round(H.temperature_2m[i]), r:rain,
                   ic:icon((H.weather_code||[])[i], d.getHours()>=6&&d.getHours()<19, rain),
-                  key:(d.getMonth()+1)+'.'+d.getDate(), dow:DOW[d.getDay()] });
+                  key:(d.getMonth()+1)+'.'+d.getDate(), dow:DOW[d.getDay()], off:offDay(d) });
     }
     if(!cols.length) return false;
     // 날짜 그룹(헤더)
-    var groups=[]; cols.forEach(function(c){ var g=groups[groups.length-1]; if(!g||g.key!==c.key) groups.push({key:c.key,dow:c.dow,n:1}); else g.n++; });
+    var groups=[]; cols.forEach(function(c){ var g=groups[groups.length-1]; if(!g||g.key!==c.key) groups.push({key:c.key,dow:c.dow,off:c.off,n:1}); else g.n++; });
 
     var html='<div style="min-width:'+(cols.length*CW)+'px; position:relative;">';
     // [I26] '지금' 위치 마커 — 현재 시각이 속한 첫 칸(항상 index 0)에 파란 점선 박스, 시각 행은 '지금'으로 표기
     html+='<div style="position:absolute; left:1px; top:'+(RH.hdr-1)+'px; width:'+(CW-2)+'px; bottom:0; border:1.5px dashed #3b82f6; border-radius:9px; background:rgba(59,130,246,.07); pointer-events:none; box-sizing:border-box;"></div>';
-    html+='<div style="display:flex;">'+groups.map(function(g){
-        return '<div style="width:'+(g.n*CW)+'px; flex:0 0 '+(g.n*CW)+'px; height:'+RH.hdr+'px; line-height:'+RH.hdr+'px; font-size:12px; font-weight:800; color:#475569; padding-left:6px; border-left:2px solid #e2e8f0; box-sizing:border-box; white-space:nowrap; overflow:hidden;">'+g.dow+'요일 <span style="color:#94a3b8;">'+g.key+'</span></div>';
+    // [K303] 휴일(토·일·공휴일) 칸 전체에 옅은 붉은 바탕
+    (function(){ var x=0; groups.forEach(function(g){ if(g.off) html+='<div style="position:absolute; left:'+x+'px; top:0; bottom:0; width:'+(g.n*CW)+'px; background:rgba(239,68,68,.06); border-radius:8px; pointer-events:none;"></div>'; x+=g.n*CW; }); })();
+    html+='<div style="display:flex; position:relative;">'+groups.map(function(g){
+        var off=!!g.off, tag=off?' <span style="display:inline-block; margin-left:4px; padding:0 7px; line-height:17px; border-radius:999px; background:#fee2e2; color:#dc2626; font-size:10.5px; font-weight:900; vertical-align:1px;">'+g.off+'</span>':'';
+        return '<div title="'+(off?g.off:'')+'" style="width:'+(g.n*CW)+'px; flex:0 0 '+(g.n*CW)+'px; height:'+RH.hdr+'px; line-height:'+RH.hdr+'px; font-size:12px; font-weight:800; color:'+(off?'#dc2626':'#475569')+'; padding-left:6px; border-left:2px solid '+(off?'#fecaca':'#e2e8f0')+'; box-sizing:border-box; white-space:nowrap; overflow:hidden;">'+g.dow+'요일 <span style="color:'+(off?'#f87171':'#94a3b8')+';">'+g.key+'</span>'+tag+'</div>';
       }).join('')+'</div>';
     html+='<div style="display:flex;">'+cols.map(function(c,ix){ return cell(RH.hour, ix===0 ? '<span style="color:#2563eb; font-size:11px; font-weight:900;">지금</span>' : '<span style="color:#94a3b8; font-size:11px; font-weight:700;">'+c.h+'시</span>'); }).join('')+'</div>';
     html+='<div style="display:flex;">'+cols.map(function(c){ return cell(RH.ic, '<span style="font-size:16px;">'+c.ic+'</span>'); }).join('')+'</div>';
