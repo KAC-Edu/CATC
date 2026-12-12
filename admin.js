@@ -23048,6 +23048,9 @@ ui.openScheduleView = function(){
     stg.style.cssText = 'position:relative;flex:1 1 auto;min-width:0;height:100%;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;';
     ['gtfMsg','gtfCv','gtfImg','gtfNav'].forEach(function(id){ var el = ov.querySelector('#'+id); if(el) stg.appendChild(el); });
     var nv = stg.querySelector('#gtfNav'); if(nv){ nv.style.position = 'absolute'; }
+    var wb = document.createElement('div'); wb.id = 'gtfWeek';
+    wb.style.cssText = 'position:absolute;top:18px;left:18px;z-index:3;display:none;align-items:center;padding:10px 22px 10px 12px;border-radius:999px;color:#fff;font-size:clamp(20px,2vw,34px);font-weight:900;box-shadow:0 6px 18px rgba(0,0,0,.35);pointer-events:none;';
+    stg.appendChild(wb);
     ov.insertBefore(stg, ov.firstChild);
     var np = document.createElement('div'); np.id = 'gtfNotes';
     np.style.cssText = 'flex:0 0 36vw;height:100%;overflow:auto;background:#f8fafc;border-left:4px solid #1e3a8a;padding:30px 30px 90px;box-sizing:border-box;';
@@ -23068,17 +23071,37 @@ ui.openScheduleView = function(){
       else if(fsNow && document.exitFullscreen){ document.exitFullscreen().catch(function(){}); }
     }catch(e){}
   };
-  var draw = async function(n){
-    if(!pdf || busy) return; busy = true;
-    try{
-      var cv = document.getElementById('gtfCv'); if(!cv) return;
-      await ui._pdfDrawTo(pdf, n, cv, SW(), window.innerHeight);
-      cv.style.display = 'block'; cv.style.width = ''; cv.style.height = '';
-      var r = Math.min(SW() / cv.width, window.innerHeight / cv.height);
-      cv.style.width = Math.floor(cv.width * r) + 'px'; cv.style.height = Math.floor(cv.height * r) + 'px';
-      cur = n; if(split){ var npx = document.getElementById('gtfNotes'); if(npx){ npx.innerHTML = ui._gtfNotesHTML(pdf.numPages > 1 ? n : 0); npx.scrollTop = 0; } } var no = document.getElementById('gtfNo'); if(no) no.textContent = n + ' / ' + pdf.numPages;
-    } catch(e){} finally { busy = false; }
+  /* [K320] 쪽마다 한 번만 그려 두고(캐시) 넘길 때는 바로 바꿔 끼운다 — 넘길 때마다 큰 그림을 다시 그리느라 화면이 멈추던 문제 */
+  var cache = {}, want = 0;
+  var show = function(n){
+    var cv = document.getElementById('gtfCv'), src = cache[n]; if(!cv || !src) return;
+    cv.width = src.width; cv.height = src.height; cv.getContext('2d').drawImage(src, 0, 0); cv._pg = n;
+    cv.style.display = 'block';
+    var r = Math.min(SW() / cv.width, window.innerHeight / cv.height);
+    cv.style.width = Math.floor(cv.width * r) + 'px'; cv.style.height = Math.floor(cv.height * r) + 'px';
+    cur = n;
+    if(split){
+      var wk = (pdf.numPages >= 2 && n <= 2) ? n : 0;
+      var npx = document.getElementById('gtfNotes'); if(npx){ npx.innerHTML = ui._gtfNotesHTML(wk); npx.scrollTop = 0; }
+      var bd = document.getElementById('gtfWeek'); if(bd){ bd.style.display = wk ? 'flex' : 'none'; bd.innerHTML = '<span style="display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;border-radius:50%;background:#fff;color:' + (wk === 2 ? '#c2410c' : '#1d4ed8') + ';margin-right:.4em;">' + wk + '</span>주차'; bd.style.background = wk === 2 ? '#ea580c' : '#2563eb'; }
+    }
+    var no = document.getElementById('gtfNo'); if(no) no.textContent = n + ' / ' + pdf.numPages;
   };
+  var render = async function(n){ var c = document.createElement('canvas'); await ui._pdfDrawTo(pdf, n, c, SW(), window.innerHeight); cache[n] = c; };
+  var nextPre = function(){ if(!pdf) return 0; for(var k = 1; k <= Math.min(pdf.numPages, 3); k++){ if(!cache[k]) return k; } return 0; };
+  var pump = function(){
+    if(busy || !pdf) return; busy = true;
+    (async function(){
+      try{
+        while(document.getElementById('guideTtFs')){
+          var t = (want && !cache[want]) ? want : nextPre(); if(!t) break;
+          await render(t);
+          if(want && cache[want] && (document.getElementById('gtfCv') || {})._pg !== want) show(want);
+        }
+      } catch(e){} finally { busy = false; }
+    })();
+  };
+  var draw = async function(n){ if(!pdf) return; want = n; if(cache[n]) show(n); pump(); };
   var go = function(d){ if(pdf){ var n = cur + d; if(n >= 1 && n <= pdf.numPages) draw(n); } };
   var onKey = function(e){
     if(!document.getElementById('guideTtFs')) return;
@@ -23090,11 +23113,16 @@ ui.openScheduleView = function(){
   ov.querySelector('#gtfClose').addEventListener('click', function(e){ e.stopPropagation(); close(); });
   ov.querySelector('#gtfPrev').addEventListener('click', function(e){ e.stopPropagation(); go(-1); });
   ov.querySelector('#gtfNext').addEventListener('click', function(e){ e.stopPropagation(); go(1); });
-  (function(){   // [K319] 시간표를 좌우로 끌어서 1주차 ↔ 2주차 넘기기
+  (function(){   // [K319·K320] 시간표 위에서: 왼쪽 클릭 = 다음 주, 오른쪽 클릭 = 이전 주, 좌우로 끌기
     var tgt = document.getElementById('gtfStage') || ov, sx = null;
     tgt.addEventListener('pointerdown', function(e){ if(e.target.closest && e.target.closest('button')) return; sx = e.clientX; });
-    tgt.addEventListener('pointerup', function(e){ if(sx === null) return; var dx = e.clientX - sx; sx = null; if(Math.abs(dx) > 60) go(dx < 0 ? 1 : -1); });
+    tgt.addEventListener('pointerup', function(e){
+      if(sx === null) return; var dx = e.clientX - sx; sx = null;
+      if(Math.abs(dx) > 60) go(dx < 0 ? 1 : -1);
+      else if(e.button === 0) go(1);
+    });
     tgt.addEventListener('pointercancel', function(){ sx = null; });
+    tgt.addEventListener('contextmenu', function(e){ e.preventDefault(); go(-1); });
   })();
   var fail = function(t){ var m = document.getElementById('gtfMsg'); if(m) m.innerHTML = t; };
   (async function(){
@@ -23179,30 +23207,41 @@ ui._hsrAvatars = function(root){
    week 0 = 공통 + 1·2주차 전부, 1 = 공통 + 1주차, 2 = 공통 + 2주차 */
 ui._gtfNotes = {
   common: [
-    ['fa-clock', '매일 <b>08:50</b> 강의장 화면에 OTP가 뜹니다. 출결 후 자리에서 <b>수업을 준비</b>해 주세요.'],
-    ['fa-video', '일반직과 <b>동시에 진행</b>되어, 일부 과목은 <b>Zoom</b>으로 <b>강의장 스크린</b>을 통해 수강합니다.'],
-    ['fa-bus', '퇴교차량은 <b>오송역 방향</b>, <b>청주터미널 방향</b>으로 각각 운행합니다. (약 30분)<br>청주공항 신청자는 두 차량 중 하나가 <b>경유</b>해 공항으로 이동합니다. (약 1시간)']
+    ['fa-clock', '매일 <R>08:50</R> 강의장 화면에 <B>OTP</B>가 뜹니다. 출결 후 자리에서 <b>수업을 준비</b>해 주세요.'],
+    ['fa-video', '일반직과 <b>동시에 진행</b>되어, 일부 과목은 <B>Zoom</B>으로 <B>강의장 스크린</B>을 통해 수강합니다.'],
+    ['fa-bus', '퇴교차량은 <B>오송역 방향</B>, <B>청주터미널 방향</B>으로 각각 운행합니다. (약 <R>30분</R>)<br>청주공항 신청자는 두 차량 중 하나가 <b>경유</b>해 공항으로 이동합니다. (약 <R>1시간</R>)']
   ],
   w1: { title: '1주차', items: [
-    ['fa-people-group', '팀빌딩① <b>모두의 서바이벌</b> — 국제동에서 진행'],
-    ['fa-person-running', '팀빌딩② <b>온앤오프 체육대회</b> — <b>문의초 체육관</b>으로 이동해 진행'],
-    ['fa-house', '금요일 <b>14시 퇴교</b> 예정']
+    ['fa-utensils', '월요일 <b>환영만찬</b>(<R>18시</R>) — <B>국제동 로비</B>에서 진행'],
+    ['fa-people-group', '팀빌딩① <b>모두의 서바이벌</b> — <B>국제동</B>에서 진행'],
+    ['fa-person-running', '팀빌딩② <b>온앤오프 체육대회</b> — <B>문의초 체육관</B>으로 이동해 진행'],
+    ['fa-house', '금요일 <R>14시 퇴교</R> 예정']
   ]},
   w2: { title: '2주차', items: [
-    ['fa-plane', '<b>김포공항 견학</b> — 아침 일찍(<b>08시경 출발</b> 예정) 본사·김포공항 견학 후 <b>당일 복귀</b>'],
-    ['fa-house', '금요일 수료식 후 <b>15시 퇴교</b> 예정']
+    ['fa-plane', '<b>김포공항 견학</b> — 아침 일찍(<R>08시경 출발</R> 예정) <B>본사·김포공항</B> 견학 후 <b>당일 복귀</b>'],
+    ['fa-house', '금요일 수료식 후 <R>15시 퇴교</R> 예정']
   ]},
   foot: '※ 시간표와 일정은 변동될 수 있습니다.'
 };
 ui._gtfNotesHTML = function(week){
   var N = ui._gtfNotes, h = '';
-  var li = function(it){ return '<div style="display:flex;gap:14px;align-items:flex-start;margin:0 0 16px;font-size:clamp(15px,1.25vw,22px);line-height:1.55;color:#1e293b;font-weight:600;"><i class="fa-solid ' + it[0] + '" style="flex:0 0 26px;margin-top:5px;color:#2563eb;text-align:center;"></i><div>' + it[1] + '</div></div>'; };
-  var sec = function(t, items, hl){ return '<div style="margin:0 0 22px;padding:18px 20px 4px;border-radius:16px;background:' + (hl ? '#fff' : 'transparent') + ';' + (hl ? 'box-shadow:0 4px 14px rgba(15,23,42,.08);border:1px solid #e2e8f0;' : '') + '"><div style="font-size:clamp(17px,1.45vw,26px);font-weight:900;color:#0e2252;margin:0 0 14px;">' + t + '</div>' + items.map(li).join('') + '</div>'; };
-  h += '<div style="font-size:clamp(20px,1.8vw,32px);font-weight:900;color:#0e2252;margin:0 0 20px;"><i class="fa-solid fa-bullhorn" style="color:#2563eb;margin-right:10px;"></i>전달 사항</div>';
-  h += sec('공통', N.common, false);
-  if(week === 0 || week === 1) h += sec(N.w1.title, N.w1.items, week === 1);
-  if(week === 0 || week === 2) h += sec(N.w2.title, N.w2.items, week === 2);
-  if(week === 1) h += '<div style="font-size:clamp(13px,1vw,17px);color:#64748b;font-weight:700;margin:4px 0 14px;"><i class="fa-solid fa-hand-pointer"></i> 시간표를 왼쪽으로 끌면 2주차로 넘어갑니다.</div>';
+  var fx = function(t){ return String(t).replace(/<R>/g, '<b style="color:#dc2626;">').replace(/<\/R>/g, '</b>').replace(/<B>/g, '<b style="color:#1d4ed8;">').replace(/<\/B>/g, '</b>'); };
+  var li = function(it){ return '<div style="display:flex;gap:14px;align-items:flex-start;margin:0 0 16px;font-size:clamp(15px,1.25vw,22px);line-height:1.55;color:#1e293b;font-weight:600;"><i class="fa-solid ' + it[0] + '" style="flex:0 0 26px;margin-top:5px;color:#2563eb;text-align:center;"></i><div>' + fx(it[1]) + '</div></div>'; };
+  var col = function(n){ return n === 2 ? '#ea580c' : '#2563eb'; };
+  var sec = function(t, items, hl, n){
+    var head = n ? '<span style="display:inline-flex;align-items:center;justify-content:center;width:1.6em;height:1.6em;border-radius:50%;background:' + col(n) + ';color:#fff;margin-right:.45em;">' + n + '</span>' + t : t;
+    return '<div style="margin:0 0 22px;padding:18px 20px 4px;border-radius:16px;' + (hl ? 'background:#fff;box-shadow:0 4px 14px rgba(15,23,42,.08);border:2px solid ' + col(n) + ';' : '') + '"><div style="display:flex;align-items:center;font-size:clamp(18px,1.6vw,28px);font-weight:900;color:#0e2252;margin:0 0 14px;">' + head + '</div>' + items.map(li).join('') + '</div>';
+  };
+  h += '<div style="font-size:clamp(20px,1.8vw,32px);font-weight:900;color:#0e2252;margin:0 0 16px;"><i class="fa-solid fa-bullhorn" style="color:#2563eb;margin-right:10px;"></i>전달 사항</div>';
+  if(week){   /* 지금 몇 주차인지 한눈에: ● 1주차 ─ ○ 2주차 */
+    var st = function(n){ var on = week === n; return '<div style="display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;font-weight:900;font-size:clamp(15px,1.25vw,22px);' + (on ? 'background:' + col(n) + ';color:#fff;' : 'background:#e2e8f0;color:#94a3b8;') + '">' + n + '주차</div>'; };
+    h += '<div style="display:flex;align-items:center;gap:10px;margin:0 0 22px;">' + st(1) + '<div style="flex:0 0 28px;height:3px;background:#cbd5e1;border-radius:2px;"></div>' + st(2) + '</div>';
+  }
+  h += sec('공통', N.common, false, 0);
+  if(week === 0 || week === 1) h += sec(N.w1.title, N.w1.items, week === 1, 1);
+  if(week === 0 || week === 2) h += sec(N.w2.title, N.w2.items, week === 2, 2);
+  if(week === 1) h += '<div style="font-size:clamp(13px,1vw,17px);color:#64748b;font-weight:700;margin:4px 0 14px;"><i class="fa-solid fa-computer-mouse"></i> 시간표를 클릭하거나 왼쪽으로 끌면 2주차</div>';
+  if(week === 2) h += '<div style="font-size:clamp(13px,1vw,17px);color:#64748b;font-weight:700;margin:4px 0 14px;"><i class="fa-solid fa-computer-mouse"></i> 오른쪽 클릭하거나 오른쪽으로 끌면 1주차</div>';
   h += '<div style="font-size:clamp(13px,1vw,17px);color:#94a3b8;font-weight:700;">' + N.foot + '</div>';
   return h;
 };
