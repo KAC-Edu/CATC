@@ -4422,6 +4422,10 @@ showAlert: function(msg, onConfirm) {
                 let names=[];
                 const _cr=roomData.coordRoster&&roomData.coordRoster.list; if(Array.isArray(_cr)) _cr.forEach(x=>{ if(x&&x.name) names.push(x.name); });
                 const _es=roomData.expectedStudents; if(Array.isArray(_es)) names=names.concat(_es); else if(_es&&typeof _es==='object') names=names.concat(Object.values(_es));
+                /* [K334] 지원부 명단(과정명 매칭)도 포함 — 과정현황 '명단 인원'과 같은 기준 */
+                try{ const _dr=window._dormRosters||{}, _cnD=String(settings.courseName||'').trim(); let _bd=null;
+                     if(_cnD) for(const _k in _dr){ const _dv=_dr[_k]; if(_dv&&Array.isArray(_dv.list)&&_dv.list.length&&!(window.kacRosterStale&&window.kacRosterStale(_dv))&&String(_dv.courseName||'').trim()===_cnD){ if(!_bd||(_dv.updatedAt||0)>(_bd.updatedAt||0)) _bd=_dv; } }
+                     if(_bd) _bd.list.forEach(x=>{ if(x&&x.name) names.push(x.name); }); }catch(_){}
                 names=names.map(x=>String(x||'').trim()).filter(Boolean);
                 // [K63] 명단이 없어도 null(=전원 집계)로 폴백하지 않는다 — '명단 포함' 체크가 유일한 기준.
                 const set={}; names.forEach(n=>set[_uNm(n)]=1);
@@ -7293,7 +7297,7 @@ resetShuttleRequests: function() {
                     const _cn = String(settings.courseName||'').trim(); let _best=null;
                     for (const _k in dorm){ const _dv=dorm[_k]; if(_dv && Array.isArray(_dv.list) && _dv.list.length &&!(window.kacRosterStale&&window.kacRosterStale(_dv))&& String(_dv.courseName||'').trim()===_cn){ if(!_best||(_dv.updatedAt||0)>(_best.updatedAt||0)) _best=_dv; } }
                     /* [K332] 예정 = 과정현황 '명단 인원'과 같은 기준(지원부 명단 ∪ 강사 예정명단 ∪ '명단 포함' 체크) */
-                    plannedTotal += Object.keys(_rset2).length;
+                    plannedTotal += ui._planInfo(r, _best?_best.list:[]).count;   /* [K334] 공통 계산 */
                 } catch(e){}
                 Object.keys(_allActs).forEach(_dt=>{
                     Object.values(_allActs[_dt]||{}).forEach(a=>{
@@ -8157,22 +8161,16 @@ resetShuttleRequests: function() {
                 // 소속 분포 집계 (예정 명단 소속 기준)
                 list.forEach(function(pp){ var reg=ui._deptToRegion((pp&&pp.dept)||''); if(reg){ _agg[reg]=(_agg[reg]||0)+1; _aggTotal++; } else { _aggUnknown++; } });
                 const _arrivedSet=new Set(Object.keys(r.students||{}).filter(k=>kacIsRealStudent((r.students||{})[k],k)).map(k=>String((r.students||{})[k].name).trim()));
-                /* [K332] 예정 = 과정현황 '명단 인원'과 같은 기준(지원부 명단 ∪ 강사 예정명단 ∪ '명단 포함' 체크된 입교자) */
-                const _pn={}; const _pnorm=function(n){ return String(n==null?'':n).replace(/\s+/g,'').toLowerCase(); };
-                list.forEach(function(x){ if(x&&x.name) _pn[_pnorm(x.name)]=1; });
-                try{ const _es=Array.isArray(r.expectedStudents)?r.expectedStudents:(r.expectedStudents?Object.values(r.expectedStudents):[]); _es.forEach(function(n){ if(String(n||'').trim()) _pn[_pnorm(n)]=1; }); }catch(_){}
-                try{ const _ic=r.rosterInclude||{}; Object.keys(r.students||{}).forEach(function(k){ const st=(r.students||{})[k]; const nm=String(st&&st.name||'').trim(); if(nm && kacIsRealStudent(st,k) && _ic[nm.replace(/[.#$\[\]\/]/g,'_')]) _pn[_pnorm(nm)]=1; }); }catch(_){}
-                const cnt=Object.keys(_pn).length;
+                /* [K334] 예정·입교·명단 표 모두 공통 계산(ui._planInfo) — 과정현황 '명단 인원/입교 완료'와 같은 기준 */
+                const _pi=ui._planInfo(r, list);
+                const cnt=_pi.count;
                 const uid='hsR_'+room;
-                // 명단(예정)에 없어도 QR로 입교한 교육생은 표에 추가 표시
-                const _rosterNm=new Set(list.map(x=>String(x&&x.name||'').trim()).filter(Boolean));
-                // [K36] 입교 인원(stuCnt) = 명단 기준(예정 명단 ∪ '명단 포함' 체크). 명단 외 미체크 입교자(구경꾼) 제외.
-                const _incRC=r.rosterInclude||{};
-                // [K63] 명단이 비어도 '입교자 전원'으로 폴백하지 않는다 — '명단 포함' 체크가 유일한 기준.
-                let stuCnt=0;
-                _arrivedSet.forEach(function(nm){ if(_rosterNm.has(nm) || _incRC[nm.replace(/[.#$\[\]\/]/g,'_')]) stuCnt++; });
-                const _qrOnly=Object.keys(r.students||{}).map(k=>Object.assign({_k:k},(r.students||{})[k])).filter(s=>kacIsRealStudent(s,s._k)&&!_rosterNm.has(String(s.name).trim())).map(s=>({name:s.name,empNo:(s.empNo||s.employeeNo||''),dept:(s.dept||''),_qr:true}));
-                const _disp=list.concat(_qrOnly);
+                const _pnorm=function(n){ return String(n==null?'':n).replace(/\s+/g,'').toLowerCase(); };
+                const stuCnt=_pi.arrivedOnPlan;
+                // 명단에 없고 '명단 포함'도 안 켠 입교자(구경꾼)는 표 맨 아래에 따로 표시만 한다(인원에는 불포함)
+                const _qrSeen={};
+                const _qrOnly=Object.keys(r.students||{}).map(k=>Object.assign({_k:k},(r.students||{})[k])).filter(s=>{ if(!kacIsRealStudent(s,s._k)) return false; const nk=_pnorm(s.name); if(!nk||_pi.set[nk]||_qrSeen[nk]) return false; _qrSeen[nk]=1; return true; }).map(s=>({name:s.name,empNo:(s.empNo||s.employeeNo||''),dept:(s.dept||''),_qr:true}));
+                const _disp=_pi.list.concat(_qrOnly);
                 let detail;
                 if(_disp.length){
                     detail='<table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:10px;">'
