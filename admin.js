@@ -7572,7 +7572,7 @@ resetShuttleRequests: function() {
         var roster=Array.isArray(src.roster)?src.roster:[];
         // [K36] '입교' 표시용 명단 기준 인원 — 명단 외 미체크 입교자(구경꾼) 제외
         // [K63] 명단이 비어도 '입교자 전원'으로 폴백하지 않는다 — '명단 포함' 체크가 유일한 기준.
-        var _regEff=(function(){ var _s={}; roster.forEach(function(n){_s[norm(n)]=1;}); var _i=(r.rosterInclude)||{}; registered.forEach(function(x){var nm=String(x.name||'').trim(); if(_i[nm.replace(/[.#$\[\]\/]/g,'_')]) _s[norm(nm)]=1;}); return registered.filter(function(x){return _s[norm(x.name)];}).length; })();
+        var _regEff=(function(){ var _s={}; roster.forEach(function(n){_s[norm(n&&typeof n==='object'?n.name:n)]=1;});   /* [K333] 명단 항목은 {name,…} 객체 */ var _i=(r.rosterInclude)||{}; registered.forEach(function(x){var nm=String(x.name||'').trim(); if(_i[nm.replace(/[.#$\[\]\/]/g,'_')]) _s[norm(nm)]=1;}); return registered.filter(function(x){return _s[norm(x.name)];}).length; })();
         var requests=Object.values((r.shuttle&&r.shuttle.requests)||{}).filter(Boolean);
         var actions=[];
         (function walk(obj,date){
@@ -7603,7 +7603,7 @@ resetShuttleRequests: function() {
             var qaCnt=0; try{ if(r.questions) qaCnt=Object.values(r.questions).filter(function(q){return q&&q.status!=='delete';}).length; }catch(e){}
             // [K35] 명단(예정 ∪ 체크된 명단외) 이름셋 — 명단 외 미체크 입교자(구경꾼)를 셔틀 집계에서 제외
             var _effSet={}, _hasRoster=(roster&&roster.length);
-            (roster||[]).forEach(function(n){ _effSet[norm(n)]=1; });
+            (roster||[]).forEach(function(n){ _effSet[norm(n&&typeof n==='object'?n.name:n)]=1; });   /* [K333] */
             var _incR=r.rosterInclude||{};
             registered.forEach(function(s){ var _rn=String(s.name||'').trim(); if(_rn && _incR[_rn.replace(/[.#$\[\]\/]/g,'_')]) _effSet[norm(_rn)]=1; });
             var _inRos=function(nm){ return !_hasRoster || _effSet[norm(nm)]; };
@@ -8003,7 +8003,9 @@ resetShuttleRequests: function() {
             var stuNames=[]; try{ Object.keys(students).forEach(function(k){ var s=students[k]; if(kacIsRealStudent(s,k)) stuNames.push(String(s.name).trim()); }); }catch(e){}
             var planned=0, rosterNames=[], rosterList=[];
             try{ var best=null; for(var k in dorm){ var dv=dorm[k]; if(dv&&Array.isArray(dv.list)&&dv.list.length&&!(window.kacRosterStale&&window.kacRosterStale(dv))&&String(dv.courseName||'').trim()===course){ if(!best||(dv.updatedAt||0)>(best.updatedAt||0)) best=dv; } } if(best){ rosterList=best.list.slice(); planned=best.list.length; best.list.forEach(function(s){ if(s&&s.name) rosterNames.push(String(s.name).trim()); }); } }catch(e){}
-            var cnt=new Set(stuNames).size;
+            /* [K333] 예정·입교를 과정현황과 같은 기준으로(지원부 ∪ 예정명단 ∪ 명단 포함 체크) */
+            var _pi=ui._planInfo(r, rosterList); planned=_pi.count; rosterList=_pi.list; rosterNames=_pi.list.map(function(x){ return String(x.name||'').trim(); });
+            var cnt=_pi.arrivedOnPlan;
             var assigned=0; try{ rosterNames.forEach(function(n){ if(assignedSet[nn(n)]) assigned++; }); }catch(e){}
             var outing=0; try{ var acts=r.admin_actions||{}; Object.keys(acts).forEach(function(dt){ var day=acts[dt]||{}; Object.keys(day).forEach(function(id){ var a=day[id]; if(a&&(a.type==='outing'||a.type==='overnight'||a.type==='group_outing')&&!(a.returned===true||a.returnReportTime)) outing++; }); }); }catch(e){}
             var depart=0; try{ var req=(r.shuttle&&r.shuttle.requests)||{}; var _rqn={}; Object.values(req).forEach(function(x){ if(x&&x.name) _rqn[nn(x.name)]=1; }); var _na=Array.from(new Set(stuNames)).filter(function(n){ return !_rqn[nn(n)]; }).length; depart=Object.keys(req).length+_na; }catch(e){}   // [J48] 미신청=자차 간주 포함(전 화면 총계 통일)
@@ -11139,7 +11141,7 @@ init: function() {
             if (slot.countBasis === 'manual') {
                 ci.count = Number(slot.countManual) || 0;              // [K52] 강사가 직접 입력한 인원
             } else if (slot.countBasis === 'roster') {
-                ci.count = expected.length || Object.keys(rosterSet).length;
+                ci.count = Object.keys(rosterSet).length;   // [K333] 과정현황 '명단 인원'과 같은 기준
             } else {
                 ci.count = new Set(arrivedNames.filter(n => hasRoster ? rosterSet[_nrm(n)] : true)).size;
             }
@@ -11822,7 +11824,7 @@ init: function() {
                               _basis = (_sl0.countBasis === 'roster' || _sl0.countBasis === 'manual') ? _sl0.countBasis : 'arrived';
                               _manual = Number(_sl0.countManual) || 0; } catch (e) {}
                         const _cnt = (_basis === 'manual') ? _manual
-                            : (_basis === 'roster') ? expected.length
+                            : (_basis === 'roster') ? Object.keys(rosterSet).length   // [K333]
                             : new Set(arrivedNames.filter(function (n) { return hasRoster ? rosterSet[_nrm(n)] : true; })).size;
                         const _el = document.getElementById('ciCount'); if (_el) _el.textContent = _cnt;
                         try { if (guideMgr._slot().courseInfo) guideMgr._slot().courseInfo.count = _cnt; } catch (e) {}
@@ -13501,7 +13503,7 @@ const kiosk = {
             // 교육생수 = 예정 인원 (지원부 명단/dorm rosters에서 과정명 매칭)
             let planned=0; const _cn=String(s.courseName||'').trim(); let _best=null;
             for(const _k in dormAll){ const _dv=dormAll[_k]; if(_dv&&Array.isArray(_dv.list)&&_dv.list.length&&!(window.kacRosterStale&&window.kacRosterStale(_dv))&&String(_dv.courseName||'').trim()===_cn){ if(!_best||(_dv.updatedAt||0)>(_best.updatedAt||0)) _best=_dv; } }
-            if(_best) planned=_best.list.length;
+            planned=ui._planInfo(r, _best?_best.list:[]).count;   // [K333] 과정현황 '명단 인원'과 같은 기준
             try{ var _place=String(s.roomDetailName||'').trim();
                 var _nm=[]; if(_best&&_best.list) _best.list.forEach(function(pp){ if(pp&&pp.name) _nm.push(String(pp.name).trim()); });
                 var _stu=r.students||{}; for(var _tk in _stu){ if(_stu[_tk]&&_stu[_tk].name) _nm.push(String(_stu[_tk].name).trim()); }
@@ -23452,4 +23454,20 @@ ui._gtfOpenEditor = function(){
   });
 };
 
+/* [K333] 예정(명단) 인원 공통 계산 — 과정현황 '명단 인원'과 같은 기준.
+   지원부 명단(dormList) ∪ 강사 예정명단(expectedStudents) ∪ '명단 포함' 체크된 명단 외 입교자.
+   반환: { count, list:[{name,dept,empNo...}], set:{정규화이름:1}, arrivedOnPlan } */
+ui._planInfo = function(r, dormList){
+  var norm=function(n){ return String(n==null?'':n).replace(/\s+/g,'').toLowerCase(); };
+  var set={}, list=[];
+  (dormList||[]).forEach(function(x){ var nm=String(x&&x.name||'').trim(); var k=norm(nm); if(k && !set[k]){ set[k]=1; list.push(x); } });
+  try{ var es=Array.isArray(r&&r.expectedStudents)?r.expectedStudents:((r&&r.expectedStudents)?Object.values(r.expectedStudents):[]);
+       es.forEach(function(n){ var nm=String(n||'').trim(); var k=norm(nm); if(k && !set[k]){ set[k]=1; list.push({name:nm}); } }); }catch(e){}
+  var stu=(r&&r.students)||{}, inc=(r&&r.rosterInclude)||{}, arrived={};
+  Object.keys(stu).forEach(function(k){ var st=stu[k]; if(!(typeof kacIsRealStudent==='function'?kacIsRealStudent(st,k):(st&&st.name))) return;
+    var nm=String(st.name||'').trim(), nk=norm(nm); if(!nk) return; arrived[nk]=1;
+    if(!set[nk] && inc[nm.replace(/[.#$\[\]\/]/g,'_')]){ set[nk]=1; list.push({name:nm, dept:st.dept||'', empNo:st.empNo||st.employeeNo||''}); } });
+  var aop=0; Object.keys(arrived).forEach(function(k){ if(set[k]) aop++; });
+  return { count:Object.keys(set).length, list:list, set:set, arrivedOnPlan:aop };
+};
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
