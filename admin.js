@@ -8113,24 +8113,32 @@ resetShuttleRequests: function() {
             return (st.roomStatus==='active' && hasCourse) || ui._isThisWeek(s.period||'');
         });
         if(type==='active'){
-            title.innerHTML=_statTitle('🏫 항공기술훈련원 운영 과정 현황', _wkRange+' 주차 <span style="color:#94a3b8;font-weight:700;">(현재 강의 중인 과정)</span>');
-            const rows=weekRooms.filter(([,r])=>(r.status||{}).roomStatus==='active').map(([room,r])=>{
+            /* [K329] 운영 과정 현황 — 머리말(소속·제목·주차) + 표(강의실·과정명·교육 방식·담당 교수·과정 열기) */
+            const _act=weekRooms.filter(([,r])=>(r.status||{}).roomStatus==='active').sort(function(x,y){ return String(x[0]).localeCompare(String(y[0])); });
+            title.innerHTML='<div class="hsm-head"><div class="hsm-eyebrow">항공기술훈련원</div>'
+                +'<div class="hsm-title">운영 과정 현황</div>'
+                +'<div class="hsm-date"><i class="fa-regular fa-calendar"></i> '+_wkRange+'</div></div>';
+            const rows=_act.map(([room,r])=>{
                 const prof=kacProfLabel(r.status||{})||'-', course=(r.settings||{}).courseName||'-';   // [J89]
-                const _isOnline=/온라인|zoom/i.test(String((r.settings||{}).roomDetailName||''));   // 대면/비대면 구분(강의실=온라인/Zoom 이면 비대면)
+                const _isOnline=/온라인|zoom/i.test(String((r.settings||{}).roomDetailName||''));
                 const _mode=_isOnline
-                    ? '<span title="비대면(온라인·Zoom) 과정" style="display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;padding:5px 12px;border-radius:999px;background:#e0f2fe;color:#0369a1;font-size:clamp(12px,1.2vw,15px);font-weight:900;white-space:nowrap;"><i class="fa-solid fa-video"></i> 비대면</span>'
-                    : '<span title="대면(집합) 과정" style="display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;padding:5px 12px;border-radius:999px;background:#eef2ff;color:#4338ca;font-size:clamp(12px,1.2vw,15px);font-weight:900;white-space:nowrap;"><i class="fa-solid fa-chalkboard-user"></i> 대면</span>';
-                return `<div role="button" tabindex="0" onclick="ui.enterHomeCourse('${room}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ui.enterHomeCourse('${room}');}" title="클릭하면 이 과정으로 입장합니다" style="display:flex;justify-content:space-between;align-items:center;gap:18px;min-height:70px;padding:15px 20px;background:#eff6ff;border:1px solid #dbeafe;border-radius:14px;margin-bottom:12px;cursor:pointer;transition:background .15s, transform .15s, box-shadow .15s;" onmouseover="this.style.background='#dbeafe';this.style.transform='translateY(-2px)';this.style.boxShadow='0 10px 26px rgba(37,99,235,.20)';" onmouseout="this.style.background='#eff6ff';this.style.transform='none';this.style.boxShadow='none';">
-                    <div style="display:grid;grid-template-columns:auto clamp(230px,27vw,380px) auto;align-items:center;gap:clamp(12px,1.6vw,20px);min-width:0;">
-                        <span style="font-weight:900;color:#fff;background:#3b82f6;padding:8px 15px;border-radius:10px;font-size:clamp(14px,1.4vw,18px);white-space:nowrap;">Room #${room}</span>
-                        <span style="font-size:clamp(17px,1.8vw,23px);color:#0f172a;font-weight:900;word-break:keep-all;min-width:0;">${course}</span>
-                        ${_mode}
-                    </div>
-                    <span style="font-size:clamp(14px,1.5vw,18px);color:#475569;font-weight:900;white-space:nowrap;">${prof} 교수 <i class="fa-solid fa-arrow-right-to-bracket" style="margin-left:12px;color:#3b82f6;"></i></span></div>`;
+                    ? '<span class="hsm-mode hsm-mode-on" title="비대면(온라인·Zoom) 과정"><i class="fa-solid fa-video"></i>비대면</span>'
+                    : '<span class="hsm-mode" title="대면(집합) 과정"><i class="fa-solid fa-chalkboard-user"></i>대면</span>';
+                return `<div class="hsm-row" role="button" tabindex="0" onclick="ui.enterHomeCourse('${room}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ui.enterHomeCourse('${room}');}" title="클릭하면 이 과정으로 입장합니다">
+                    <div class="hsm-c-room"><span class="hsm-room">Room #${esc(room)}</span></div>
+                    <div class="hsm-c-course">${esc(course)}</div>
+                    <div class="hsm-c-mode">${_mode}</div>
+                    <div class="hsm-c-prof">${esc(prof)} 교수</div>
+                    <div class="hsm-c-go"><span class="hsm-go">과정 열기 <i class="fa-solid fa-chevron-right"></i></span></div>
+                </div>`;
             }).join('');
-            body.innerHTML=rows?'<div style="display:flex;flex-direction:column;gap:clamp(10px,1.3vh,18px);">'+rows+'</div>':'<p style="color:#94a3b8;text-align:center;padding:36px;font-size:20px;">이번 주 강의 중인 과정이 없습니다.</p>';
+            body.innerHTML=rows
+                ? '<div class="hsm-sec"><div class="hsm-sec-t">주간 과정 목록</div><span class="hsm-count">'+_act.length+'개 과정</span></div>'
+                  +'<div class="hsm-table"><div class="hsm-row hsm-thead"><div>강의실</div><div>과정명</div><div>교육 방식</div><div>담당 교수</div><div></div></div>'+rows+'</div>'
+                : '<p style="color:#94a3b8;text-align:center;padding:36px;font-size:20px;">이번 주 강의 중인 과정이 없습니다.</p>';
         } else if(type==='students'){
-            title.innerHTML=_statTitle('👩‍🎓 항공기술훈련원 교육생 현황', _wkRange+' 주차 <span style="color:#94a3b8;font-weight:700;">(소속 분포 · 예정명단 기준)</span>');
+            title.innerHTML='<div class="hsm-head"><div class="hsm-eyebrow">항공기술훈련원</div><div class="hsm-title">교육생 현황</div><div class="hsm-date"><i class="fa-regular fa-calendar"></i> '+_wkRange+'</div></div>';   /* [K330] */
+            let _sumIn=0, _sumPlan=0;
             const _legend='';
             let dormAll={};
             try{ dormAll=(await firebase.database().ref('system/dorm/rosters').once('value')).val()||{}; }catch(e){}
@@ -8175,40 +8183,38 @@ resetShuttleRequests: function() {
                 } else {
                     detail='<p style="color:#94a3b8;text-align:center;padding:18px;font-size:14px;">운영부 명단도, 입교한 교육생도 아직 없습니다.</p>';
                 }
-                return '<div style="background:#f0fdf4;border:1px solid #dcfce7;border-radius:14px;margin-bottom:12px;overflow:hidden;">'
-                  +'<div onclick="ui.toggleHomeDetail(\''+uid+'\')" title="클릭하면 명단을 봅니다" style="display:flex;justify-content:space-between;align-items:center;padding:18px 22px;cursor:pointer;">'
-                    +'<div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1;">'
-                      +'<span style="flex-shrink:0;font-weight:900;color:#fff;background:#10b981;padding:7px 14px;border-radius:10px;font-size:clamp(14px,1.5vw,19px);white-space:nowrap;">Room #'+room+'</span>'
-                      +'<span style="flex:0 1 auto;min-width:0;font-size:clamp(15px,1.6vw,21px);color:#0f172a;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+esc(course)+'</span>'
-                      +'<i class="fa-solid fa-chevron-right hs-chev" style="color:#cbd5e1;font-size:13px;transition:transform .2s;margin-left:2px;flex-shrink:0;"></i>'
-                    +'</div>'
-                    +'<div style="display:flex;align-items:flex-end;gap:8px;white-space:nowrap;">'
-                      +'<div style="text-align:center;"><div style="font-size:11px;color:#64748b;font-weight:800;margin-bottom:2px;">입교</div><div style="font-size:clamp(22px,2.4vw,30px);font-weight:900;color:#10b981;line-height:1;">'+stuCnt+'</div></div>'
-                      +'<div style="font-size:18px;color:#94a3b8;font-weight:700;padding-bottom:2px;">/</div>'
-                      +'<div style="text-align:center;"><div style="font-size:11px;color:#64748b;font-weight:800;margin-bottom:2px;">예정</div><div style="font-size:clamp(22px,2.4vw,30px);font-weight:900;color:#0f172a;line-height:1;">'+cnt+'</div></div>'
-                      +'<div style="font-size:13px;color:#64748b;font-weight:800;padding-bottom:2px;">명</div>'
-                    +'</div>'
+                _sumIn+=stuCnt; _sumPlan+=cnt;
+                return '<div class="hsm-grp">'
+                  +'<div class="hsm-row hsm-srow" onclick="ui.toggleHomeDetail(\''+uid+'\')" title="클릭하면 명단을 봅니다">'
+                    +'<div><span class="hsm-room">Room #'+esc(room)+'</span></div>'
+                    +'<div class="hsm-c-course">'+esc(course)+'<i class="fa-solid fa-chevron-right hs-chev"></i></div>'
+                    +'<div class="hsm-num hsm-num-in'+(stuCnt?'':' hsm-zero')+'">'+stuCnt+'</div>'
+                    +'<div class="hsm-num'+(cnt?'':' hsm-zero')+'">'+cnt+'</div>'
                   +'</div>'
-                  +'<div id="'+uid+'" style="display:none;padding:0 22px 18px;">'+detail+'</div>'
+                  +'<div id="'+uid+'" class="hsm-detail" style="display:none;">'+detail+'</div>'
                 +'</div>';
             }).join('');
-            const _listHtml = rows ? (_legend+rows) : '<p style="color:#94a3b8;text-align:center;padding:30px;font-size:16px;">이번 주 교육생 정보가 없습니다.</p>';
+            const _nRooms=weekRooms.length;
+            const _listHtml = rows
+                ? '<div class="hsm-sec"><div class="hsm-sec-t">과정별 교육생</div><span class="hsm-count">'+_nRooms+'개 과정</span></div>'
+                  +'<div class="hsm-table"><div class="hsm-row hsm-srow hsm-thead"><div>강의실</div><div>과정명</div><div class="hsm-num-h">입교</div><div class="hsm-num-h">예정</div></div>'
+                  +_legend+rows
+                  +'<div class="hsm-row hsm-srow hsm-tfoot"><div>합계</div><div></div><div class="hsm-num-h">'+_sumIn+'명</div><div class="hsm-num-h">'+_sumPlan+'명</div></div></div>'
+                : '<p style="color:#94a3b8;text-align:center;padding:30px;font-size:16px;">이번 주 교육생 정보가 없습니다.</p>';
             const _sorted=Object.keys(_agg).sort((a,b)=>_agg[b]-_agg[a]);
             const _distGrid = _sorted.length ? _sorted.map(n=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 11px;background:#f8fafc;border:1px solid #eef2f7;border-radius:8px;"><span style="font-weight:700;color:#334155;font-size:13.5px;">${esc(n)}</span><span style="font-weight:900;color:#10b981;font-size:14px;">${_agg[n]}명</span></div>`).join('') : '<div style="grid-column:1/-1;padding:14px;color:#94a3b8;text-align:center;font-size:13px;">예정 명단 소속 정보가 없습니다.</div>';
             const _unknownNote = _aggUnknown ? `<div style="font-size:12px;color:#94a3b8;">· 소속 구분 불가 ${_aggUnknown}명은 지도에서 제외</div>` : '';
-            const _mapPanel = `<div style="display:flex;flex-direction:column;gap:10px;">`
-                + `<div id="homeStatMapKakao" style="width:100%;height:clamp(260px,calc(92vh - 330px),640px);border-radius:14px;overflow:hidden;border:1px solid #e2e8f0;background:#eaf2fb;"></div>`
-                + `<div style="display:flex;justify-content:space-between;align-items:center;padding:11px 16px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;"><span style="font-weight:900;color:#166534;font-size:clamp(16px,1.8vw,22px);">합계</span><span style="font-weight:900;color:#16a34a;font-size:clamp(16px,1.8vw,22px);">${_aggTotal+_aggUnknown}명</span></div>`
+            const _mapPanel = `<div class="hsm-card">`
+                + `<div class="hsm-card-h"><div><div class="hsm-sec-t">교육생 소속 분포</div><div class="hsm-card-sub">예정 명단 기준</div></div><span class="hsm-count">집계 ${_aggTotal+_aggUnknown}명</span></div>`
+                + `<div id="homeStatMapKakao" style="width:100%;height:clamp(260px,calc(92vh - 360px),620px);border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;background:#eaf2fb;"></div>`
                 + _unknownNote
                 + `</div>`;
-            body.innerHTML = `<div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;">`
-                /* 위 팝업 제목('항공기술훈련원 교육생 현황')과 겹쳐서 소제목('과정별 교육생 현황')은 뺀다.
-                   대신 오른쪽 지도 제목만큼 위를 띄워서 두 칸의 시작선을 맞춘다. */
-                + `<div style="flex:1.4 1 330px;min-width:0;padding-top:calc(clamp(17px,1.9vw,23px) * 1.25 + 12px);">${_listHtml}</div>`
-                + `<div style="flex:1 1 340px;min-width:0;"><div style="font-size:clamp(17px,1.9vw,23px);font-weight:900;color:#0f172a;margin-bottom:12px;">📊 전체 교육생 소속 분포</div>${_mapPanel}</div>`
+            body.innerHTML = `<div style="display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;">`
+                + `<div style="flex:1.3 1 360px;min-width:0;">${_listHtml}</div>`
+                + `<div style="flex:1 1 340px;min-width:0;">${_mapPanel}</div>`
                 + `</div>`
                 /* [K147] '보는 방법'은 접어 두고 ⓘ 를 누를 때만 펼친다(팝업이 한 화면에 들어가도록) */
-                + `<button type="button" onclick="var d=this.nextElementSibling; d.style.display=(d.style.display==='none')?'flex':'none';" style="margin-top:12px; border:none; background:none; color:#94a3b8; font-size:13px; font-weight:800; cursor:pointer; padding:4px 2px;"><i class="fa-solid fa-circle-info"></i> 보는 방법</button>`
+                + `<button type="button" onclick="var d=this.nextElementSibling; d.style.display=(d.style.display==='none')?'flex':'none';" class="hsm-help"><i class="fa-solid fa-circle-info"></i> 보는 방법</button>`
                 + `<div class="screen-hint" style="margin-top:6px; display:none;">`
                 +   `<i class="fa-solid fa-circle-info"></i>`
                 +   `<div class="hint-body">`
@@ -8235,7 +8241,8 @@ resetShuttleRequests: function() {
             else if(window.kakao && kakao.maps && kakao.maps.load){ kakao.maps.load(_buildHomeMap); }
             else { let _t=0; const _iv=setInterval(function(){ _t++; if(window.kakao&&kakao.maps){ clearInterval(_iv); (kakao.maps.load?kakao.maps.load(_buildHomeMap):_buildHomeMap()); } else if(_t>20){ clearInterval(_iv); } }, 300); }
         } else if(type==='outing'){
-            title.innerHTML=_statTitle('🚶 항공기술훈련원 외출·외박 신청 현황', '<span style="color:#94a3b8;font-weight:700;">(운영시간 AM 09:00 ~ 익일 AM 09:00)</span>');
+            title.innerHTML='<div class="hsm-head"><div class="hsm-eyebrow">항공기술훈련원</div><div class="hsm-title">외출·외박 신청 현황</div><div class="hsm-date"><i class="fa-regular fa-clock"></i> 집계 기준 09:00 ~ 익일 09:00</div></div>';   /* [K330] */
+            let _outTot=0, _outRooms=0;
             const rows=weekRooms.map(([room,r])=>{
                 const course=(r.settings||{}).courseName||'-';
                 // [09:00 운영일 윈도우] 자정이 아닌 익일 09:00 기준으로 금일 외출/외박 집계
@@ -8244,34 +8251,28 @@ resetShuttleRequests: function() {
                 const outs=[];
                 Object.keys(_allActs).forEach(_dt=>{ const _day=_allActs[_dt]||{}; Object.keys(_day).forEach(_tk=>{ const a=_day[_tk]; if(a&&(a.type==='outing'||a.type==='overnight'||a.type==='group_outing')){ const _ts=a.timestamp||0; if(_ts>=_ow.start&&_ts<_ow.end) outs.push(a); } }); });
                 if(!outs.length) return '';
-                const tbl='<table style="width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;margin-top:10px;">'
-                  +'<colgroup><col style="width:9%"><col style="width:24%"><col style="width:13%"><col style="width:29%"><col style="width:25%"></colgroup>'
-                  +'<thead><tr style="color:#92400e;background:#fffbeb;">'
-                  +'<th style="padding:8px;text-align:center;border-bottom:1px solid #fde68a;">연번</th>'
-                  +'<th style="padding:8px;text-align:left;border-bottom:1px solid #fde68a;">이름</th>'
-                  +'<th style="padding:8px;text-align:center;border-bottom:1px solid #fde68a;">구분</th>'
-                  +'<th style="padding:8px;text-align:left;border-bottom:1px solid #fde68a;">행선지</th>'
-                  +'<th style="padding:8px;text-align:center;border-bottom:1px solid #fde68a;">시간</th>'
-                  +'</tr></thead><tbody>'
+                _outTot+=outs.length; _outRooms++;
+                const _nOver=outs.filter(a=>a.type==='overnight').length, _nOut=outs.length-_nOver;
+                const tbl='<table class="hsm-dtable"><colgroup><col style="width:8%"><col style="width:25%"><col style="width:13%"><col style="width:29%"><col style="width:25%"></colgroup>'
+                  +'<thead><tr><th class="c">연번</th><th>이름</th><th class="c">구분</th><th>행선지</th><th class="c">시간</th></tr></thead><tbody>'
                   +outs.map((a,i)=>'<tr>'
-                      +'<td style="padding:7px 8px;text-align:center;border-bottom:1px solid #fef3c7;color:#a8a29e;">'+(i+1)+'</td>'
-                      +'<td style="padding:7px 8px;border-bottom:1px solid #fef3c7;font-weight:800;color:#0f172a;">'+esc(a.name||'-')+(((a.returned===true)||a.returnReportTime)?(' <span style="display:inline-block;margin-left:5px;font-size:10px;font-weight:800;padding:1px 6px;border-radius:6px;'+(a.autoReturn?'background:#cffafe;color:#0891b2;':'background:#dcfce7;color:#16a34a;')+'">복귀완료</span>'):(a.held?' <span style="display:inline-block;margin-left:5px;font-size:10px;font-weight:800;padding:1px 6px;border-radius:6px;background:#fee2e2;color:#dc2626;">미복귀</span>':''))+'</td>'
-                      +'<td style="padding:7px 8px;text-align:center;border-bottom:1px solid #fef3c7;"><span style="background:'+(a.type==='overnight'?'#fee2e2;color:#b91c1c':'#fef3c7;color:#92400e')+';padding:2px 9px;border-radius:8px;font-weight:800;font-size:12px;">'+(a.type==='overnight'?'외박':'외출')+'</span></td>'
-                      +'<td style="padding:7px 8px;border-bottom:1px solid #fef3c7;color:#475569;word-break:keep-all;">'+esc(a.destination||'-')+'</td>'
-                      +'<td style="padding:7px 8px;text-align:center;border-bottom:1px solid #fef3c7;color:#64748b;white-space:nowrap;">'+esc((a.startTime||'')+(a.endTime?(' ~ '+a.endTime):''))+'</td>'
+                      +'<td class="c hsm-muted">'+(i+1)+'</td>'
+                      +'<td class="hsm-strong">'+esc(a.name||'-')+(((a.returned===true)||a.returnReportTime)?(' <span class="hsm-tag '+(a.autoReturn?'hsm-tag-cy':'hsm-tag-gr')+'">복귀완료</span>'):(a.held?' <span class="hsm-tag hsm-tag-rd">미복귀</span>':''))+'</td>'
+                      +'<td class="c"><span class="hsm-tag '+(a.type==='overnight'?'hsm-tag-rd':'hsm-tag-am')+'">'+(a.type==='overnight'?'외박':'외출')+'</span></td>'
+                      +'<td style="word-break:keep-all;">'+esc(a.destination||'-')+'</td>'
+                      +'<td class="c hsm-muted" style="white-space:nowrap;">'+esc((a.startTime||'')+(a.endTime?(' ~ '+a.endTime):''))+'</td>'
                   +'</tr>').join('')
                   +'</tbody></table>';
-                return '<div style="background:#fffbeb;border:1px solid #fef3c7;border-radius:14px;margin-bottom:12px;padding:18px 22px;">'
-                  +'<div style="display:flex;justify-content:space-between;align-items:center;">'
-                    +'<div style="display:flex;align-items:center;gap:14px;">'
-                      +'<span style="font-weight:900;color:#fff;background:#f59e0b;padding:6px 14px;border-radius:10px;font-size:16px;">Room #'+room+'</span>'
-                      +'<span style="font-size:18px;color:#0f172a;font-weight:700;">'+esc(course)+'</span>'
-                    +'</div>'
-                    +'<span style="font-size:28px;font-weight:900;color:#0f172a;">'+outs.length+'<span style="font-size:14px;color:#64748b;font-weight:800;"> 명</span></span>'
+                return '<div class="hsm-card hsm-ocard">'
+                  +'<div class="hsm-ohead">'
+                    +'<div class="hsm-ohead-l"><span class="hsm-room">Room #'+esc(room)+'</span><span class="hsm-c-course">'+esc(course)+'</span></div>'
+                    +'<div class="hsm-ohead-r"><span class="hsm-tag hsm-tag-am">외출 '+_nOut+'</span><span class="hsm-tag hsm-tag-rd">외박 '+_nOver+'</span><span class="hsm-ocnt">'+outs.length+'<small>명</small></span></div>'
                   +'</div>'+tbl
                 +'</div>';
             }).filter(Boolean).join('');
-            body.innerHTML=rows||'<p style="color:#94a3b8;text-align:center;padding:30px;font-size:16px;">금일 외출/외박 신청자가 없습니다.</p>';
+            body.innerHTML=rows
+                ? '<div class="hsm-sec"><div class="hsm-sec-t">과정별 신청자</div><span class="hsm-count">'+_outRooms+'개 과정 · 총 '+_outTot+'명</span></div><div style="display:flex;flex-direction:column;gap:14px;">'+rows+'</div>'
+                : '<div class="hsm-empty"><i class="fa-solid fa-mug-hot"></i>금일 외출·외박 신청자가 없습니다.</div>';
         }
     },
 
