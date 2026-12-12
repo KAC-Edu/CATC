@@ -8008,7 +8008,7 @@ resetShuttleRequests: function() {
             var depart=0; try{ var req=(r.shuttle&&r.shuttle.requests)||{}; var _rqn={}; Object.values(req).forEach(function(x){ if(x&&x.name) _rqn[nn(x.name)]=1; }); var _na=Array.from(new Set(stuNames)).filter(function(n){ return !_rqn[nn(n)]; }).length; depart=Object.keys(req).length+_na; }catch(e){}   // [J48] 미신청=자차 간주 포함(전 화면 총계 통일)
             var kakaoOn=false; try{ kakaoOn=!!(settings.kakaoLink&&String(settings.kakaoLink).trim()); }catch(e){}   // [J5] 오픈톡방 등록 여부
             window._homeSearchDetailData[room]={roomData:r,roster:rosterList};
-            results.push({room:room, course:course||'(과정명 미정)', period:period, prof:prof, cnt:cnt, planned:planned, assigned:assigned, outing:outing, depart:depart, kakao:kakaoOn,
+            results.push({room:room, active:isActive, course:course||'(과정명 미정)', period:period, prof:prof, cnt:cnt, planned:planned, assigned:assigned, outing:outing, depart:depart, kakao:kakaoOn,
                 venue:String(settings.roomDetailName||'').trim(),                                  // [K1] 강의장소 (연간계획·전 화면 공통 roomDetailName)
                 cat:String(((settings.guideCourseInfo||{}).category)||kacDefCat(settings.courseName||course))});   // [K202]           // [K1] 교육구분 (입교안내 PDF '교육과정 안내'와 동일 데이터)
         });
@@ -8018,7 +8018,9 @@ resetShuttleRequests: function() {
             return;
         }
         var ichip=function(icon,color,label,val,room,mode){ return '<span class="hsr-chip" onclick="event.stopPropagation();ui.enterCourseMode(\''+room+'\',\''+mode+'\')" title="'+label+' 화면으로 이동"><i class="fa-solid '+icon+'" style="color:'+color+'"></i>'+label+' <b>'+val+'</b></span>'; };
-        box.innerHTML=results.map(function(x){
+        /* [K300] 결과 머리글: "OOO 교수의 과정 · N개 과정" */
+        var _hn=raw; try{ var _ns={}; results.forEach(function(x){ String(x.prof||'').split(/[\s,·\/]+/).forEach(function(t){ if(t && t.toLowerCase().indexOf(ql)>=0) _ns[t]=1; }); }); var _nk=Object.keys(_ns); if(_nk.length===1) _hn=_nk[0]; }catch(_){}
+        box.innerHTML='<div class="hsr-headline">'+e(_hn)+' 교수의 과정<span>'+results.length+'개 과정</span></div>'+results.map(function(x){
             var studInfo='입교 '+x.cnt+(x.planned?(' / '+x.planned):'')+'명';
             var chips=[];
             if(x.planned) chips.push(ichip('fa-clipboard-user','#0ea5e9','예정',x.planned+'명',e(x.room),'students'));
@@ -8031,7 +8033,7 @@ resetShuttleRequests: function() {
                 +'<div class="hsr2-head">'
                 +'<div class="hsr2-info">'
                 /* [K97] 과정명 클릭 → 과정현황(대시보드)으로 이동 */
-                +'<div class="hsr2-title-row"><span class="hsr2-room">Room '+e(x.room)+'</span>'
+                +'<div class="hsr2-title-row"><span class="hsr2-stat '+(x.active?'on':'plan')+'">'+(x.active?'진행 중':'예정')+'</span><span class="hsr2-room">Room '+e(x.room)+'</span>'
                 +'<div class="hsr2-title hsr2-title-link" role="button" tabindex="0" onclick="event.stopPropagation();ui.enterCourseMode(\''+e(x.room)+'\',\'dashboard\')" title="과정현황으로 이동">'+e(x.course)+'<i class="fa-solid fa-arrow-right hsr2-title-go"></i></div></div>'
                 +'<div class="hsr2-meta">'
                 +(x.period?'<span>'+e(x.period)+'</span><span class="hsr2-dot">·</span>':'')
