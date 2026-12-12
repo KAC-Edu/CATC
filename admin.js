@@ -8008,7 +8008,8 @@ resetShuttleRequests: function() {
             var depart=0; try{ var req=(r.shuttle&&r.shuttle.requests)||{}; var _rqn={}; Object.values(req).forEach(function(x){ if(x&&x.name) _rqn[nn(x.name)]=1; }); var _na=Array.from(new Set(stuNames)).filter(function(n){ return !_rqn[nn(n)]; }).length; depart=Object.keys(req).length+_na; }catch(e){}   // [J48] 미신청=자차 간주 포함(전 화면 총계 통일)
             var kakaoOn=false; try{ kakaoOn=!!(settings.kakaoLink&&String(settings.kakaoLink).trim()); }catch(e){}   // [J5] 오픈톡방 등록 여부
             window._homeSearchDetailData[room]={roomData:r,roster:rosterList};
-            results.push({room:room, active:isActive, course:course||'(과정명 미정)', period:period, prof:prof, cnt:cnt, planned:planned, assigned:assigned, outing:outing, depart:depart, kakao:kakaoOn,
+            var _ps=(String(period).match(/(\d{4})[-.](\d{1,2})[-.](\d{1,2})/)||[]), _sd=_ps[1]?new Date(+_ps[1],+_ps[2]-1,+_ps[3]):null, _t0=new Date(); _t0.setHours(0,0,0,0);
+            results.push({room:room, active:(_sd? _sd<=_t0 : isActive), course:course||'(과정명 미정)', period:period, prof:prof, cnt:cnt, planned:planned, assigned:assigned, outing:outing, depart:depart, kakao:kakaoOn,
                 venue:String(settings.roomDetailName||'').trim(),                                  // [K1] 강의장소 (연간계획·전 화면 공통 roomDetailName)
                 cat:String(((settings.guideCourseInfo||{}).category)||kacDefCat(settings.courseName||course))});   // [K202]           // [K1] 교육구분 (입교안내 PDF '교육과정 안내'와 동일 데이터)
         });
@@ -8029,7 +8030,7 @@ resetShuttleRequests: function() {
             if(x.depart) chips.push('<span class="hsr-chip" onclick="event.stopPropagation();ui.toggleHomeSearchDetail(\''+e(x.room)+'\',\'shuttle\',event)" title="퇴교차량 신청현황 바로 보기"><i class="fa-solid fa-bus" style="color:#16a34a"></i>퇴교차량 <b>'+x.depart+'건</b></span>');   // [J5] 인라인 펼침
             var infoHtml = chips.length ? ('<div class="hsr-info">'+chips.join('')+'</div>') : '';
             // [K1] 검색카드 v2: 요약형 (제목+메타 / 대각선 분할 버튼 / 아이콘 조회 메뉴 즉시 노출)
-            return '<div class="hsr-card hsr-v2" data-room="'+e(x.room)+'">'
+            return '<div class="hsr-card hsr-v2" data-room="'+e(x.room)+'" onclick="ui._hsrCardGo(event,\''+e(x.room)+'\')" title="빈 곳을 누르면 과정현황으로 이동">'
                 +'<div class="hsr2-head">'
                 +'<div class="hsr2-info">'
                 /* [K97] 과정명 클릭 → 과정현황(대시보드)으로 이동 */
@@ -23102,4 +23103,13 @@ ui.openScheduleView = function(){
   };
   setTimeout(function(){ try{ ui._kakaoChDraw(); }catch(e){} }, 1700);
 })();
+/* [K304] 담임교수 검색 결과 카드 — 버튼·칩·펼친 상세 외의 빈 곳을 누르면 그 과정의 과정현황(운영현황)으로 이동 */
+ui._hsrCardGo = function(ev, room){
+  try{
+    var t = ev && ev.target;
+    if(t && t.closest && t.closest('button,a,input,select,textarea,label,.hsr-chip,.hsr2-seg,.hsr2-right,.hsr2-menu,.hsr-detail,.hsr2-title-link,[role="button"]')) return;
+    var sel = window.getSelection && String(window.getSelection()); if(sel && sel.trim()) return;   // 글자 드래그 선택은 이동 안 함
+    ui.enterCourseMode(room, 'dashboard');
+  }catch(e){}
+};
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
