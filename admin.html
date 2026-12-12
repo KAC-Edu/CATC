@@ -509,11 +509,14 @@
   }
   #kacBrandBtn:hover{ color:#93c5fd; text-shadow:0 0 18px rgba(147,197,253,.55); }
   /* [K311] 좌측 로고 + 구분선 + 브랜드 */
-  #kacHdrLogo{ position:absolute; left:30px; top:50%; transform:translateY(-50%); height:28px; width:auto; margin:0 !important; opacity:1; cursor:pointer; }
-  #kacBrandBtn{ left:calc(30px + var(--kacLogoW, 150px) + 25px) !important; padding-left:22px; }
+  #kacHdrLogo{ position:absolute; left:30px; top:50%; transform:translateY(-50%); height:28px !important; width:210px !important; max-width:none !important; margin:0 !important; opacity:1; cursor:pointer; }
+  #kacBrandBtn{ left:calc(30px + 210px + 25px) !important; padding-left:22px; }
   #kacBrandBtn::before{ content:''; position:absolute; left:0; top:50%; transform:translateY(-50%); width:1px; height:26px; background:rgba(255,255,255,.28); }
   #kacBrandBtn.is-back::before{ display:none; }
-  .header > #headerCourseInfo{ margin-left:calc(var(--kacLogoW, 150px) + 25px); padding-left:22px; position:relative; }
+  /* [K312] "KAC Training Platform" 글자는 숨김 — 로고만. (실시간 현황판의 뒤로가기 버튼일 때만 보임) */
+  #kacBrandBtn:not(.is-back){ display:none !important; }
+  .header > #headerCourseInfo{ margin-left:235px !important; padding-left:22px !important; position:relative; }
+  body.in-course #headerCourseInfo #headerBackBtn{ display:none !important; }
   .header > #headerCourseInfo::before{ content:''; position:absolute; left:0; top:50%; transform:translateY(-50%); width:1px; height:26px; background:rgba(255,255,255,.28); }
   /* 과정 안: 'Room #A' 대신 로고 + 과정명 (뒤로가기 ↩ 는 유지) */
   body.in-course #headerCourseInfo #displayRoomName{ display:none !important; }
@@ -1994,7 +1997,8 @@ body.in-course #moreToggleTab{ display:flex !important; }
 .hsr-headline span{font-size:clamp(14px,1.1vw,17px);font-weight:800;color:#2b4a8b;background:#e5ecf8;padding:7px 14px;border-radius:10px;letter-spacing:0;}
 #view-home.kh2 .hsr-card.hsr-v2{padding:0 !important;border:1px solid #dfe6f0 !important;border-radius:24px !important;box-shadow:0 6px 22px rgba(15,23,42,.05) !important;overflow:hidden;background:#fff !important;transform:none !important;}
 #view-home.kh2 .hsr-card.hsr-v2{cursor:pointer !important;}
-#view-home.kh2 .hsr-card.hsr-v2:hover{box-shadow:0 12px 30px rgba(15,23,42,.12) !important;border-color:#bcd0ee !important;}
+#view-home.kh2 .hsr-card.hsr-v2{transition:box-shadow .18s ease,border-color .18s ease !important;}
+#view-home.kh2 .hsr-card.hsr-v2:hover{border-color:#1d4ed8 !important;box-shadow:0 0 0 2px #1d4ed8,0 14px 34px rgba(29,78,216,.18) !important;}
 #view-home.kh2 .hsr-v2 .hsr2-head{padding:clamp(22px,3vh,32px) clamp(24px,2.4vw,40px) clamp(18px,2.6vh,28px);align-items:flex-start;gap:20px;}
 #view-home.kh2 .hsr-v2 .hsr2-title-row{flex-wrap:wrap;gap:10px;}
 #view-home.kh2 .hsr-v2 .hsr2-title{flex:1 1 100%;margin-top:6px;font-size:clamp(26px,2.3vw,38px) !important;letter-spacing:-1px;}
@@ -3427,7 +3431,7 @@ function setupAcc(btn){
 
 
 
-    <script src="admin.js?v=261212S23"></script>
+    <script src="admin.js?v=261212S26"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <!-- ── 화면 자동 맞춤(auto-fit): 가로+세로 모두 화면에 맞게 자동 축소 · JDS260613 ──
      원인: Windows 디스플레이 배율(125%/150%)·저해상도 화면에서 유효 뷰포트가 작아져
