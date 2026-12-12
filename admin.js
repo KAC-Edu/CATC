@@ -11341,7 +11341,6 @@ init: function() {
           </div>
           <!-- [K320] 영상 왼쪽(단계 안내 글자)을 통째로 덮는 패널 — 현재 입교등록 인원 + 카카오톡 채널 QR. 오른쪽 휴대폰 화면만 영상으로 보인다 -->
           <div id="cgLeftPanel" class="cg-left">
-            <div class="cg-left-brand"><img src="catc.webp" alt="" onerror="this.style.display='none'"> 항공기술훈련원 교육생(CATC) 플랫폼</div>
             <div class="cg-left-kicker">카카오톡으로 3분 만에</div>
             <div class="cg-left-title">입교등록 이렇게 하세요</div>
             <div id="cgCountBox" class="cg-count-box">
@@ -11959,6 +11958,7 @@ init: function() {
                     pn.style.left = (v.offsetLeft + (cw - w) / 2) + 'px'; pn.style.top = (v.offsetTop + (ch - h) / 2) + 'px';
                     pn.style.width = Math.ceil(w * 0.503) + 'px'; pn.style.height = Math.ceil(h * 0.9) + 'px';
                     pn.style.fontSize = Math.max(9, h / 60) + 'px';
+                    try{ if (ui._applyVolPos) ui._applyVolPos(); }catch(e){}
                 }catch(e){} };
                 _fit(); setTimeout(_fit, 300);
                 const _v2 = document.getElementById('cgVideo'); if (_v2) _v2.addEventListener('loadedmetadata', _fit);
@@ -17794,8 +17794,8 @@ ui._saveChannelVol = function(v){
 ui._volPosDefault = { win:{ x:82, y:85 }, fs:{ x:82, y:85 } };
 ui._volPos = null; ui._volPosLoaded = false;
 ui._loadVolPos = function(cb){
-  firebase.database().ref('system/sharedGuide/videoVolPos').once('value').then(function(s){
-    var v=s.val()||{}; var d=ui._volPosDefault;
+  firebase.database().ref('system/sharedGuide/videoVolPos2').once('value').then(function(s){
+    var v=s.val()||{}; var d=ui._volPosDefault; ui._volPosSaved={ win:!!(v.win&&isFinite(v.win.x)), fs:!!(v.fs&&isFinite(v.fs.x)) };   /* [K328] 저장값 없으면 휴대폰 우측 하단에 붙임 */
     ui._volPos={
       win:{ x:(v.win&&isFinite(v.win.x))?Number(v.win.x):d.win.x, y:(v.win&&isFinite(v.win.y))?Number(v.win.y):d.win.y },
       fs: { x:(v.fs&&isFinite(v.fs.x))?Number(v.fs.x):d.fs.x,  y:(v.fs&&isFinite(v.fs.y))?Number(v.fs.y):d.fs.y }
@@ -17805,12 +17805,24 @@ ui._loadVolPos = function(cb){
 };
 ui._saveVolPos = function(){
   if(!ui._volPos) return;
-  firebase.database().ref('system/sharedGuide/videoVolPos').set({ win:ui._volPos.win, fs:ui._volPos.fs }).catch(function(){});
+  var _m=ui._isGuideFs()?'fs':'win'; ui._volPosSaved=ui._volPosSaved||{}; ui._volPosSaved[_m]=true;
+  firebase.database().ref('system/sharedGuide/videoVolPos2/'+_m).set(ui._volPos[_m]).catch(function(){});
 };
 ui._applyVolPos = function(){
   var w=document.getElementById('cgVolWrap'); if(!w) return;
   if(!ui._volPosLoaded){ ui._loadVolPos(function(){ ui._applyVolPos(); }); return; }
-  var P=ui._volPos||ui._volPosDefault; var c=ui._isGuideFs()?P.fs:P.win;
+  var P=ui._volPos||ui._volPosDefault; var _fs=ui._isGuideFs(); var c=_fs?P.fs:P.win;
+  /* [K328] 직접 옮긴 적이 없으면 영상 속 휴대폰의 우측 하단 바로 옆에 둔다(영상 실제 위치 기준) */
+  if(!(ui._volPosSaved&&ui._volPosSaved[_fs?'fs':'win'])){
+    var v=document.getElementById('cgVideo');
+    if(v&&v.clientWidth){
+      var cw=v.clientWidth, ch=v.clientHeight, vr=(v.videoWidth&&v.videoHeight)?v.videoWidth/v.videoHeight:16/9;
+      var vw=cw, vh=cw/vr; if(vh>ch){ vh=ch; vw=ch*vr; }
+      var vx=v.offsetLeft+(cw-vw)/2, vy=v.offsetTop+(ch-vh)/2;
+      w.style.left=Math.round(vx+vw*0.845)+'px'; w.style.top=Math.round(vy+vh*0.80)+'px'; w.style.right='auto'; w.style.bottom='auto';
+      return;
+    }
+  }
   w.style.left=c.x+'%'; w.style.top=c.y+'%'; w.style.right='auto'; w.style.bottom='auto';
 };
 ui._initChannelVolUI = function(){
