@@ -2123,8 +2123,14 @@ setTimeout(function(){ try{ if(window._homeStatsReady) return; var b=document.ge
     clearTimeout(tm);
     var D=480, E='cubic-bezier(.25,.8,.25,1)';
     function go(el,k,o){ try{ anims.push(el.animate(k,o)); }catch(e){} }
-    go(bg,[{height:a.h+'px'},{height:b.h+'px'}],{duration:D,easing:E});
-    go(wrap,[{translate:'0px '+(a.y-b.y)+'px'},{translate:'0px 0px'}],{duration:D,easing:E});
+    /* [K306] 검색창이 먼저 움직이고 남색 판은 뒤따라 접힘(판이 먼저 접혀 검색창이 따로 노는 느낌 방지) */
+    if(now){
+      go(wrap,[{translate:'0px '+(a.y-b.y)+'px'},{translate:'0px 0px'}],{duration:D*0.85,easing:'cubic-bezier(.2,.75,.2,1)'});
+      go(bg,[{height:a.h+'px'},{height:b.h+'px'}],{duration:D*1.1,easing:'cubic-bezier(.55,0,.25,1)'});
+    } else {
+      go(bg,[{height:a.h+'px'},{height:b.h+'px'}],{duration:D,easing:'cubic-bezier(.2,.75,.2,1)'});
+      go(wrap,[{translate:'0px '+(a.y-b.y)+'px'},{translate:'0px 0px'}],{duration:D*1.05,easing:'cubic-bezier(.45,0,.25,1)'});
+    }
     if(head) go(head,[{opacity:0},{opacity:1}],{duration:D*0.6,delay:D*0.35,easing:'ease-out',fill:'backwards'});
     if(photo) go(photo, now?[{opacity:1},{opacity:0}]:[{opacity:0},{opacity:1}], {duration:D*0.8,easing:'ease-out'});
     var list = now ? [document.getElementById('homeSearchResults')] : Array.prototype.slice.call(v.querySelectorAll('.kh2-sec,.kh2-stats,.kh2-bottom'));
@@ -3417,7 +3423,7 @@ function setupAcc(btn){
 
 
 
-    <script src="admin.js?v=261212S15"></script>
+    <script src="admin.js?v=261212S16"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <!-- ── 화면 자동 맞춤(auto-fit): 가로+세로 모두 화면에 맞게 자동 축소 · JDS260613 ──
      원인: Windows 디스플레이 배율(125%/150%)·저해상도 화면에서 유효 뷰포트가 작아져
