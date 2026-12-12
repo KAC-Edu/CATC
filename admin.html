@@ -516,7 +516,12 @@
   /* [K312] "KAC Training Platform" 글자는 숨김 — 로고만. (실시간 현황판의 뒤로가기 버튼일 때만 보임) */
   #kacBrandBtn:not(.is-back){ display:none !important; }
   .header > #headerCourseInfo{ margin-left:235px !important; padding-left:22px !important; position:relative; }
-  body.in-course #headerCourseInfo #headerBackBtn{ display:none !important; }
+  body.in-course:not(.in-submenu) #headerCourseInfo #headerBackBtn{ display:none !important; }
+  /* [K313] 과정 안 소메뉴(수강생 현황 등): 로고 숨기고 '↩ 과정명' 을 좌측 끝에 */
+  body.in-course.in-submenu #kacHdrLogo{ display:none !important; }
+  body.in-course.in-submenu .header > #headerCourseInfo{ margin-left:0 !important; padding-left:0 !important; }
+  body.in-course.in-submenu .header > #headerCourseInfo::before{ display:none !important; }
+  body.in-course.in-submenu #headerCourseInfo #headerBackBtn{ display:inline-flex !important; margin-right:6px; }
   .header > #headerCourseInfo::before{ content:''; position:absolute; left:0; top:50%; transform:translateY(-50%); width:1px; height:26px; background:rgba(255,255,255,.28); }
   /* 과정 안: 'Room #A' 대신 로고 + 과정명 (뒤로가기 ↩ 는 유지) */
   body.in-course #headerCourseInfo #displayRoomName{ display:none !important; }
@@ -2587,6 +2592,10 @@ html body .guide-courseinfo-slide .ci-header,html body .guide-kakaoqr-slide .ci-
 html body .guide-courseinfo-slide .ci-header>*,html body .guide-kakaoqr-slide .ci-header>*,html body .guide-channel-slide .ci-header>*{visibility:hidden !important;}
 </style>
 <script>
+/* [K313] 과정 안에서 '과정 운영 현황'(dashboard)이 아닌 소메뉴면 body.in-submenu */
+setInterval(function(){ try{ var m=(window.state&&state.currentMode)||''; var on=!!(window.state&&state.room)&&m&&m!=='dashboard'&&m!=='home'&&m!=='waiting'; document.body.classList.toggle('in-submenu',!!on); }catch(e){} },250);
+</script>
+<script>
 /* [K311] 좌측 로고 실제 너비를 재서 브랜드·과정명 위치를 맞춤 */
 (function(){ function fit(){ var i=document.getElementById('kacHdrLogo'); if(!i) return; var w=i.getBoundingClientRect().width; if(w>10) document.documentElement.style.setProperty('--kacLogoW', Math.round(w)+'px'); }
   var i=document.getElementById('kacHdrLogo'); if(i){ if(i.complete) fit(); i.addEventListener('load',fit); } window.addEventListener('resize',fit); setTimeout(fit,800); })();
@@ -3431,7 +3440,7 @@ function setupAcc(btn){
 
 
 
-    <script src="admin.js?v=261212S26"></script>
+    <script src="admin.js?v=261212S27"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <!-- ── 화면 자동 맞춤(auto-fit): 가로+세로 모두 화면에 맞게 자동 축소 · JDS260613 ──
      원인: Windows 디스플레이 배율(125%/150%)·저해상도 화면에서 유효 뷰포트가 작아져
