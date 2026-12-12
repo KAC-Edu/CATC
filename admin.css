@@ -7139,3 +7139,16 @@ body:not(.zoom-room-online) #dashZoomMeetBtn{ display:none !important; }
 .hsm-strong{ font-weight:800; color:#0f172a !important; }
 .hsm-empty{ display:flex; flex-direction:column; align-items:center; gap:12px; padding:44px 20px; border:1px dashed #cbd5e1; border-radius:16px; background:#f8fafc; color:#64748b; font-size:17px; font-weight:800; }
 .hsm-empty i{ font-size:30px; color:#94a3b8; }
+
+/* [K331] 머리말 한 줄(제목 · 항공기술훈련원 · 날짜) + 칸 정렬 + 줄 높이 */
+.hsm-head{ flex-direction:row; align-items:center; flex-wrap:wrap; gap:10px 14px; }
+.hsm-title{ order:0; font-size:clamp(24px,2.3vw,32px); }
+.hsm-eyebrow{ order:1; display:inline-flex; align-items:center; padding:5px 12px; border-radius:999px; background:#eff6ff; border:1px solid #dbeafe; color:#1d4ed8; font-size:clamp(12.5px,1.15vw,15px); }
+.hsm-date{ order:2; margin-top:0; padding:5px 12px; border-radius:999px; background:#f1f5f9; border:1px solid #e2e8f0; color:#334155; font-size:clamp(12.5px,1.15vw,15px); }
+.hsm-row{ grid-template-columns:130px minmax(0,1fr) 120px 190px 140px; padding-top:clamp(18px,2.4vh,26px); padding-bottom:clamp(18px,2.4vh,26px); }
+.hsm-c-go{ display:flex; justify-content:flex-end; }
+.hsm-c-mode, .hsm-thead > div:nth-child(3){ text-align:left; }
+.hsm-thead{ padding-top:13px; padding-bottom:13px; }
+.hsm-srow{ grid-template-columns:130px minmax(0,1fr) 90px 90px; }
+.hsm-srow .hsm-c-course{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.hsm-tfoot{ padding-top:16px; padding-bottom:16px; }
