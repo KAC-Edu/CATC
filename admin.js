@@ -23040,6 +23040,22 @@ ui.openScheduleView = function(){
     + '</div>';
   ['click','pointerdown','mousedown','contextmenu','wheel'].forEach(function(t){ ov.addEventListener(t, function(e){ e.stopPropagation(); }); });
   document.body.appendChild(ov);
+  var split = false;   // [K319] 신입사원 과정: 왼쪽 시간표 + 오른쪽 전달 사항
+  try{ split = /신입사원/.test((document.getElementById('dashCourseTitle')||{}).innerText || '') && !!ui._gtfNotesHTML; }catch(e){}
+  if(split){
+    ov.style.justifyContent = 'flex-start'; ov.style.alignItems = 'stretch';
+    var stg = document.createElement('div'); stg.id = 'gtfStage';
+    stg.style.cssText = 'position:relative;flex:1 1 auto;min-width:0;height:100%;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;';
+    ['gtfMsg','gtfCv','gtfImg','gtfNav'].forEach(function(id){ var el = ov.querySelector('#'+id); if(el) stg.appendChild(el); });
+    var nv = stg.querySelector('#gtfNav'); if(nv){ nv.style.position = 'absolute'; }
+    ov.insertBefore(stg, ov.firstChild);
+    var np = document.createElement('div'); np.id = 'gtfNotes';
+    np.style.cssText = 'flex:0 0 36vw;height:100%;overflow:auto;background:#f8fafc;border-left:4px solid #1e3a8a;padding:30px 30px 90px;box-sizing:border-box;';
+    np.innerHTML = ui._gtfNotesHTML(0);
+    ov.appendChild(np);
+    var gc = ov.querySelector('#gtfClose'); if(gc){ gc.style.right = 'calc(36vw + 18px)'; }
+  }
+  var SW = function(){ var s = document.getElementById('gtfStage'); return s ? s.clientWidth : window.innerWidth; };
   try{ ui._undoPageZoom && ui._undoPageZoom(ov); }catch(e){}
   try{ var rf = ov.requestFullscreen || ov.webkitRequestFullscreen; if(rf){ var p = rf.call(ov); if(p && p.catch) p.catch(function(){}); } }catch(e){}
   var pdf = null, cur = 1, busy = false;
@@ -23056,11 +23072,11 @@ ui.openScheduleView = function(){
     if(!pdf || busy) return; busy = true;
     try{
       var cv = document.getElementById('gtfCv'); if(!cv) return;
-      await ui._pdfDrawTo(pdf, n, cv, window.innerWidth, window.innerHeight);
+      await ui._pdfDrawTo(pdf, n, cv, SW(), window.innerHeight);
       cv.style.display = 'block'; cv.style.width = ''; cv.style.height = '';
-      var r = Math.min(window.innerWidth / cv.width, window.innerHeight / cv.height);
+      var r = Math.min(SW() / cv.width, window.innerHeight / cv.height);
       cv.style.width = Math.floor(cv.width * r) + 'px'; cv.style.height = Math.floor(cv.height * r) + 'px';
-      cur = n; var no = document.getElementById('gtfNo'); if(no) no.textContent = n + ' / ' + pdf.numPages;
+      cur = n; if(split){ var npx = document.getElementById('gtfNotes'); if(npx){ npx.innerHTML = ui._gtfNotesHTML(pdf.numPages > 1 ? n : 0); npx.scrollTop = 0; } } var no = document.getElementById('gtfNo'); if(no) no.textContent = n + ' / ' + pdf.numPages;
     } catch(e){} finally { busy = false; }
   };
   var go = function(d){ if(pdf){ var n = cur + d; if(n >= 1 && n <= pdf.numPages) draw(n); } };
@@ -23074,6 +23090,12 @@ ui.openScheduleView = function(){
   ov.querySelector('#gtfClose').addEventListener('click', function(e){ e.stopPropagation(); close(); });
   ov.querySelector('#gtfPrev').addEventListener('click', function(e){ e.stopPropagation(); go(-1); });
   ov.querySelector('#gtfNext').addEventListener('click', function(e){ e.stopPropagation(); go(1); });
+  (function(){   // [K319] 시간표를 좌우로 끌어서 1주차 ↔ 2주차 넘기기
+    var tgt = document.getElementById('gtfStage') || ov, sx = null;
+    tgt.addEventListener('pointerdown', function(e){ if(e.target.closest && e.target.closest('button')) return; sx = e.clientX; });
+    tgt.addEventListener('pointerup', function(e){ if(sx === null) return; var dx = e.clientX - sx; sx = null; if(Math.abs(dx) > 60) go(dx < 0 ? 1 : -1); });
+    tgt.addEventListener('pointercancel', function(){ sx = null; });
+  })();
   var fail = function(t){ var m = document.getElementById('gtfMsg'); if(m) m.innerHTML = t; };
   (async function(){
     await new Promise(function(r){ setTimeout(r, 350); });   // 전체화면 크기가 잡힌 뒤 그린다
@@ -23152,5 +23174,36 @@ ui._hsrAvatars = function(root){
             .then(function(s){ var v = s.val() || ''; ui._profPhotoCache[name] = v; paint(v); })
             .catch(function(){});
     });
+};
+/* [K319] 신입사원 입교안내 '교육 시간표' — 오른쪽 전달 사항 (초안 2026-12-12 · 시간표 확정본 받으면 여기만 고치면 됨)
+   week 0 = 공통 + 1·2주차 전부, 1 = 공통 + 1주차, 2 = 공통 + 2주차 */
+ui._gtfNotes = {
+  common: [
+    ['fa-clock', '매일 <b>08:50</b> 강의장 화면에 OTP가 뜹니다. 출결 후 자리에서 <b>수업을 준비</b>해 주세요.'],
+    ['fa-video', '일반직과 <b>동시에 진행</b>되어, 일부 공통 과목은 <b>Zoom</b>으로 번갈아 가며 강의장 화면으로 원격 수강합니다.'],
+    ['fa-bus', '퇴교차량은 <b>오송역 방향</b>, <b>청주터미널 방향</b>으로 각각 운행합니다. (약 30분)<br>청주공항 신청자는 두 차량 중 하나가 <b>경유</b>해 공항으로 이동합니다. (약 1시간)']
+  ],
+  w1: { title: '1주차', items: [
+    ['fa-people-group', '팀빌딩① <b>모두의 서바이벌</b> — 국제동에서 진행'],
+    ['fa-person-running', '팀빌딩② <b>온앤오프 체육대회</b> — <b>문의초 체육관</b>으로 이동해 진행'],
+    ['fa-house', '금요일 <b>14시 퇴교</b> 예정']
+  ]},
+  w2: { title: '2주차', items: [
+    ['fa-plane', '<b>김포공항 견학</b> — 아침 일찍(<b>08시경 출발</b> 예정) 본사·김포공항 견학 후 <b>당일 복귀</b>'],
+    ['fa-house', '금요일 수료식 후 <b>15시 퇴교</b> 예정']
+  ]},
+  foot: '※ 시간표와 일정은 변동될 수 있습니다.'
+};
+ui._gtfNotesHTML = function(week){
+  var N = ui._gtfNotes, h = '';
+  var li = function(it){ return '<div style="display:flex;gap:14px;align-items:flex-start;margin:0 0 16px;font-size:clamp(15px,1.25vw,22px);line-height:1.55;color:#1e293b;font-weight:600;"><i class="fa-solid ' + it[0] + '" style="flex:0 0 26px;margin-top:5px;color:#2563eb;text-align:center;"></i><div>' + it[1] + '</div></div>'; };
+  var sec = function(t, items, hl){ return '<div style="margin:0 0 22px;padding:18px 20px 4px;border-radius:16px;background:' + (hl ? '#fff' : 'transparent') + ';' + (hl ? 'box-shadow:0 4px 14px rgba(15,23,42,.08);border:1px solid #e2e8f0;' : '') + '"><div style="font-size:clamp(17px,1.45vw,26px);font-weight:900;color:#0e2252;margin:0 0 14px;">' + t + '</div>' + items.map(li).join('') + '</div>'; };
+  h += '<div style="font-size:clamp(20px,1.8vw,32px);font-weight:900;color:#0e2252;margin:0 0 20px;"><i class="fa-solid fa-bullhorn" style="color:#2563eb;margin-right:10px;"></i>전달 사항</div>';
+  h += sec('공통', N.common, false);
+  if(week === 0 || week === 1) h += sec(N.w1.title, N.w1.items, week === 1);
+  if(week === 0 || week === 2) h += sec(N.w2.title, N.w2.items, week === 2);
+  if(week === 1) h += '<div style="font-size:clamp(13px,1vw,17px);color:#64748b;font-weight:700;margin:4px 0 14px;"><i class="fa-solid fa-hand-pointer"></i> 시간표를 왼쪽으로 끌면 2주차로 넘어갑니다.</div>';
+  h += '<div style="font-size:clamp(13px,1vw,17px);color:#94a3b8;font-weight:700;">' + N.foot + '</div>';
+  return h;
 };
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
