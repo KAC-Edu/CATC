@@ -2111,16 +2111,16 @@ setTimeout(function(){ try{ if(window._homeStatsReady) return; var b=document.ge
   var v=document.getElementById('view-home'); if(!v||!Element.prototype.animate) return;
   var hero=v.querySelector('.kh2-hero'), bg=v.querySelector('.kh2-bg'), wrap=document.getElementById('homeSearchWrap'), head=v.querySelector('.kh2-head'), photo=v.querySelector('.kh2-photo');
   if(!hero||!bg||!wrap) return;
-  var on=v.classList.contains('home-search-active'), snap=null, busy=false, tm=null, anims=[];
+  var on=v.classList.contains('home-search-active'), tm=null, anims=[];
   function take(){ var h=hero.getBoundingClientRect(), w=wrap.getBoundingClientRect(); if(!h.height||!w.width) return null; return {h:h.height, y:w.top-h.top}; }
-  function keep(){ if(!busy){ var t=take(); if(t) snap=t; } }
-  try{ if(window.ResizeObserver) new ResizeObserver(keep).observe(hero); }catch(e){}
-  window.addEventListener('resize', keep);
   new MutationObserver(function(){
     var now=v.classList.contains('home-search-active'); if(now===on) return; on=now;
     anims.forEach(function(a){ try{ a.cancel(); }catch(e){} }); anims=[];
-    var a=snap, b=take(); if(!a||!b){ snap=b; return; }
-    busy=true; clearTimeout(tm);
+    /* 직전 모습을 그 자리에서 정확히 잰다(클래스를 잠깐 되돌려 측정 → 다시 적용). 미리 저장해 둔 값이 낡아 검색창이 따로 놀던 문제 수정 */
+    var a=null, b=null;
+    try{ v.classList.toggle('home-search-active', !now); a=take(); v.classList.toggle('home-search-active', now); b=take(); }catch(e){ v.classList.toggle('home-search-active', now); }
+    if(!a||!b) return;
+    clearTimeout(tm);
     var D=480, E='cubic-bezier(.25,.8,.25,1)';
     function go(el,k,o){ try{ anims.push(el.animate(k,o)); }catch(e){} }
     go(bg,[{height:a.h+'px'},{height:b.h+'px'}],{duration:D,easing:E});
@@ -2129,9 +2129,8 @@ setTimeout(function(){ try{ if(window._homeStatsReady) return; var b=document.ge
     if(photo) go(photo, now?[{opacity:1},{opacity:0}]:[{opacity:0},{opacity:1}], {duration:D*0.8,easing:'ease-out'});
     var list = now ? [document.getElementById('homeSearchResults')] : Array.prototype.slice.call(v.querySelectorAll('.kh2-sec,.kh2-stats,.kh2-bottom'));
     list.forEach(function(el){ if(el) go(el,[{opacity:0,translate:'0 16px'},{opacity:1,translate:'0 0'}],{duration:360,delay:D*0.55,easing:'ease-out',fill:'backwards'}); });
-    tm=setTimeout(function(){ busy=false; anims=[]; keep(); }, D+80);
+    tm=setTimeout(function(){ anims=[]; }, D+80);
   }).observe(v,{attributes:true,attributeFilter:['class']});
-  setTimeout(keep, 400);
 })();
 </script>
 
@@ -3418,7 +3417,7 @@ function setupAcc(btn){
 
 
 
-    <script src="admin.js?v=261212S14"></script>
+    <script src="admin.js?v=261212S15"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <!-- ── 화면 자동 맞춤(auto-fit): 가로+세로 모두 화면에 맞게 자동 축소 · JDS260613 ──
      원인: Windows 디스플레이 배율(125%/150%)·저해상도 화면에서 유효 뷰포트가 작아져
