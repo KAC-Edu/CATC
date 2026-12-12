@@ -10756,7 +10756,7 @@ const guideMgr = {
     // [J12] 과정 장소가 온라인(Zoom)인지 — ZOOM 모니터링과 동일 기준 (settings.roomDetailName)
     _isOnline: function() { const s = guideMgr._slot(); return /온라인|zoom/i.test(String((s && s.roomDetailName) || '')); },
     // [J12] 교육시간표(사진/QR/판독) 페이지 — 대면 PDF 13p, 비대면 PDF 7p
-    _schedulePage: function() { return guideMgr._isOnline() ? 7 : 13; },
+    _schedulePage: function() { if (guideMgr._isOnline()) return 7; const s = guideMgr._slot(); return (s && Number(s.schedPage)) || 13; },   // [J76] 대면은 입교안내 종류(일반/신입)별 설정값
     // [J12] 비대면 PDF 교육개요(빈칸 채움) 페이지
     _overviewPage: function() { return 4; },
     /* [20261203 입교안내 3종] 일반·신입사원·비대면 — 직무평가 도구가 교보재 폴더의 '(입교안내) 일반/신입사원/비대면' PPT를
@@ -11056,11 +11056,14 @@ init: function() {
                 await guideMgr._loadRemoteGuides();   // [20261203 입교안내 3종] 일반/신입사원/비대면 각각 공통 설정
                 var _vk = guideMgr._settingsKey(guideMgr._variantOf(set.roomDetailName, set.courseName));
                 var _sh = (await firebase.database().ref('system/sharedGuide/pagePos/'+_vk).once('value')).val() || {};
-                if (_vk === 'newbie' && !_sh.guidePagePos) _sh = (await firebase.database().ref('system/sharedGuide/pagePos/offline').once('value')).val() || {};   // 신입 설정을 아직 안 했으면 일반 설정으로 시작
+                /* [J76] 신입사원 입교안내는 일반과 쪽 구성이 다르므로 일반 설정을 물려받지 않는다(카카오 구간·공지 위치 등이 엉뚱한 쪽에 걸리던 위험). 아직 저장 전이면 신입 기본값으로 시작 */
+                if (_vk === 'newbie' && !_sh.guidePagePos) _sh = { guidePagePos: { profile: 1, courseinfo: 12 }, guidePageEnable: { kakaoguide: true }, guideVenuePage: 14, guideSchedulePage: 13, guideNoticePage: 21 };
                 slot._sharedPages = Number(_sh.pdfPages) || 0;   // 설정을 저장할 때의 PDF 쪽수 — 바뀌면 경고
                 if(_sh.guidePagePos)    slot.pagePos    = _sh.guidePagePos;
                 if(_sh.guidePageEnable) slot.pageEnable = _sh.guidePageEnable;
                 if(_sh.guideVenuePage)  set.guideVenuePage = _sh.guideVenuePage;   // 아래 venuePage 계산에 반영
+                slot.schedPage  = Number(_sh.guideSchedulePage) || 0;   // [J76] 교육시간표 쪽 (없으면 13)
+                slot.noticePage = Number(_sh.guideNoticePage) || (_vk === 'newbie' ? 21 : 0);   // [J76] 입교안내 공지 들어갈 쪽 (일반 23 · 신입 21 — 신입은 학생장 쪽이 없음)
                 if(typeof _sh.centerNoticeOnline === 'boolean') slot.centerNoticeOnline = _sh.centerNoticeOnline;
                 /* [K48] 교육 인원 기준(기본=입교등록) — 공통 설정은 '입교등록/예정명단'만 담는다.
                    [K55] '직접 입력'은 과정마다 인원이 다르므로 공통이 아니라 '과정별 설정'에 저장한다.
@@ -11423,7 +11426,7 @@ init: function() {
         const _showCN = guideMgr._hasCenterNotice() && en.centernotice && (!guideMgr._isOnline() || guideMgr._slot().centerNoticeOnline === true);
         const want = { profile: guideMgr._hasProfile(), kakaoqr: guideMgr._hasKakaoQR() && en.kakaoqr, channelguide: guideMgr._hasKakaoQR() && en.channelguide, courseinfo: !guideMgr._isOnline(), centernotice: _showCN };   // [J12] 비대면은 PDF 4p 교육개요 오버레이가 대체
         const pos = guideMgr._pagePos();
-        pos.centernotice = 23;   // 센터 공지는 PDF 23p(학생장 역할) 뒤 고정
+        pos.centernotice = Number(guideMgr._slot().noticePage) || 23;   // [J76] 공지 위치 — 입교안내 종류별 설정(기본 23p 뒤)
         const clamp = v => Math.max(1, Math.min(n, Number(v) || 1));
         // 같은 페이지에 여러 개가 들어갈 때의 순서
         const order = ['profile', 'kakaoqr', 'channelguide', 'courseinfo', 'centernotice'];
@@ -17513,7 +17516,7 @@ ui.openGuidePageSettings = function(){
     +rowCheck('kakaoqr','오픈톡방 QR','fa-qrcode','#3a1d1d',en.kakaoqr)
     +rowCheck('channelguide','채널 입교등록 안내','fa-comment-dots','#f59e0b',en.channelguide)
     +rowPage('courseinfo','교육과정 안내','fa-clipboard-list','#1d4ed8')
-    +rowCheck('centernotice','입교안내 공지','fa-bullhorn','#e11d48',en.centernotice,'· PDF 23p 뒤 · 공지 있을 때만 표시')
+    +rowCheck('centernotice','입교안내 공지','fa-bullhorn','#e11d48',en.centernotice,'· 아래 지정한 쪽 뒤 · 공지 있을 때만 표시')
     +onlineNoticeRow;
   // 교육 장소 강의실 (4 교육동) 선택 행 — 슬라이드 위 pill 없이 여기서 지정
   var _esc=function(x){ return String(x||'').replace(/"/g,'&quot;').replace(/</g,'&lt;'); };
@@ -17548,6 +17551,21 @@ ui.openGuidePageSettings = function(){
       +'<span style="font-size:12px;color:#94a3b8;font-weight:700;">PDF</span>'
       +'<input type="number" min="1" '+(total?('max="'+total+'"'):'')+' id="gpp-venuepage" value="'+((typeof guideMgr!=="undefined"&&guideMgr._venuePage)?guideMgr._venuePage():14)+'" style="width:64px;padding:8px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:14px;font-weight:800;text-align:center;">'
       +'<span style="font-size:12px;color:#64748b;font-weight:700;">페이지</span></div>'
+      /* [J76] 교육시간표·공지 위치도 입교안내 종류(일반/신입)별로 따로 저장 */
+      +(guideMgr._isOnline()?'':(''
+      +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">'
+      +'<i class="fa-solid fa-table" style="color:#0891b2;width:22px;text-align:center;"></i>'
+      +'<span style="flex:1;font-size:14px;font-weight:800;color:#334155;">교육시간표 페이지</span>'
+      +'<span style="font-size:12px;color:#94a3b8;font-weight:700;">PDF</span>'
+      +'<input type="number" min="1" '+(total?('max="'+total+'"'):'')+' id="gpp-schedpage" value="'+(guideMgr._schedulePage())+'" style="width:64px;padding:8px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:14px;font-weight:800;text-align:center;">'
+      +'<span style="font-size:12px;color:#64748b;font-weight:700;">페이지</span></div>'
+))
+      +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">'
+      +'<i class="fa-solid fa-bullhorn" style="color:#e11d48;width:22px;text-align:center;"></i>'
+      +'<span style="flex:1;font-size:14px;font-weight:800;color:#334155;">입교안내 공지 위치</span>'
+      +'<span style="font-size:12px;color:#94a3b8;font-weight:700;">PDF</span>'
+      +'<input type="number" min="1" '+(total?('max="'+total+'"'):'')+' id="gpp-noticepage" value="'+((Number(guideMgr._slot().noticePage)||23))+'" style="width:64px;padding:8px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:14px;font-weight:800;text-align:center;">'
+      +'<span style="font-size:12px;color:#64748b;font-weight:700;">페이지 뒤</span></div>'
       /* [K49] 원본 PDF의 '카카오톡 채널 사용법 안내' 구간 표시/숨김 + 구간 지정 */
       +'<hr style="border:none;border-top:1px solid #eef2f7;margin:12px 0;">'
       +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">'
@@ -17624,6 +17642,9 @@ ui.saveGuidePageSettings = function(){
   var _manualN = parseInt((document.getElementById('gpb-manualnum')||{}).value, 10);
   if(!(_manualN >= 0)) _manualN = 0; if(_manualN > 999) _manualN = 999;
   upd[_sp+'guidePagePos']=obj; upd[_sp+'guidePageEnable']=en; upd[_sp+'guideVenuePage']=vp;
+  /* [J76] 교육시간표·공지 위치 — 입교안내 종류별 */
+  var _schEl=document.getElementById('gpp-schedpage'), _schP=0; if(_schEl){ _schP=parseInt(_schEl.value,10); if(!_schP||_schP<1) _schP=13; if(total&&_schP>total) _schP=total; upd[_sp+'guideSchedulePage']=_schP; }
+  var _ntcP=parseInt((document.getElementById('gpp-noticepage')||{}).value,10); if(!_ntcP||_ntcP<1) _ntcP=23; if(total&&_ntcP>total) _ntcP=total; upd[_sp+'guideNoticePage']=_ntcP;
   try{ var _pdN=(guideMgr._slot().pdfDoc||{}).numPages; if(_pdN) upd[_sp+'pdfPages']=_pdN; }catch(e){}   // [20261203] 지금 PDF 쪽수 기록 — 나중에 바뀌면 경고
   upd['courses/'+state.room+'/settings/venuePick']=vpick;   // 강의실 선택만 과정별
   /* [K55] '직접 입력'은 과정마다 인원이 다르므로 '이 과정에만' 저장한다.
@@ -17641,7 +17662,7 @@ ui.saveGuidePageSettings = function(){
   if(_cnOnlineEl){ upd[_sp+'centerNoticeOnline']=!!_cnOnlineEl.checked; }
   firebase.database().ref().update(upd)
     .then(function(){
-      try{ var sl=guideMgr._slot(); sl.pagePos=obj; sl.pageEnable=en; sl.venuePage=vp; sl.venuePick=vpick; sl.countBasis=_basis; sl.countManual=_manualN; if(_cnOnlineEl) sl.centerNoticeOnline=!!_cnOnlineEl.checked; }catch(e){}
+      try{ var sl=guideMgr._slot(); if(_schP) sl.schedPage=_schP; sl.noticePage=_ntcP; sl.pagePos=obj; sl.pageEnable=en; sl.venuePage=vp; sl.venuePick=vpick; sl.countBasis=_basis; sl.countManual=_manualN; if(_cnOnlineEl) sl.centerNoticeOnline=!!_cnOnlineEl.checked; }catch(e){}
       var m=document.getElementById('guidePageSettingsModal'); if(m) m.remove();
       // [K48] 인원 기준이 바뀌면 교육과정 안내(교육 인원)를 다시 계산해야 하므로 과정정보부터 재로드
       try{ if(typeof guideMgr._loadCourseInfo==='function'){ guideMgr._loadCourseInfo().then(function(){ if(typeof guideMgr.refresh==='function') guideMgr.refresh(); }); } else if(typeof guideMgr.refresh==='function'){ guideMgr.refresh(); } }catch(e){ if(typeof guideMgr.refresh==='function') guideMgr.refresh(); }
