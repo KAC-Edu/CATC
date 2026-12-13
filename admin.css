@@ -7491,3 +7491,19 @@ body:not(.night-mode) #view-dashboard{ background:transparent; }
 .hex-settings-list label.k368-off{ opacity:.5; cursor:not-allowed !important; border-style:dashed !important; background:#f8fafc !important; }
 .hex-settings-list label.k368-off span{ display:flex; flex-direction:column; line-height:1.25; }
 .hex-settings-list label.k368-off small{ font-size:11px; font-weight:800; color:#94a3b8; }
+
+/* [K369] 로그인 전경 사진 — 다 받은 뒤 서서히 표시(남색 바탕·위에서부터 그려지는 모습 안 보이게) */
+.lg2-photo{ background:#dfe8f2 !important; }
+.lg2-photo::after{ content:""; position:absolute; inset:0; z-index:0; background:var(--lg2-img, none) center/cover no-repeat; opacity:0; transition:opacity .45s ease; }
+.lg2-photo.k369-on::after{ opacity:1; }
+.lg2-photo::before{ z-index:1; opacity:0; transition:opacity .45s ease; }
+.lg2-photo.k369-on::before{ opacity:1; }
+.lg2-logo, .lg2-cap{ z-index:2 !important; }
+/* 홈 통합 교육 현황판 사진도 가벼운 파일로(있을 때만) */
+html.catc-hd .kh2-photo{ background-image:url('catc_hd.webp') !important; }
+
+/* [K370] 로그인 왼쪽 — 사진을 받는 동안 남색/빈 화면 대신 '흐린 미리보기 사진'(1KB, 파일 안에 내장)을 먼저 보여주고,
+   진짜 사진이 다 오면 그 위로 서서히 선명해진다. 로고·'항공기술훈련원' 글자도 사진과 같이 나타남 */
+.lg2-photo{ background:#7fa6c8 url('data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAVADADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCpPq8shPmiNCANuyMD5fU0tvqbI5LwW846ck/0rKKr5rSOIlGchWGR+HtVvzNq/wCtjwenDj+tYRxNWK+JmMcPCWrsXPtTFv8Aj2PPPykn+lSwzQM/76O4RcdQmayIfLW8dpvmTYdvyuRnqcD6U+WS2lhUwqA4btG4IHc9feuhY2ul8X4A8FRv/wAE6ia60SWBYonCbAcMQQxPucc1VgtBcRu8Ekbhe24bj9BWOsoEWBKN3HzFHqvJcYkLFgwU44Ug1UMwqQWquTWwUN7m6+n2kkSxtFhV6YOP1p0lhbSbd8ZO0YHOOKKK+X9pNdTaxPbqlq+5EB4wAf4fpUlwy3KgOijBzkDn6fSiij207WuO72G7iUKFmKkYxnjFVlsrRHLCEZPXJzRRS55dxH//2Q==') center/cover no-repeat !important; }
+.lg2-photo .lg2-logo, .lg2-photo .lg2-cap{ opacity:0; transition:opacity .45s ease; }
+.lg2-photo.k369-on .lg2-logo, .lg2-photo.k369-on .lg2-cap{ opacity:1; }
