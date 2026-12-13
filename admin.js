@@ -7316,6 +7316,14 @@ resetShuttleRequests: function() {
             ui._setStat('stat-outing-count', outingTotal);
             try{ ui._svyCount(); }catch(e){}   // [K185] 교육생 의견 접수 건수
             window._homeStatsData=d; window._homeStatsToday=today;
+            /* [K336] 외출·외박/운영 과정 팝업이 열려 있으면 새 데이터로 바로 다시 그린다(0.4초 묶음) */
+            try{
+                var _hm=document.getElementById('homeStatModal');
+                if(_hm && _hm.style.display!=='none' && (ui._hsmType==='outing'||ui._hsmType==='active') && !state.room){
+                    clearTimeout(ui._hsmRefT); ui._hsmRefT=setTimeout(function(){ try{ var _bx=_hm.querySelector('div'); var _sc=_bx?_bx.scrollTop:0; Promise.resolve(ui.openHomeStatModal(ui._hsmType)).then(function(){ try{ if(_bx) _bx.scrollTop=_sc; }catch(_){} }); }catch(_){} }, 400);
+                }
+            }catch(_){}
+            if(!ui._homeStatsTick){ ui._homeStatsTick=setInterval(function(){ try{ if(window._homeStatsData && !state.room) computeAndRender(window._homeStatsData); }catch(_){} }, 60000); }
             // [홈 로딩] 실시간 데이터 최초 도착 → 준비완료 표시 + 로딩 배지 숨김 + 대기중 검색 재실행
             if(!window._homeStatsReady){
                 window._homeStatsReady=true;
@@ -8075,6 +8083,7 @@ resetShuttleRequests: function() {
         // 특정 과정(강의실)에 진입한 상태에서는 전 과정 통합 현황 팝업을 띄우지 않음.
         // (이 팝업은 메인/포털 현황판 전용)
         if (state.room) return;
+        ui._hsmType=type;   // [K336] 열린 팝업 종류 — 데이터가 바뀌면 이 팝업을 다시 그린다
         const modal=document.getElementById('homeStatModal');
         const title=document.getElementById('homeStatModalTitle');
         const body=document.getElementById('homeStatModalBody');
@@ -8248,17 +8257,23 @@ resetShuttleRequests: function() {
             else if(window.kakao && kakao.maps && kakao.maps.load){ kakao.maps.load(_buildHomeMap); }
             else { let _t=0; const _iv=setInterval(function(){ _t++; if(window.kakao&&kakao.maps){ clearInterval(_iv); (kakao.maps.load?kakao.maps.load(_buildHomeMap):_buildHomeMap()); } else if(_t>20){ clearInterval(_iv); } }, 300); }
         } else if(type==='outing'){
-            title.innerHTML='<div class="hsm-head"><div class="hsm-eyebrow">항공기술훈련원</div><div class="hsm-title">외출·외박 신청 현황</div><div class="hsm-date"><i class="fa-regular fa-clock"></i> 집계 기준 09:00 ~ 익일 09:00</div></div>';   /* [K330] */
-            let _outTot=0, _outRooms=0;
+            title.innerHTML='<div class="hsm-head"><div class="hsm-eyebrow">항공기술훈련원</div><div class="hsm-title">외출·외박 신청 현황</div><div class="hsm-date"><i class="fa-regular fa-clock"></i> 집계 기준 09:00 ~ 익일 09:00</div><div class="hsm-live"><span class="hsm-live-dot"></span>실시간 · '+(function(){ var t=new Date(); return String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+':'+String(t.getSeconds()).padStart(2,'0'); })()+' 갱신</div></div>';   /* [K330][K336] */
+            let _outTot=0, _outRooms=0, _outNow=0;
+            const _dormO=window._dormRosters||{};
             const rows=weekRooms.map(([room,r])=>{
                 const course=(r.settings||{}).courseName||'-';
                 // [09:00 운영일 윈도우] 자정이 아닌 익일 09:00 기준으로 금일 외출/외박 집계
                 const _ow=getOutingWindowKST();
                 const _allActs=r.admin_actions||{};
                 const outs=[];
-                Object.keys(_allActs).forEach(_dt=>{ const _day=_allActs[_dt]||{}; Object.keys(_day).forEach(_tk=>{ const a=_day[_tk]; if(a&&(a.type==='outing'||a.type==='overnight'||a.type==='group_outing')){ const _ts=a.timestamp||0; if(_ts>=_ow.start&&_ts<_ow.end) outs.push(a); } }); });
+                /* [K336] 홈 카드와 같은 기준 — 명단(지원부 ∪ 예정명단 ∪ 명단 포함) 밖의 미체크자 기록은 제외 */
+                let _setO=null; try{ const _cnO=String(course).trim(); let _bO=null; for(const _k in _dormO){ const _dv=_dormO[_k]; if(_dv&&Array.isArray(_dv.list)&&_dv.list.length&&!(window.kacRosterStale&&window.kacRosterStale(_dv))&&String(_dv.courseName||'').trim()===_cnO){ if(!_bO||(_dv.updatedAt||0)>(_bO.updatedAt||0)) _bO=_dv; } } _setO=ui._planInfo(r,_bO?_bO.list:[]).set; }catch(_){}
+                const _nO=function(n){ return String(n==null?'':n).replace(/\s+/g,'').toLowerCase(); };
+                Object.keys(_allActs).forEach(_dt=>{ const _day=_allActs[_dt]||{}; Object.keys(_day).forEach(_tk=>{ const a=_day[_tk]; if(a&&(a.type==='outing'||a.type==='overnight'||a.type==='group_outing')){ const _ts=a.timestamp||0; if(!(_ts>=_ow.start&&_ts<_ow.end)) return; const _an=String((a.name||a.student||a.studentName)||'').trim(); if(_setO && _an && _an!=='undefined' && !_setO[_nO(_an)]) return; outs.push(a); } }); });
                 if(!outs.length) return '';
+                outs.sort(function(x,y){ return (y.timestamp||0)-(x.timestamp||0); });   // 최근 신청이 위로
                 _outTot+=outs.length; _outRooms++;
+                const _nNow=outs.filter(a=>!((a.returned===true)||a.returnReportTime)).length; _outNow+=_nNow;
                 const _nOver=outs.filter(a=>a.type==='overnight').length, _nOut=outs.length-_nOver;
                 const tbl='<table class="hsm-dtable"><colgroup><col style="width:8%"><col style="width:25%"><col style="width:13%"><col style="width:29%"><col style="width:25%"></colgroup>'
                   +'<thead><tr><th class="c">연번</th><th>이름</th><th class="c">구분</th><th>행선지</th><th class="c">시간</th></tr></thead><tbody>'
@@ -8273,12 +8288,12 @@ resetShuttleRequests: function() {
                 return '<div class="hsm-card hsm-ocard">'
                   +'<div class="hsm-ohead">'
                     +'<div class="hsm-ohead-l"><span class="hsm-room">Room #'+esc(room)+'</span><span class="hsm-c-course">'+esc(course)+'</span></div>'
-                    +'<div class="hsm-ohead-r"><span class="hsm-tag hsm-tag-am">외출 '+_nOut+'</span><span class="hsm-tag hsm-tag-rd">외박 '+_nOver+'</span><span class="hsm-ocnt">'+outs.length+'<small>명</small></span></div>'
+                    +'<div class="hsm-ohead-r"><span class="hsm-tag hsm-tag-am">외출 '+_nOut+'</span><span class="hsm-tag hsm-tag-rd">외박 '+_nOver+'</span><span class="hsm-tag hsm-tag-bl">외출 중 '+_nNow+'</span><span class="hsm-ocnt">'+outs.length+'<small>명</small></span></div>'
                   +'</div>'+tbl
                 +'</div>';
             }).filter(Boolean).join('');
             body.innerHTML=rows
-                ? '<div class="hsm-sec"><div class="hsm-sec-t">과정별 신청자</div><span class="hsm-count">'+_outRooms+'개 과정 · 총 '+_outTot+'명</span></div><div style="display:flex;flex-direction:column;gap:14px;">'+rows+'</div>'
+                ? '<div class="hsm-sec"><div class="hsm-sec-t">과정별 신청자</div><span class="hsm-count">'+_outRooms+'개 과정 · 신청 '+_outTot+'명 · 외출 중 '+_outNow+'명</span></div><div style="display:flex;flex-direction:column;gap:14px;">'+rows+'</div>'
                 : '<div class="hsm-empty"><i class="fa-solid fa-mug-hot"></i>금일 외출·외박 신청자가 없습니다.</div>';
         }
     },
@@ -8292,6 +8307,7 @@ resetShuttleRequests: function() {
         var hdr=x.previousElementSibling;
         var chev=hdr&&hdr.querySelector('.hs-chev');
         if(chev) chev.style.transform=open?'':'rotate(90deg)';
+        try{ var g=x.parentElement; if(g&&g.classList.contains('hsm-grp')) g.classList.toggle('hsm-open', !open); }catch(_){}   // [K335] 펼친 과정은 파란 테두리
     },
 
 // [강사 플랫폼 전용: 유관 시스템 보안 하이패스 함수]
