@@ -54,6 +54,22 @@ function getYesterdayString() {
 // [외출/외박 운영일 윈도우] 한국시간(KST) 09:00 ~ 익일 09:00.
 //  외출/외박은 자정이 아니라 '익일 오전 09:00'에 초기화되어야 하므로,
 //  교육운영부 플랫폼과 동일하게 timestamp가 이 윈도우에 드는 신청만 '금일'로 본다.
+/* [K337] 외출·외박 표시 기준(전 플랫폼 공통)
+   ① 운영일 윈도우(09:00~익일 09:00) 안의 신청  ② 오늘 날짜로 신청된 건(09시 전에 미리 신청한 것 포함)
+   ③ 아직 복귀 안 한 건은 48시간까지 계속 표시(미복귀자가 09시에 사라지지 않도록) */
+function kacOutVisible(it, dateKey){
+  if(!it) return false;
+  var KST=9*3600000, now=Date.now(), n=new Date(now+KST);
+  var start=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate(),9,0,0)-KST; if(n.getUTCHours()<9) start-=86400000;
+  var ts=Number(it.timestamp||0);
+  if(ts>=start && ts<start+86400000) return true;
+  var k=function(t){ var d=new Date(t+KST); return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0'); };
+  var today=k(now);
+  if(dateKey===today || (ts && k(ts)===today)) return true;
+  var ret=(it.returned===true||!!it.returnReportTime);
+  if(!ret && ts && now-ts<48*3600000) return true;
+  return false;
+}
 function getOutingWindowKST() {
     const KST_OFFSET = 9 * 60 * 60 * 1000;
     const nowKst = new Date(Date.now() + KST_OFFSET);
@@ -3299,7 +3315,7 @@ loadDashboardStats: function() {
                 const it = obj[k]; const ts = (it && it.timestamp) || 0;
                 if (!_onRoster(it && (it.name || it.student || it.studentName))) return;   // [K63]
                 // 복귀완료(자동 포함) 인원은 차감 → 미복귀 인원만 카운팅
-                if (ts >= w.start && ts < w.end && !(it && (it.returned === true || it.returnReportTime))) count++;
+                if (kacOutVisible(it) && !(it && (it.returned === true || it.returnReportTime))) count++;   // [K337]
             });
         });
         const el = document.getElementById('dashActionCount');
@@ -5884,7 +5900,7 @@ function renderAdminList(todayData, yesterdayData) {
 
             // 1-2. [09:00 운영일 윈도우] 자정이 아닌 익일 09:00 기준으로만 '금일' 신청 표시
             const _w = getOutingWindowKST();
-            const windowed = combinedList.filter(it => { const ts = it.timestamp || 0; return ts >= _w.start && ts < _w.end; });
+            const windowed = combinedList.filter(it => kacOutVisible(it));   // [K337]
 
             // 2. 가나다순(이름순) 정렬 실행
             windowed.sort((a, b) => a.name.localeCompare(b.name));
@@ -7306,7 +7322,7 @@ resetShuttleRequests: function() {
                             // [K63] '명단 포함' 미체크자는 외출외박 집계에서도 제외(이름 없는 기록은 종전대로)
                             const _an=String((a.name||a.student||a.studentName)||'').trim();
                             if(_an && _an!=='undefined' && !_rset2[_rnorm(_an)]) return;
-                            if(_ts>=_ow.start && _ts<_ow.end && !(a.returned===true||a.returnReportTime)) outingTotal++;
+                            if(kacOutVisible(a,_dt) && !(a.returned===true||a.returnReportTime)) outingTotal++;   // [K337]
                         }
                     });
                 });
@@ -8269,7 +8285,7 @@ resetShuttleRequests: function() {
                 /* [K336] 홈 카드와 같은 기준 — 명단(지원부 ∪ 예정명단 ∪ 명단 포함) 밖의 미체크자 기록은 제외 */
                 let _setO=null; try{ const _cnO=String(course).trim(); let _bO=null; for(const _k in _dormO){ const _dv=_dormO[_k]; if(_dv&&Array.isArray(_dv.list)&&_dv.list.length&&!(window.kacRosterStale&&window.kacRosterStale(_dv))&&String(_dv.courseName||'').trim()===_cnO){ if(!_bO||(_dv.updatedAt||0)>(_bO.updatedAt||0)) _bO=_dv; } } _setO=ui._planInfo(r,_bO?_bO.list:[]).set; }catch(_){}
                 const _nO=function(n){ return String(n==null?'':n).replace(/\s+/g,'').toLowerCase(); };
-                Object.keys(_allActs).forEach(_dt=>{ const _day=_allActs[_dt]||{}; Object.keys(_day).forEach(_tk=>{ const a=_day[_tk]; if(a&&(a.type==='outing'||a.type==='overnight'||a.type==='group_outing')){ const _ts=a.timestamp||0; if(!(_ts>=_ow.start&&_ts<_ow.end)) return; const _an=String((a.name||a.student||a.studentName)||'').trim(); if(_setO && _an && _an!=='undefined' && !_setO[_nO(_an)]) return; outs.push(a); } }); });
+                Object.keys(_allActs).forEach(_dt=>{ const _day=_allActs[_dt]||{}; Object.keys(_day).forEach(_tk=>{ const a=_day[_tk]; if(a&&(a.type==='outing'||a.type==='overnight'||a.type==='group_outing')){ if(!kacOutVisible(a,_dt)) return;   /* [K337] */ const _an=String((a.name||a.student||a.studentName)||'').trim(); if(_setO && _an && _an!=='undefined' && !_setO[_nO(_an)]) return; outs.push(a); } }); });
                 if(!outs.length) return '';
                 outs.sort(function(x,y){ return (y.timestamp||0)-(x.timestamp||0); });   // 최근 신청이 위로
                 _outTot+=outs.length; _outRooms++;
