@@ -8022,3 +8022,31 @@ body.night-mode .k380h h1{ color:#fff !important; }
 #view-dashboard .k391 #k391EduSum{ display:none !important; }
 #view-dashboard .k391 .ops-val.k413-new{ position:relative; }
 #view-dashboard .k391 .ops-val.k413-new::after{ content:""; position:absolute; top:-4px; right:-4px; width:10px; height:10px; border-radius:50%; background:#ef4444; box-shadow:0 0 0 2px #fff; }
+
+/* [K415] 슬라이드 위 신입사원 표시는 숨김(PDF에 이미 표기됨) — 남색 띠 표시만 유지 */
+#pdfWrapper .k405-slide{ display:none !important; }
+
+/* [K417] 퇴교 수송 — 출발시간 칸 눌러 공지, 정류장별 예상 도착시간 숨김 */
+#shuttleEtaBox{ display:none !important; }
+#k417DepCard{ transition:transform .15s, box-shadow .15s; }
+#k417DepCard:hover{ transform:translateY(-2px); box-shadow:0 12px 26px rgba(0,51,102,.28); }
+#k417DepCard::after{ content:"눌러서 출발 시간 공지"; margin-top:12px; font-size:12.5px; font-weight:800; color:rgba(255,255,255,.75); }
+.k391m .k417-f{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.k391m .k417-f label{ display:flex; flex-direction:column; gap:7px; font-size:14px; font-weight:800; color:#334155; }
+.k391m .k417-f input{ font-family:inherit; font-size:20px; font-weight:800; padding:12px 14px; border:1.5px solid #cbd5e1; border-radius:12px; color:#0f172a; }
+.k391m .k417-f input:focus{ outline:none; border-color:#2459c9; box-shadow:0 0 0 4px rgba(36,89,201,.12); }
+.k391m .k417-n{ margin:14px 0 0; font-size:13.5px; font-weight:600; color:#64748b; line-height:1.6; }
+.k391m .k417-clr{ margin-right:auto; color:#dc2626 !important; border-color:#fecaca !important; }
+
+/* [K418] 홈 날씨 가로바 — 지금 날씨 한 줄 */
+#homeWxNow.k418-now{ align-items:center; gap:6px; margin-left:6px; padding:5px 12px; border-radius:99px; background:#eef4ff; border:1px solid #dbe7fb; color:#1e3a6e; font-size:13px; font-weight:700; white-space:nowrap; }
+#homeWxNow.k418-now b{ font-size:14.5px; font-weight:900; color:#0f172a; }
+#homeWxNow .k418-ic{ font-size:15px; line-height:1; }
+
+/* [K419] 출발 시간 공지 — 1주차·2주차 두 줄 */
+.k391m .k419-row{ display:grid; grid-template-columns:70px 1fr 1fr; gap:14px; align-items:end; padding:12px 0; border-bottom:1px solid #edf1f7; }
+.k391m .k419-row:first-child{ padding-top:0; }
+.k391m .k419-w{ align-self:center; display:inline-flex; justify-content:center; padding:8px 0; border-radius:10px; background:#eef3ff; color:#2459c9; font-size:15px; font-weight:900; }
+.k391m .k419-row label{ display:flex; flex-direction:column; gap:6px; font-size:13.5px; font-weight:800; color:#334155; }
+.k391m .k419-row input{ font-family:inherit; font-size:19px; font-weight:800; padding:11px 13px; border:1.5px solid #cbd5e1; border-radius:12px; color:#0f172a; }
+.k391m .k419-row input:focus{ outline:none; border-color:#2459c9; box-shadow:0 0 0 4px rgba(36,89,201,.12); }
