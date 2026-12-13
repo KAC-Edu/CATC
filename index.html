@@ -4410,6 +4410,21 @@ window._kacFeatureBlockedCard=function(label){
   document.body.appendChild(ov);
   var x=document.getElementById('kacFeatBlockX'); if(x) x.onclick=_close;
 };
+/* [K338] 내 외출·외박 신청이 저장된 날짜 찾기 — 오늘 기록이 없으면 '어제 신청한 미복귀(외박·자정 넘긴 외출)' 기록을 쓴다.
+   (예전엔 오늘 날짜만 찾아서, 외박자가 다음 날 앱에서 자기 신청을 못 보고 복귀 보고도 엉뚱한 날짜에 기록됐다) */
+async function kacMyActDate(uToken, allowReturned){
+  const t = getTodayString();
+  try { const s0 = await firebase.database().ref(`courses/${currentRoom}/admin_actions/${t}/${uToken}`).once('value'); if (s0.exists()) return t; } catch(e){}
+  try {
+    const d = new Date(); d.setDate(d.getDate()-1);
+    const y = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const s1 = await firebase.database().ref(`courses/${currentRoom}/admin_actions/${y}/${uToken}`).once('value');
+    const v = s1.val();
+    if (v && (v.type==='outing'||v.type==='overnight'||v.type==='group_outing') && (allowReturned || !(v.returned===true || v.returnReportTime))) return y;
+  } catch(e){}
+  return t;
+}
+
 async function openAdminAction() {
     // [외출·외박 불가 과정] 강사가 외출/외박을 끈 과정이면 어떤 경로로 열려도 차단
     if (window._adminActionDisabled === true) {
@@ -4441,7 +4456,7 @@ async function openAdminAction() {
     const today = getTodayString();
     
     const [actionSnap, dinnerSnap] = await Promise.all([
-        firebase.database().ref(`courses/${currentRoom}/admin_actions/${today}/${uToken}`).once('value'),
+        firebase.database().ref(`courses/${currentRoom}/admin_actions/${await kacMyActDate(uToken)}/${uToken}`).once('value'),   // [K338]
         firebase.database().ref(`courses/${currentRoom}/dinner_skips/${today}/${uToken}`).once('value')
     ]);
 
@@ -4613,7 +4628,7 @@ async function cancelDinnerOnly() {
 async function undoReturnAction() {
     if(!(await showKacConfirm("복귀 보고를 취소하고 다시 외출 중 상태로 돌릴까요?"))) return;
     const uToken = localStorage.getItem('uToken');
-    const today = getTodayString();
+    const today = await kacMyActDate(uToken, true);   // [K338]
     
     try {
         await firebase.database().ref(`courses/${currentRoom}/admin_actions/${today}/${uToken}`).update({
@@ -4958,8 +4973,9 @@ async function submitAdminAction() {
 async function cancelAdminAction() {
     if(!(await showKacConfirm("기존 외출/외박 신청을 취소하시겠습니까?"))) return;
     
-    const today = getTodayString();
     const uToken = localStorage.getItem('uToken');
+    const today = await kacMyActDate(uToken);   // [K338] 외출·외박 기록 날짜
+    const _dinDay = getTodayString();
 
     try {
         // 1. 외출/외박 내역 삭제 (대표면 그룹 전원 취소)
@@ -4974,7 +4990,7 @@ async function cancelAdminAction() {
             await firebase.database().ref(`courses/${currentRoom}/admin_actions/${today}/${uToken}`).remove();
         }
         // 2. 석식 제외도 같이 신청했다면 삭제
-        await firebase.database().ref(`courses/${currentRoom}/dinner_skips/${today}/${uToken}`).remove();
+        await firebase.database().ref(`courses/${currentRoom}/dinner_skips/${_dinDay}/${uToken}`).remove();
 
         showKacAlert("신청이 취소되었습니다. 다시 작성하실 수 있습니다.");
         
@@ -5121,7 +5137,7 @@ async function confirmReturnAction() {
     stopReturnAlerts(); // 복귀 완료 시 알림 중단
     if(!(await showKacConfirm("현 시각부로 강의실(생활관)에 복귀하셨습니까?"))) return;
     const uToken = localStorage.getItem('uToken');
-    const today = getTodayString();
+    const today = await kacMyActDate(uToken);   // [K338] 어제 신청한 외박도 복귀 보고 가능
     
     try {
         const nowTime = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
