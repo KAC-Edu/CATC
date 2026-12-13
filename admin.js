@@ -8107,7 +8107,7 @@ resetShuttleRequests: function() {
         const d=window._homeStatsData||{}, today=window._homeStatsToday||getTodayString();
         modal.style.display='flex';
         // 세 통계 팝업은 교육인원 팝업을 기준으로 같은 크기와 여백을 사용한다.
-        try{ const _box=modal.querySelector('div'); if(_box){ _box.style.width='92%'; _box.style.maxWidth='1180px'; _box.style.maxHeight='92vh'; _box.style.padding='clamp(20px,3vh,34px) clamp(22px,3vw,40px)'; } if(title){ title.style.fontSize='clamp(20px,2.3vw,28px)'; title.style.textAlign='left'; title.style.marginBottom='clamp(14px,2.2vh,24px)'; title.style.paddingBottom='clamp(10px,1.4vh,16px)'; title.style.borderBottom='1px solid #eef2f7'; } }catch(e){}
+        try{ const _box=modal.querySelector('div'); if(_box){ _box.style.width='92%'; _box.style.maxWidth='1180px'; _box.style.minHeight=''; _box.style.maxHeight='92vh'; _box.style.padding='clamp(20px,3vh,34px) clamp(22px,3vw,40px)'; } if(title){ title.style.fontSize='clamp(20px,2.3vw,28px)'; title.style.textAlign='left'; title.style.marginBottom='clamp(14px,2.2vh,24px)'; title.style.paddingBottom='clamp(10px,1.4vh,16px)'; title.style.borderBottom='1px solid #eef2f7'; } }catch(e){}
         const esc=function(s){return (s==null?'':String(s)).replace(/[&<>"]/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]);});};
         // 이번 주 월~금 정확한 기간(토·일은 차주 월요일 기준)
         const _wkRange=(function(){ var now=new Date(); var dow=now.getDay(); var off=(dow===0)?1:(dow===6)?2:(1-dow); var mon=new Date(now); mon.setDate(now.getDate()+off); mon.setHours(0,0,0,0); var fri=new Date(mon); fri.setDate(mon.getDate()+4); var W=['일','월','화','수','목','금','토']; var f=function(dt){ return (dt.getMonth()+1)+'.'+dt.getDate()+'('+W[dt.getDay()]+')'; }; return f(mon)+' ~ '+f(fri); })();
@@ -8171,7 +8171,7 @@ resetShuttleRequests: function() {
         } else if(type==='students'){
             title.innerHTML='<div class="hsm-head"><div class="hsm-eyebrow">항공기술훈련원</div><div class="hsm-title">교육생 현황</div><div class="hsm-date"><i class="fa-regular fa-calendar"></i> '+_wkRange+'</div></div>';   /* [K330] */
             let _sumIn=0, _sumPlan=0;
-            try{ const _bx=modal.querySelector('div'); if(_bx){ _bx.style.width='95%'; _bx.style.maxWidth='1560px'; } }catch(_){}   /* [K331] 과정명이 한 줄에 들어가도록 넓게 */
+            try{ const _bx=modal.querySelector('div'); if(_bx){ _bx.style.width='95%'; _bx.style.maxWidth='1560px'; _bx.style.minHeight='min(860px,90vh)'; } }catch(_){}   /* [K349] 위아래로 더 크게 · [K331] 과정명이 한 줄에 들어가도록 넓게 */
             const _legend='';
             let dormAll={};
             try{ dormAll=(await firebase.database().ref('system/dorm/rosters').once('value')).val()||{}; }catch(e){}
@@ -8230,8 +8230,8 @@ resetShuttleRequests: function() {
             const _unknownNote = _aggUnknown ? `<div class="hsm-mapnote">· 소속 구분 불가 ${_aggUnknown}명은 지도에서 제외</div>` : '';
             const _mapPanel = `<div class="hsm-card hsm-mapcard">`
                 + `<div class="hsm-sec-t">교육생 소속 분포</div><div class="hsm-card-sub">전체 과정 · 예정 명단 기준</div>`
-                + `<div class="hsm-mstat"><div><span>예정 명단</span><b>${_sumPlan}<small>명</small></b></div><div><span>소속 집계</span><b>${_aggTotal}<small>명</small></b></div></div>`
-                + `<div id="homeStatMapKakao" style="width:100%;height:clamp(280px,calc(92vh - 430px),560px);border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;background:#eaf2fb;"></div>`
+                + ''   /* [K350] 지도 위 예정 명단·소속 집계 블록 제거 */
+                + `<div id="homeStatMapKakao" style="width:100%;height:clamp(360px,calc(90vh - 360px),640px);border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;background:#eaf2fb;"></div>`
                 + `<div class="hsm-mapnote">소속이 등록된 예정 인원만 지도에 표시돼요.</div>`
                 + _unknownNote
                 + `</div>`;
