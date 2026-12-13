@@ -7477,7 +7477,7 @@ body:not(.night-mode) #view-dashboard{ background:transparent; }
 
 /* [K369] 로그인 전경 사진 — 다 받은 뒤 서서히 표시(남색 바탕·위에서부터 그려지는 모습 안 보이게) */
 .lg2-photo{ background:#dfe8f2 !important; }
-.lg2-photo::after{ content:""; position:absolute; inset:0; z-index:0; background:var(--lg2-img, none) center/cover no-repeat; opacity:0; transition:opacity .45s ease; }
+.lg2-photo::after{ content:""; position:absolute; inset:0; z-index:0; background:var(--lg2-img, none) center/cover no-repeat; transform:rotate(.45deg) scale(1.025); opacity:0; transition:opacity .45s ease; }
 .lg2-photo.k369-on::after{ opacity:1; }
 .lg2-photo::before{ z-index:1; opacity:0; transition:opacity .45s ease; }
 .lg2-photo.k369-on::before{ opacity:1; }
