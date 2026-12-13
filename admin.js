@@ -6227,11 +6227,17 @@ cancelIndividualShuttle: function(waveId, locId, token, name) {
             const _leaderOnlyRecs = _allStuRecs.filter(s => !kacIsRealStudent(s, s.token));
             const actualNames = actualStudents.map(s => s.name);
             const combinedNames = Array.from(new Set([...expectedNames, ...actualNames])).sort(kacCompareNames);
+            const rosterEff = ui._rosterNames(expectedNames, data);
+            const rosterSet = new Set(rosterEff);
+            const onRoster = combinedNames.filter(name => rosterSet.has(String(name).trim()));
+            const offRoster = combinedNames.filter(name => !rosterSet.has(String(name).trim()));
 
             tbody.innerHTML = "";
-            let arrivedCount = 0;
 
-            combinedNames.forEach((name, idx) => {
+            onRoster.concat(offRoster).forEach((name, idx) => {
+                    if (idx === onRoster.length && offRoster.length) {
+                        tbody.innerHTML += `<tr class="roster-divider"><td colspan="5">명단 외 입교자 (QR·자체 입장) — ‘명단 포함’을 켜면 위 명단으로 이동합니다.</td></tr>`;
+                    }
                     /* [K56/K58] 실제 입교자 목록(actualStudents)은 이미 룰렛 지정 레코드가 제외돼 있다.
                        👑 학생장 표시는 그 레코드에도 있을 수 있으므로 _leaderOnlyRecs에서 함께 확인한다. */
                     const sList = actualStudents.filter(student => student.name === name);
@@ -6242,8 +6248,6 @@ cancelIndividualShuttle: function(waveId, locId, token, name) {
                     const isLeader = sList.some(s => s && s.isLeader === true) || _lList.some(s => s && s.isLeader === true);
                     const isExpected = expectedNames.includes(name); // 명단 업로드 여부
                     const isIncluded = !!((state._rosterIncludeCache||{})[ui._riKey(name)]); // [K32] '명단 포함' 체크 여부
-
-                    if(isArrived) arrivedCount++;
 
                     // 입교 방식 배지
                     let arrivalBadge = '';
@@ -6301,13 +6305,11 @@ cancelIndividualShuttle: function(waveId, locId, token, name) {
                         </tr>`;
                 });
                 // [K32] 명단(총원) = 예정명단 ∪ '명단 포함' 체크된 명단 외 입교자. 미체크(구경꾼)는 제외.
-                const rosterEff = ui._rosterNames(expectedNames, data);
                 const _plan = rosterEff.length;                                                  // 명단 인원(총원)
-                const rosterSet = {}; rosterEff.forEach(function(n){ rosterSet[n]=1; });
-                const arrivedOnPlan = actualNames.filter(n => rosterSet[String(n).trim()]).length; // 입교완료(명단 기준)
+                const arrivedOnPlan = new Set(actualNames.map(n => String(n).trim()).filter(n => rosterSet.has(n))).size;
                 const percent = _plan > 0 ? Math.round((arrivedOnPlan / _plan) * 100) : 0;       // 입교율 = 입교완료/명단
                 const statusEl = document.getElementById('arrivalStatusSmall');
-                if(statusEl) statusEl.innerText = _plan > 0 ? `${arrivedOnPlan} / ${_plan} 명 (${percent}%)` : `${arrivedCount}명 입교 · 예정명단 없음`;
+                if(statusEl) statusEl.innerText = _plan > 0 ? `${arrivedOnPlan} / ${_plan} 명 (${percent}%)` : '명단 없음';
                 const sb = document.getElementById('stuSummaryBar');
                 if (sb) {
                     const cell = (label, val, color, bg, bd) => '<div style="flex:1;background:'+bg+';border:1.5px solid '+bd+';border-radius:14px;padding:14px 10px;text-align:center;box-shadow:0 2px 8px rgba(15,23,42,.06);">'
@@ -8189,7 +8191,8 @@ resetShuttleRequests: function() {
                 // 명단에 포함되지 않은 입교자는 소속 칸에 표시한다(인원에는 불포함).
                 const _qrSeen={};
                 const _qrOnly=Object.keys(r.students||{}).map(k=>Object.assign({_k:k},(r.students||{})[k])).filter(s=>{ if(!kacIsRealStudent(s,s._k)) return false; const nk=_pnorm(s.name); if(!nk||_pi.set[nk]||_qrSeen[nk]) return false; _qrSeen[nk]=1; return true; }).map(s=>({name:s.name,empNo:(s.empNo||s.employeeNo||''),dept:(s.dept||''),_qr:true}));
-                const _disp=_pi.list.concat(_qrOnly).sort((a,b)=>kacCompareNames(a.name,b.name));
+                const byName = (a,b) => kacCompareNames(a.name,b.name);
+                const _disp=_pi.list.slice().sort(byName).concat(_qrOnly.sort(byName));
                 _sumIn+=stuCnt; _sumPlan+=cnt;
                 _sd.push({room:room, course:course, cnt:cnt, stuCnt:stuCnt, disp:_disp, arr:_arrivedSet});
                 return '';
@@ -8202,10 +8205,12 @@ resetShuttleRequests: function() {
                 document.querySelectorAll('#hsmStuList .hsm-crow').forEach(function(el){ el.classList.toggle('on', d && el.getAttribute('data-room')===String(d.room)); });
                 if(!d){ mid.innerHTML='<div class="hsm-empty"><i class="fa-regular fa-folder-open"></i>표시할 과정이 없습니다.</div>'; return; }
                 ui._hsmStuSel=d.room;
-                var rowsH=d.disp.length ? d.disp.map(function(st){
+                var rowsH=d.disp.length ? d.disp.map(function(st, i){
                     var nm=String(st.name||'').trim(), ok=d.arr.has(nm);
                     /* [K423] 명단은 이름 · 입교 상태만 */
-                    return '<tr><td class="hsm-strong">'+esc(nm||'-')+'</td><td class="hsm-muted">'+(st._qr?'<span class="hsm-tag hsm-tag-cy">명단 외 입교</span>':esc(st.dept||'—'))+'</td>'
+                    const divider = st._qr && (i===0 || !d.disp[i-1]._qr)
+                        ? '<tr class="roster-divider"><td colspan="3">명단 외 입교자 (QR·자체 입장)</td></tr>' : '';
+                    return divider+'<tr><td class="hsm-strong">'+esc(nm||'-')+'</td><td class="hsm-muted">'+(st._qr?'<span class="hsm-tag hsm-tag-cy">명단 외 입교</span>':esc(st.dept||'—'))+'</td>'
                         +'<td class="c">'+(ok?'<span class="hsm-tag hsm-tag-gr"><i class="fa-solid fa-check"></i>&nbsp;입교 완료</span>':'<span class="hsm-wait">미입교</span>')+'</td></tr>';
                 }).join('') : '<tr><td colspan="3" class="c hsm-muted" style="padding:28px 12px;">운영부 명단도, 입교한 교육생도 아직 없습니다.</td></tr>';
                 mid.innerHTML='<div class="hsm-sec"><div class="hsm-sec-t">교육생 명단</div></div>'   /* [K434] 과정명 표시 대신 왼쪽 선택 과정에서 화살표로 연결 */
