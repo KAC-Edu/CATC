@@ -2629,7 +2629,6 @@ body.night-mode .header-room-badge { background-color: #003366 !important; borde
 /* 성함 8px 간격 및 영문명 밀착 정렬 */
 #pres-name { letter-spacing: 8px !important; margin-right: -8px; font-weight: 900; font-size: 42px !important; color: #1e3a8a !important; }
 .pres-eng-name { font-size: 22px !important; color: #64748b; margin-left: 10px !important; font-weight: 500; letter-spacing: 0; }
-.prof-close-btn { background: #f1f5f9 !important; color: #1e293b !important; width: 45px !important; height: 45px !important; font-size: 24px !important; border-radius: 50%; display: flex; align-items: center; justify-content: center; position: absolute; top: 20px; right: 20px; cursor: pointer; }
 /* [변경] 설정 모달창 가로 너비 확대 (2단 구성을 위함) */
 .setup-modal-box {
     width: 950px !important;
@@ -2986,28 +2985,88 @@ body.night-mode .header-room-badge { background-color: #003366 !important; borde
     padding: 20px;
 }
 
-/* 2. 프로필 우측 상단 닫기 버튼 (필수) */
-.prof-close-btn {
-    position: absolute;
-    top: 30px; right: 30px;
-    width: 50px; height: 50px;
-    border-radius: 50%;
-    background: #f1f5f9;
+/* 강사 플랫폼의 담임교수 소개 화면 */
+#view-prof-presentation { box-sizing: border-box; }
+#view-prof-presentation .prof-premium-card {
+    max-width: 100%;
+    height: auto !important;
+    min-height: min(600px, 92vh);
+    max-height: 92vh;
+}
+#view-prof-presentation .prof-photo-column {
+    flex-basis: 38%;
+    height: auto;
+    align-self: stretch;
+}
+#view-prof-presentation .prof-info-column {
+    min-width: 0;
+    min-height: 0;
+    padding: clamp(18px, 3.3vw, 42px) clamp(18px, 4vw, 52px);
+    justify-content: flex-start;
+    overflow-y: auto;
+}
+#view-prof-presentation .prof-profile-top,
+#view-prof-presentation .prof-profile-actions {
     display: flex;
     align-items: center;
-    justify-content: center;
-    font-size: 24px;
-    color: #1e293b;
-    cursor: pointer;
-    transition: 0.2s;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-    z-index: 10;
+    flex-wrap: wrap;
+    gap: 8px;
 }
-
-.prof-close-btn:hover { 
-    transform: rotate(90deg); 
-    color: #ef4444; 
-    background: #ffffff;
+#view-prof-presentation .prof-profile-top { justify-content: space-between; }
+#view-prof-presentation .prof-title-label {
+    letter-spacing: 0;
+    box-shadow: none;
+}
+#view-prof-presentation .prof-edit-btn {
+    min-height: 38px;
+    padding: 0 12px;
+    border: 1px solid #dce6f2;
+    border-radius: 8px;
+    background: #f7fafd;
+    color: #244363;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+}
+#view-prof-presentation .prof-edit-btn i { margin-right: 4px; }
+#view-prof-presentation .prof-edit-btn:hover { background: #eaf2ff; }
+#view-prof-presentation .prof-edit-btn:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+#view-prof-presentation #pres-display-full-name {
+    margin: 13px 0 !important;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e4ebf3;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+#view-prof-presentation #pres-display-full-name .rank-txt { margin-right: 7px; }
+#view-prof-presentation .prof-slogan-text {
+    margin: 0 0 13px;
+    padding-left: 10px;
+    border-left-width: 3px;
+    color: #225ba8;
+    font-size: 16px;
+    line-height: 1.45;
+}
+#view-prof-presentation .prof-slogan-text:empty { display: none; }
+#view-prof-presentation .prof-contact-grid { flex-wrap: wrap; gap: 8px 18px; margin: 0; }
+#view-prof-presentation .contact-pill { min-width: 0; font-size: 14px; }
+#view-prof-presentation .contact-pill span { overflow-wrap: anywhere; }
+#view-prof-presentation .contact-pill i { font-size: 16px; }
+#view-prof-presentation .prof-bio-section {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid #e4ebf3;
+}
+#view-prof-presentation .bio-header { margin-bottom: 10px; }
+#view-prof-presentation .bio-body-list { max-height: none; padding-top: 0; overflow: visible; }
+#view-prof-presentation .bio-body-list .bio-line { margin-bottom: 8px; line-height: 1.5; }
+#view-prof-presentation .bio-body-list .bio-line:last-child { margin-bottom: 0; }
+#view-prof-presentation .bio-body-list .bio-year { padding: 2px 9px; }
+#view-prof-presentation .bio-body-list .bio-text { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 660px) {
+    #view-prof-presentation .prof-photo-column { flex-basis: 28%; }
+    #view-prof-presentation .bio-body-list .bio-line { flex-wrap: wrap; gap: 4px 8px; }
 }
 
 
@@ -7857,16 +7916,16 @@ body:not(.night-mode) #view-dashboard{ background:transparent; }
 /* [K366] 점검 보완 ① 세로 가운데 — 화면 자동배율(75%)에서는 100vh 가 실제보다 작게 잡혀 덜 내려오던 것 보정(--app-h 사용)
                     ② 과정명 칸 안 Room 알약이 K364 규칙에 밀려 안 숨겨지던 것 확실히 숨김(상단바 'Room #A'로 통일) */
 #view-dashboard{ min-height:calc(var(--app-h, 100vh) - 110px - var(--dashboard-bottom-strip, 0px)) !important; }
-/* 상단바와 하단 띠 사이의 본문 모서리 */
-body:is([data-mode="dashboard"], [data-mode="students"]) .main-stage {
+/* 과정 운영 화면과 소메뉴의 본문 모서리 및 하단 띠 */
+body[data-mode]:not([data-mode="home"], [data-mode="prof-presentation"]) .main-stage {
     --dashboard-bottom-strip: 22px;
     background-color: var(--header-bg, #0f172a) !important;
 }
-body:is([data-mode="dashboard"], [data-mode="students"]) .main-stage > .content-area {
+body[data-mode]:not([data-mode="home"], [data-mode="prof-presentation"]) .main-stage > .content-area {
     background-color: var(--bg-color);
     border-radius: 14px;
 }
-body:is([data-mode="dashboard"], [data-mode="students"]) .main-stage::after {
+body[data-mode]:not([data-mode="home"], [data-mode="prof-presentation"]) .main-stage::after {
     content: "";
     box-sizing: border-box;
     flex: 0 0 var(--dashboard-bottom-strip);
