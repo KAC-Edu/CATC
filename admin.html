@@ -55,7 +55,7 @@
     <style id="kacWkndCss">.flatpickr-day.kac-wknd:not(.selected):not(.inRange):not(.startRange):not(.endRange):not(.flatpickr-disabled){background:#eef2f7 !important;}.flatpickr-day.kac-wknd:not(.selected):not(.inRange){color:#64748b;}</style>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
-    <link rel="stylesheet" href="admin.css?v=261213S153-room-navigation">
+    <link rel="stylesheet" href="admin.css?v=261214S154-round-close">
     <link rel="stylesheet" href="kac-tokens.css?v=20260622">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=b260620c">
     <script>
@@ -470,7 +470,7 @@ setInterval(function(){ try{ var t=(document.getElementById('dashCourseTitle')||
             <h3 style="margin-top:0;">출결 QR (고용노동부)</h3>
             <img id="attendanceQrImg" style="width:100%; border-radius:12px; display:none;">
             <div id="noAttendanceQrMsg" style="padding:40px 0; color:#94a3b8; font-weight:bold;">등록된 QR이 없습니다.</div>
-            <button class="btn-action btn-secondary" style="margin-top:15px;" onclick="document.getElementById('attendanceQrModal').style.display='none'">닫기</button>
+            <button class="btn-action btn-secondary x-close round-close" style="margin-top:15px;" onclick="document.getElementById('attendanceQrModal').style.display='none'" type="button" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
         </div>
     </div>
 
@@ -1855,7 +1855,7 @@ body.in-course #moreToggleTab{ display:flex !important; }
                 <button class="btn-action" style="background:#3b82f6; width:100%; height:52px; font-size:16px; margin:0;" onclick="document.getElementById('attendanceActionsModal').style.display='none'; ui.openFullAttendanceSheet();">
                     <i class="fa-solid fa-table-list"></i> 전체 출석부 관리/인쇄
                 </button>
-                <button onclick="document.getElementById('attendanceActionsModal').style.display='none'" style="width:100%; height:46px; border:none; border-radius:12px; background:#f1f5f9; color:#475569; font-weight:800; cursor:pointer;">닫기</button>
+                <button onclick="document.getElementById('attendanceActionsModal').style.display='none'" style="width:100%; height:46px; border:none; border-radius:12px; background:#f1f5f9; color:#475569; font-weight:800; cursor:pointer;" class="x-close round-close" type="button" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             </div>
         </div>
     </div>
@@ -1874,7 +1874,7 @@ body.in-course #moreToggleTab{ display:flex !important; }
             <div class="k386-empty">데이터를 불러오는 중...</div>
         </div>
         <div class="k386-foot">
-            <button type="button" class="k386-close" onclick="document.getElementById('missingAttendanceModal').style.display='none'">닫기</button>
+            <button type="button" class="k386-close x-close round-close" onclick="document.getElementById('missingAttendanceModal').style.display='none'" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
         </div>
     </div>
 </div>
@@ -2188,9 +2188,7 @@ setTimeout(function(){ try{ if(window._homeStatsReady) return; var b=document.ge
     <div class="modal-box annual-editor" role="dialog" aria-modal="true" aria-labelledby="annualEditorTitle">
         <div class="annual-editor-heading">
             <h3 id="annualEditorTitle"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> 연간 교육운영계획 편집기</h3>
-            <button type="button" class="annual-close" data-no-close-animation onclick="document.getElementById('annualPlanModal').style.display='none'">
-                <i class="fa-solid fa-xmark" aria-hidden="true"></i><span>닫기</span>
-            </button>
+            <button type="button" class="annual-close x-close round-close" onclick="document.getElementById('annualPlanModal').style.display='none'" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
         </div>
         <div class="annual-editor-body">
             <div class="annual-editor-tools">
@@ -2779,7 +2777,7 @@ setInterval(function(){ try{ var m=(window.state&&state.currentMode)||''; var on
         </div>
 
         <div class="modal-actions" style="gap: 10px;">
-            <button class="m-btn" onclick="document.getElementById('quizSelectModal').style.display='none'" style="flex: 1; justify-content: center; background: #e2e8f0; color: #475569;">닫기</button>
+            <button class="m-btn x-close round-close" onclick="document.getElementById('quizSelectModal').style.display='none'" style="flex: 1; justify-content: center; background: #e2e8f0; color: #475569;" type="button" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
         </div>
     </div>
 </div>
@@ -2877,7 +2875,7 @@ setInterval(function(){ try{ var m=(window.state&&state.currentMode)||''; var on
         </div>
 
         <div class="modal-actions" style="margin-top:20px; justify-content:center;">
-            <button class="m-btn m-btn-done" onclick="document.getElementById('profManageModal').style.display='none'" style="width:100%; justify-content:center;">닫기</button>
+            <button class="m-btn m-btn-done x-close round-close" onclick="document.getElementById('profManageModal').style.display='none'" style="width:100%; justify-content:center;" type="button" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
         </div>
     </div>
 </div>
@@ -3335,8 +3333,8 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
                 style="background:#3b82f6; color:white;">
                 <i class="fa-solid fa-bullhorn"></i> 공지 탭에서 확인
             </button>
-            <button class="m-btn m-btn-later" onclick="document.getElementById('coordNoticeAlertModal').style.display='none';"
-                style="background:#64748b; color:white;">닫기</button>
+            <button class="m-btn m-btn-later x-close round-close" onclick="document.getElementById('coordNoticeAlertModal').style.display='none';"
+                style="background:#64748b; color:white;" type="button" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
         </div>
     </div>
 </div>
@@ -3401,7 +3399,7 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
             </div>
         </div>
         <div class="modal-actions" style="margin-top:20px; justify-content:center;">
-            <button class="m-btn m-btn-later" style="width:100%; justify-content:center; background:#64748b;" onclick="document.getElementById('coordManageModal').style.display='none'">닫기</button>
+            <button class="m-btn m-btn-later x-close round-close" style="width:100%; justify-content:center; background:#64748b;" onclick="document.getElementById('coordManageModal').style.display='none'" type="button" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
         </div>
     </div>
 </div>
@@ -3423,9 +3421,7 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
                 <button class="m-btn m-btn-done" onclick="printMgr.executePrint()" style="background: #10b981; color: white; border: none; padding: 8px 20px; border-radius: 6px; font-weight: 800; cursor: pointer;">
                     <i class="fa-solid fa-file-pdf"></i> Q&A PDF저장
                 </button>
-                <button class="m-btn m-btn-later" onclick="printMgr.closePreview()" style="background: #666; color: white; border: none; padding: 8px 20px; border-radius: 6px; font-weight: 800; cursor: pointer;">
-                    닫기
-                </button>
+                <button class="m-btn m-btn-later x-close round-close" onclick="printMgr.closePreview()" style="background: #666; color: white; border: none; padding: 8px 20px; border-radius: 6px; font-weight: 800; cursor: pointer;" type="button" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             </div>
         </div>
 
@@ -3452,7 +3448,7 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
 
 
 
-    <script src="admin.js?v=261213S153-room-navigation"></script>
+    <script src="admin.js?v=261214S154-round-close"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <!-- ── 화면 자동 맞춤(auto-fit): 가로+세로 모두 화면에 맞게 자동 축소 · JDS260613 ──
      원인: Windows 디스플레이 배율(125%/150%)·저해상도 화면에서 유효 뷰포트가 작아져
