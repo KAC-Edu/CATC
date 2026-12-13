@@ -7954,3 +7954,11 @@ body.night-mode .k380h h1{ color:#fff !important; }
   background:transparent !important; background-image:none !important; border:none !important; box-shadow:none !important;
   -webkit-backdrop-filter:none !important; backdrop-filter:none !important; outline:none !important;
 }
+
+/* [K402] 오늘의 운영 · 공지 안내 — 줄 아이콘 색을 남색 하나로 통일 */
+#view-dashboard .ops-card .ops-row .ops-ic{ color:#1e3a6e !important; background:#eef2f8 !important; }
+#view-dashboard .ops-card .ops-row .ops-ic i{ color:#1e3a6e !important; }
+/* [K402] OTP '출결 시작' — 마우스 올렸을 때 글자가 흐려 보이던 것: 진한 파랑 바탕 + 흰 글자 */
+#view-dashboard .ops-row[data-key="otp"] .ops-val, #view-dashboard .ops-row[data-key="otp"]:hover .ops-val{ opacity:1 !important; filter:none !important; }
+#view-dashboard .ops-row[data-key="otp"]:hover .ops-val, #view-dashboard .ops-row[data-key="otp"]:hover .ops-val *{ color:#fff !important; }
+#view-dashboard .ops-row[data-key="otp"]:hover .ops-val{ background:#2459c9 !important; border-color:#2459c9 !important; }
