@@ -7179,3 +7179,32 @@ body:not(.zoom-room-online) #dashZoomMeetBtn{ display:none !important; }
 .hsm-live-dot{ width:8px; height:8px; border-radius:50%; background:#10b981; box-shadow:0 0 0 0 rgba(16,185,129,.6); animation:hsmPulse 1.6s infinite; }
 @keyframes hsmPulse{ 0%{ box-shadow:0 0 0 0 rgba(16,185,129,.55);} 70%{ box-shadow:0 0 0 7px rgba(16,185,129,0);} 100%{ box-shadow:0 0 0 0 rgba(16,185,129,0);} }
 .hsm-tag-bl{ background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe; }
+
+/* [K340] 담임교수 검색 결과 — 과정 정보까지만 표시(아래 현황 칩·조회 버튼·펼침 영역 숨김).
+   과정명(→) 또는 카드 빈 곳을 누르면 과정현황으로 이동. 되돌리려면 이 블록만 지우면 됨. */
+.hsr-card.hsr-v2 > .hsr-info,
+.hsr-card.hsr-v2 > .hsr2-menu,
+.hsr-card.hsr-v2 > .hsr-detail{ display:none !important; }
+
+/* [K341] 강사 로그인 화면 — 왼쪽 전경 사진 / 오른쪽 입력 */
+.login-overlay.lg2{ background:#f6f8fc; align-items:stretch; justify-content:stretch; }
+.lg2-photo{ position:relative; flex:0 0 56%; background:#0f172a url('catc.png') center/cover no-repeat; overflow:hidden; }
+.lg2-photo::before{ content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(15,23,42,.55) 0%,rgba(15,23,42,0) 26%,rgba(15,23,42,0) 62%,rgba(15,23,42,.78) 100%); }
+.lg2-logo{ position:absolute; top:clamp(28px,5vh,60px); left:clamp(28px,4vw,72px); height:clamp(28px,3.2vw,40px); z-index:1; }
+.lg2-cap{ position:absolute; left:clamp(28px,4vw,72px); bottom:clamp(36px,8vh,96px); z-index:1; color:#fff; }
+.lg2-cap i{ display:block; width:52px; height:4px; border-radius:2px; background:#60a5fa; margin-bottom:22px; }
+.lg2-cap span{ font-size:clamp(38px,4.6vw,72px); font-weight:900; letter-spacing:-.03em; text-shadow:0 4px 18px rgba(0,0,0,.35); }
+.lg2-side{ flex:1 1 auto; display:flex; align-items:center; justify-content:center; padding:32px; }
+.login-box.lg2-box{ width:min(440px,100%); background:transparent; box-shadow:none; padding:0; text-align:left; }
+.lg2-lock{ width:64px; height:64px; border-radius:16px; background:#e8f0fe; border:1px solid #dbe6fd; color:#2459c9; display:flex; align-items:center; justify-content:center; font-size:24px; margin-bottom:26px; }
+.lg2-box h2{ margin:0 0 12px; font-size:clamp(30px,2.6vw,40px); font-weight:900; color:#0f172a; letter-spacing:-.03em; }
+.lg2-box p{ margin:0 0 34px; font-size:16px; color:#475569; }
+.lg2-label{ display:block; font-size:15px; font-weight:800; color:#0f172a; margin-bottom:10px; }
+.lg2-pw{ position:relative; }
+.lg2-box .login-input{ margin-bottom:18px; padding:17px 52px 17px 20px; border:1.5px solid #dfe6ef; border-radius:12px; background:#fff; font-size:16px; }
+.lg2-box .login-input:focus{ border-color:#2459c9; box-shadow:0 0 0 4px rgba(36,89,201,.12); }
+.lg2-eye{ position:absolute; right:10px; top:9px; width:40px; height:40px; border:none; background:transparent; color:#64748b; font-size:17px; cursor:pointer; border-radius:10px; }
+.lg2-eye:hover{ background:#f1f5f9; }
+.lg2-box .login-btn{ padding:18px; border-radius:12px; background:#2459c9; font-size:17px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:10px; }
+.lg2-box .login-btn:hover{ background:#1d4ed8; }
+@media (max-width:900px){ .lg2-photo{ display:none; } }
