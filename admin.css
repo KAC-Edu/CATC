@@ -7905,7 +7905,6 @@ html.catc-hd .kh2-photo{ background-image:url('catc_hd.webp') !important; }
 .k377 table.k377-table th.k377-r, .k377 table.k377-table td:last-child{ text-align:right !important; }
 .k377 table.k377-table td > div{ justify-content:flex-start !important; }
 .k377 table.k377-table td:last-child > div{ justify-content:flex-end !important; display:inline-flex !important; }
-.k377 table.k377-table tr.roster-divider td{ background:#f4f7fb !important; border-top:1px solid var(--k-line) !important; color:#475569 !important; font-weight:800 !important; padding:12px 20px !important; text-align:left !important; }
 /* 상태 배지 */
 .k377 .status-badge{ display:inline-flex; align-items:center; padding:5px 10px !important; border-radius:8px !important; font-size:13px !important; font-weight:800 !important; }
 .k377 .status-wait{ background:#eef2f7 !important; color:#64748b !important; border:none !important; }
@@ -7934,7 +7933,6 @@ body.k377-on #floatingHomeBtn{ display:none !important; }
 .k377 table.k377-table td{ font-size:16px !important; }
 .k377 table.k377-table td span[style*="font-weight:800"]{ font-size:16.5px; color:#0f172a; }
 .k377 .status-badge{ font-size:13.5px !important; }
-.k377 table.k377-table tr.roster-divider td{ font-size:14px !important; }
 .k377 table.k377-table .btn-table-action{ font-size:13px !important; padding:6px 12px !important; border-radius:8px !important; }
 
 /* [K379] 점검 보완 ① 하위 메뉴 남색 띠 제목이 가운데로 밀리던 것 → 왼쪽
@@ -8537,6 +8535,11 @@ html body #view-home.kh2 > .home-stat-row.kh2-stats{ margin-top:28px !important;
     column-gap:7px;
     line-height:1.3;
 }
+#view-dashboard .course-hero-refined .hero-coord-row{
+    margin-top:2px;
+    padding-top:7px;
+    border-top:1px solid rgba(201,221,245,.32);
+}
 #view-dashboard .course-hero-refined .prof-details .prof-label{
     font-size:12px !important;
     font-weight:700 !important;
@@ -8560,7 +8563,7 @@ html body #view-home.kh2 > .home-stat-row.kh2-stats{ margin-top:28px !important;
 }
 #view-dashboard .course-hero-refined #dashCoordName:hover{ text-decoration:underline; }
 #view-dashboard .course-hero-refined .hero-prof-settings{
-    align-self:end;
+    align-self:start;
     display:inline-flex;
     align-items:center;
     gap:5px;
