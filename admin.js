@@ -8212,7 +8212,7 @@ resetShuttleRequests: function() {
                     return '<tr><td class="hsm-strong">'+esc(nm||'-')+'</td><td class="hsm-muted">'+(st._qr?'<span class="hsm-tag hsm-tag-cy">명단 외 입교</span>':esc(st.dept||'—'))+'</td>'
                         +'<td class="c">'+(ok?'<span class="hsm-tag hsm-tag-gr"><i class="fa-solid fa-check"></i>&nbsp;입교 완료</span>':'<span class="hsm-wait">미입교</span>')+'</td></tr>';
                 }).join('') : '<tr><td colspan="3" class="c hsm-muted" style="padding:28px 12px;">운영부 명단도, 입교한 교육생도 아직 없습니다.</td></tr>';
-                mid.innerHTML='<div class="hsm-sec"><div class="hsm-sec-t">교육생 명단</div><span class="hsm-count k423-cn" title="'+esc(d.course)+'">'+esc(d.course)+'</span></div>'
+                mid.innerHTML='<div class="hsm-sec"><div class="hsm-sec-t">교육생 명단</div></div>'   /* [K434] 과정명 표시 대신 왼쪽 선택 과정에서 화살표로 연결 */
                     +'<div class="hsm-tbox"><table class="hsm-dtable hsm-stu"><colgroup><col style="width:28%"><col style="width:42%"><col style="width:30%"></colgroup>'
                     +'<thead><tr><th>이름</th><th>소속</th><th class="c">입교 상태</th></tr></thead><tbody>'+rowsH+'</tbody></table></div>';
             };
