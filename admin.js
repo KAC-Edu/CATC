@@ -23664,10 +23664,38 @@ ui._planInfo = function(r, dormList){
         ban.appendChild(l); h.appendChild(back); h.appendChild(ban);
         h.classList.add('k380h'); v.classList.add('k380v');
       }
+      /* [K384] 화면 옆에 떠 있던 세로 버튼(출결 도구 등)을 남색 띠 오른쪽 흰 버튼으로 옮긴다(onclick 그대로) */
+      try{
+        var rails=v.querySelectorAll('#attSideRail, .side-rail');
+        if(rails.length){
+          var ban2=h.querySelector('.k380-banner'), rr=ban2.querySelector('.k380-r');
+          if(!rr){ rr=document.createElement('div'); rr.className='k380-r'; ban2.appendChild(rr); }
+          rails.forEach(function(rl){
+            Array.prototype.slice.call(rl.children).forEach(function(btn){
+              if(btn.classList.contains('k380-tool')) return;
+              btn.classList.add('k380-tool'); btn.removeAttribute('style');
+              Array.prototype.slice.call(btn.children).forEach(function(c){ c.removeAttribute('style'); });
+              btn.querySelectorAll('br').forEach(function(b){ b.replaceWith(document.createTextNode(' ')); });
+              rr.appendChild(btn);
+            });
+            rl.style.display='none';
+          });
+        }
+      }catch(e){}
+      /* [K385] 비상 출결(OTP 대체) 버튼도 띠 오른쪽으로 — 감싸는 #emAttendEntry 통째로 옮겨서, 비상모드 때 숨김 처리는 기존 그대로 */
+      try{
+        var em=v.querySelector('#emAttendEntry');
+        if(em && !em.classList.contains('k385')){
+          var ban3=h.querySelector('.k380-banner'), r3=ban3.querySelector('.k380-r');
+          if(!r3){ r3=document.createElement('div'); r3.className='k380-r'; ban3.appendChild(r3); }
+          em.classList.add('k385'); r3.appendChild(em);
+        }
+      }catch(e){}
       if(getComputedStyle(v).display==='none') return;
       var bk=h.querySelector('.k380-back'); var t=inC?'과정 운영 현황':'뒤로'; if(bk && bk._t!==t){ bk._t=t; bk.innerHTML='<span class="kbk-ic">←</span><span>'+t+'</span>'; }
       var sbx=h.querySelector('.k380-sub'); if(sbx && sbx._h!==sub){ sbx._h=sub; sbx.innerHTML=sub; }
       /* 폭: 제목줄 다음에 오는 본문(가장 넓은 것)에 맞춤 */
+      if(id==='qa'){ if(h.style.width!=='100%'){ h.style.width='100%'; } return; }   /* [K382] Q&A 는 본문(필터·정렬·질문카드)이 화면 폭 전체라 띠도 같은 폭 */
       var _pw=(h.parentNode&&h.parentNode.clientWidth)||99999; var w=0, e=h.nextElementSibling;   /* 화면 전체 폭짜리 요소는 기준에서 뺀다 */
       while(e){ var cs=getComputedStyle(e); if(cs.display!=='none' && cs.position!=='absolute' && cs.position!=='fixed'){ var ow=e.offsetWidth||0; if(ow<_pw*0.985) w=Math.max(w, ow); } e=e.nextElementSibling; }
       var pw=(h.parentNode&&h.parentNode.clientWidth)||0;
