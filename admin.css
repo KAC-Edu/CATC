@@ -7453,3 +7453,12 @@ body:not(.night-mode) #view-dashboard{ background:transparent; }
 
 /* [K361] 과정명 칸의 노란 '입교안내 전체화면' 버튼 숨김 — 오른쪽 바로가기 맨 위 '입교안내'(일반 화면)로 통일 */
 #view-dashboard #dashGuideFsBtn{ display:none !important; }
+
+/* [K362] 과정명 위 'NOW TRAINING' 꼬리표 숨김 — 교육기간과 상관없이 늘 떠서 오해 소지 */
+#view-dashboard .course-hero-banner .hero-tag{ display:none !important; }
+
+/* [K363] 오늘의 운영 / 공지·안내 두 카드 높이 같게 — 공지 카드는 차량 소요조사를 아래로 붙임 */
+#view-dashboard .dash-premium-grid{ align-items:stretch !important; }
+#view-dashboard .dash-premium-grid > .stat-premium-card{ height:auto !important; }
+#view-dashboard .card-notice-hub{ display:flex !important; flex-direction:column; }
+#view-dashboard .card-notice-hub .nh-shuttle{ margin-top:auto !important; }
