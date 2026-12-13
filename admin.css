@@ -7925,10 +7925,10 @@ body.night-mode .k380h h1{ color:#fff !important; }
 #view-dinner-skip .view-header.k380h div.k380-sub{ justify-content:flex-start !important; margin-top:10px !important; gap:10px !important; }
 #view-dinner-skip .view-header.k380h div.k380-r{ margin-top:0 !important; justify-content:flex-end !important; gap:8px !important; }
 
-/* [K397] 공지 게시판 한 줄로 — 보기(줄/출처 버튼) + 글쓰기 버튼 */
+/* 공지사항 행 또는 키보드 포커스에서 글쓰기 버튼을 강조 */
 #view-dashboard .k391 button.k391-write{ font-family:inherit; cursor:pointer; flex:0 0 auto; }
-#view-dashboard .k391 .ops-row:hover button.k391-write:not(:hover):not(:focus-visible){ background:#fff !important; color:#2459c9 !important; border-color:#c7d7fe !important; }
-#view-dashboard .k391 button.k391-write:is(:hover,:focus-visible){ background:#2459c9 !important; color:#fff !important; border-color:#2459c9 !important; }
+#view-dashboard #k391NoticeRow:hover .k391-write,
+#view-dashboard #k391NoticeRow .k391-write:focus-visible{ background:#2459c9 !important; color:#fff !important; border-color:#2459c9 !important; }
 
 /* [K400] 상단바와 남색 칸 사이를 약 1cm 더 띄움 (과정 운영 현황 + 소메뉴) */
 #view-dashboard .dash-hero-container{ margin-top:70px !important; }
