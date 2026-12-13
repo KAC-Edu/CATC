@@ -752,12 +752,9 @@ body.kac-quiz-active .quiz-overlay{ display:flex !important; }
 <!-- ═══ [vJ108 부트 로딩] 과정(메인 앱) 로딩 동안 블러+로딩 문구 — 빈 화면 오해 방지.
      URL에 room이 있을 때만 표시, 첫 status 데이터 도착·입교화면 표시 시 해제 (8초 안전장치) ═══ -->
 <div id="kacBootOv" aria-hidden="true" style="display:none;">
-  <div class="kb-card">
-    <div class="kb-ic">🎓</div>
-    <div class="kb-t">KAC 교육생 플랫폼</div>
-    <div class="kb-spin"></div>
-    <div class="kb-m" id="kacBootMsg">과정 정보를 불러오는 중입니다…</div>
-    <div class="kb-s">잠시만 기다려 주세요</div>
+  <div class="kl-card"><!-- [K372] 로딩 화면 통일 카드 --><div class="kl-head"><span class="kl-kac">KAC</span><b>항공기술훈련원</b></div>
+    <div class="kl-body"><div class="kl-title">교육생 플랫폼</div><div class="kl-sub" id="kacBootMsg">과정 정보를 불러오고 있어요</div><div class="kl-bar"><i></i></div></div>
+    <div class="kl-foot">한국공항공사 · 항공기술훈련원</div>
   </div>
 </div>
 <style>
@@ -810,10 +807,11 @@ try{
 </script>
 
 <!-- 전역 로딩 스피너: 페이지 로드 즉시 표시, Firebase 데이터 준비 완료 시 fadeOut -->
-<div id="global-loader">
-    <img src="catc.webp" alt="" class="loader-banner" aria-hidden="true">
-    <div class="loader-spinner"></div>
-    <div class="loader-text">과정을 연결하고 있습니다</div>
+<div id="global-loader"><!-- [K372] 로딩 화면 통일 카드 -->
+    <div class="kl-card"><div class="kl-head"><span class="kl-kac">KAC</span><b>항공기술훈련원</b></div>
+      <div class="kl-body"><div class="kl-title">교육생 플랫폼</div><div class="loader-text kl-sub">과정을 연결하고 있어요</div><div class="kl-bar"><i></i></div></div>
+      <div class="kl-foot">한국공항공사 · 항공기술훈련원</div>
+    </div>
 </div>
 
 <!-- [수정] 개인정보 동의 절차가 추가된 프로필 등록 팝업 -->
@@ -858,14 +856,12 @@ try{
 
     <div id="landingPage" class="landing-page">
         <div id="landingVer" style="position:absolute; top:10px; right:14px; font-size:10px; font-weight:600; color:rgba(100,116,139,.35); letter-spacing:.3px; pointer-events:none;"></div>
-        <div class="landing-brand"><span>항공기술훈련원 교육생 플랫폼</span></div>
-        <div class="landing-hero">
-            <img src="catc.webp" alt="항공기술훈련원" class="landing-banner">
-            <div class="landing-room" id="landingBadge">Room ...</div>
+        <!-- [K372] 로딩 화면 통일 카드 (id: landingBadge·landingTitle 유지) -->
+        <div class="kl-card"><div class="kl-head"><span class="kl-kac">KAC</span><b>항공기술훈련원</b><span class="kl-room" id="landingBadge">Room ...</span></div>
+          <div class="kl-body"><div class="kl-title">교육생 플랫폼</div><div class="kl-sub">과정을 연결하고 있어요</div><div class="kl-bar"><i></i></div>
+            <div class="landing-course" id="landingTitle" style="display:none;">Loading...</div></div>
+          <div class="kl-foot">한국공항공사 · 항공기술훈련원</div>
         </div>
-        <div class="landing-course" id="landingTitle" style="display:none;">Loading...</div>
-        <!-- [vJ123] 입장하기 버튼·환영합니다 제거 — 랜딩을 순수 로딩화면으로 단순화(자동 입장, 아래 init 참조) -->
-        <div class="landing-foot">© KAC 한국공항공사 · 항공기술훈련원</div>
     </div>
 
     <!-- [신규] 출결 QR 전용 — 출결 처리 완료 화면 (입장 랜딩으로 진행하지 않음) -->
@@ -11706,5 +11702,34 @@ button[onclick^="closePanelSmooth('qrModal')"]:not([aria-label]),
 .kac-confirm-box::before{ content:"항공기술훈련원" !important; }
 </style>
 
+<style id="student-ui-k372">
+/* [K372] 로딩 화면 3종(첫 로딩 #global-loader · 입장 #landingPage · 과정 진입 #kacBootOv) 하나의 카드 모양으로 통일.
+   보이기/숨기기(display·opacity)는 기존 코드 그대로 — 모양만 바꿈 */
+#global-loader, #landingPage, #kacBootOv{
+  background:#eef3fa !important; background-image:none !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
+  align-items:center !important; justify-content:center !important; padding:16px !important; box-sizing:border-box;
+}
+#landingPage{ flex-direction:column; }
+#landingPage::before, #landingPage::after, #global-loader::before, #global-loader::after{ display:none !important; }
+.kl-card{
+  width:min(400px,100%); height:min(calc(100dvh - 32px),780px); display:flex; flex-direction:column; box-sizing:border-box;
+  background:linear-gradient(180deg,#ffffff 0%,#ffffff 30%,#f3f7fd 100%); border:1.5px solid #dce6f3; border-radius:30px;
+  box-shadow:0 10px 30px rgba(20,40,75,.06); overflow:hidden; text-align:center;
+}
+.kl-head{ display:flex; align-items:center; gap:12px; padding:20px 22px; border-bottom:1.5px solid #e6edf6; text-align:left; }
+.kl-kac{ display:inline-flex; align-items:center; justify-content:center; padding:7px 11px; border-radius:10px; background:#e8f0fe; color:#1d4ed8; font-weight:900; font-size:16px; letter-spacing:-.2px; line-height:1; }
+.kl-head b{ font-size:17px; font-weight:800; color:#14284b; }
+.kl-room{ margin-left:auto; padding:5px 11px; border-radius:999px; background:#f1f5fb; border:1px solid #dce6f3; color:#2459c9; font-size:12.5px; font-weight:800; white-space:nowrap; }
+.kl-body{ flex:1 1 auto; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; }
+.kl-title{ font-size:clamp(28px,8vw,36px); font-weight:900; color:#14284b; letter-spacing:-.03em; }
+.kl-sub{ margin-top:12px; font-size:17px; font-weight:600; color:#475569; }
+.kl-bar{ position:relative; width:min(200px,60%); height:5px; margin-top:28px; border-radius:99px; background:#e2e9f4; overflow:hidden; }
+.kl-bar i{ position:absolute; top:0; bottom:0; width:35%; border-radius:99px; background:#2459c9; animation:klbar 1.3s ease-in-out infinite; }
+@keyframes klbar{ 0%{ left:-35%; } 100%{ left:100%; } }
+.kl-foot{ padding:18px 22px 22px; font-size:14px; font-weight:600; color:#64748b; }
+#landingPage .landing-course{ margin-top:12px; }
+#landingVer{ z-index:2; }
+#global-loader .kl-sub, #kacBootOv .kl-sub{ margin-top:12px !important; font-size:17px !important; font-weight:600 !important; color:#475569 !important; letter-spacing:0 !important; animation:none !important; }
+</style>
 </body>
 </html>
