@@ -636,6 +636,22 @@ function tickClock(){
 setInterval(tickClock,1000); tickClock();
 
 /* 운영일(09시 KST) 윈도우 — 09:00 KST == 00:00 UTC */
+/* [K337] 외출·외박 표시 기준(전 플랫폼 공통)
+   ① 운영일 윈도우(09:00~익일 09:00) 안의 신청  ② 오늘 날짜로 신청된 건(09시 전에 미리 신청한 것 포함)
+   ③ 아직 복귀 안 한 건은 48시간까지 계속 표시(미복귀자가 09시에 사라지지 않도록) */
+function kacOutVisible(it, dateKey){
+  if(!it) return false;
+  var KST=9*3600000, now=Date.now(), n=new Date(now+KST);
+  var start=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate(),9,0,0)-KST; if(n.getUTCHours()<9) start-=86400000;
+  var ts=Number(it.timestamp||0);
+  if(ts>=start && ts<start+86400000) return true;
+  var k=function(t){ var d=new Date(t+KST); return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0'); };
+  var today=k(now);
+  if(dateKey===today || (ts && k(ts)===today)) return true;
+  var ret=(it.returned===true||!!it.returnReportTime);
+  if(!ret && ts && now-ts<48*3600000) return true;
+  return false;
+}
 function opWindow(){ var dayMs=86400000; var start=Math.floor(Date.now()/dayMs)*dayMs; return [start, start+dayMs]; }
 function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 
@@ -744,8 +760,7 @@ function outingsToday(room){
     Object.keys(day).forEach(function(tok){
       var it=day[tok];
       if(it && (it.type==='outing'||it.type==='overnight'||it.type==='group_outing')){
-        var ts=it.timestamp||0;
-        if(ts>=s && ts<en) list.push(it);
+        if(kacOutVisible(it,date)) list.push(it);   // [K337]
       }
     });
   });
