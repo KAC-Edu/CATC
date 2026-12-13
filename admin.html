@@ -55,7 +55,7 @@
     <style id="kacWkndCss">.flatpickr-day.kac-wknd:not(.selected):not(.inRange):not(.startRange):not(.endRange):not(.flatpickr-disabled){background:#eef2f7 !important;}.flatpickr-day.kac-wknd:not(.selected):not(.inRange){color:#64748b;}</style>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
-    <link rel="stylesheet" href="admin.css?v=261213S149">
+    <link rel="stylesheet" href="admin.css?v=261213S151">
     <link rel="stylesheet" href="kac-tokens.css?v=20260622">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=b260620c">
     <script>
@@ -775,7 +775,7 @@ body.in-course #moreToggleTab{ display:flex !important; }
                 <div class="modal-q-text-wrapper"><div class="modal-q-text" id="m-text"></div></div>
                 <div class="modal-actions">
                     <div class="modal-left-btns"><button class="m-btn m-btn-icon m-btn-pin" onclick="dataMgr.updateQa('pin')"><i class="fa-solid fa-thumbtack"></i></button><button class="m-btn m-btn-icon m-btn-del" onclick="dataMgr.updateQa('delete')"><i class="fa-solid fa-trash"></i></button></div>
-                    <div class="modal-right-btns"><button class="m-btn m-btn-later" onclick="dataMgr.updateQa('later')"><i class="fa-solid fa-triangle-exclamation"></i> Answer Later</button><button class="m-btn m-btn-done" onclick="dataMgr.updateQa('done')"><i class="fa-solid fa-check"></i> Done (Close)</button></div>
+                    <div class="modal-right-btns"><button class="m-btn m-btn-later" onclick="dataMgr.updateQa('later')"><i class="fa-solid fa-triangle-exclamation"></i> 나중에 답변</button><button class="m-btn m-btn-done" onclick="dataMgr.updateQa('done')"><i class="fa-solid fa-check"></i> 답변 완료</button></div>
                 </div>
             </div>
         </div>
@@ -2093,13 +2093,13 @@ body.in-course #moreToggleTab{ display:flex !important; }
 #view-home .hsr2-av{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;overflow:hidden;background:#e2e8f0;color:#64748b;border:2px solid #93c5fd;flex:0 0 auto;font-size:14px;vertical-align:middle;margin-right:4px;}
 #view-home .hsr2-av img{width:100%;height:100%;object-fit:cover;display:block;}
 </style>
-    <!-- [K300] 상단 히어로: 제목 + 담임교수 검색 (검색 중에는 '담임교수 검색' 띠로 줄어듦) -->
+    <!-- [K300] 상단 히어로: 제목 + 담임교수 검색 (검색 중에는 '담임교수 찾기' 띠로 줄어듦) -->
     <section class="kh2-hero">
         <div class="kh2-bg"><div class="kh2-photo" role="img" aria-label="항공기술훈련원 전경"></div></div>
         <div class="kh2-main">
             <div class="kh2-head">
                 <div class="kh2-eyebrow"><span class="kh2-norm"><i class="kh2-dash"></i>항공기술훈련원</span><span class="kh2-srch">통합 교육 현황판</span></div>
-                <h1 class="kh2-title"><span class="kh2-norm" id="kioskPlaneBtn" title="5초간 꾹 누르면 키오스크 전체화면">통합 교육 현황판</span><span class="kh2-srch">담임교수 검색</span></h1>
+                <h1 class="kh2-title"><span class="kh2-norm" id="kioskPlaneBtn" title="5초간 꾹 누르면 키오스크 전체화면">통합 교육 현황판</span><span class="kh2-srch">담임교수 찾기</span></h1>
                 <div class="kh2-label">담임교수 찾기</div>
             </div>
             <div id="homeSearchWrap">
@@ -3482,7 +3482,7 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
 
 
 
-    <script src="admin.js?v=261213S149"></script>
+    <script src="admin.js?v=261213S151"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <!-- ── 화면 자동 맞춤(auto-fit): 가로+세로 모두 화면에 맞게 자동 축소 · JDS260613 ──
      원인: Windows 디스플레이 배율(125%/150%)·저해상도 화면에서 유효 뷰포트가 작아져
