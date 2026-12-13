@@ -1011,13 +1011,24 @@ transition: filter .12s ease;
     color: #3b82f6; 
 }
 
-/* [신규] 최신 질문 강조 스타일 (JS에서 2분 뒤 해제함) */
-.q-card.is-new:not(.status-pin):not(.status-later) { border-left-color:#168765; }
-.new-badge-icon {
-    display:inline-block; padding:2px 7px; border-radius:5px; background:#e6f7ef;
-    color:#116149; font-size:11px; font-weight:800; white-space:nowrap;
+/* 신규 질문의 첫 등장 효과와 2분간 유지되는 색상 */
+@keyframes flashNew {
+    0% { transform:scale(1.02); box-shadow:0 0 15px rgba(16,185,129,.4); }
+    100% { transform:scale(1); }
 }
-body.night-mode .new-badge-icon{ background:#1c443b; color:#b6f1d8; }
+#qaList .q-card.is-new{
+    border-left:8px solid #10b981 !important;
+    background-color:#f0fdf4 !important;
+    animation:flashNew 1s ease-out;
+}
+body.night-mode #qaList .q-card.is-new{ background-color:#15352d !important; }
+.new-badge-icon {
+    display:inline-block; padding:2px 6px; border-radius:4px; background:#ef4444;
+    color:#fff; font-size:10px; font-weight:800; white-space:nowrap; animation:bounce 1s infinite;
+}
+@media (prefers-reduced-motion:reduce){
+    #qaList .q-card.is-new, #qaList .new-badge-icon{ animation:none; }
+}
 
 @keyframes bounce {
     0%, 100% { transform: translateY(0); }
@@ -3167,13 +3178,6 @@ body.night-mode .header-room-badge { background-color: #003366 !important; borde
     vertical-align: middle;
 }
 
-/* 실시간 현황판 아이콘 전용 보정 */
-#view-waiting .view-header h1 i {
-    color: #003366 !important;
-    margin-right: 15px;
-    font-size: 28px;
-}
-
 /* [6.4차 최종] 우측 퀴즈 에디터 패널 및 손잡이 완전 숨김 */
 .overlay-panel, .overlay-toggle-tab {
     display: none !important;
@@ -4713,16 +4717,282 @@ body.in-course #courseSmartRemote { display: block; }
     display: block;
 }
 
-/* ══ 현황판 전용 스타일 (이미지 없음) ══ */
+/* 강의실 실시간 현황판 */
 #view-waiting {
-    padding-top: 0 !important;
+    box-sizing: border-box;
+    padding: 12px clamp(14px, 3vw, 30px) 36px !important;
+    gap: 18px;
 }
-#view-waiting .modern-white-card {
-    max-width: 1300px;
-    margin-top: 0;
+#view-waiting .waiting-heading {
+    width: 100%;
+    box-sizing: border-box;
+    padding: clamp(18px, 3vw, 30px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    border-radius: 17px;
+    color: #fff;
+    background: linear-gradient(110deg, #00305f, #0051a3);
 }
-#view-waiting .dashboard-campus-banner {
-    display: none !important;
+.waiting-heading h1 {
+    margin: 0;
+    font-size: clamp(21px, 3vw, 32px);
+    font-weight: 900;
+    line-height: 1.2;
+}
+.waiting-heading h1 i, .annual-editor-heading h3 i {
+    margin-right: .35em;
+    color: #a9d3ff;
+}
+.waiting-heading button {
+    border: 1px solid transparent;
+    border-radius: 9px;
+    padding: 10px 14px;
+    background: #fff;
+    color: #123d74;
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+}
+.waiting-heading button:hover { background: #e6f0ff; }
+#view-waiting .waiting-table {
+    width: 100%;
+    overflow: auto;
+    border: 1px solid #dae5f1;
+    border-radius: 15px;
+    background: #fff;
+    color: #142c4e;
+    box-shadow: 0 4px 12px rgba(15, 38, 67, .05);
+}
+#view-waiting .modern-table {
+    width: 100%;
+    min-width: 680px;
+    border-collapse: collapse;
+}
+#view-waiting .modern-table th {
+    padding: 12px 10px;
+    background: #f1f6fc;
+    border-bottom: 1px solid #dae5f1;
+    color: #405775;
+}
+#view-waiting .modern-table td {
+    padding: 12px 10px;
+    border-bottom: 1px solid #ecf1f7;
+}
+#view-waiting .modern-table tbody tr:last-child td { border-bottom: 0; }
+#view-waiting .modern-table :is(th, td):nth-child(3) { text-align: left; }
+#view-waiting .modern-table tr:hover td { background: #f0f6fe !important; }
+#view-waiting .modern-table .is-my-room td { background: #eaf3ff; }
+#view-waiting .td-course-name { font-weight: 800; }
+
+/* 연간 교육운영계획 편집기 */
+#annualPlanModal .annual-editor {
+    display: flex;
+    flex-direction: column;
+    width: min(96%, 1280px);
+    height: min(92vh, 870px);
+    padding: 0;
+    overflow: hidden;
+    text-align: left;
+    animation: none;
+    background: #fff;
+    color: #142c4e;
+}
+.annual-editor-heading, .annual-editor-tools, .annual-editor-footer, .annual-save {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.annual-editor-heading {
+    padding: 16px clamp(12px, 2vw, 22px);
+    color: #fff;
+    background: linear-gradient(110deg, #00305f, #0051a3);
+}
+.annual-editor-heading h3 { margin: 0; font-size: clamp(16px, 2.4vw, 23px); }
+#annualPlanModal .m-btn {
+    width: auto;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    padding: 8px 12px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+#annualPlanModal .annual-close {
+    border-color: rgba(255,255,255,.5);
+    color: #fff;
+    background: rgba(255,255,255,.12);
+}
+.annual-editor-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px clamp(10px, 2vw, 22px);
+}
+#annualPlanSummary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+#annualPlanEditorArea {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    border: 1px solid #dae5f1;
+    border-radius: 10px;
+}
+#annualPlanEditorArea .annual-status-key {
+    min-width: max-content;
+}
+#annualPlanEditorArea .annual-week-sep td {
+    border-top: 1px solid #cfe0f2 !important;
+    color: #174b88 !important;
+}
+#annualPlanEditorArea table { min-width: 1060px; }
+#annualPlanEditorArea thead th { color: #334e6c; background: #edf3fa; }
+#annualPlanEditorArea :is(input:not([type=checkbox]), select) { border-radius: 5px; }
+.annual-editor-footer {
+    padding: 12px clamp(10px, 2vw, 22px);
+    border-top: 1px solid #dae5f1;
+    background: #f7fafd;
+}
+.annual-editor-footer p {
+    margin: 4px 0 0;
+    color: #4c607b;
+    font-size: 12px;
+    line-height: 1.35;
+}
+#annualPlanModal :is(.annual-add, .annual-convert) {
+    background: #fff;
+    color: #174b88;
+    border-color: #bed1e9;
+}
+#annualPlanModal :is(.annual-add, .annual-convert):hover { background: #eaf3ff; }
+#annualPlanModal .m-btn-done { background: #1653ae; color: #fff; }
+#annualPlanModal .m-btn-done:hover { background: #0c418d; }
+#annualPlanModal .annual-close:hover { background: rgba(255,255,255,.26); }
+
+/* 교육생 의견 · 추이 분석 */
+#svyPage .svy-panel {
+    margin-bottom: 14px;
+    padding: clamp(12px, 2vw, 24px);
+    border: 1px solid #dae5f1;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 4px 12px rgba(15, 38, 67, .04);
+}
+#svyPage .svy-toolbar-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; }
+#svyPage .svy-course-search {
+    position: relative;
+    flex: 1 1 250px;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 13px;
+    border: 1px solid #becee1;
+    border-radius: 10px;
+    color: #4b6383;
+}
+#svyPage .svy-course-search:focus-within { border-color: #2365bb; box-shadow: 0 0 0 2px #d6e8ff; }
+#svyPage .svy-course-search input {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 0;
+    font: inherit;
+    color: #142c4e;
+    border: 0;
+    background: none;
+    outline: none;
+}
+#svyPage .svyHB.pri {
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #1653ae;
+    box-shadow: none;
+}
+#svyPage .svyHB.pri:hover { background: #0c418d; }
+#svyPage .svy-upload-help { margin-top: 9px; color: #4c607b; font-size: 13px; }
+#svyPage .svy-upload-help summary { cursor: pointer; width: fit-content; }
+#svyPage .svy-upload-help p { margin: 7px 0 0; line-height: 1.5; }
+#svyPage .svy-section-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 14px;
+    color: #13294a;
+    font-size: 19px;
+}
+#svyPage #svyCnt {
+    background: #eaf3ff;
+    color: #1954a5;
+    padding: 2px 8px;
+    border-radius: 7px;
+    font-size: 13px;
+}
+#svyPage .svy-catalog {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+    gap: 12px;
+}
+#svyPage .svy-course-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding: 15px;
+    border: 1px solid #d6e2f0;
+    border-radius: 12px;
+    background: #fbfdff;
+    color: #142c4e;
+    font: inherit;
+    text-align: left;
+    transition: background-color .15s, border-color .15s;
+}
+#svyPage .svy-course-card:hover {
+    transform: none;
+    box-shadow: none;
+    background: #f1f7ff;
+    border-color: #83aad9;
+}
+#svyPage .svy-course-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 8px;
+    font-size: 16px;
+}
+#svyPage .svy-course-line i { font-size: 12px; color: #416ca4; }
+#svyPage .svy-course-meta, #svyPage .svy-course-scores small { color: #4c607b; font-size: 12px; font-weight: 700; }
+#svyPage .svy-course-scores {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: 10px;
+    width: 100%;
+    margin-top: 6px;
+    padding-top: 10px;
+    border-top: 1px solid #dbe6f2;
+}
+#svyPage .svy-course-scores > span { display: grid; gap: 2px; }
+#svyPage .svy-course-scores b { font-size: 25px; color: #124784; font-variant-numeric: tabular-nums; }
+#svyPage .svy-course-scores em { margin-left: 3px; font-style: normal; font-size: 13px; }
+#svyPage .svy-empty { margin: 8px 0 0; color: #4c607b; }
+#svyPage #svyPlanCard .plY { border-radius: 10px; flex-wrap: wrap; }
+#svyPage #svyPlanCard .plY button.on { background: #1653ae; color: #fff; box-shadow: none; }
+#svyPage #svyPlanCard .plTb th { background: #edf3fa; color: #405775; }
+:is(#view-waiting, #annualPlanModal, #svyPage) button:focus-visible {
+    outline: 2px solid #3480d5;
+    outline-offset: 2px;
 }
 
 
@@ -5174,6 +5444,15 @@ body.in-course #courseSmartRemote { display: block; }
     z-index:6500; padding:32px 18px 18px; backdrop-filter:blur(12px);
 }
 body.in-course #courseSmartRemote.hex-remote-v2{display:block;}
+#remoteDockTab{ display:none; position:fixed; left:0; top:32%; transform:translateY(-50%); z-index:9000;
+  flex-direction:column; align-items:center; gap:5px; padding:9px 7px; border:0; border-radius:0 11px 11px 0;
+  background:#1e293b; color:#fff; font:inherit; font-size:11px; font-weight:800; cursor:pointer; box-shadow:2px 4px 12px rgba(15,23,42,.25); }
+body.in-course #remoteDockTab{ display:flex; }
+#remoteDockTab img{ width:25px; height:25px; object-fit:contain; }
+#remoteDockTab span{ writing-mode:vertical-rl; letter-spacing:1px; }
+#remoteDockTab:is(:hover,[aria-expanded="true"]){ background:#2459c9; }
+#remoteDockTab:focus-visible{ outline:2px solid #60a5fa; outline-offset:2px; }
+#courseSmartRemote.kac-docked{ opacity:0 !important; visibility:hidden !important; pointer-events:none !important; transition:none !important; }
 #courseSmartRemote.hex-remote-v2::before{display:none;}
 .hex-drag-handle{position:absolute;left:12px;right:12px;top:7px;height:25px;display:flex;align-items:center;justify-content:center;gap:7px;color:#64748b;font-size:10px;font-weight:900;cursor:grab;touch-action:none;user-select:none;border-radius:10px;}
 .hex-drag-handle:hover{background:#eef2ff;color:#2563eb;}
