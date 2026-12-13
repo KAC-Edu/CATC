@@ -5043,10 +5043,10 @@ setMode: function(mode) {
             tabs.style.display = 'flex'; 
         }
 
-        // 플로팅 홈 버튼 제어: 홈/대시보드/퀴즈 모드에서 숨김
+        // 플로팅 홈 버튼 제어: 강의실 현황판은 본문 상단에서 돌아간다.
         const homeBtn = document.getElementById('floatingHomeBtn');
         if (homeBtn) {
-            if (mode === 'home' || mode === 'dashboard' || mode === 'quiz') {
+            if (mode === 'home' || mode === 'dashboard' || mode === 'quiz' || mode === 'waiting') {
                 homeBtn.style.display = 'none';
             } else {
                 homeBtn.style.display = 'flex';
@@ -13698,6 +13698,7 @@ function _unifyXClose(root) {
             const isTxtX = (t === '✕' || t === '×' || t === '✖' || t === '╳');
             if (!isFaX && !isTxtX) return;
             const target = (el.tagName === 'I' || el.tagName === 'SPAN') ? (el.closest('button') || el) : el;
+            if (target.hasAttribute('data-no-close-animation')) return;
             target.classList.add('x-close');
         });
     } catch (e) {}
@@ -23578,7 +23579,7 @@ ui._planInfo = function(r, dormList){
     }catch(e){}
   }
   /* [K380] 나머지 하위 메뉴 제목줄을 '← 링크 + 남색 띠'로 감싼다(한 번만). 띠 폭은 그 화면의 본문 카드 폭에 맞춘다. */
-  var K380=['guide','shuttle','attendance','qa','schedule','admin-action','dinner-skip','tablet-loan','dormitory','notice','materials','foodnews','survey','presurvey'];
+  var K380=['waiting','guide','shuttle','attendance','qa','schedule','admin-action','dinner-skip','tablet-loan','dormitory','notice','materials','foodnews','survey','presurvey'];
   function k380(){
     var cn=((document.getElementById('dashCourseTitle')||{}).textContent||'').trim(); if(/설정해주세요/.test(cn)) cn='';
     var rm=(typeof state!=='undefined' && state.room)?String(state.room):'';
@@ -23625,9 +23626,12 @@ ui._planInfo = function(r, dormList){
         }
       }catch(e){}
       if(getComputedStyle(v).display==='none') return;
-      var bk=h.querySelector('.k380-back'); var t=inC?'과정 운영 현황':'뒤로'; if(bk && bk._t!==t){ bk._t=t; bk.innerHTML='<span class="kbk-ic">←</span><span>'+t+'</span>'; }
+      var bk=h.querySelector('.k380-back');
+      var t=(id==='waiting' ? rm : inC) ? '과정 운영 현황' : '뒤로';
+      if(bk && bk._t!==t){ bk._t=t; bk.innerHTML='<span class="kbk-ic" aria-hidden="true">←</span><span>'+t+'</span>'; }
       var sbx=h.querySelector('.k380-sub'); if(sbx && sbx._h!==sub){ sbx._h=sub; sbx.innerHTML=sub; }
       /* 폭: 제목줄 다음에 오는 본문(가장 넓은 것)에 맞춤 */
+      if(id==='waiting') return;   /* 현황판 제목줄과 표는 같은 CSS 너비를 사용한다. */
       if(id==='qa'){ if(h.style.width!=='100%'){ h.style.width='100%'; } return; }   /* [K382] Q&A 는 본문(필터·정렬·질문카드)이 화면 폭 전체라 띠도 같은 폭 */
       var _pw=(h.parentNode&&h.parentNode.clientWidth)||99999; var w=0, e=h.nextElementSibling;   /* 화면 전체 폭짜리 요소는 기준에서 뺀다 */
       while(e){ var cs=getComputedStyle(e); if(cs.display!=='none' && cs.position!=='absolute' && cs.position!=='fixed'){ var ow=e.offsetWidth||0; if(ow<_pw*0.985) w=Math.max(w, ow); } e=e.nextElementSibling; }
