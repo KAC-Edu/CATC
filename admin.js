@@ -8255,7 +8255,8 @@ resetShuttleRequests: function() {
             else if(window.kakao && kakao.maps && kakao.maps.load){ kakao.maps.load(_buildHomeMap); }
             else { let _t=0; const _iv=setInterval(function(){ _t++; if(window.kakao&&kakao.maps){ clearInterval(_iv); (kakao.maps.load?kakao.maps.load(_buildHomeMap):_buildHomeMap()); } else if(_t>20){ clearInterval(_iv); } }, 300); }
         } else if(type==='outing'){
-            title.innerHTML='<div class="hsm-head"><div class="hsm-eyebrow">항공기술훈련원</div><div class="hsm-title">외출·외박 신청 현황</div><div class="hsm-date"><i class="fa-regular fa-clock"></i> 오늘 신청 · 미복귀자 포함</div><div class="hsm-live"><span class="hsm-live-dot"></span>실시간 · '+(function(){ var t=new Date(); return String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+':'+String(t.getSeconds()).padStart(2,'0'); })()+' 갱신</div></div>';   /* [K330][K336] */
+            /* [K404] 단순화 — 제목 + 갱신 시각만 */
+            title.innerHTML='<div class="hsm-head"><div class="hsm-title">외출·외박 신청 현황</div><div class="hsm-live"><span class="hsm-live-dot"></span>실시간 · '+(function(){ var t=new Date(); return String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+':'+String(t.getSeconds()).padStart(2,'0'); })()+' 갱신</div></div>';   /* [K330][K336] */
             let _outTot=0, _outRooms=0, _outNow=0;
             const _dormO=window._dormRosters||{};
             const rows=weekRooms.map(([room,r])=>{
@@ -8286,12 +8287,12 @@ resetShuttleRequests: function() {
                 return '<div class="hsm-card hsm-ocard">'
                   +'<div class="hsm-ohead">'
                     +'<div class="hsm-ohead-l"><span class="hsm-room">Room #'+esc(room)+'</span><span class="hsm-c-course">'+esc(course)+'</span></div>'
-                    +'<div class="hsm-ohead-r"><span class="hsm-tag hsm-tag-am">외출 '+_nOut+'</span><span class="hsm-tag hsm-tag-rd">외박 '+_nOver+'</span><span class="hsm-tag hsm-tag-bl">외출 중 '+_nNow+'</span><span class="hsm-ocnt">'+outs.length+'<small>명</small></span></div>'
+                    +'<div class="hsm-ohead-r"><span class="hsm-ocnt">'+outs.length+'<small>명</small></span></div>'
                   +'</div>'+tbl
                 +'</div>';
             }).filter(Boolean).join('');
             body.innerHTML=rows
-                ? '<div class="hsm-sec"><div class="hsm-sec-t">과정별 신청자</div><span class="hsm-count">'+_outRooms+'개 과정 · 신청 '+_outTot+'명 · 외출 중 '+_outNow+'명</span></div><div style="display:flex;flex-direction:column;gap:14px;">'+rows+'</div>'
+                ? '<div style="display:flex;flex-direction:column;gap:14px;">'+rows+'</div>'
                 : '<div class="hsm-empty"><i class="fa-solid fa-mug-hot"></i>금일 외출·외박 신청자가 없습니다.</div>';
         }
     },
@@ -23808,6 +23809,24 @@ ui._planInfo = function(r, dormList){
   }
   setInterval(note, 600); setTimeout(note, 450);
   setInterval(tick, 600); setTimeout(tick, 400);
+})();
+
+
+/* [K405] 입교안내 화면 — 지금 보이는 자료가 신입사원 전용(또는 비대면)이면 남색 띠 제목 옆에 표시 */
+(function(){
+  function tick(){
+    try{
+      var v=document.getElementById('view-guide'); if(!v || getComputedStyle(v).display==='none') return;
+      var l=v.querySelector('.k380-l'); if(!l) return;
+      var k='offline'; try{ if(typeof guideMgr!=='undefined' && guideMgr._settingsKey) k=guideMgr._settingsKey(); }catch(e){}
+      var txt = k==='newbie' ? '신입사원 전용 자료' : (k==='online' ? '비대면(온라인) 자료' : '');
+      var tag=l.querySelector('.k405-tag');
+      if(!txt){ if(tag) tag.remove(); return; }
+      if(!tag){ tag=document.createElement('span'); tag.className='k405-tag'; var h=l.querySelector('h1'); if(h) h.appendChild(tag); else l.insertBefore(tag, l.firstChild); }
+      if(tag.textContent!==txt){ tag.textContent=txt; tag.classList.toggle('k405-online', k==='online'); }
+    }catch(e){}
+  }
+  setInterval(tick, 700); setTimeout(tick, 500);
 })();
 
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
