@@ -8208,12 +8208,13 @@ resetShuttleRequests: function() {
                 ui._hsmStuSel=d.room;
                 var rowsH=d.disp.length ? d.disp.map(function(st){
                     var nm=String(st.name||'').trim(), ok=d.arr.has(nm);
-                    return '<tr><td class="hsm-strong">'+esc(nm||'-')+'</td><td class="hsm-muted">'+esc(st.empNo||st.sabun||'—')+'</td><td>'+(st._qr?'<span class="hsm-tag hsm-tag-cy">명단 외 입교</span>':esc(st.dept||'—'))+'</td>'
+                    /* [K423] 명단은 이름 · 입교 상태만 */
+                    return '<tr><td class="hsm-strong">'+esc(nm||'-')+'</td><td class="hsm-muted">'+(st._qr?'<span class="hsm-tag hsm-tag-cy">명단 외 입교</span>':esc(st.dept||'—'))+'</td>'
                         +'<td class="c">'+(ok?'<span class="hsm-tag hsm-tag-gr"><i class="fa-solid fa-check"></i>&nbsp;입교 완료</span>':'<span class="hsm-wait">미입교</span>')+'</td></tr>';
-                }).join('') : '<tr><td colspan="4" class="c hsm-muted" style="padding:28px 12px;">운영부 명단도, 입교한 교육생도 아직 없습니다.</td></tr>';
-                mid.innerHTML='<div class="hsm-sec"><div><div class="hsm-sec-t">교육생 명단</div><div class="hsm-card-sub">'+esc(d.course)+'</div></div><span class="hsm-count">Room #'+esc(d.room)+'</span></div>'
-                    +'<div class="hsm-tbox"><table class="hsm-dtable hsm-stu"><colgroup><col style="width:24%"><col style="width:20%"><col style="width:30%"><col style="width:26%"></colgroup>'
-                    +'<thead><tr><th>이름</th><th>사번</th><th>소속</th><th class="c">입교 상태</th></tr></thead><tbody>'+rowsH+'</tbody></table></div>';
+                }).join('') : '<tr><td colspan="3" class="c hsm-muted" style="padding:28px 12px;">운영부 명단도, 입교한 교육생도 아직 없습니다.</td></tr>';
+                mid.innerHTML='<div class="hsm-sec"><div class="hsm-sec-t">교육생 명단</div><span class="hsm-count k423-cn" title="'+esc(d.course)+'">'+esc(d.course)+'</span></div>'
+                    +'<div class="hsm-tbox"><table class="hsm-dtable hsm-stu"><colgroup><col style="width:28%"><col style="width:42%"><col style="width:30%"></colgroup>'
+                    +'<thead><tr><th>이름</th><th>소속</th><th class="c">입교 상태</th></tr></thead><tbody>'+rowsH+'</tbody></table></div>';
             };
             const _nRooms=_sd.length;
             const _listHtml = _nRooms
@@ -8239,7 +8240,7 @@ resetShuttleRequests: function() {
                 + `</div>`;
             try{ var _first=(_sd.find(function(x){ return String(x.room)===String(ui._hsmStuSel); })||_sd.find(function(x){ return x.cnt||x.stuCnt; })||_sd[0]); ui._hsmStuPick(_first?_first.room:null); }catch(_){}
             // 우측 카카오맵(집계된 전체 분포) — 외부 카카오 API라 Firebase 트래픽 증가 없음
-            ui._regionLL = ui._regionLL || { '서울':[37.5586,126.7906],'인천':[37.4602,126.4407],'강원':[37.8813,127.7300],'양양':[38.0613,128.6690],'원주':[37.4416,127.9606],'송탄':[37.0807,127.0353],'청주':[36.7166,127.4990],'예천':[36.6320,128.3549],'군산':[35.9038,126.6158],'대구':[35.8941,128.6586],'포항':[35.9879,129.4204],'울산':[35.5935,129.3517],'부안':[35.7316,126.7330],'광주':[35.1264,126.8089],'무안':[34.9914,126.3828],'여수':[34.8423,127.6168],'사천':[35.0886,128.0703],'김해':[35.1795,128.9382],'부산':[35.1796,129.0756],'제주':[33.5113,126.4930] };
+            ui._regionLL = ui._regionLL || { '서울':[37.5586,126.7906],'인천':[37.4602,126.4407],'강원':[37.8813,127.7300],'양양':[38.0613,128.6690],'원주':[37.4416,127.9606],'송탄':[37.0807,127.0353],'청주':[36.7166,127.4990],'예천':[36.6320,128.3549],'군산':[35.9038,126.6158],'대구':[35.8941,128.6586],'포항':[35.9879,129.4204],'울산':[35.5935,129.3517],'부안':[35.7316,126.7330],'광주':[35.1264,126.8089],'무안':[34.9914,126.3828],'여수':[34.8423,127.6168],'사천':[35.0886,128.0703],'김해':[35.1795,128.9382],'부산':[35.1796,129.0756],'제주':[33.5113,126.4930],'안양':[37.3943,126.9568],'양주':[37.7853,127.0459],'울진':[36.7771,129.4619] };
             const _buildHomeMap=function(){
                 const el=document.getElementById('homeStatMapKakao'); if(!el||!(window.kakao&&kakao.maps&&kakao.maps.Map)) return;
                 const map=new kakao.maps.Map(el,{ center:new kakao.maps.LatLng(36.4,127.9), level:13 });
@@ -17265,21 +17266,48 @@ ui._mapRegions = {
   '제주':{x:84.8,y:732,air:true}
 };
 ui._deptToRegion = function(dept){
-  var d = String(dept||'');
-  if(!d.trim()) return '';
-  if(d.indexOf('본사')>=0) return '서울';
-  if(d.indexOf('김포')>=0) return '서울';
-  if(d.indexOf('인천')>=0) return '인천';
-  if(d.indexOf('항로시설본부')>=0) return '대구';
-  if(d.indexOf('한라레이더')>=0) return '제주';
-  if(d.indexOf('항공교육훈련센터')>=0||d.indexOf('항공훈련센터')>=0||d.indexOf('강서')>=0) return '서울';
-  if(d.indexOf('훈련원')>=0||d.indexOf('항공기술')>=0||d.indexOf('오송')>=0) return '청주';
-  var keys=['양양','원주','청주','예천','군산','포항','울산','부안','광주','무안','여수','사천','김해','부산','제주','대구','강원','송탄'];
-  for(var i=0;i<keys.length;i++){ if(d.indexOf(keys[i])>=0) return keys[i]; }
-  // [K45] KAC 본사(서울 공항동 소재) 조직 — 지명이 없어 지도에서 빠지던 문제.
-  //  각 공항·항로시설본부(대구)·인천 등은 위에서 이미 지역 매칭됨. 그 외 '본부' 및 본사 실·단은 서울(본사)로 인식.
-  if(d.indexOf('본부')>=0) return '서울';   // 안전보안본부·전략기획본부·운영본부·글로컬사업본부·미래사업본부 등 (항로시설본부는 위에서 대구 처리)
-  if(d.indexOf('홍보실')>=0||d.indexOf('감사실')>=0||d.indexOf('공항시설실')>=0||d.indexOf('항행시설실')>=0||d.indexOf('공항운영실')>=0||d.indexOf('경영관리실')>=0||d.indexOf('인사혁신실')>=0||d.indexOf('기획조정실')>=0||d.indexOf('ESG')>=0||d.indexOf('신공항')>=0||d.indexOf('해외사업')>=0||d.indexOf('글로컬')>=0) return '서울';
+  /* [K424] 직제규정시행세칙(2026.12.1 개정·12.21 시행) 부서도 기준으로 소속 → 근무 지역.
+     순서가 중요: 표지소·시설단처럼 더 구체적인 것부터 본다. 같은 이름의 부서(예: 항행통신부)는
+     앞에 붙은 기관명(김포공항·김해공항·항로시설본부 등)으로 가린다. */
+  var d = String(dept||'').replace(/\s+/g,'');
+  if(!d) return '';
+  var has=function(s){ return d.indexOf(s)>=0; };
+  // 1) 항공무선표지소 — 지명이 붙어 있음 (양주·예천·포항은 표지소관리부 직할)
+  if(has('표지소') && !has('표지소관리부')){
+    var st=['안양','강원','부산','대구','제주','부안','송탄','양주','예천','포항'];
+    for(var i=0;i<st.length;i++){ if(has(st[i])) return st[i]; }
+  }
+  // 2) 항로시설본부 소속 — 인천항공교통시설단(표지소관리부 포함)은 인천, 본부 직할은 대구
+  if(has('인천항공교통시설단') || has('인천')) return '인천';
+  if(has('표지소관리부')) return '인천';
+  if(has('항로시설본부') || has('항공흐름부')) return '대구';
+  if(has('한라레이더')) return '제주';
+  // 3) 소속기관 공항
+  if(has('김포')) return '서울';
+  if(has('김해')) return '김해';
+  if(has('제주')) return '제주';
+  if(has('울진')) return '울진';
+  if(has('포항')) return '포항';
+  // 4) 지방공항
+  var ap=['청주','대구','무안','양양','광주','울산','여수','사천','군산','원주'];
+  for(var k=0;k<ap.length;k++){ if(has(ap[k])) return ap[k]; }
+  // 5) 항공기술훈련원(청주 문의면) / 항공교육훈련센터(서울)
+  if(has('항공교육훈련센터') || has('항공훈련센터') || has('강서')) return '서울';
+  if(has('훈련원') || has('항공기술') || has('항공정책연구부') || has('교육기획부') || has('교육운영부') || has('오송')) return '청주';
+  // 6) 김포공항에만 있는 부서(기관명 없이 적힌 경우)
+  var gmp=['계류장관제운영부','토목조경부','플랜트시설부','환경관리부','항공등화부','ILS부','레이더관제부','의전부'];
+  for(var g=0;g<gmp.length;g++){ if(has(gmp[g])) return '서울'; }
+  // 7) 본사(서울 강서구 공항동) — 사장 직속·부사장 직할·감사실·6개 본부의 실·부·센터
+  if(has('본사')) return '서울';
+  var hq=['비서실','홍보실','홍보기획부','언론홍보부','안전상황실','기획조정실','기획법무부','경영전략부','투자기획부','경영평가실','감사실','감사기획부','감사부','청렴감찰부',
+    '안전본부','안전경영실','안전기획부','산업안전부','안전방재부','시설안전실','운항시설부','공항시설부','비상계획실',
+    '경영본부','인사혁신실','총무복지부','인사부','노사협력부','경영관리실','자산계약부','재무회계부','사회책임경영부','경영지원실','자회사상생부','자회사경영부',
+    '운영본부','운영보안실','L/S운영부','항공보안부','AX추진실','AX기획부','AX공항부','스마트정보부','사이버보안센터',
+    '건설본부','건설사업실','공항계획부','건설사업부','신공항추진실','신공항계획부','신공항건설','항행시설실','항행시설부','항행시설사업부',
+    '사업본부','항공영업실','노선기획부','공항활성화사업부','컨세션사업부','해외사업실','해외사업부','항행장비사업센터',
+    '미래항공본부','미래항공실','UAM사업부','무인항공부','ESG','신공항'];
+  for(var h=0;h<hq.length;h++){ if(has(hq[h])) return '서울'; }
+  if(has('본부')) return '서울';
   return '';
 };
 ui.closeStudentMap = function(){ var m=document.getElementById('studentMapModal'); if(m) m.remove(); };
@@ -17299,7 +17327,7 @@ ui.openStudentMap = async function(){
   var counts={}, unknown=0, total=0;
   list.forEach(function(pp){ var reg=ui._deptToRegion(pp&&pp.dept||''); if(reg){ counts[reg]=(counts[reg]||0)+1; total++; } else { unknown++; } });
   // ── 지역별 위경도(홈 통계 지도와 동일) + 카카오 분포지도 ──
-  ui._regionLL = ui._regionLL || { '서울':[37.5586,126.7906],'인천':[37.4602,126.4407],'강원':[37.8813,127.7300],'양양':[38.0613,128.6690],'원주':[37.4416,127.9606],'송탄':[37.0807,127.0353],'청주':[36.7166,127.4990],'예천':[36.6320,128.3549],'군산':[35.9038,126.6158],'대구':[35.8941,128.6586],'포항':[35.9879,129.4204],'울산':[35.5935,129.3517],'부안':[35.7316,126.7330],'광주':[35.1264,126.8089],'무안':[34.9914,126.3828],'여수':[34.8423,127.6168],'사천':[35.0886,128.0703],'김해':[35.1795,128.9382],'부산':[35.1796,129.0756],'제주':[33.5113,126.4930] };
+  ui._regionLL = ui._regionLL || { '서울':[37.5586,126.7906],'인천':[37.4602,126.4407],'강원':[37.8813,127.7300],'양양':[38.0613,128.6690],'원주':[37.4416,127.9606],'송탄':[37.0807,127.0353],'청주':[36.7166,127.4990],'예천':[36.6320,128.3549],'군산':[35.9038,126.6158],'대구':[35.8941,128.6586],'포항':[35.9879,129.4204],'울산':[35.5935,129.3517],'부안':[35.7316,126.7330],'광주':[35.1264,126.8089],'무안':[34.9914,126.3828],'여수':[34.8423,127.6168],'사천':[35.0886,128.0703],'김해':[35.1795,128.9382],'부산':[35.1796,129.0756],'제주':[33.5113,126.4930],'안양':[37.3943,126.9568],'양주':[37.7853,127.0459],'울진':[36.7771,129.4619] };
   var _sorted=Object.keys(counts).sort(function(a,b){ return counts[b]-counts[a]; });
   // [K392] 오른쪽 공항별 목록 — 순위·막대
   var _max=_sorted.length?counts[_sorted[0]]:1;
