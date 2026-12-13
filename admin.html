@@ -55,7 +55,7 @@
     <style id="kacWkndCss">.flatpickr-day.kac-wknd:not(.selected):not(.inRange):not(.startRange):not(.endRange):not(.flatpickr-disabled){background:#eef2f7 !important;}.flatpickr-day.kac-wknd:not(.selected):not(.inRange){color:#64748b;}</style>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
-    <link rel="stylesheet" href="admin.css?v=261213S151-course-hero">
+    <link rel="stylesheet" href="admin.css?v=261213S151-course-hero4">
     <link rel="stylesheet" href="kac-tokens.css?v=20260622">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=b260620c">
     <script>
@@ -1156,7 +1156,10 @@ body.in-course #moreToggleTab{ display:flex !important; }
         <div class="course-hero-banner course-hero-refined">
             <div class="hero-left">
                 <div class="hero-tag">NOW TRAINING</div>
-                <h2 id="dashCourseTitle" onclick="ui.openFieldEdit('courseName')" title="클릭하여 과정명 수정" style="cursor:pointer;">과정명을 설정해주세요.</h2>
+                <div class="hero-title-row">
+                    <i class="fa-solid fa-plane-departure hero-title-plane" aria-hidden="true"></i>
+                    <h2 id="dashCourseTitle" onclick="ui.openFieldEdit('courseName')" title="클릭하여 과정명 수정" style="cursor:pointer;">과정명을 설정해주세요.</h2>
+                </div>
                 <!-- 교육기간 · 강의실 및 과정별 바로가기 -->
                 <div class="hero-info-row">
                     <div class="hero-meta-bar">
