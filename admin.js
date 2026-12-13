@@ -18672,7 +18672,7 @@ ui.confirmRouletteLeader = function(){
   window._kacNotesRefresh = function(){ try{ if(document.getElementById('dashQuickNotes')) renderNotes(noteSelected()); }catch(e){} };
   function renderNotes(picked){
     /* [K361] 입교안내는 바로가기 맨 위에 항상 고정(과정명 칸의 노란 입교안내 버튼은 없앰) */
-    picked = ['guide'].concat((picked||[]).filter(function(m){ return m !== 'guide'; }));
+    picked = (picked||[]).filter(function(m){ return m !== 'guide'; });   /* [K398] 입교안내는 공지사항 카드 맨 위로 옮겨서 바로가기에서는 뺌 */
     /* [K368] 오늘의 운영에 이미 있는 메뉴는 바로가기에서 뺀다(중복 표시 방지) */
     (function(){ var on = opsOnModes(); picked = picked.filter(function(m){ return on.indexOf(m) < 0; }); })();
     try{ noteWatch(); }catch(e){}
@@ -23524,7 +23524,7 @@ ui._planInfo = function(r, dormList){
   function paint(){
     var p=document.getElementById('dashBoardNotice'); if(!p) return;
     var t=toText(_cur);
-    if(t){ p.textContent=t; p.style.color=''; } else { p.textContent='눌러서 교육생에게 공지 쓰기'; p.style.color='#94a3b8'; }
+    if(t){ p.textContent=t; p.style.color=''; } else { p.textContent='쓴 글 없음'; p.style.color='#94a3b8'; }
   }
   function watch(){
     try{
@@ -23717,10 +23717,10 @@ ui._planInfo = function(r, dormList){
   }
   function short(t,n){ t=String(t||''); return t.length>n ? t.slice(0,n)+'…' : t; }
   var SRC=[
-    {k:'board', id:'dashBoardNotice', name:'강의 공지', ic:'fa-chalkboard-user', cls:'blue'},
-    {k:'admin', id:'dashNoticeAdmin', name:'운영부 공지', ic:'fa-clipboard-list', cls:'amber'},
-    {k:'global', id:'dashNoticeGlobal', name:'입교안내 공지', ic:'fa-file-lines', cls:'gray'}];
-  function has(x){ var t=txt(x.id); return !!t && !/로딩 중|없습니다|눌러서 교육생에게 공지 쓰기/.test(t); }
+    {k:'board', id:'dashBoardNotice', name:'담임교수 공지', ic:'fa-chalkboard-user', cls:'blue'},
+    {k:'admin', id:'dashNoticeAdmin', name:'교육운영부 공지', ic:'fa-clipboard-list', cls:'amber'},
+    {k:'global', id:'dashNoticeGlobal', name:'훈련원 공지', ic:'fa-file-lines', cls:'gray'}];
+  function has(x){ var t=txt(x.id); return !!t && !/로딩 중|없습니다|눌러서 교육생에게 공지 쓰기|교육생에게 공지 올리기|쓴 글 없음/.test(t); }
   var _sig='';
   function paint(){
     if(!$('k391NoticeRow')) return;
@@ -23730,11 +23730,10 @@ ui._planInfo = function(r, dormList){
       _sig=sig;
       $('k391Chips').innerHTML=on.map(function(x){ return '<button type="button" class="k391-chip '+x.cls+'" onclick="event.stopPropagation(); ui.k391Pop(\''+x.k+'\')" title="'+x.name+' 보기"><i class="fa-solid '+x.ic+'"></i><span>'+x.name.replace(' 공지','')+'</span></button>'; }).join('');
     }
-    $('k391NoticeSum').textContent = on.length ? ('새 공지 '+on.length+'건') : '올라온 공지 없음';
-    $('k391NoticeVal').style.display = on.length ? 'none' : '';
+    $('k391NoticeSum').textContent = on.length ? (on.length+'건') : '없음';
     var ei=eduOf('integrity'), eu=eduOf('union'), any=placed(ei)||placed(eu);
     $('k391EduSum').textContent = any ? ('청렴 ' + (placed(ei)?ei:'미정') + ' · 노조 ' + (placed(eu)?eu:'미정')) : '장소 미정';
-    setVal($('k391EduVal'), any, '장소 확인', '미정');
+    setVal($('k391EduVal'), any, '장소 보기', '미정');
     var c=[['오송',txt('total-osong')],['터미널',txt('total-term')],['공항',txt('total-air')],['자차',txt('total-car')]].filter(function(x){ return +x[1]>0; });
     $('k391ShSum').textContent = c.length ? c.map(function(x){ return x[0]+' '+x[1]; }).join(' · ') : '신청 없음';
   }
@@ -23748,13 +23747,13 @@ ui._planInfo = function(r, dormList){
     var title, icon, body, foot;
     if(kind!=='edu'){
       var list = kind==='all' ? SRC.filter(has) : SRC.filter(function(x){ return x.k===kind; });
-      title = kind==='all' ? '공지 확인' : list[0].name; icon = kind==='all' ? 'fa-bell' : list[0].ic;
+      title = kind==='all' ? '공지사항' : list[0].name; icon = kind==='all' ? 'fa-bell' : list[0].ic;
       body = list.length ? list.map(function(x){
           return '<div class="k391-sec"><div class="k391-sec-h '+x.cls+'"><i class="fa-solid '+x.ic+'"></i> '+x.name+'</div><div class="k391-note">'+(has(x)?$(x.id).innerHTML.replace(/\n/g,'<br>'):'<div class="k391-empty">등록된 공지가 없습니다.</div>')+'</div></div>';
-        }).join('') : '<div class="k391-empty">올라온 공지가 없습니다.</div>';
-      foot = (kind==='board' || kind==='all') ? '<button type="button" class="k391-b2" onclick="ui.k391Close(); ui.quickBoardNotice();"><i class="fa-solid fa-pen"></i> 강의 공지 쓰기</button>' : '<button type="button" class="k391-b2" onclick="ui.k391Close(); ui.setMode(\'notice\');"><i class="fa-solid fa-pen-to-square"></i> 공지 관리로 이동</button>';
+        }).join('') : '<div class="k391-empty">게시된 공지가 없습니다.</div>';
+      foot = (kind==='board' || kind==='all') ? '<button type="button" class="k391-b2" onclick="ui.k391Close(); ui.quickBoardNotice();"><i class="fa-solid fa-pen"></i> 공지 쓰기</button>' : '<button type="button" class="k391-b2" onclick="ui.k391Close(); ui.setMode(\'notice\');"><i class="fa-solid fa-pen-to-square"></i> 공지 관리로 이동</button>';
     } else {
-      title='청렴 · 노조 교육 장소'; icon='fa-scale-balanced';
+      title='청렴 및 노조 교육장'; icon='fa-scale-balanced';
       var tile=function(t,name,ic,id){
         var v=txt(id), sub=txt(id+'Sub');
         return '<button type="button" class="k391-edu" onclick="ui.k391Close(); ui.eduPick(\''+t+'\');" title="눌러서 이 과정 설정">'
