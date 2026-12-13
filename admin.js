@@ -23569,4 +23569,34 @@ ui._planInfo = function(r, dormList){
     ta.addEventListener('keydown', function(e){ if(e.key==='Escape') close(); if(e.key==='Enter' && (e.ctrlKey||e.metaKey)) ov.querySelector('[data-k=post]').click(); });
   };
 })();
+
+/* [K364] 과정 운영 현황 맨 위 '과정 운영 현황 (Room #A)' 줄 제거 — 상단바에 과정명이 이미 있음.
+   Room 배지(같은 요소, 내용 갱신은 기존 그대로)만 과정명 칸 안 제목 위로 옮긴다. */
+(function(){
+  function move(){
+    try{
+      var b=document.getElementById('dashRoomBadge'), h=document.getElementById('dashCourseTitle');
+      if(!b||!h||!h.parentNode) return;
+      if(b.parentNode!==h.parentNode) h.parentNode.insertBefore(b,h);
+      b.classList.add('k364-room');
+    }catch(e){}
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',move); else move();
+  setTimeout(move,1500);
+})();
+
+/* [K365] 상단바 과정명 옆에 '| Room #A' 표시 (과정 안에 있을 때만). 과정명 칸 안 Room 알약은 숨김 */
+(function(){
+  function tick(){
+    try{
+      var t=document.getElementById('headerRoomTag'); if(!t) return;
+      var r=(typeof state!=='undefined' && state.room)?String(state.room):'';
+      var on=!!r && document.body.classList.contains('in-course');
+      var txt=on?('Room #'+r):'';
+      if(t.textContent!==txt) t.textContent=txt;
+      t.style.display=on?'inline-flex':'none';
+    }catch(e){}
+  }
+  setInterval(tick,1000); setTimeout(tick,500);
+})();
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
