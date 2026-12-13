@@ -55,7 +55,7 @@
     <style id="kacWkndCss">.flatpickr-day.kac-wknd:not(.selected):not(.inRange):not(.startRange):not(.endRange):not(.flatpickr-disabled){background:#eef2f7 !important;}.flatpickr-day.kac-wknd:not(.selected):not(.inRange){color:#64748b;}</style>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
-    <link rel="stylesheet" href="admin.css?v=261213S136">
+    <link rel="stylesheet" href="admin.css?v=261213S142">
     <link rel="stylesheet" href="kac-tokens.css?v=20260622">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=b260620c">
     <script>
@@ -770,6 +770,8 @@ body.in-course #moreToggleTab{ display:flex !important; }
         <!-- [핵심 수정] Modals inside Main Stage (전체화면 시 보이도록 이동) -->
         <div id="qaModal" class="modal-overlay" onclick="ui.closeQaModal(event)">
             <div class="modal-box">
+                <div class="k437-tags"><span id="k437Tag" class="k437-tag"></span><span id="k439Like" class="k437-tag k439-like"></span></div>
+                <button type="button" class="k437-x" onclick="event.stopPropagation(); ui.closeQaModal();" title="닫기 (상태는 바꾸지 않음)"><i class="fa-solid fa-xmark"></i> 닫기</button>
                 <div class="modal-q-text-wrapper"><div class="modal-q-text" id="m-text"></div></div>
                 <div class="modal-actions">
                     <div class="modal-left-btns"><button class="m-btn m-btn-icon m-btn-pin" onclick="dataMgr.updateQa('pin')"><i class="fa-solid fa-thumbtack"></i></button><button class="m-btn m-btn-icon m-btn-del" onclick="dataMgr.updateQa('delete')"><i class="fa-solid fa-trash"></i></button></div>
@@ -1927,6 +1929,10 @@ body.in-course #moreToggleTab{ display:flex !important; }
         <div class="qa-filters-line">
             <button class="qa-add-btn" onclick="subjectMgr.toggleQaAdd()"><i class="fa-solid fa-chalkboard-user"></i> 출강 강사·과목 추가</button>
             <div id="subjectFilterBar"></div>
+            <span class="k443-sort">
+                <button type="button" class="qa-sort-btn on" data-sort="new"  onclick="ui.setQaSort('new')"><i class="fa-regular fa-clock"></i> 최신순</button>
+                <button type="button" class="qa-sort-btn"    data-sort="like" onclick="ui.setQaSort('like')"><i class="fa-solid fa-thumbs-up"></i> 추천순</button>
+            </span>
         </div>
         <div id="qaAddRow" class="qa-add-row" style="display:none; flex-direction:column; align-items:flex-start; gap:7px;">
             <div style="display:flex; align-items:center; gap:8px;">
@@ -1947,15 +1953,8 @@ body.in-course #moreToggleTab{ display:flex !important; }
         </div>
     </div>
 
-    <!-- [K26] 정렬 바 — 질문 리스트 바로 위. 최신순 / 추천순(좋아요 많은 순) -->
-    <div id="qaSortBar" style="display:flex; align-items:center; gap:8px; margin:0 0 12px; padding:9px 13px;
-                               background:#fff; border:1px solid #e8eef7; border-radius:12px;
-                               box-shadow:0 1px 2px rgba(16,24,40,.04);">
-        <span style="font-size:12.5px; font-weight:800; color:#94a3b8;"><i class="fa-solid fa-arrow-down-wide-short"></i> 정렬</span>
-        <button type="button" class="qa-sort-btn on" data-sort="new"  onclick="ui.setQaSort('new')"><i class="fa-regular fa-clock"></i> 최신순</button>
-        <button type="button" class="qa-sort-btn"    data-sort="like" onclick="ui.setQaSort('like')"><i class="fa-solid fa-thumbs-up"></i> 추천순</button>
-        <span id="qaSortNote" style="margin-left:auto; font-size:11.5px; font-weight:700; color:#94a3b8;"></span>
-    </div>
+    <!-- [K443] 정렬 버튼은 위 필터 줄 오른쪽으로 합침 (이 칸은 안내 문구 보관용으로 숨김) -->
+    <div id="qaSortBar" style="display:none;"><span id="qaSortNote"></span></div>
 
     <!-- 3단: 질문 리스트 (스크롤) -->
     <div class="qa-list" id="qaList">
@@ -3483,7 +3482,7 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
 
 
 
-    <script src="admin.js?v=261213S136"></script>
+    <script src="admin.js?v=261213S142"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <!-- ── 화면 자동 맞춤(auto-fit): 가로+세로 모두 화면에 맞게 자동 축소 · JDS260613 ──
      원인: Windows 디스플레이 배율(125%/150%)·저해상도 화면에서 유효 뷰포트가 작아져
