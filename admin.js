@@ -2739,6 +2739,10 @@ function kacProfList(raw){
 }
 /* [K56] 실제 입교자 판정 공용 함수 — 학생장 룰렛이 만든 '명단 기준 지정'(rosterOnly) 레코드는
    실제 QR 입교가 아니므로 입교 인원·입교율 집계에서 제외한다. (👑 학생장 표시는 그대로 유지) */
+function kacCompareNames(a, b) {
+    return String(a ?? '').trim().localeCompare(String(b ?? '').trim(), 'ko');
+}
+
 function kacIsRealStudent(s, key){
   if(!(s && s.name && s.name !== 'undefined')) return false;
   if(s.rosterOnly === true) return false;
@@ -4244,7 +4248,7 @@ loadInternalAttendance: function() {
         } catch(e){}
         const sortedList = Array.from(uniqueStudentsMap.values())
             .filter(x => _rsetF[_normF(x.name)])
-            .sort((a,b) => a.name.localeCompare(b.name));
+            .sort((a,b) => kacCompareNames(a.name,b.name));
 
         attendanceRef.off();
         attendanceRef.on('value', attendSnap => {
@@ -5738,7 +5742,7 @@ renderQaList: function(f) {
 
             const missing = expected
                 .filter(s => !attendedKeys.has(s.key) && !attendedKeys.has(s.token))
-                .sort((a,b) => a.name.localeCompare(b.name));
+                .sort((a,b) => kacCompareNames(a.name,b.name));
 
             /* [K387] 숫자 띠: 전체 / 출결 완료 / 미완료 */
             summaryEl.innerHTML = '<div class="k386-cell"><span>전체</span><b>'+expected.length+'명</b></div>'
@@ -5908,7 +5912,7 @@ function renderAdminList(todayData, yesterdayData) {
             const windowed = combinedList.filter(it => kacOutVisible(it));   // [K337]
 
             // 2. 가나다순(이름순) 정렬 실행
-            windowed.sort((a, b) => a.name.localeCompare(b.name));
+            windowed.sort((a, b) => kacCompareNames(a.name,b.name));
 
             if (windowed.length === 0) {
                 tbody.innerHTML = "<tr><td colspan='6' style='padding:50px; color:#94a3b8;'>신청 내역이 없습니다.</td></tr>";
@@ -6005,7 +6009,7 @@ loadDinnerSkipData: function() {
             const sortedList = tokens.map(token => ({
                 token: token,
                 nameStr: data[token]
-            })).sort((a, b) => a.nameStr.localeCompare(b.nameStr));
+            })).sort((a, b) => kacCompareNames(a.nameStr,b.nameStr));
 
             // 정렬된 리스트(sortedList)를 화면에 출력합니다.
             tbody.innerHTML = sortedList.length ? 
@@ -6044,7 +6048,7 @@ loadTabletLoanData: function() {
         }
 
         const sorted = tokens.map(token => ({ token, ...data[token] }))
-            .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+            .sort((a, b) => kacCompareNames(a.name,b.name));
 
         tbody.innerHTML = sorted.map((item, idx) => {
             const time = item.timestamp ? new Date(item.timestamp).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) : '-';
@@ -6222,21 +6226,12 @@ cancelIndividualShuttle: function(waveId, locId, token, name) {
             const actualStudents = _allStuRecs.filter(s => kacIsRealStudent(s, s.token));
             const _leaderOnlyRecs = _allStuRecs.filter(s => !kacIsRealStudent(s, s.token));
             const actualNames = actualStudents.map(s => s.name);
-            const combinedNames = Array.from(new Set([...expectedNames, ...actualNames])).sort((a,b) => a.localeCompare(b));
+            const combinedNames = Array.from(new Set([...expectedNames, ...actualNames])).sort(kacCompareNames);
 
             tbody.innerHTML = "";
             let arrivedCount = 0;
 
-            // [K33] 명단 사람(위) / 명단 외 QR·자체 입교자(아래)를 구분선으로 나눠 배치
-            const onPlanNames  = combinedNames.filter(n => expectedNames.includes(String(n).trim()));
-            const offPlanNames = combinedNames.filter(n => !expectedNames.includes(String(n).trim())); // 전부 QR·자체 입교자
-            const orderedNames = [...onPlanNames, ...offPlanNames];
-
-            orderedNames.forEach((name, idx) => {
-                    // 명단 외 입교자 구간이 시작되는 지점에 구분선 한 줄
-                    if (idx === onPlanNames.length && offPlanNames.length) {
-                        tbody.innerHTML += `<tr class="roster-divider"><td colspan="5" style="padding:9px 14px;background:#f8fafc;border-top:2px dashed #cbd5e1;color:#64748b;font-size:12px;font-weight:800;text-align:left;">──  명단 외 입교자 (QR·자체 입장) — '명단 포함'을 체크하면 총원에 합산됩니다  ──</td></tr>`;
-                    }
+            combinedNames.forEach((name, idx) => {
                     /* [K56/K58] 실제 입교자 목록(actualStudents)은 이미 룰렛 지정 레코드가 제외돼 있다.
                        👑 학생장 표시는 그 레코드에도 있을 수 있으므로 _leaderOnlyRecs에서 함께 확인한다. */
                     const sList = actualStudents.filter(student => student.name === name);
@@ -6417,7 +6412,7 @@ loadDormitoryData: function() {
             const _dormInc = state._rosterIncludeCache || {};
             const combinedNames = Array.from(new Set([...expectedNames, ...actualNames]))
                 .filter(function(n){ const nm=String(n).trim(); return expectedNames.includes(nm) || !!_dormInc[nm.replace(/[.#$\[\]\/]/g,'_')]; })
-                .sort((a,b) => a.localeCompare(b));
+                .sort(kacCompareNames);
             // await 이후 최신 배정 캐시를 다시 읽음 — 호출 시점에 비어있었어도 그 사이 도착한 배정을 사용
             const assignNow = (self._dormAssignCache && Object.keys(self._dormAssignCache).length) ? self._dormAssignCache : (assignData || {});
             const dormData = makeDormIndex(assignNow, settings || {});
@@ -6578,12 +6573,6 @@ loadShuttleData: function() {
         const merged = kacShuttleMerge(_sbReq, _sbStu, _rsB);
         const counts = merged.counts;
 
-        /* [J99] 정렬을 '신청한 순서(시각)'에서 '이름 ㄱ~ㅎ 순'으로 바꿨다.
-           명단에서 사람을 찾는 화면이므로, 언제 눌렀는지보다 이름으로 찾는 게 빠르다.
-           (이름이 같으면 먼저 신청한 사람이 위) */
-        const _byName = (a, b) =>
-            String(a.name || '').localeCompare(String(b.name || ''), 'ko') || ((a.timestamp || 0) - (b.timestamp || 0));
-
         /* [J99] 목적지 필터 — 상단 숫자 아래 체크박스. 아무것도 체크 안 하면 전체를 보여준다. */
         const _ck = (id) => { const e = document.getElementById(id); return !!(e && e.checked); };
         const _flt = { car:_ck('flt-car'), osong:_ck('flt-osong'), terminal:_ck('flt-terminal'), airport:_ck('flt-airport') };
@@ -6596,22 +6585,31 @@ loadShuttleData: function() {
             return 'car';
         };
 
-        let items  = merged.items.slice().sort(_byName);
-        let nonApp = merged.nonApp.slice().sort((a, b) => String(a).localeCompare(String(b), 'ko'));
-        if (_fltOn) {
-            items  = items.filter(it => _flt[_destOf(it)]);
-            // 미선택(자차 간주)은 '자차'를 체크했을 때만 보인다 — 상단 자차 숫자에 포함되는 인원이므로
-            if (!_flt.car) nonApp = [];
-        }
+        const items = _fltOn ? merged.items.filter(it => _flt[_destOf(it)]) : merged.items;
+        const nonApp = !_fltOn || _flt.car ? merged.nonApp : [];
+        const displayRows = items.concat(nonApp.map(name => ({name, unselected: true})))
+            .sort((a,b) => kacCompareNames(a.name,b.name) || ((a.timestamp || 0) - (b.timestamp || 0)));
 
         tbody.innerHTML = "";
 
-        if (items.length === 0 && nonApp.length === 0) {
+        if (displayRows.length === 0) {
             tbody.innerHTML = _fltOn
                 ? "<tr><td colspan='6' style='padding:80px 0; color:#94a3b8; text-align:center; font-weight:600;'>선택한 목적지를 신청한 교육생이 없습니다.<br><small style='font-weight:500;'>위 체크박스를 해제하면 전체 명단이 나옵니다.</small></td></tr>"
                 : "<tr><td colspan='6' style='padding:80px 0; color:#94a3b8; text-align:center; font-weight:600;'>차량 신청 내역이 없습니다.</td></tr>";
         } else {
-            items.forEach((item, idx) => {
+            displayRows.forEach((item, idx) => {
+                if (item.unselected) {
+                    tbody.innerHTML += `
+                        <tr style="background:#f8fafc;">
+                            <td style="color:#94a3b8;">${idx + 1}</td>
+                            <td style="font-weight:700; color:#64748b;">${item.name}</td>
+                            <td style="color:#cbd5e1;">-</td>
+                            <td style="color:#94a3b8; font-weight:800; font-size:14px;">미선택 <small style="font-weight:600;">(자차 간주)</small></td>
+                            <td style="color:#cbd5e1; font-size:12px;">-</td>
+                            <td style="color:#cbd5e1;">-</td>
+                        </tr>`;
+                    return;
+                }
                 let color = "#64748b"; // 기본 회색 (자차)
                 const text = item.typeText || "";
                 
@@ -6640,18 +6638,6 @@ loadShuttleData: function() {
                                 취소
                             </button>
                         </td>
-                    </tr>`;
-            });
-            // [J48] 미신청 입교완료 교육생 — 자차 간주 행 (취소 대상 없음)
-            nonApp.forEach((nm, i) => {
-                tbody.innerHTML += `
-                    <tr style="background:#f8fafc;">
-                        <td style="color:#94a3b8;">${items.length + i + 1}</td>
-                        <td style="font-weight:700; color:#64748b;">${nm}</td>
-                        <td style="color:#cbd5e1;">-</td>
-                        <td style="color:#94a3b8; font-weight:800; font-size:14px;">미선택 <small style="font-weight:600;">(자차 간주)</small></td>
-                        <td style="color:#cbd5e1; font-size:12px;">-</td>
-                        <td style="color:#cbd5e1;">-</td>
                     </tr>`;
             });
         }
@@ -7623,7 +7609,7 @@ resetShuttleRequests: function() {
         if(type==='students'){
             title='<i class="fa-solid fa-users-viewfinder"></i> 수강생 현황';
             var regMap={}; registered.forEach(function(s){regMap[norm(s.name)]=s;});
-            var list=roster.length?roster:registered;
+            var list=(roster.length?roster:registered).slice().sort((a,b)=>kacCompareNames(a.name,b.name));
             if(!list.length) body=empty('등록된 예정·입교 수강생이 없습니다.');
             else body='<div class="hsr-summary-line"><b>입교 '+_regEff+'명</b><span>예정 '+(roster.length||registered.length)+'명</span></div><div class="hsr-table-wrap"><table class="hsr-table"><thead><tr><th>번호</th><th>성명</th><th>사번</th><th>소속</th><th>상태</th></tr></thead><tbody>'
                 +list.map(function(s,i){var live=regMap[norm(s.name)]||{}, done=!!regMap[norm(s.name)];return '<tr><td>'+(i+1)+'</td><td><b>'+esc(s.name||live.name||'-')+'</b></td><td>'+esc(s.empNo||s.sabun||live.empNo||live.phone||'-')+'</td><td>'+esc(s.dept||s.department||live.dept||'-')+'</td><td><span class="hsr-state '+(done?'done':'wait')+'">'+(done?'입교완료':'입교예정')+'</span></td></tr>';}).join('')
@@ -7694,17 +7680,19 @@ resetShuttleRequests: function() {
             actions.sort(function(a,b){return (b.timestamp||0)-(a.timestamp||0);});
             if(!actions.length) body=empty('외출·외박 신청 내역이 없습니다.');
             else body='<div class="hsr-table-wrap"><table class="hsr-table"><thead><tr><th>성명</th><th>구분</th><th>행선지</th><th>시간</th><th>상태</th></tr></thead><tbody>'
-                +actions.slice(0,30).map(function(a){var kind=a.type==='overnight'?'외박':(a.type==='group_outing'?'단체외출':'외출');var done=(a.returned===true||a.returnReportTime);return '<tr><td><b>'+esc(a.name||'-')+'</b></td><td>'+kind+'</td><td>'+esc(a.destination||a.dest||'-')+'</td><td>'+esc(a.startTime||a.time||a.__date||'-')+'</td><td><span class="hsr-state '+(done?'done':'active')+'">'+(done?'복귀완료':'진행중')+'</span></td></tr>';}).join('')
+                +actions.slice(0,30).sort((a,b)=>kacCompareNames(a.name,b.name)).map(function(a){var kind=a.type==='overnight'?'외박':(a.type==='group_outing'?'단체외출':'외출');var done=(a.returned===true||a.returnReportTime);return '<tr><td><b>'+esc(a.name||'-')+'</b></td><td>'+kind+'</td><td>'+esc(a.destination||a.dest||'-')+'</td><td>'+esc(a.startTime||a.time||a.__date||'-')+'</td><td><span class="hsr-state '+(done?'done':'active')+'">'+(done?'복귀완료':'진행중')+'</span></td></tr>';}).join('')
                 +'</tbody></table></div>'+go('admin-action','외출·외박 현황');
         }else if(type==='shuttle'){
             title='<i class="fa-solid fa-bus"></i> 차량수요조사 현황';
             // [J48] 미신청 입교완료 교육생도 '미선택(자차 간주)'로 함께 나열 — 전 인원 현황 파악
             var _rqSet={}; requests.forEach(function(s){ if(s&&s.name) _rqSet[norm(s.name)]=1; });
-            var nonAppS = registered.filter(function(s){ return !_rqSet[norm(s.name)]; });
-            if(!requests.length && !nonAppS.length) body=empty('차량수요조사 신청자가 없습니다.');
+            var nonAppS = registered.filter(function(s){ return !_rqSet[norm(s.name)]; }).map(s=>({name:s.name, unselected:true}));
+            var shuttleRows = requests.concat(nonAppS).sort((a,b)=>kacCompareNames(a.name,b.name));
+            if(!shuttleRows.length) body=empty('차량수요조사 신청자가 없습니다.');
             else body='<div class="hsr-table-wrap"><table class="hsr-table"><thead><tr><th>번호</th><th>성명</th><th>목적지·이동방법</th><th>연락처</th></tr></thead><tbody>'
-                +requests.map(function(s,i){return '<tr><td>'+(i+1)+'</td><td><b>'+esc(s.name||'-')+'</b></td><td>'+esc(s.typeText||s.destination||s.dest||s.type||'-')+'</td><td>'+esc(s.phone||s.contact||'-')+'</td></tr>';}).join('')
-                +nonAppS.map(function(s,i){return '<tr style="background:#f8fafc;"><td style="color:#94a3b8;">'+(requests.length+i+1)+'</td><td style="color:#64748b; font-weight:700;">'+esc(s.name||'-')+'</td><td style="color:#94a3b8;">미선택 <small>(자차 간주)</small></td><td style="color:#cbd5e1;">-</td></tr>';}).join('')
+                +shuttleRows.map(function(s,i){return s.unselected
+                    ? '<tr style="background:#f8fafc;"><td style="color:#94a3b8;">'+(i+1)+'</td><td style="color:#64748b; font-weight:700;">'+esc(s.name||'-')+'</td><td style="color:#94a3b8;">미선택 <small>(자차 간주)</small></td><td style="color:#cbd5e1;">-</td></tr>'
+                    : '<tr><td>'+(i+1)+'</td><td><b>'+esc(s.name||'-')+'</b></td><td>'+esc(s.typeText||s.destination||s.dest||s.type||'-')+'</td><td>'+esc(s.phone||s.contact||'-')+'</td></tr>';}).join('')
                 +'</tbody></table></div>'+go('shuttle','차량수요조사 현황');
         }
         return '<div class="hsr-detail-head"><strong>'+title+'</strong><button onclick="event.stopPropagation();ui.toggleHomeSearchDetail(\''+esc(room)+'\',\''+type+'\',event)" aria-label="접기"><i class="fa-solid fa-chevron-up"></i> 접기</button></div><div class="hsr-detail-body">'+body+'</div>';
@@ -8198,10 +8186,10 @@ resetShuttleRequests: function() {
                 const uid='hsR_'+room;
                 const _pnorm=function(n){ return String(n==null?'':n).replace(/\s+/g,'').toLowerCase(); };
                 const stuCnt=_pi.arrivedOnPlan;
-                // 명단에 없고 '명단 포함'도 안 켠 입교자(구경꾼)는 표 맨 아래에 따로 표시만 한다(인원에는 불포함)
+                // 명단에 포함되지 않은 입교자는 소속 칸에 표시한다(인원에는 불포함).
                 const _qrSeen={};
                 const _qrOnly=Object.keys(r.students||{}).map(k=>Object.assign({_k:k},(r.students||{})[k])).filter(s=>{ if(!kacIsRealStudent(s,s._k)) return false; const nk=_pnorm(s.name); if(!nk||_pi.set[nk]||_qrSeen[nk]) return false; _qrSeen[nk]=1; return true; }).map(s=>({name:s.name,empNo:(s.empNo||s.employeeNo||''),dept:(s.dept||''),_qr:true}));
-                const _disp=_pi.list.concat(_qrOnly);
+                const _disp=_pi.list.concat(_qrOnly).sort((a,b)=>kacCompareNames(a.name,b.name));
                 _sumIn+=stuCnt; _sumPlan+=cnt;
                 _sd.push({room:room, course:course, cnt:cnt, stuCnt:stuCnt, disp:_disp, arr:_arrivedSet});
                 return '';
@@ -8278,7 +8266,7 @@ resetShuttleRequests: function() {
                 const _nO=function(n){ return String(n==null?'':n).replace(/\s+/g,'').toLowerCase(); };
                 Object.keys(_allActs).forEach(_dt=>{ const _day=_allActs[_dt]||{}; Object.keys(_day).forEach(_tk=>{ const a=_day[_tk]; if(a&&(a.type==='outing'||a.type==='overnight'||a.type==='group_outing')){ if(!kacOutVisible(a,_dt)) return;   /* [K337] */ const _an=String((a.name||a.student||a.studentName)||'').trim(); if(_setO && _an && _an!=='undefined' && !_setO[_nO(_an)]) return; outs.push(a); } }); });
                 if(!outs.length) return '';
-                outs.sort(function(x,y){ return (y.timestamp||0)-(x.timestamp||0); });   // 최근 신청이 위로
+                outs.sort((x,y)=>kacCompareNames(x.name,y.name) || ((y.timestamp||0)-(x.timestamp||0)));
                 _outTot+=outs.length; _outRooms++;
                 const _nNow=outs.filter(a=>!((a.returned===true)||a.returnReportTime)).length; _outNow+=_nNow;
                 const _nOver=outs.filter(a=>a.type==='overnight').length, _nOut=outs.length-_nOver;
@@ -18187,7 +18175,7 @@ ui.openLeaderRoulette = async function(){
     return arr.filter(function(st, idx, a){
       var k = String(st.name||'').replace(/\s+/g,'').toLowerCase();
       return k && a.findIndex(function(x){ return String(x.name||'').replace(/\s+/g,'').toLowerCase()===k; })===idx;
-    }).sort(function(a,b){ return a.name.localeCompare(b.name); });
+    }).sort(function(a,b){ return kacCompareNames(a.name,b.name); });
   };
   // ① 입교등록 — rosterOnly(룰렛 지정) 제외
   var arrivedList=[];
