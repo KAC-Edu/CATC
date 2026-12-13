@@ -55,7 +55,7 @@
     <style id="kacWkndCss">.flatpickr-day.kac-wknd:not(.selected):not(.inRange):not(.startRange):not(.endRange):not(.flatpickr-disabled){background:#eef2f7 !important;}.flatpickr-day.kac-wknd:not(.selected):not(.inRange){color:#64748b;}</style>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
-    <link rel="stylesheet" href="admin.css?v=261213S151-qa1">
+    <link rel="stylesheet" href="admin.css?v=261213S151-qa2">
     <link rel="stylesheet" href="kac-tokens.css?v=20260622">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=b260620c">
     <script>
@@ -1249,13 +1249,12 @@ body.in-course #moreToggleTab{ display:flex !important; }
                         <i class="fa-solid fa-arrow-right ops-go"></i>
                     </div>
                     <!-- [I46] 셔틀은 좌측 '오늘의 운영'에서 제거하고 우측 '공지 및 필수 확인' 블록으로 이동(차량 소요조사 결과) -->
-                    <!-- [I46] 질문사항 — 새 질문 건수를 행 우측 상단 모서리에 빨간 배지로 표시(nhQaBtn/nhQaBadge는 admin.js가 갱신) -->
+                    <!-- 질문 전체 건수와 새 질문 알림을 각각 표시 -->
                     <div id="nhQaBtn" class="ops-row" data-key="qa" style="display:none;" onclick="ui.setMode('qa')">
                         <span class="ops-ic" style="color:#7c3aed; background:#f5f3ff;"><i class="fa-solid fa-comments"></i></span>
-                        <span class="ops-name">질문사항 (Q&A)</span>
-                        <span class="ops-val"><b class="opsQaMirror">0</b>건</span>
+                        <span class="ops-name"><span>질문사항 (Q&A)</span><span id="nhQaBadge" class="nh-qa-badge" style="display:none;" role="status"></span></span>
+                        <span class="ops-val"><span class="qa-total-label">전체</span> <b class="opsQaMirror">0</b>건</span>
                         <i class="fa-solid fa-arrow-right ops-go"></i>
-                        <span id="nhQaBadge" class="nh-qa-badge" style="display:none;">0건</span>
                     </div>
                     <div class="ops-row" data-key="tablet" style="display:none;" onclick="ui.setMode('tablet-loan')">
                         <span class="ops-ic" style="color:#6366f1; background:#eef2ff;"><i class="fa-solid fa-tablet-screen-button"></i></span>
@@ -3482,7 +3481,7 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
 
 
 
-    <script src="admin.js?v=261213S151"></script>
+    <script src="admin.js?v=261213S151-qa2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <!-- ── 화면 자동 맞춤(auto-fit): 가로+세로 모두 화면에 맞게 자동 축소 · JDS260613 ──
      원인: Windows 디스플레이 배율(125%/150%)·저해상도 화면에서 유효 뷰포트가 작아져
@@ -3577,23 +3576,9 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
       /* [J81] 수강생 현황 행의 인원·입교율은 admin.js 의 수강생 현황 렌더러가 직접 채운다.
          (분모=예정명단만, 명단 외 자체입교자 제외 — 수강생 현황 화면과 완전히 동일한 기준)
          여기서 따로 계산하면 기준이 갈라지므로 계산하지 않는다. */
-      document.querySelectorAll('.opsQaMirror').forEach(function(e){ e.textContent=(qa==null?0:qa); });
       document.querySelectorAll('.opsTabletMirror').forEach(function(e){ e.textContent=(tab==null?0:tab); });
       var qaRow=document.querySelector('.ops-row[data-key="qa"]'); if(qaRow) qaRow.classList.toggle('dash-zero', !(qa>0));
       var tbRow=document.querySelector('.ops-row[data-key="tablet"]'); if(tbRow) tbRow.classList.toggle('dash-zero', !(tab>0));
-    }catch(e){}
-    // [J74] 질문사항 버튼의 빨간 배지 = '전체 질문 수'가 아니라 '아직 안 본 질문 수'.
-    //  강사가 Q&A 화면을 열면 0이 되어 사라지고, 새 질문이 오면 다시 뜬다.
-    //  (admin.js의 ui.qaUnreadCount() 사용. 아직 로드 전이면 전체 수로 대체)
-    try{
-      var qaBtn=document.getElementById('nhQaBtn'), qaBadge=document.getElementById('nhQaBadge');
-      if(qaBtn && qaBadge){
-        var u=null; try{ u=(typeof window.kacQaUnread==='function') ? window.kacQaUnread() : null; }catch(e){}
-        if(u===null||u===undefined) u=(qa==null?0:qa);
-        qaBadge.textContent=u+'건';
-        qaBadge.style.display=u>0?'inline-flex':'none';
-        qaBtn.classList.toggle('has-q', u>0);
-      }
     }catch(e){}
     // 대시보드(과정현황)가 화면에 보일 때만 노출
     var visible=grid.offsetParent!==null;
