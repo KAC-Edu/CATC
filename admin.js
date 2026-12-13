@@ -13207,31 +13207,36 @@ const lectureMonitor = {
 // 파일 맨 아래 window.onload 부분도 이렇게 깔끔하게 바꿔야 실시간이 작동합니다!
 // ──────────────────────────────────────────────────────────────
 // [외출·외박 복귀 확인 팝업]
-//  다음날 08:50~08:59 사이에만, 어제 외출/외박자 중 '복귀완료를 누르지 않은(대기)' 인원을
-//  강사에게 정중히 확인. 미복귀 체크 시 held 처리(자동복귀 제외 + 일지 기록).
-//  09:00 이후에는 더 이상 노출하지 않으며, 미응답 인원은 기존 자동 복귀완료가 적용됨.
+//  다음 날 07:00부터 08:59 자동 처리 전까지 복귀 미보고자를 확인한다.
 // ──────────────────────────────────────────────────────────────
 const outingReturnCheck = {
     _timer: null,
+    _loading: false,
+    _saving: false,
     init: function() {
         if (this._timer) clearInterval(this._timer);
-        // 1분마다 점검 (08:50~08:59 구간 진입 감지)
+        // 1분마다 확인 대상 조회
         this._timer = setInterval(() => { try { this.maybeShow(); } catch (e) {} }, 60000);
         setTimeout(() => { try { this.maybeShow(); } catch (e) {} }, 4000);
     },
     _inWindow: function() {
         const n = new Date();
         const mins = n.getHours() * 60 + n.getMinutes();
-        return mins >= (7 * 60) && mins < (9 * 60); // 07:00 ~ 08:59
+        return mins >= 7 * 60 && mins < 8 * 60 + 59;
+    },
+    _isPending: function(a) {
+        return !!(a?.name && ['outing', 'overnight', 'group_outing'].includes(a.type)
+            && !a.returned && !a.returnReportTime && a.held !== true);
     },
     maybeShow: async function() {
         if (typeof firebase === 'undefined') return;
         if (!state.room || state.isObserver) return;
-        if (!this._inWindow()) return;                      // 09:00 넘으면 노출 안 함
+        if (!this._inWindow() || this._loading || this._saving) return;
         const modal = document.getElementById('outingReturnCheckModal');
         if (!modal || modal.style.display === 'flex') return; // 이미 떠 있으면 중복 방지
         const room = state.room;
         const date = getYesterdayString();
+        this._loading = true;
         try {
             const ackSnap = await firebase.database().ref(`courses/${room}/returnCheckAck/${date}`).once('value');
             if (ackSnap.val()) return;                      // 이미 확인 완료
@@ -13240,10 +13245,12 @@ const outingReturnCheck = {
             // '복귀완료를 누르지 않은' 대기 인원만 (이미 복귀/미복귀 제외)
             const pending = Object.keys(data)
                 .map(token => Object.assign({}, data[token], { token }))
-                .filter(a => a && a.name && !a.returned && !a.returnReportTime && a.held !== true);
-            if (!pending.length) return;                    // 대상 없으면 팝업 안 띄움
+                .filter(a => this._isPending(a))
+                .sort((a, b) => kacCompareNames(a.name, b.name));
+            if (!pending.length || state.room !== room || state.isObserver || !this._inWindow()) return;
             this._render(room, date, pending);
-        } catch (e) { /* 무시 */ }
+        } catch (e) { /* 다음 점검에서 다시 조회 */ }
+        finally { this._loading = false; }
     },
     _render: function(room, date, pending) {
         const modal = document.getElementById('outingReturnCheckModal');
@@ -13251,47 +13258,76 @@ const outingReturnCheck = {
         if (!modal || !listEl) return;
         modal.dataset.room = room;
         modal.dataset.date = date;
+        document.getElementById('outingCheckDate').textContent = date;
+        document.getElementById('outingCheckCount').textContent = '복귀 미보고 ' + pending.length + '명';
+        const held = document.getElementById('outingCheckHeld');
+        held.textContent = '미복귀 선택 0명';
+        document.getElementById('outingCheckError').hidden = true;
         const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
         listEl.innerHTML = pending.map(a => {
             const kind = a.type === 'overnight' ? '외박' : (a.type === 'group_outing' ? '단체외출' : '외출');
-            return `<label style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border:1px solid #fde68a; background:#fffbeb; border-radius:10px; cursor:pointer;">
-                <span style="font-weight:800; color:#92400e;">${esc(a.name)} <small style="color:#b45309; font-weight:600;">(${kind})</small></span>
-                <span style="display:inline-flex; align-items:center; gap:6px; font-size:12px; color:#dc2626; font-weight:800; white-space:nowrap;">
-                    <input type="checkbox" data-rc-token="${esc(a.token)}" style="width:17px; height:17px; accent-color:#dc2626; cursor:pointer;"> 미복귀
+            return `<label class="outing-check-row">
+                <span class="outing-check-person"><strong>${esc(a.name)}</strong><small>${kind}</small></span>
+                <span class="outing-check-toggle">
+                    <input type="checkbox" data-rc-token="${esc(a.token)}"> 미복귀
                 </span>
             </label>`;
         }).join('');
+        listEl.onchange = () => { held.textContent = '미복귀 선택 ' + listEl.querySelectorAll('input:checked').length + '명'; };
         modal.style.display = 'flex';
     },
     confirm: async function() {
         const modal = document.getElementById('outingReturnCheckModal');
-        if (!modal) return;
+        if (!modal || this._saving) return;
         const room = modal.dataset.room, date = modal.dataset.date;
-        if (!room || !date) { modal.style.display = 'none'; return; }
-        const boxes = modal.querySelectorAll('[data-rc-token]');
-        const updates = {};
-        let heldCount = 0;
-        boxes.forEach(b => {
-            if (b.checked) {
-                const t = b.getAttribute('data-rc-token');
-                updates[`courses/${room}/admin_actions/${date}/${t}/held`] = true;
-                updates[`courses/${room}/admin_actions/${date}/${t}/returned`] = null;
-                updates[`courses/${room}/admin_actions/${date}/${t}/autoReturn`] = null;
-                heldCount++;
+        if (state.isObserver || !room || !date || state.room !== room) { this.dismiss(); return; }
+        const error = document.getElementById('outingCheckError');
+        const save = document.getElementById('outingCheckSave');
+        const later = document.getElementById('outingCheckLater');
+        const boxes = [...modal.querySelectorAll('[data-rc-token]')];
+        const picked = boxes.filter(box => box.checked).map(box => box.dataset.rcToken);
+        const dayPath = `courses/${room}/admin_actions/${date}`;
+        const ackPath = `courses/${room}/returnCheckAck/${date}`;
+        this._saving = true;
+        save.disabled = later.disabled = true;
+        boxes.forEach(box => { box.disabled = true; });
+        error.hidden = true;
+        try {
+            const db = firebase.database();
+            const [daySnap, ackSnap] = await Promise.all([db.ref(dayPath).once('value'), db.ref(ackPath).once('value')]);
+            if (state.room !== room || state.isObserver) { modal.style.display = 'none'; return; }
+            if (ackSnap.val()) {
+                modal.style.display = 'none';
+                ui.showAlert('이 과정의 복귀 확인이 이미 저장되었습니다. 신청 현황에서 기록을 확인할 수 있습니다.');
+                return;
             }
-        });
-        updates[`courses/${room}/returnCheckAck/${date}`] = { at: firebase.database.ServerValue.TIMESTAMP, by: state.sessionId || '', held: heldCount };
-        try { await firebase.database().ref().update(updates); } catch (e) {}
-        modal.style.display = 'none';
-        if (typeof ui !== 'undefined' && ui.showAlert) {
-            ui.showAlert(heldCount > 0
-                ? `✅ 확인 완료.\n미복귀 ${heldCount}명은 자동 복귀완료에서 제외되고 외출외박일지에 기록됩니다.`
-                : '✅ 확인 완료. 모두 정상 복귀로 처리되었습니다.');
+            if (!this._inWindow()) {
+                error.textContent = '복귀 확인 시간이 지났습니다. 외출·외박 신청 현황에서 최신 상태를 확인해 주세요.';
+                error.hidden = false;
+                return;
+            }
+            const day = daySnap.val() || {};
+            const tokens = picked.filter(token => this._isPending(day[token]));
+            const updates = {};
+            tokens.forEach(token => { updates[`${dayPath}/${token}/held`] = true; });
+            updates[ackPath] = { at: firebase.database.ServerValue.TIMESTAMP, by: state.sessionId || '', held: tokens.length };
+            await db.ref().update(updates);
+            modal.style.display = 'none';
+            const changed = picked.length - tokens.length;
+            ui.showAlert(`확인 내용을 저장했습니다. 미복귀 ${tokens.length}명`
+                + (changed ? ` · 먼저 상태가 바뀐 ${changed}명은 기존 기록을 유지했습니다.` : ''));
+        } catch (e) {
+            error.textContent = '저장하지 못했습니다. 연결을 확인한 뒤 다시 시도해 주세요.';
+            error.hidden = false;
+        } finally {
+            this._saving = false;
+            save.disabled = later.disabled = false;
+            boxes.forEach(box => { box.disabled = false; });
         }
     },
     dismiss: function() {
         const modal = document.getElementById('outingReturnCheckModal');
-        if (modal) modal.style.display = 'none';
+        if (modal && !this._saving) modal.style.display = 'none';
     }
 };
 window.outingReturnCheck = outingReturnCheck;
