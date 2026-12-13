@@ -11826,6 +11826,28 @@ html body #lectureBoardOverlay > div.k396-nb > button.k396-nb-ok:active{ transfo
 .k416-route p{ margin:0; font-size:12.5px; font-weight:600; color:#475569; line-height:1.6; word-break:keep-all; }
 .k416-route p b{ color:#14284b; font-weight:800; }
 .k416-route p.k416-ex{ margin-top:8px; font-size:12px; font-weight:700; color:#b45309; }
+
+/* [K449] 퇴교차량·외출외박·공지 패널 — 내용이 길면 아래로 끝까지 내려가게(카드가 화면 높이에 잘리던 것) */
+html body #shuttleModal > .menu-box, html body #adminActionModal > .menu-box, html body #noticeModal > .menu-box{ height:auto !important; max-height:none !important; overflow:visible !important; flex-shrink:0 !important; }
+html body #shuttleModal, html body #adminActionModal, html body #noticeModal{ overflow-y:auto !important; -webkit-overflow-scrolling:touch !important; overscroll-behavior:contain; }
+/* [K450] 질문하기 머리띠 왼쪽 메뉴(햄버거) 버튼 숨김 — 로고·과정명만 */
+html body #mainApp > .header > .header-btn[onclick="openMainMenu()"]{ display:none !important; }
+html body #mainApp > .header{ padding-left:16px !important; }
+
+/* [K451] 외출·외박 신청 양식 — 다른 화면과 같은 색·모양으로 통일 (단계 동작은 그대로) */
+html body #adminActionModal .admin-step{ background:#fff !important; border:1px solid #e3e9f2 !important; border-radius:18px !important; box-shadow:0 1px 3px rgba(15,23,42,.05) !important; }
+html body #adminActionModal .admin-step > div[style*="font-size:16px"]{ color:#14284b !important; font-weight:900 !important; }
+/* 주 버튼(다음·제출) = 파랑 / 이전 = 흰 테두리 */
+html body #adminActionModal button[onclick^="adminStep"], html body #adminActionModal button[onclick="submitAdminAction()"]{ background:#2459c9 !important; background-image:none !important; color:#fff !important; border:none !important; border-radius:14px !important; box-shadow:0 6px 14px rgba(36,89,201,.22) !important; }
+html body #adminActionModal button[onclick^="showAdminStep"]{ background:#fff !important; color:#334155 !important; border:1.5px solid #dbe3ef !important; border-radius:14px !important; box-shadow:none !important; }
+html body #adminActionModal button[onclick^="selectAdminType"]{ background:#fff !important; border:1.5px solid #e3e9f2 !important; border-radius:16px !important; box-shadow:0 1px 2px rgba(15,23,42,.04) !important; color:#0f172a !important; }
+html body #adminActionModal button[onclick^="selectAdminType"]:active{ border-color:#2459c9 !important; background:#eef3ff !important; }
+/* 시간 안내 칸 — 분홍·하늘 채움 대신 연한 회청 + 왼쪽 색 줄 */
+html body #adminActionModal #outingTimeArea{ background:#f4f7fb !important; border:1px solid #e3e9f2 !important; border-left:4px solid #2459c9 !important; border-radius:14px !important; }
+html body #adminActionModal #overnightArea{ background:#f4f7fb !important; border:1px solid #e3e9f2 !important; border-left:4px solid #7c3aed !important; border-radius:14px !important; }
+/* 입력칸 — 흰 바탕 + 회청 테두리 */
+html body #adminActionModal .admin-step input:not([type=checkbox]):not([type=radio]), html body #adminActionModal .admin-step select{ background:#fff !important; border:1.5px solid #dbe3ef !important; border-radius:12px !important; }
+html body #adminActionModal .admin-step input:focus, html body #adminActionModal .admin-step select:focus{ border-color:#2459c9 !important; box-shadow:0 0 0 4px rgba(36,89,201,.12) !important; outline:none !important; }
 </style>
 
 </body>
