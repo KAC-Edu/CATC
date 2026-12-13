@@ -55,7 +55,7 @@
     <style id="kacWkndCss">.flatpickr-day.kac-wknd:not(.selected):not(.inRange):not(.startRange):not(.endRange):not(.flatpickr-disabled){background:#eef2f7 !important;}.flatpickr-day.kac-wknd:not(.selected):not(.inRange){color:#64748b;}</style>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
-    <link rel="stylesheet" href="admin.css?v=261213S96">
+    <link rel="stylesheet" href="admin.css?v=261213S98">
     <link rel="stylesheet" href="kac-tokens.css?v=20260622">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=b260620c">
     <script>
@@ -1293,52 +1293,47 @@ body.in-course #moreToggleTab{ display:flex !important; }
                 </div>
             </div>
 
-            <!-- [K388] 공지 · 안내 카드 — 3개 항목(공지 · 안내 / 청렴 · 노조 교육 / 퇴교 차량 신청), 항목마다 같은 표 모양 상자. id·onclick 그대로 -->
-            <div class="stat-premium-card card-notice-hub k388">
-                <div class="k388-sec">
-                    <div class="k388-h"><span class="k388-t"><i class="fa-solid fa-bullhorn"></i> 공지 · 안내</span></div>
-                    <div class="k388-box k388-rows">
-                        <!-- [K359] 강의 공지 — 여기서 바로 써서 교육생 앱에 게시 -->
-                        <div class="nh-item k359-board" id="dashBoardRow" onclick="ui.quickBoardNotice()" title="눌러서 교육생에게 바로 공지">
-                            <span class="n-tag k388-tag blue">강의</span><p id="dashBoardNotice" style="color:#94a3b8;">눌러서 교육생에게 공지 쓰기</p><i class="fa-solid fa-pen nh-go"></i>
-                        </div>
-                        <div class="nh-item admin" onclick="ui.setMode('notice')">
-                            <span class="n-tag k388-tag amber">운영</span><p id="dashNoticeAdmin">등록된 운영부 공지가 없습니다.</p><i class="fa-solid fa-chevron-right nh-go"></i>
-                        </div>
-                        <div class="nh-item global" onclick="ui.setMode('notice')">
-                            <span class="n-tag k388-tag gray">입교안내</span><p id="dashNoticeGlobal">내용 로딩 중...</p><i class="fa-solid fa-chevron-right nh-go"></i>
-                        </div>
+            <!-- [K391] 공지 · 안내 카드 — 왼쪽 '오늘의 운영'과 같은 버튼 줄. 줄에는 아주 짧게, 누르면 바로 확인 팝업.
+                 원래 id(dashNoticeAdmin·dashNoticeGlobal·feedEdu*·total-*)는 아래 숨김 칸에 그대로 두고 JS가 계속 채운다 -->
+            <div class="stat-premium-card ops-card card-notice-hub k391">
+                <div class="ops-head">
+                    <span class="ops-title"><i class="fa-solid fa-bullhorn"></i> 공지 · 안내</span>
+                </div>
+                <div class="ops-list">
+                    <div class="ops-row k391-row" id="k391NoticeRow" onclick="ui.k391Pop('all')" title="눌러서 올라온 공지 모두 보기">
+                        <span class="ops-ic" style="color:#d97706; background:#fffbeb;"><i class="fa-solid fa-bell"></i></span>
+                        <span class="ops-name">공지 확인<span class="ops-subline k391-sub" id="k391NoticeSum">올라온 공지 없음</span></span>
+                        <span class="k391-chips" id="k391Chips"></span>
+                        <span class="ops-val k391-v k391-off" id="k391NoticeVal">없음</span>
+                        <i class="fa-solid fa-arrow-right ops-go"></i>
+                    </div>
+                    <div class="ops-row k391-row" id="dashBoardRow" onclick="ui.quickBoardNotice()" title="눌러서 교육생에게 바로 공지">
+                        <span class="ops-ic" style="color:#2563eb; background:#eff6ff;"><i class="fa-solid fa-chalkboard-user"></i></span>
+                        <span class="ops-name">강의 공지 쓰기<span class="ops-subline k391-sub" id="dashBoardNotice">눌러서 교육생에게 공지 쓰기</span></span>
+                        <span class="ops-val k391-pill">공지 쓰기</span>
+                        <i class="fa-solid fa-arrow-right ops-go"></i>
+                    </div>
+                    <div class="ops-row k391-row" id="k391EduRow" onclick="ui.k391Pop('edu')" title="눌러서 청렴·노조 교육 장소 보기 · 이 과정 설정">
+                        <span class="ops-ic" style="color:#0d9488; background:#f0fdfa;"><i class="fa-solid fa-scale-balanced"></i></span>
+                        <span class="ops-name">청렴 · 노조 교육<span class="ops-subline k391-sub" id="k391EduSum">장소 미정</span></span>
+                        <span class="ops-val k391-v" id="k391EduVal">미정</span>
+                        <i class="fa-solid fa-arrow-right ops-go"></i>
+                    </div>
+                    <div class="ops-row k391-row nh-shuttle" onclick="ui.setMode('shuttle')" title="클릭하면 퇴교차량 관리로 이동">
+                        <span class="ops-ic" style="color:#4f46e5; background:#eef2ff;"><i class="fa-solid fa-bus"></i></span>
+                        <span class="ops-name">퇴교 차량 신청<span class="ops-subline k391-sub"><span id="k391ShSum">신청 없음</span> <span id="dashShuttleTimeInline" class="nhs-time"></span></span></span>
+                        <button type="button" class="k388-copy k391-copy" onclick="event.stopPropagation(); ui.copyShuttleRequest();" title="기사님께 보낼 수송 요청문 복사 (카카오톡에 붙여넣기)"><i class="fa-solid fa-copy"></i></button>
+                        <span class="ops-val"><b id="dashShuttleTotal">0명</b></span>
+                        <i class="fa-solid fa-arrow-right ops-go"></i>
                     </div>
                 </div>
-                <div class="k388-sec">
-                    <div class="k388-h"><span class="k388-t"><i class="fa-solid fa-scale-balanced"></i> 청렴 · 노조 교육</span><span class="k388-hint">눌러서 이 과정 설정</span></div>
-                    <div class="edu-tiles k388-box" onclick="event.stopPropagation();">
-                        <!-- [K311] 눌러서 이 과정만 설정(합반 / 따로 / 없음) -->
-                        <div class="edu-tile" style="cursor:pointer;" onclick="ui.eduPick('integrity')" title="눌러서 이 과정 설정">
-                            <span class="et-badge"><i class="fa-solid fa-scale-balanced"></i> 청렴교육<span id="feedEduIntegritySub" class="et-sub" style="display:none;"></span></span>
-                            <b id="feedEduIntegrity">미정</b>
-                        </div>
-                        <div class="edu-tile" style="cursor:pointer;" onclick="ui.eduPick('union')" title="눌러서 이 과정 설정">
-                            <span class="et-badge"><i class="fa-solid fa-handshake"></i> 노조교육<span id="feedEduUnionSub" class="et-sub" style="display:none;"></span></span>
-                            <b id="feedEduUnion">미정</b>
-                        </div>
-                    </div>
-                </div>
-                <div class="k388-sec nh-shuttle" onclick="ui.setMode('shuttle')" title="클릭하면 퇴교차량 관리로 이동">
-                    <div class="k388-h">
-                        <span class="k388-t"><i class="fa-solid fa-bus"></i> 퇴교 차량 신청</span>
-                        <span class="k388-r">
-                            <span class="nhs-total">전체 <span id="dashShuttleTotal">0명</span><span id="dashShuttleTimeInline" class="nhs-time"></span></span>
-                            <button type="button" class="k388-copy" onclick="event.stopPropagation(); ui.copyShuttleRequest();" title="기사님께 보낼 수송 요청문 복사 (카카오톡에 붙여넣기)"><i class="fa-solid fa-copy"></i></button>
-                            <i class="fa-solid fa-chevron-right k388-go"></i>
-                        </span>
-                    </div>
-                    <div class="nhs-grid k388-box">
-                        <div class="nhs-cell"><span>오송역</span><b id="total-osong">0</b></div>
-                        <div class="nhs-cell"><span>터미널</span><b id="total-term">0</b></div>
-                        <div class="nhs-cell"><span>공항</span><b id="total-air">0</b></div>
-                        <div class="nhs-cell"><span>자차</span><b id="total-car">0</b></div>
-                    </div>
+                <!-- 숨김 칸: 실시간 값 보관용(화면에는 안 보임) -->
+                <div id="k391Store" style="display:none;" aria-hidden="true">
+                    <div class="nh-item"><p id="dashNoticeAdmin"></p></div>
+                    <div class="nh-item"><p id="dashNoticeGlobal"></p></div>
+                    <b id="feedEduIntegrity">미정</b><span id="feedEduIntegritySub" style="display:none;"></span>
+                    <b id="feedEduUnion">미정</b><span id="feedEduUnionSub" style="display:none;"></span>
+                    <b id="total-osong">0</b><b id="total-term">0</b><b id="total-air">0</b><b id="total-car">0</b>
                 </div>
             </div>
 
@@ -3483,7 +3478,7 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
 
 
 
-    <script src="admin.js?v=261213S96"></script>
+    <script src="admin.js?v=261213S98"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <!-- ── 화면 자동 맞춤(auto-fit): 가로+세로 모두 화면에 맞게 자동 축소 · JDS260613 ──
      원인: Windows 디스플레이 배율(125%/150%)·저해상도 화면에서 유효 뷰포트가 작아져
