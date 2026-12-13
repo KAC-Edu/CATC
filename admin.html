@@ -55,7 +55,7 @@
     <style id="kacWkndCss">.flatpickr-day.kac-wknd:not(.selected):not(.inRange):not(.startRange):not(.endRange):not(.flatpickr-disabled){background:#eef2f7 !important;}.flatpickr-day.kac-wknd:not(.selected):not(.inRange){color:#64748b;}</style>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
-    <link rel="stylesheet" href="admin.css?v=261213S151-submenu-header">
+    <link rel="stylesheet" href="admin.css?v=261213S152-room-plan-survey">
     <link rel="stylesheet" href="kac-tokens.css?v=20260622">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=b260620c">
     <script>
@@ -546,22 +546,7 @@ setInterval(function(){ try{ var t=(document.getElementById('dashCourseTitle')||
   #headerCourseInfo{ visibility:hidden; }
   body.in-course #headerCourseInfo{ visibility:visible; }
 
-  /* [J92] 현황판 좌측 상단 브랜드 — 글자만. 누르면 키오스크 화면.
-     과정 안에서는 그 자리에 '뒤로가기'가 오므로 브랜드는 숨긴다. */
-  #kacBrandBtn{
-      position:absolute; left:30px; top:50%; transform:translateY(-50%);   /* .header 좌측 패딩(30px)과 맞춤 */
-      font-size:22px; font-weight:900; color:#fff; letter-spacing:.4px; white-space:nowrap;
-      cursor:pointer; user-select:none;
-      transition:color .16s, text-shadow .16s;
-  }
-  #kacBrandBtn:hover{ color:#93c5fd; text-shadow:0 0 18px rgba(147,197,253,.55); }
-  /* [K311] 좌측 로고 + 구분선 + 브랜드 */
   #kacHdrLogo{ position:absolute; left:30px; top:50%; transform:translateY(-50%); height:28px !important; width:210px !important; max-width:none !important; margin:0 !important; opacity:1; cursor:pointer; }
-  #kacBrandBtn{ left:calc(30px + 210px + 25px) !important; padding-left:22px; }
-  #kacBrandBtn::before{ content:''; position:absolute; left:0; top:50%; transform:translateY(-50%); width:1px; height:26px; background:rgba(255,255,255,.28); }
-  #kacBrandBtn.is-back::before{ display:none; }
-  /* [K312] "KAC Training Platform" 글자는 숨김 — 로고만. (실시간 현황판의 뒤로가기 버튼일 때만 보임) */
-  #kacBrandBtn:not(.is-back){ display:none !important; }
   .header > #headerCourseInfo{ margin-left:235px !important; padding-left:22px !important; position:relative; }
   /* [K348] 과정 운영 현황(첫 화면)에서도 ↩ 뒤로가기 아이콘을 보인다 (예전엔 여기서 숨겼음) */
   body.in-course:not(.in-submenu) #headerCourseInfo #headerBackBtn{ display:inline-flex !important; }
@@ -574,7 +559,6 @@ setInterval(function(){ try{ var t=(document.getElementById('dashCourseTitle')||
   /* 과정 안: 'Room #A' 대신 로고 + 과정명 (뒤로가기 ↩ 는 유지) */
   body.in-course #headerCourseInfo #displayRoomName{ display:none !important; }
   body.in-course #headerCourseInfo .course-sub-name{ font-size:20px !important; font-weight:900 !important; color:#fff !important; opacity:1 !important; border-left:none !important; padding-left:4px !important; margin-left:0 !important; max-width:34vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  body.in-course #kacBrandBtn{ display:none; }
 
   /* [K26] Q&A 정렬 버튼 (최신순 / 추천순) */
   .qa-sort-btn{
@@ -599,18 +583,6 @@ setInterval(function(){ try{ var t=(document.getElementById('dashCourseTitle')||
   /* 체크된 칸은 테두리로 '지금 이걸 보고 있다'는 것을 알려준다 */
   .shuttle-flt:has(input:checked){ background:#f8fafc; border-color:#cbd5e1; }
 
-  /* [J96] '강의실 실시간 현황판'에 들어와 있을 때는 이 자리가 브랜드가 아니라 '뒤로가기'다.
-     들어온 곳(통합 교육 현황판 / 과정 운영 현황)이 어디냐에 따라 글자가 바뀌므로
-     알약 모양으로 감싸서 '누르는 버튼'임을 분명히 보이게 한다. */
-  /* [K284] 다른 화면(과정 안 뒤로가기: ↩ Room #B | 과정명)과 같은 모양으로 — 알약 테두리 없이 */
-  #kacBrandBtn.is-back{
-      display:inline-flex; align-items:center; gap:10px;
-      font-size:18px; font-weight:900; letter-spacing:0;
-      padding:0; border:none; background:none;
-  }
-  #kacBrandBtn.is-back i{ font-size:20px; }
-  #kacBrandBtn.is-back:hover{ color:#93c5fd; text-shadow:0 0 12px rgba(147,197,253,.6); }
-
   /* [J93] 과정 안(과정운영현황·소메뉴)에서도 좌측 상단에 마우스를 올리면
      현황판 브랜드와 '똑같은' 파란 글로우가 나오게 한다.
      그 자리는 클릭하면 뒤로 가는 곳이므로, 누를 수 있다는 신호를 동일하게 준다. */
@@ -629,11 +601,7 @@ setInterval(function(){ try{ var t=(document.getElementById('dashCourseTitle')||
   #headerCourseInfo .header-title .course-sub-name{ transition:color .16s, text-shadow .16s, opacity .16s; }
 </style>
 <header class="header" style="position:relative;">
-    <!-- [J92] 현황판 좌측 상단 브랜드 → 누르면 키오스크 화면
-         [J96] 단, '강의실 실시간 현황판'에 들어와 있을 때는 들어온 곳으로 돌아가는 뒤로가기가 된다 -->
-    <!-- [K311] 한국공항공사 로고는 좌측(브랜드 앞), 우측 끝에는 아이콘들 -->
     <img id="kacHdrLogo" src="logo.png" alt="한국공항공사" class="kac-logo" onclick="ui.goHomePortal()" title="통합 교육 현황판으로 이동" onerror="this.style.display='none'">
-    <div id="kacBrandBtn" onclick="kacBrandClick()" title="누르면 통합 교육 현황판">KAC Training Platform</div>
     <!-- [J91] 뒤로가기는 한 단계씩: 소메뉴 → 과정 운영 현황 → 통합 현황판 -->
     <div id="headerCourseInfo" onclick="ui.goBackStep()" title="뒤로" style="display:flex; align-items:center; gap:8px; min-width:0; cursor:pointer;">
         <span id="headerBackBtn" style="align-items:center; justify-content:center; color:#fff; font-size:20px; flex-shrink:0;"><i class="fa-solid fa-reply"></i></span>
@@ -708,7 +676,8 @@ setInterval(function(){ try{ var t=(document.getElementById('dashCourseTitle')||
 </div>
 
 <!-- 강의 중 빠른 화면 전환용 스마트 리모컨 -->
-<nav id="courseSmartRemote" aria-label="강의 화면 빠른 이동">
+<button id="remoteDockTab" type="button" aria-controls="courseSmartRemote" aria-expanded="false" title="리모컨 펼치기"><img src="forty.png" alt=""><span>리모컨</span></button>
+<nav id="courseSmartRemote" class="kac-docked" aria-label="강의 화면 빠른 이동" inert>
     <button class="remote-key remote-north" onclick="ui.setMode('guide')" title="입교안내"><i class="fa-solid fa-file-pdf"></i><span>입교</span></button>
     <button class="remote-key remote-west" onclick="ui.setMode('dashboard')" title="과정 현황"><i class="fa-solid fa-gauge-high"></i><span>현황</span></button>
     <button class="remote-home" onclick="ui.setMode('dashboard')" title="홈"><i class="fa-solid fa-house"></i><span>홈</span></button>
@@ -1307,7 +1276,7 @@ body.in-course #moreToggleTab{ display:flex !important; }
                     <!-- [K398] 입교안내 — 공지사항 맨 위 -->
                     <div class="ops-row k391-row" id="k391GuideRow" onclick="ui.setMode('guide')" title="입교안내 화면으로 이동">
                         <span class="ops-ic" style="color:#dc2626; background:#fef2f2;"><i class="fa-solid fa-file-pdf"></i></span>
-                        <span class="ops-name">입교안내<span class="ops-subline k391-sub">교육생에게 보여주는 과정 안내</span></span>
+                        <span class="ops-name">입교안내</span>
                         <span class="ops-val k391-pill">열기</span>
                         <i class="fa-solid fa-arrow-right ops-go"></i>
                     </div>
@@ -2148,7 +2117,6 @@ setTimeout(function(){ try{ if(window._homeStatsReady) return; var b=document.ge
         <div onclick="ui.setMode('survey')" class="home-stat-card">
             <div class="stat-card-inner"><div class="stat-icon-box pink" style="background:#fdf2f8; color:#db2777;"><i class="fa-solid fa-comments"></i></div><span class="stat-label">교육생 만족도</span></div>
             <div class="stat-value-row"><span class="stat-number" id="stat-survey-count">-</span><span class="stat-unit">점</span></div>
-            <div class="kh2-ssub" id="stat-survey-sub">&nbsp;</div>
         </div>
     </div>
 
@@ -2187,20 +2155,14 @@ setTimeout(function(){ try{ if(window._homeStatsReady) return; var b=document.ge
 
 
 <!-- ══ 강의실 실시간 현황판 (#view-waiting) ══ -->
-<div id="view-waiting" class="full-dashboard" style="display:none; flex-direction:column; align-items:center; padding-top:6px;">
-    <div class="view-header">
-        <h1 style="display:inline-flex; align-items:center; justify-content:center; gap:16px; flex-wrap:wrap;">
-            <span style="display:inline-flex; align-items:center; gap:10px;"><i class="fa-solid fa-desktop"></i> 강의실 실시간 현황판</span>
-            <button onclick="annualPlanMgr.openEditorModal()"
-                    style="margin-left:36px; display:inline-flex; align-items:center; gap:7px; padding:9px 16px; font-size:14px; line-height:1; background:#0ea5e9; color:#ffffff; border:none; border-radius:10px; cursor:pointer; font-weight:800; box-shadow:0 3px 8px rgba(14,165,233,0.30); transition:transform .15s, box-shadow .15s;"
-                    onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 5px 13px rgba(14,165,233,0.42)';"
-                    onmouseout="this.style.transform=''; this.style.boxShadow='0 3px 8px rgba(14,165,233,0.30)';">
-                <i class="fa-solid fa-calendar-days"></i> 연간계획 관리/수정
-            </button>
-        </h1>
-        <p>항공기술훈련원 강의실 및 교육과정 운영 상태를 실시간으로 모니터링합니다.</p>
+<div id="view-waiting" class="full-dashboard" style="display:none;">
+    <div class="waiting-heading">
+        <h1><i class="fa-solid fa-desktop" aria-hidden="true"></i> 강의실 실시간 현황판</h1>
+        <button type="button" onclick="annualPlanMgr.openEditorModal()">
+            <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> 연간계획 관리
+        </button>
     </div>
-    <div class="modern-white-card" style="margin-top:10px;">
+    <div class="waiting-table" tabindex="0" role="region" aria-label="강의실 운영 목록">
         <table class="modern-table">
             <thead>
                 <tr>
@@ -2212,39 +2174,36 @@ setTimeout(function(){ try{ if(window._homeStatsReady) return; var b=document.ge
             </tbody>
         </table>
     </div>
-    <div style="height:150px; width:100%; flex-shrink:0;"></div>
 </div> <!-- view-waiting 끝 -->
 
 <!-- ══ 연간계획 편집 모달 (신규) ══ -->
 <div id="annualPlanModal" class="modal-overlay" style="z-index:15000;">
-    <div class="modal-box" style="width:96%; max-width:1240px; height:95vh; display:flex; flex-direction:column; text-align:left;">
-        <div class="modal-header" style="text-align:left; margin-bottom:8px;">
-            <h3 style="display:flex; align-items:center; gap:8px; justify-content:flex-start;"><i class="fa-solid fa-calendar-check"></i> 연간 교육운영계획 마스터 편집기</h3>
-            <p style="font-size:12px; color:#64748b; margin:4px 0 0;">수정 후 [저장 및 즉시적용]을 누르면 현재 운영 중인 방(잠금되지 않은 방) 정보가 자동으로 갱신됩니다.</p>
+    <div class="modal-box annual-editor" role="dialog" aria-modal="true" aria-labelledby="annualEditorTitle">
+        <div class="annual-editor-heading">
+            <h3 id="annualEditorTitle"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> 연간 교육운영계획 편집기</h3>
+            <button type="button" class="m-btn annual-close" onclick="document.getElementById('annualPlanModal').style.display='none'"><i class="fa-solid fa-xmark" aria-hidden="true"></i> 닫기</button>
         </div>
-        <div style="display:flex; align-items:center; gap:10px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:8px 12px; margin-bottom:8px;">
-            <i class="fa-solid fa-circle-info" style="color:#2563eb; font-size:15px; flex-shrink:0;"></i>
-            <span style="font-size:12px; color:#1e40af; line-height:1.45;">본 페이지의 데이터는 업로드된 자료를 바탕으로 구성됩니다. 대량 수정이나 신규 등록 시 <b>[교육운영계획 변환기]</b>를 통해 엑셀 파일을 JSON으로 변환 후 반영해 주시기 바랍니다.</span>
-        </div>
-        <div style="margin-bottom:8px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-            <button onclick="annualPlanMgr.addRow()" class="m-btn" style="background:#0ea5e9; color:#fff; font-size:13px; padding:8px 14px;">
-                <i class="fa-solid fa-plus"></i> 과정 행 추가
-            </button>
-            <!-- [K228] 올해 과정 현황 요약 -->
-            <div id="annualPlanSummary" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-left:auto;"></div>
-        </div>
-        <div id="annualPlanEditorArea" style="flex:1; min-height:0; overflow:auto; border:1px solid #e2e8f0; border-radius:12px;">
-            <!-- 편집 테이블이 생성됨 -->
-        </div>
-        <div class="modal-actions" style="margin-top:12px; justify-content:space-between; gap:12px; align-items:center;">
-            <button class="m-btn" onclick="window.open('plan_converter.html','_blank')" style="background:#16a34a; color:#fff; font-size:13px;">
-                <i class="fa-solid fa-file-excel"></i> 교육운영계획 변환기 바로가기
-            </button>
-            <div style="display:flex; gap:12px;">
-                <button class="m-btn m-btn-done" onclick="annualPlanMgr.saveAndSync()">
-                    <i class="fa-solid fa-sync"></i> 저장 및 모든 Room에 즉시 적용
+        <div class="annual-editor-body">
+            <div class="annual-editor-tools">
+                <div id="annualPlanSummary"></div>
+                <button type="button" onclick="annualPlanMgr.addRow()" class="m-btn annual-add">
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i> 과정 추가
                 </button>
-                <button class="m-btn m-btn-later" onclick="document.getElementById('annualPlanModal').style.display='none'">닫기</button>
+            </div>
+            <div id="annualPlanEditorArea" tabindex="0" role="region" aria-label="연간 교육운영계획 표"></div>
+        </div>
+        <div class="annual-editor-footer">
+            <div>
+                <button type="button" class="m-btn annual-convert" onclick="window.open('plan_converter.html','_blank')">
+                    <i class="fa-solid fa-file-excel" aria-hidden="true"></i> 교육운영계획 변환기
+                </button>
+                <p>과정을 여러 건 등록하거나 수정할 때 엑셀을 JSON으로 변환합니다.</p>
+            </div>
+            <div class="annual-save">
+                <p>저장하면 잠금 해제된 운영 중 강의실에 즉시 반영됩니다.</p>
+                <button type="button" class="m-btn m-btn-done" onclick="annualPlanMgr.saveAndSync()">
+                    <i class="fa-solid fa-sync" aria-hidden="true"></i> 저장 및 즉시 적용
+                </button>
             </div>
         </div>
     </div>
@@ -3484,7 +3443,7 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
 
 
 
-    <script src="admin.js?v=261213S151-submenu-header"></script>
+    <script src="admin.js?v=261213S152-room-plan-survey"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <!-- ── 화면 자동 맞춤(auto-fit): 가로+세로 모두 화면에 맞게 자동 축소 · JDS260613 ──
      원인: Windows 디스플레이 배율(125%/150%)·저해상도 화면에서 유효 뷰포트가 작아져
