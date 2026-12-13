@@ -7420,3 +7420,24 @@ body:not(.night-mode) #view-dashboard{ background:transparent; }
 #view-dashboard #dashQuickNotes .dqn span{ font-size:15px !important; text-align:left !important; }
 #view-dashboard #dashQuickNotes .dqn[data-mode="kakaoch"]{ background:#fee500 !important; border-color:#f5d800 !important; }
 #view-dashboard #dashQuickNotes .dqn[data-mode="kakaoch"] i{ color:#3c1e1e !important; }
+
+/* [K357] 과정 운영 현황 — 큰 모니터(전체화면)에서 위에 붙지 않게 세로 가운데 + 넓은 화면은 폭 키움 */
+#view-dashboard{ min-height:calc(100vh - 110px); justify-content:safe center !important; padding-bottom:30px; box-sizing:border-box; }
+@media (min-width:1900px){
+  #view-dashboard .dash-hero-container,
+  #view-dashboard .dash-hero-header{ width:min(1400px, calc(100vw - 380px)) !important; }
+}
+
+/* [K358] 오늘의 운영 — 줄마다 크기를 키움(높이·아이콘·글자) */
+#view-dashboard .ops-row{ padding:20px 12px !important; gap:16px !important; }
+#view-dashboard .ops-row[data-key="otp"]{ padding:20px 16px !important; }
+#view-dashboard .ops-ic{ width:46px !important; height:46px !important; border-radius:13px !important; font-size:19px !important; }
+#view-dashboard .ops-name{ font-size:17.5px !important; }
+#view-dashboard .ops-subline{ font-size:13.5px !important; }
+#view-dashboard .ops-val{ font-size:17px !important; }
+#view-dashboard .ops-row[data-key="otp"] .ops-val{ font-size:15.5px !important; padding:11px 18px !important; }
+
+/* [K359] 강의 공지 바로 쓰기 줄 */
+#view-dashboard .nh-item.k359-board{ background:#f3f7ff !important; border:1.5px dashed #b9cbf0 !important; }
+#view-dashboard .nh-item.k359-board:hover{ background:#e8f0ff !important; border-style:solid !important; }
+#view-dashboard .nh-item.k359-board p{ font-size:13.5px !important; font-weight:700; color:#1e293b; }
