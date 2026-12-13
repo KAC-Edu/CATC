@@ -7848,6 +7848,7 @@ body.night-mode .k380h h1{ color:#fff !important; }
 .k391m .k391-sec-h.amber, #view-dashboard .k391 .k391-chip.amber{ background:#fff7ed; color:#c2410c; }
 .k391m .k391-sec-h.gray, #view-dashboard .k391 .k391-chip.gray{ background:#f1f5f9; color:#475569; }
 #view-dashboard .k391 .k391-chips{ display:inline-flex; gap:6px; flex:0 0 auto; margin-right:6px; }
+#view-dashboard .k391 .k391-chips:empty{ display:none; }
 #view-dashboard .k391 .k391-chip{ display:inline-flex; align-items:center; gap:6px; border:1px solid transparent; border-radius:10px; padding:7px 11px; font-family:inherit; font-size:13.5px; font-weight:900; cursor:pointer; white-space:nowrap; transition:transform .12s, box-shadow .12s, border-color .12s; }
 #view-dashboard .k391 .k391-chip:hover{ transform:translateY(-1px); border-color:currentColor; box-shadow:0 4px 10px rgba(15,23,42,.10); }
 .k391m .k391-empty{ color:#94a3b8; text-align:center; padding:26px 0; font-weight:800; }
@@ -7926,7 +7927,8 @@ body.night-mode .k380h h1{ color:#fff !important; }
 
 /* [K397] 공지 게시판 한 줄로 — 보기(줄/출처 버튼) + 글쓰기 버튼 */
 #view-dashboard .k391 button.k391-write{ font-family:inherit; cursor:pointer; flex:0 0 auto; }
-#view-dashboard .k391 .ops-row:hover button.k391-write:not(:hover){ background:#fff !important; color:#2459c9 !important; border-color:#c7d7fe !important; }
+#view-dashboard .k391 .ops-row:hover button.k391-write:not(:hover):not(:focus-visible){ background:#fff !important; color:#2459c9 !important; border-color:#c7d7fe !important; }
+#view-dashboard .k391 button.k391-write:is(:hover,:focus-visible){ background:#2459c9 !important; color:#fff !important; border-color:#2459c9 !important; }
 
 /* [K400] 상단바와 남색 칸 사이를 약 1cm 더 띄움 (과정 운영 현황 + 소메뉴) */
 #view-dashboard .dash-hero-container{ margin-top:70px !important; }
