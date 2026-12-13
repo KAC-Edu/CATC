@@ -55,7 +55,7 @@
     <style id="kacWkndCss">.flatpickr-day.kac-wknd:not(.selected):not(.inRange):not(.startRange):not(.endRange):not(.flatpickr-disabled){background:#eef2f7 !important;}.flatpickr-day.kac-wknd:not(.selected):not(.inRange){color:#64748b;}</style>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
-    <link rel="stylesheet" href="admin.css?v=261213S151">
+    <link rel="stylesheet" href="admin.css?v=261213S151-qa1">
     <link rel="stylesheet" href="kac-tokens.css?v=20260622">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=b260620c">
     <script>
@@ -771,7 +771,7 @@ body.in-course #moreToggleTab{ display:flex !important; }
         <div id="qaModal" class="modal-overlay" onclick="ui.closeQaModal(event)">
             <div class="modal-box">
                 <div class="k437-tags"><span id="k437Tag" class="k437-tag"></span><span id="k439Like" class="k437-tag k439-like"></span></div>
-                <button type="button" class="k437-x" onclick="event.stopPropagation(); ui.closeQaModal();" title="닫기 (상태는 바꾸지 않음)"><i class="fa-solid fa-xmark"></i> 닫기</button>
+                <button type="button" class="k437-x x-close" onclick="event.stopPropagation(); ui.closeQaModal();" aria-label="질문 상세 닫기" title="닫기 (상태는 바꾸지 않음)"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                 <div class="modal-q-text-wrapper"><div class="modal-q-text" id="m-text"></div></div>
                 <div class="modal-actions">
                     <div class="modal-left-btns"><button class="m-btn m-btn-icon m-btn-pin" onclick="dataMgr.updateQa('pin')"><i class="fa-solid fa-thumbtack"></i></button><button class="m-btn m-btn-icon m-btn-del" onclick="dataMgr.updateQa('delete')"><i class="fa-solid fa-trash"></i></button></div>
