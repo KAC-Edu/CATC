@@ -1294,9 +1294,9 @@ try{
         </div>
 
         <!-- 신청 후: 내역 확인 및 취소 -->
-        <div id="shuttleCancelArea" style="display:none; background:#f8fafc; padding:20px; border-radius:15px; border:1px solid #e2e8f0; text-align:center;">
-            <p id="myCurrentShuttleText" style="font-size:20px; font-weight:900; color:#1e293b; margin-bottom:20px;"></p>
-            <button onclick="cancelShuttleRequest()" style="width:100%; padding:15px; background:#ef4444; color:white; border:none; border-radius:12px; font-size:15px; font-weight:bold;">신청 취소하기</button>
+        <div id="shuttleCancelArea" style="display:none;">
+            <div id="myCurrentShuttleText" role="status"></div>
+            <button type="button" class="shuttle-cancel-button" onclick="cancelShuttleRequest()">신청 취소</button>
         </div>
 
         <!-- [K416] 운행 순서 안내 (도착 예정 시각 표시는 없앰) -->
@@ -1374,10 +1374,10 @@ try{
 
             <!-- STEP 1: 유형 선택 -->
             <div class="admin-step" data-astep="1">
-                <div style="font-size:16px; font-weight:900; color:#0f172a; text-align:center; margin-bottom:14px;">어떤 신청인가요?</div>
-                <div style="display:flex; gap:10px;">
-                    <button type="button" class="quiz-opt-btn admin-type-btn" id="btn-outing" onclick="selectAdminType('outing')" style="height:96px; font-size:17px; flex:1; margin-bottom:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;">🚶 외출<span style="font-size:11px; font-weight:600; color:#94a3b8;">당일 복귀</span></button>
-                    <button type="button" class="quiz-opt-btn admin-type-btn" id="btn-overnight" onclick="selectAdminType('overnight')" style="height:96px; font-size:17px; flex:1; margin-bottom:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;">🌙 외박<span style="font-size:11px; font-weight:600; color:#94a3b8;">익일 복귀</span></button>
+                <h3 class="outing-step-title">신청 유형 선택</h3>
+                <div class="outing-type-list">
+                    <button type="button" class="quiz-opt-btn admin-type-btn" id="btn-outing" onclick="selectAdminType('outing')"><span class="outing-type-icon"><i class="fa-solid fa-person-walking-arrow-right" aria-hidden="true"></i></span><span class="outing-type-text"><strong>외출</strong><small>당일 복귀</small></span><i class="fa-solid fa-chevron-right outing-type-arrow" aria-hidden="true"></i></button>
+                    <button type="button" class="quiz-opt-btn admin-type-btn" id="btn-overnight" onclick="selectAdminType('overnight')"><span class="outing-type-icon"><i class="fa-solid fa-moon" aria-hidden="true"></i></span><span class="outing-type-text"><strong>외박</strong><small>익일 복귀</small></span><i class="fa-solid fa-chevron-right outing-type-arrow" aria-hidden="true"></i></button>
                 </div>
             </div>
 
@@ -1387,7 +1387,7 @@ try{
                     <div style="font-size:14px; font-weight:900; color:#1e40af;">👥 단체 신청</div>
                     <div id="wzGroupBannerText" style="font-size:13px; color:#475569; font-weight:700; margin-top:3px; line-height:1.5;"></div>
                 </div>
-                <div style="font-size:16px; font-weight:900; color:#0f172a; text-align:center; margin-bottom:14px;">본인 정보가 맞나요?</div>
+                <h3 class="outing-step-title">본인 정보 확인</h3>
                 <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:16px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px dashed #e2e8f0;">
                         <span style="font-size:13px; font-weight:800; color:#64748b;">성명</span>
@@ -1408,25 +1408,25 @@ try{
                     <button type="button" id="wzEditDone" onclick="finishOutingIdentityEdit()" style="display:none; width:100%; margin-top:12px; padding:13px; background:#059669; color:#fff; border:none; border-radius:11px; font-size:15px; font-weight:900; cursor:pointer;"><i class="fa-solid fa-check"></i> 수정 완료</button>
                 </div>
                 <div style="display:flex; gap:8px; margin-top:14px;">
-                    <button type="button" onclick="showAdminStep(1)" style="flex:1; padding:13px; border:none; border-radius:12px; background:#f1f5f9; color:#475569; font-size:15px; font-weight:800; cursor:pointer;">이전</button>
-                    <button type="button" onclick="adminStep2Next()" style="flex:2; padding:13px; background:#3b82f6; color:white; border:none; border-radius:12px; font-size:16px; font-weight:900; cursor:pointer;">네, 맞아요 →</button>
+                    <button type="button" class="outing-btn-back" onclick="showAdminStep(1)">이전</button>
+                    <button type="button" class="outing-btn-primary" onclick="adminStep2Next()">다음</button>
                 </div>
             </div>
 
             <!-- STEP 3: 연락처 -->
             <div class="admin-step" data-astep="3" style="display:none;">
-                <div style="font-size:16px; font-weight:900; color:#0f172a; text-align:center; margin-bottom:6px;">비상 연락처</div>
-                <div style="font-size:12px; color:#94a3b8; text-align:center; margin-bottom:14px;">외출·외박 중 연락 가능한 번호를 입력해 주세요</div>
+                <h3 class="outing-step-title">비상 연락처</h3>
+                <p class="outing-step-hint">외출·외박 중 연락 가능한 번호를 입력해 주세요.</p>
                 <input type="tel" id="fullPhone" placeholder="010-0000-0000" maxlength="13" oninput="formatPhoneInput(this)" style="width:100%; padding:14px; border:1.5px solid #e2e8f0; border-radius:12px; outline:none; font-size:18px; text-align:center; font-weight:800; letter-spacing:1px;">
                 <div style="display:flex; gap:8px; margin-top:16px;">
-                    <button type="button" onclick="showAdminStep(2)" style="flex:1; padding:13px; border:none; border-radius:12px; background:#f1f5f9; color:#475569; font-size:15px; font-weight:800; cursor:pointer;">이전</button>
-                    <button type="button" onclick="adminStep3Next()" style="flex:2; padding:13px; background:#3b82f6; color:white; border:none; border-radius:12px; font-size:16px; font-weight:900; cursor:pointer;">다음 →</button>
+                    <button type="button" class="outing-btn-back" onclick="showAdminStep(2)">이전</button>
+                    <button type="button" class="outing-btn-primary" onclick="adminStep3Next()">다음</button>
                 </div>
             </div>
 
             <!-- STEP 4: 행선지·사유·시간 -->
             <div class="admin-step" data-astep="4" style="display:none;">
-                <div style="font-size:16px; font-weight:900; color:#0f172a; text-align:center; margin-bottom:12px;">상세 정보</div>
+                <h3 class="outing-step-title">상세 정보</h3>
 
                 <!-- 외출 시간 -->
                 <div id="outingTimeArea" style="background:#f8fafc; padding:14px 16px; border-radius:12px; border:1px solid #e2e8f0;">
@@ -1480,8 +1480,8 @@ try{
                 </div>
 
                 <div style="display:flex; gap:8px; margin-top:16px;">
-                    <button type="button" onclick="showAdminStep(3)" style="flex:1; padding:13px; border:none; border-radius:12px; background:#f1f5f9; color:#475569; font-size:15px; font-weight:800; cursor:pointer;">이전</button>
-                    <button type="button" onclick="submitAdminAction()" style="flex:2; padding:13px; background:#10b981; color:white; border:none; border-radius:12px; font-size:16px; font-weight:900; cursor:pointer;">신청서 제출</button>
+                    <button type="button" class="outing-btn-back" onclick="showAdminStep(3)">이전</button>
+                    <button type="button" class="outing-btn-primary" onclick="submitAdminAction()"><i class="fa-solid fa-check" aria-hidden="true"></i> 신청서 제출</button>
                 </div>
             </div>
 
@@ -1513,7 +1513,7 @@ try{
                 <button type="button" onclick="closePanelSmooth('adminActionModal')" style="width:100%; margin-top:16px; padding:14px; border:none; border-radius:12px; background:#10b981; color:#fff; font-size:15px; font-weight:900; cursor:pointer;">확인 완료</button>
             </div>
             <!-- 각 단계 하단 공통 닫기(엄지 닿는 위치) -->
-            <button type="button" onclick="closePanelSmooth('adminActionModal')" style="width:100%; margin-top:12px; padding:15px; border:none; border-radius:13px; background:#0f172a; color:#fff; font-size:15px; font-weight:800; cursor:pointer;">닫기</button>
+            <button type="button" class="outing-form-close" onclick="closePanelSmooth('adminActionModal')">닫기</button>
         </div>
     </div>
 </div>
@@ -4187,21 +4187,15 @@ function renderMyShuttleStatus(data){
     var sabun=(localStorage.getItem('kac_user_phone')||'-').trim();
     var course=(typeof getCurrentCourseTitle==='function' ? getCurrentCourseTitle() : ((document.getElementById('roomTitle')||{}).innerText||'과정명 확인 중'));
     function esc(t){ return (''+(t==null?'':t)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-    // [vJ127] 외출외박 현황 카드와 동일 디자인(아이콘 타일 히어로 + 아이콘 행) — '공지된 출발 시간' 문구 제거
-    var tp=String(data.type||'car');
-    var icon = tp==='car' ? '🚗' : (tp==='osong' ? '🚆' : (tp==='airport' ? '✈️' : '🚌'));
-    var iconBg = tp==='car' ? '#e0f2fe' : (tp==='osong' ? '#ede9fe' : '#dbeafe');
-    var iconCol = tp==='car' ? '#0284c7' : (tp==='osong' ? '#6d28d9' : '#1d4ed8');
-    var chip = '<div style="display:inline-flex; align-items:center; gap:5px; margin-top:4px; font-size:12px; font-weight:800; color:#15803d; background:#dcfce7; padding:3px 10px; border-radius:20px;"><i class="fa-solid fa-check" style="font-size:10px;"></i> 신청 완료</div>';
-    var row=function(ic,label,val){ return '<div style="display:flex; align-items:center; gap:11px; padding:11px 0; border-top:1px solid #f1f5f9;"><span style="width:30px; color:#94a3b8; text-align:center;">'+ic+'</span><span style="font-size:12.5px; color:#94a3b8; font-weight:700;">'+label+'</span><span style="margin-left:auto; font-size:15px; font-weight:800; color:#1e293b; text-align:right; word-break:keep-all;">'+val+'</span></div>'; };
-    var rows = row('<i class="fa-solid fa-user"></i>','신청자', esc(name)+(sabun ? ' · '+esc(sabun) : ''))
-             + row('<i class="fa-solid fa-graduation-cap"></i>','과정명', esc(course))
-             + row('<i class="fa-solid fa-location-dot"></i>','신청 장소', '<span style="color:#1d4ed8;">'+esc(data.typeText||'-')+'</span>');
-    el.innerHTML='<div style="background:#fff; border:1px solid #e8edf4; border-radius:18px; overflow:hidden; box-shadow:0 4px 16px rgba(15,23,42,.06); text-align:left;">'
-      +'<div style="display:flex; align-items:center; gap:13px; padding:16px 17px; background:linear-gradient(135deg,#f0f7ff,#fff);">'
-      +'<span style="width:48px; height:48px; border-radius:14px; background:'+iconBg+'; color:'+iconCol+'; display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0;">'+icon+'</span>'
-      +'<div style="flex:1; min-width:0;"><div style="font-size:18px; font-weight:900; color:#0f172a;">퇴교차량 <span style="font-size:13px; font-weight:700; color:#94a3b8;">· '+esc(data.typeText||'-')+'</span></div>'+chip+'</div>'
-      +'</div><div style="padding:4px 17px 14px;">'+rows+'</div></div>';
+    var type=String(data.type||'car');
+    var choices={car:['fa-car-side','자차(개별이동)'],osong:['fa-train','오송역'],terminal:['fa-bus','청주 터미널'],airport:['fa-plane-departure','청주국제공항']};
+    var choice=Object.hasOwn(choices,type)?choices[type]:['fa-bus','미지정'];
+    el.innerHTML='<div class="shuttle-receipt">'
+      +'<div class="shuttle-receipt-head"><span class="shuttle-receipt-icon"><i class="fa-solid '+choice[0]+'" aria-hidden="true"></i></span>'
+      +'<div><span class="shuttle-receipt-badge"><i class="fa-solid fa-check" aria-hidden="true"></i> 신청 완료</span>'
+      +'<h3>'+esc(data.typeText||choice[1])+'</h3></div></div>'
+      +'<dl class="shuttle-receipt-details"><div><dt>신청자</dt><dd>'+esc(name)+(sabun&&sabun!=='-'?' · '+esc(sabun):'')+'</dd></div>'
+      +'<div><dt>과정명</dt><dd>'+esc(course)+'</dd></div></dl></div>';
 }
 
 window._selectedShuttle = { typeId: 'car', typeName: '자차(개별이동)' };
@@ -4244,18 +4238,12 @@ function selectShuttle(typeId, typeName) {
         try {
             // 신규 통합 경로: shuttle/requests 밑에 내 토큰으로 저장
             await firebase.database().ref(`courses/${currentRoom}/shuttle/requests/${uToken}`).set(requestData);
-            if (document.body.classList.contains('kac-locked')) {
-                currentShuttleData = requestData;
-                const sel = document.getElementById('shuttleSelectionArea');
-                const can = document.getElementById('shuttleCancelArea');
-                const txt = document.getElementById('myCurrentShuttleText');
-                if (sel) sel.style.display = 'none';
-                if (can) can.style.display = 'block';
-                renderMyShuttleStatus(requestData);
-            } else {
-                showKacAlert("✅ 신청이 완료되었습니다.");
-                closeShuttleModal();
-            }
+            currentShuttleData = requestData;
+            const sel = document.getElementById('shuttleSelectionArea');
+            const can = document.getElementById('shuttleCancelArea');
+            if (sel) sel.style.display = 'none';
+            if (can) can.style.display = 'block';
+            renderMyShuttleStatus(requestData);
         } catch (e) { 
             showKacAlert("저장 실패. 인터넷 연결을 확인하세요."); 
         }
@@ -4717,8 +4705,13 @@ function showAdminStep(n){
         if(n>=1 && n<=4){
             bar.style.display='flex';
             var h='';
-            for(var k=1;k<=4;k++){ h += '<div style="width:26px; height:5px; border-radius:3px; background:'+(k<=n?'#3b82f6':'#e2e8f0')+';"></div>'; }
+            for(var k=1;k<=4;k++){ h += '<div class="outing-progress-segment'+(k<=n?' is-reached':'')+'" aria-hidden="true"></div>'; }
             bar.innerHTML=h;
+            bar.setAttribute('role','progressbar');
+            bar.setAttribute('aria-label','외출·외박 신청 진행');
+            bar.setAttribute('aria-valuemin','1');
+            bar.setAttribute('aria-valuemax','4');
+            bar.setAttribute('aria-valuenow',String(n));
         } else { bar.style.display='none'; }
     }
     if(n===2){
@@ -4754,18 +4747,15 @@ function ensureAdminApplicantSummary(){
     if(!box){
         box=document.createElement('div');
         box.id='adminApplicantSummary';
-        box.style.cssText='margin-bottom:16px;padding:16px 17px;border-radius:18px;background:linear-gradient(135deg,#0f172a,#1d4ed8);color:#fff;box-shadow:0 14px 30px rgba(37,99,235,.18);';
         step.insertBefore(box, step.firstChild);
     }
     var course=(typeof getCurrentCourseTitle==='function' ? getCurrentCourseTitle() : ((document.getElementById('roomTitle')||{}).innerText||'과정명 확인 중')).trim();
     var name=(localStorage.getItem('kac_user_name')||'-').trim();
     var sabun=(localStorage.getItem('kac_user_phone')||'-').trim();
-    box.innerHTML='<div style="font-size:12px;font-weight:900;color:#bfdbfe;margin-bottom:7px;"><i class="fa-solid fa-id-card"></i> 신청자 확인</div>'
-      +'<div style="font-size:18px;font-weight:950;line-height:1.35;word-break:keep-all;">'+course+'</div>'
-      +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:11px;">'
-      +'<span style="padding:7px 10px;border-radius:999px;background:rgba(255,255,255,.14);font-size:13px;font-weight:850;">'+name+'</span>'
-      +'<span style="padding:7px 10px;border-radius:999px;background:rgba(255,255,255,.14);font-size:13px;font-weight:850;">사번 '+sabun+'</span>'
-      +'</div>';
+    box.innerHTML='<span class="outing-applicant-icon"><i class="fa-solid fa-id-card" aria-hidden="true"></i></span>'
+      +'<div><strong class="outing-applicant-course"></strong><div class="outing-applicant-details"></div></div>';
+    box.querySelector('.outing-applicant-course').textContent=course;
+    box.querySelector('.outing-applicant-details').textContent=name+' · 사번 '+sabun;
 }
 
 function adminStep2Next(){
@@ -11834,7 +11824,59 @@ html body #shuttleModal, html body #adminActionModal, html body #noticeModal{ ov
 html body #mainApp > .header > .header-btn[onclick="openMainMenu()"]{ display:none !important; }
 html body #mainApp > .header{ padding-left:16px !important; }
 
-/* [K451] 외출·외박 양식 색 변경은 되돌림(기존 디자인 유지) */
+/* 교육생 신청 양식과 확인 카드 */
+#adminActionModal #adminStepBar{ gap:6px !important; margin:0 0 3px !important; }
+#adminActionModal #adminStepBar .outing-progress-segment{ height:5px !important; background:#dbe4f0; flex:1; }
+#adminActionModal #adminStepBar .outing-progress-segment.is-reached{ background:var(--k339-blue); }
+#adminActionModal #adminActionForm .admin-step{
+  padding:16px !important; border:1px solid var(--k339-line) !important; border-radius:16px !important; box-shadow:0 1px 2px rgba(15,23,42,.04) !important;
+}
+#adminActionModal .outing-step-title{ margin:0 0 12px; color:var(--k339-navy); font-size:17px; font-weight:850; text-align:left; }
+#adminActionModal .outing-step-hint{ margin:-4px 0 12px; color:#526784; font-size:13px; line-height:1.5; text-align:left; }
+#adminApplicantSummary{ display:grid; grid-template-columns:38px minmax(0,1fr); align-items:center; gap:10px; padding:12px; margin-bottom:16px; border:1px solid #dce7f6; border-radius:13px; background:#f4f8ff; text-align:left; }
+.outing-applicant-icon,.outing-type-icon,.shuttle-receipt-icon{ display:grid; place-items:center; background:#edf3ff; color:var(--k339-blue); border-radius:11px; }
+.outing-applicant-icon{ width:38px; height:38px; }
+.outing-applicant-course{ display:block; color:var(--k339-navy); font-size:14px; overflow-wrap:anywhere; }
+.outing-applicant-details{ color:#526784; margin-top:4px; font-size:12px; overflow-wrap:anywhere; }
+.outing-type-list{ display:grid; gap:8px; }
+#adminActionModal .outing-type-list button.admin-type-btn{
+  display:grid; grid-template-columns:40px minmax(0,1fr) auto; align-items:center; gap:11px; width:100%;
+  height:auto !important; min-height:64px !important; margin:0; padding:10px 12px; text-align:left;
+  border:1.5px solid var(--k339-line) !important; border-radius:14px !important;
+  background:#fff !important; box-shadow:none !important; color:var(--k339-navy) !important;
+}
+#adminActionModal .outing-type-list button.admin-type-btn:is(:hover,.selected){ border-color:var(--k339-blue) !important; background:#f3f7ff !important; }
+.outing-type-icon{ width:40px; height:40px; font-size:17px; }
+.outing-type-text{ display:grid; gap:3px; }
+.outing-type-text strong{ font-size:15px; }
+.outing-type-text small{ font-size:12px; color:#526784; }
+.outing-type-arrow{ color:#7388a5; font-size:12px; }
+#adminActionModal .outing-btn-primary, #adminActionModal .outing-btn-back, #adminActionModal .outing-form-close{
+  min-height:48px; padding:10px 12px; border-radius:13px !important; font:inherit; font-weight:800; cursor:pointer;
+}
+#adminActionModal .outing-btn-primary{ flex:2; border:1px solid var(--k339-blue); background:var(--k339-blue); color:#fff; }
+#adminActionModal .outing-btn-back, #adminActionModal .outing-form-close{ flex:1; border:1px solid #d8e2ef; background:#fff; color:var(--k339-navy); }
+#adminActionModal .outing-form-close{ width:100%; }
+#adminActionModal .outing-btn-primary i{ margin-right:4px; }
+#adminActionModal :is(.outing-btn-primary,.outing-btn-back,.outing-form-close,.admin-type-btn):focus-visible,
+#shuttleModal .shuttle-cancel-button:focus-visible{ outline:2px solid var(--k339-blue); outline-offset:3px; }
+
+html body #shuttleModal #shuttleCancelArea{ padding:0 !important; border:0 !important; background:transparent !important; box-shadow:none !important; text-align:left; }
+.shuttle-receipt{ border:1px solid var(--k339-line); border-radius:16px; background:#fff; overflow:hidden; }
+.shuttle-receipt-head{ display:grid; grid-template-columns:46px minmax(0,1fr); align-items:center; gap:12px; padding:15px; background:#f4f8ff; }
+.shuttle-receipt-icon{ width:46px; height:46px; font-size:19px; }
+.shuttle-receipt-badge{ display:inline-flex; align-items:center; gap:4px; color:#166534; background:#e7f7ed; border-radius:20px; padding:4px 8px; font-size:11px; font-weight:800; }
+.shuttle-receipt-head h3{ margin:5px 0 0; color:var(--k339-navy); font-size:19px; line-height:1.35; overflow-wrap:anywhere; }
+.shuttle-receipt-details{ margin:0; padding:2px 15px; color:#223452; font-size:14px; }
+.shuttle-receipt-details > div{ display:grid; grid-template-columns:58px minmax(0,1fr); gap:10px; padding:11px 0; }
+.shuttle-receipt-details > div + div{ border-top:1px solid var(--k339-line); }
+.shuttle-receipt-details dt{ color:#526784; font-weight:700; }
+.shuttle-receipt-details dd{ margin:0; font-weight:750; text-align:right; overflow-wrap:anywhere; }
+#shuttleModal #shuttleCancelArea > .shuttle-cancel-button{
+  width:100% !important; min-height:46px; margin:10px 0 0 !important; border:1px solid #f4c7c7 !important; border-radius:13px;
+  background:#fff !important; color:#b91c1c !important; font:inherit; font-size:14px; font-weight:800; cursor:pointer;
+}
+#shuttleModal #shuttleCancelArea > .shuttle-cancel-button:hover{ background:#fff1f2 !important; }
 </style>
 
 </body>
