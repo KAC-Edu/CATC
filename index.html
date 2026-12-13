@@ -1051,13 +1051,14 @@ try{
 
 <!-- [강의 안내 보드] 교육생 1회 확인 팝업 -->
 <div id="lectureBoardOverlay" class="menu-overlay" style="display:none; z-index:9550; align-items:center; justify-content:center; padding:22px;" onclick="if(event.target==this)confirmLectureBoardNotice()">
-    <div style="width:100%; max-width:360px; background:#fff; border:2px solid #3b82f6; border-radius:22px; padding:20px 18px; box-shadow:0 20px 50px rgba(37,99,235,.20);">
-        <div style="display:flex; align-items:center; gap:8px; margin-bottom:13px;">
-            <span style="width:30px; height:30px; border-radius:50%; background:#eaf1ff; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;"><i class="fa-solid fa-bullhorn" style="color:#2563eb; font-size:13px;"></i></span>
-            <span style="font-weight:800; color:#1e3a8a; font-size:14px;">강의 안내</span>
+    <!-- [K396] 공지 팝업 — 둥근 블록(머리 · 본문 · 확인). 누가 올린 공지인지 머리에 표시 -->
+    <div class="k396-nb">
+        <div class="k396-nb-head">
+            <span class="k396-nb-ic"><i class="fa-solid fa-bullhorn" id="lectureBoardIcon"></i></span>
+            <span class="k396-nb-tt"><small>공지사항</small><b id="lectureBoardTitle">담임교수 공지사항</b></span>
         </div>
-        <div id="lectureBoardBody" style="background:#f1f7ff; border:1px solid #dbe7ff; border-radius:16px; padding:18px 18px; color:#0f172a; font-size:17px; font-weight:600; line-height:1.65; word-break:keep-all; max-height:50vh; overflow:auto;"></div>
-        <button onclick="confirmLectureBoardNotice()" style="width:100%; margin-top:15px; padding:11px; background:#fff; color:#2563eb; border:1.5px solid #bfd4fe; border-radius:12px; font-size:14px; font-weight:800; cursor:pointer;">확인</button>
+        <div id="lectureBoardBody" class="k396-nb-body"></div>
+        <button type="button" class="k396-nb-ok" onclick="confirmLectureBoardNotice()">확인했습니다</button>
     </div>
 </div>
 
@@ -3240,6 +3241,13 @@ function normalizeLectureBoardHtml(html) {
     return wrap.innerHTML;
 }
 
+/* [K396] 공지 팝업 머리글 — 누가 올린 공지인지 */
+function _k396NoticeTitle(t, ic){
+    try{
+        var el=document.getElementById('lectureBoardTitle'); if(el) el.textContent=t;
+        var i=document.getElementById('lectureBoardIcon'); if(i) i.className='fa-solid '+(ic||'fa-bullhorn');
+    }catch(e){}
+}
 function handleLectureBoardUpdate(notice) {
     const html = typeof notice === 'object' ? (notice.html || '') : String(notice || '');
     if (!_lectureBoardHasText(html)) {
@@ -3252,6 +3260,7 @@ function handleLectureBoardUpdate(notice) {
     const key = lectureBoardNoticeKey(notice);
     if (key && localStorage.getItem(key)) return;
     _currentPopupKey = key;
+    _k396NoticeTitle('담임교수 공지사항', 'fa-chalkboard-user');   // [K396] 강사 플랫폼에서 올린 공지
     const body = document.getElementById('lectureBoardBody');
     if (body) body.innerHTML = normalizeLectureBoardHtml(html);
     const overlay = document.getElementById('lectureBoardOverlay');
@@ -3265,6 +3274,7 @@ function _showOrgNoticePopup(notice, prefix){
     const key = 'kac_' + prefix + '_done_' + currentRoom + '_' + version;
     if(localStorage.getItem(key)) return;
     _currentPopupKey = key;
+    if(prefix==='coordnotice') _k396NoticeTitle('교육운영부 공지사항', 'fa-clipboard-list'); else _k396NoticeTitle('항공기술훈련원 공지사항', 'fa-building-columns');   // [K396]
     const body = document.getElementById('lectureBoardBody');
     if(body) body.innerHTML = normalizeLectureBoardHtml(html);
     const overlay = document.getElementById('lectureBoardOverlay');
@@ -11731,5 +11741,64 @@ button[onclick^="closePanelSmooth('qrModal')"]:not([aria-label]),
 #landingVer{ z-index:2; }
 #global-loader .kl-sub, #kacBootOv .kl-sub{ margin-top:12px !important; font-size:17px !important; font-weight:600 !important; color:#475569 !important; letter-spacing:0 !important; animation:none !important; }
 </style>
+
+<style id="student-ui-k396">
+/* [K396] 질문하기 머리띠 — 다른 화면과 같은 남색 한 줄 [메뉴 | 로고 | 과정명]. 접속 인원·Room 표시는 뺌 */
+html body #mainApp > .header, html.kac-core-screen body #mainApp > .header{
+  background:#14284b !important; background-image:none !important; box-shadow:0 2px 10px rgba(15,23,42,.18) !important;
+  border-radius:0 !important; border:none !important;
+  display:flex !important; align-items:center !important; gap:10px !important;
+  min-height:56px !important; height:auto !important; padding:8px 12px !important; pointer-events:auto !important;
+}
+html body #mainApp > .header .header-center, html.kac-core-screen body #mainApp > .header .header-center{
+  flex:1 1 auto !important; min-width:0 !important; max-width:none !important; width:auto !important;
+  display:flex !important; flex-direction:row !important; align-items:center !important; justify-content:flex-start !important; text-align:left !important; gap:0 !important; padding:0 !important;
+}
+html body #mainApp > .header .header-center::before{
+  content:"" !important; flex:0 0 auto; width:80px; height:12px; padding-right:9px; margin-right:9px;
+  border-right:1.5px solid rgba(255,255,255,.35); background:url(logo.png) left center/80px 12px no-repeat;
+}
+html body #mainApp > .header .header-title, html.kac-core-screen body #mainApp > .header .header-title{
+  color:#fff !important; font-size:15.5px !important; font-weight:800 !important; text-align:left !important;
+  min-width:0 !important; max-width:100% !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; line-height:1.3 !important; margin:0 !important;
+}
+html body #mainApp > .header .header-sub, html.kac-core-screen body #mainApp > .header .header-sub{ display:none !important; }
+html body #mainApp > .header .header-btn, html.kac-core-screen body #mainApp > .header .header-btn{
+  flex:0 0 auto !important; width:38px !important; height:38px !important; border-radius:11px !important;
+  background:rgba(255,255,255,.12) !important; box-shadow:none !important; border:none !important; color:#fff !important; font-size:17px !important;
+  display:flex !important; align-items:center !important; justify-content:center !important; position:static !important; transform:none !important; margin:0 !important;
+}
+html body #mainApp > .header #headerKakaoBtn{ background:transparent !important; }
+
+/* [K396] OTP 입력 화면 — 키보드가 올라와도 위아래로 출렁이지 않게: 카드를 위쪽에 고정, 아래 큰 여백 제거, 튕김 막음 */
+html body #keduOtp{
+  justify-content:flex-start !important; align-items:center !important;
+  padding:max(28px, calc(env(safe-area-inset-top) + 16px)) 18px 20px !important;
+  overscroll-behavior:none !important; scroll-behavior:auto !important;
+}
+html:has(#keduOtp[style*="flex"]), html:has(#keduOtp[style*="flex"]) body{ overflow:hidden !important; overscroll-behavior:none !important; }
+
+/* [K396] 공지 팝업 — 둥근 블록 */
+html body #lectureBoardOverlay{ background:rgba(15,23,42,.45) !important; }
+html body #lectureBoardOverlay > div.k396-nb{
+  width:100% !important; max-width:370px !important; background:#fff !important; border:none !important; border-radius:24px !important;
+  padding:14px !important; box-shadow:0 24px 60px rgba(15,23,42,.35) !important; display:flex; flex-direction:column; gap:12px;
+}
+.k396-nb-head{ display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:18px; background:#14284b; color:#fff; }
+.k396-nb-ic{ flex:0 0 auto; width:40px; height:40px; border-radius:12px; background:rgba(255,255,255,.14); display:inline-flex; align-items:center; justify-content:center; font-size:17px; color:#fcd34d; }
+.k396-nb-tt{ display:flex; flex-direction:column; min-width:0; }
+.k396-nb-tt small{ font-size:11.5px; font-weight:700; color:rgba(255,255,255,.7); letter-spacing:.2px; }
+.k396-nb-tt b{ font-size:17px; font-weight:900; color:#fff; letter-spacing:-.3px; }
+html body #lectureBoardBody.k396-nb-body{
+  background:#f4f7fb !important; border:1px solid #e3e9f2 !important; border-radius:18px !important; padding:18px !important;
+  color:#0f172a !important; font-size:16.5px !important; font-weight:600 !important; line-height:1.7 !important; word-break:keep-all; overflow-wrap:anywhere; max-height:52vh; overflow:auto; margin:0 !important;
+}
+html body #lectureBoardOverlay > div.k396-nb > button.k396-nb-ok{
+  width:100% !important; margin:0 !important; padding:14px !important; border:none !important; border-radius:16px !important;
+  background:#2459c9 !important; color:#fff !important; font-size:15.5px !important; font-weight:800 !important; cursor:pointer; box-shadow:0 8px 18px rgba(36,89,201,.25) !important;
+}
+html body #lectureBoardOverlay > div.k396-nb > button.k396-nb-ok:active{ transform:scale(.98); }
+</style>
+
 </body>
 </html>
