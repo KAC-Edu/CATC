@@ -7663,3 +7663,46 @@ body.k377-on #floatingHomeBtn{ display:none !important; }
 .k377 .status-badge{ font-size:13.5px !important; }
 .k377 table.k377-table tr.roster-divider td{ font-size:14px !important; }
 .k377 table.k377-table .btn-table-action{ font-size:13px !important; padding:6px 12px !important; border-radius:8px !important; }
+
+/* [K379] 점검 보완 ① 하위 메뉴 남색 띠 제목이 가운데로 밀리던 것 → 왼쪽
+                    ② 과정명이 길 때 담임 카드에 바짝 붙던 것 → 간격 확보
+                    ③ 청렴/노조 '합반 · 날짜' 알약이 …으로 잘리던 것 → 다 보이게(좁으면 다음 줄) */
+.k377 .k377-banner h1{ justify-content:flex-start !important; text-align:left !important; width:auto !important; }
+.k377 .k377-banner .k377-head-l{ text-align:left !important; }
+#view-dashboard .course-hero-banner{ gap:28px !important; }
+#view-dashboard .course-hero-banner .hero-left{ min-width:0 !important; flex:1 1 auto !important; }
+#view-dashboard .course-hero-banner .hero-right{ flex:0 0 auto !important; }
+#view-dashboard .card-notice-hub .edu-tile .et-sub{ max-width:none !important; overflow:visible !important; text-overflow:clip !important; white-space:nowrap !important; }
+
+/* ═════ [K380] 모든 하위 메뉴 제목을 수강생 현황과 같은 '← 링크 + 남색 띠'로 통일
+   (admin.js 가 기존 제목줄을 띠 안으로 옮겨 담는다. 표·버튼·기능은 건드리지 않음) ═════ */
+.view-header.k380h{ box-sizing:border-box; max-width:none !important; margin:22px auto 16px !important; padding:0 !important; text-align:left !important; }
+.k380h .k380-back{ display:inline-flex; align-items:center; gap:6px; margin:0 0 12px; padding:0; border:none; background:none; cursor:pointer; font-family:inherit; font-size:14px; font-weight:800; color:#2459c9; }
+.k380h .k380-back:hover{ text-decoration:underline; }
+.k380h .k380-banner{ display:flex; align-items:center; justify-content:space-between; gap:16px; box-sizing:border-box; padding:24px 26px; border-radius:18px; background:linear-gradient(135deg,#003366 0%,#0055aa 100%); color:#fff; }
+.k380h .k380-l{ min-width:0; text-align:left; }
+.k380h h1{ display:flex !important; align-items:center; justify-content:flex-start !important; flex-wrap:wrap; gap:10px; margin:0 !important; font-size:30px !important; font-weight:900 !important; color:#fff !important; letter-spacing:-.02em; text-align:left !important; }
+.k380h h1 > i, .k380h h1 .room-badge-global, .k380h h1 .room-badge, .k380h h1 .header-room-badge{ display:none !important; }
+.k380h p{ margin:8px 0 0 !important; font-size:14.5px !important; color:#dbe7f7 !important; text-align:left !important; }
+.k380h p span[style*="color"]{ color:#ffd3d3 !important; }
+.k380h .k380-sub{ display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-top:10px; font-size:14.5px; font-weight:700; color:#dbe7f7; }
+.k380h .k380-sub:empty{ display:none; }
+.k380h .k380-room{ padding:4px 10px; border-radius:8px; border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.12); color:#fff; font-weight:800; font-size:13px; white-space:nowrap; }
+body.night-mode .k380h h1{ color:#fff !important; }
+
+/* [K381] '과정 운영 현황' 뒤로가기 — 흰 알약 버튼 + 남색 원 화살표 */
+.k380h .k380-back, .k377 .k377-back{
+  display:inline-flex !important; align-items:center; gap:10px; margin:0 0 14px !important; padding:6px 16px 6px 6px !important;
+  background:#fff !important; border:1px solid #dbe3ef !important; border-radius:999px !important; cursor:pointer; font-family:inherit;
+  font-size:14px !important; font-weight:800 !important; color:#14284b !important; text-decoration:none !important;
+  box-shadow:0 2px 8px rgba(20,40,75,.07); transition:box-shadow .18s, border-color .18s, transform .18s;
+}
+.k380h .k380-back .kbk-ic, .k377 .k377-back .kbk-ic{
+  width:28px; height:28px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;
+  background:#14284b; color:#fff; font-size:15px; font-weight:900; line-height:1; transition:transform .18s, background .18s;
+}
+.k380h .k380-back:hover, .k377 .k377-back:hover{ border-color:#9db5e6 !important; box-shadow:0 6px 16px rgba(20,40,75,.13); text-decoration:none !important; }
+.k380h .k380-back:hover .kbk-ic, .k377 .k377-back:hover .kbk-ic{ transform:translateX(-3px); background:#2459c9; }
+.k380h .k380-l{ display:block !important; flex:1 1 auto; }
+.k380h .k380-l > h1, .k380h .k380-l > p{ width:auto !important; }
+.k380h .k380-sub, .k380h .k380-l > *{ justify-content:flex-start !important; text-align:left !important; }
