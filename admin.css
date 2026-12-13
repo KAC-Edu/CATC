@@ -8183,9 +8183,7 @@ html body #view-home.kh2 > .home-stat-row.kh2-stats{ margin-top:28px !important;
 #view-dashboard .course-hero-refined{
     gap:21px 24px !important;
     padding:30px clamp(20px, 3vw, 42px) 23px;
-    background:linear-gradient(115deg,#072e58,#0c4784) !important;
 }
-#view-dashboard .course-hero-refined::after{ display:none; }
 #view-dashboard .course-hero-refined > .hero-left{ flex:1 1 min(100%, 310px) !important; }
 #view-dashboard .course-hero-refined > .hero-right{ max-width:100%; }
 #view-dashboard .course-hero-refined .hero-title-row{
