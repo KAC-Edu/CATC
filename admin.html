@@ -55,7 +55,7 @@
     <style id="kacWkndCss">.flatpickr-day.kac-wknd:not(.selected):not(.inRange):not(.startRange):not(.endRange):not(.flatpickr-disabled){background:#eef2f7 !important;}.flatpickr-day.kac-wknd:not(.selected):not(.inRange){color:#64748b;}</style>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
-    <link rel="stylesheet" href="admin.css?v=261214S156-return-check">
+    <link rel="stylesheet" href="admin.css?v=261214S158-fullscreen-strip">
     <link rel="stylesheet" href="kac-tokens.css?v=20260622">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=b260620c">
     <script>
@@ -3348,13 +3348,13 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
             <span id="outingCheckDate"></span>
         </div>
         <div class="outing-check-body">
-            <p id="outingCheckGuide">복귀를 보고하지 않은 교육생입니다. 실제로 돌아오지 않은 사람만 <b>미복귀</b>에 체크해 주세요.</p>
+            <p id="outingCheckGuide">교육생별로 확인한 상태를 선택해 주세요. 아직 확인하지 못한 사람은 선택하지 않아도 됩니다.</p>
             <div class="outing-check-summary">
                 <span id="outingCheckCount"></span>
-                <span id="outingCheckHeld" aria-live="polite">미복귀 선택 0명</span>
+                <span id="outingCheckSelection" aria-live="polite"></span>
             </div>
             <div id="outingReturnCheckList" role="group" aria-label="복귀 보고 대기 명단"></div>
-            <p class="outing-check-note"><i class="fa-regular fa-clock" aria-hidden="true"></i> 미복귀로 저장하지 않은 건은 오전 08:59 이후 자동으로 복귀 완료 처리될 수 있습니다.</p>
+            <p class="outing-check-note"><i class="fa-regular fa-clock" aria-hidden="true"></i> 미확인 건은 오전 08:59 이후 자동 복귀 완료 처리될 수 있습니다.</p>
             <p id="outingCheckError" role="alert" hidden></p>
         </div>
         <div class="outing-check-actions">
@@ -3450,7 +3450,7 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
 
 
 
-    <script src="admin.js?v=261214S156-return-check"></script>
+    <script src="admin.js?v=261214S157-return-choice"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <!-- ── 화면 자동 맞춤(auto-fit): 가로+세로 모두 화면에 맞게 자동 축소 · JDS260613 ──
      원인: Windows 디스플레이 배율(125%/150%)·저해상도 화면에서 유효 뷰포트가 작아져
