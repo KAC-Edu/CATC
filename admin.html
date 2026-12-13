@@ -55,7 +55,7 @@
     <style id="kacWkndCss">.flatpickr-day.kac-wknd:not(.selected):not(.inRange):not(.startRange):not(.endRange):not(.flatpickr-disabled){background:#eef2f7 !important;}.flatpickr-day.kac-wknd:not(.selected):not(.inRange){color:#64748b;}</style>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
-    <link rel="stylesheet" href="admin.css?v=261213S152-room-plan-survey">
+    <link rel="stylesheet" href="admin.css?v=261213S153-room-navigation">
     <link rel="stylesheet" href="kac-tokens.css?v=20260622">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=b260620c">
     <script>
@@ -2155,12 +2155,19 @@ setTimeout(function(){ try{ if(window._homeStatsReady) return; var b=document.ge
 
 
 <!-- ══ 강의실 실시간 현황판 (#view-waiting) ══ -->
-<div id="view-waiting" class="full-dashboard" style="display:none;">
-    <div class="waiting-heading">
-        <h1><i class="fa-solid fa-desktop" aria-hidden="true"></i> 강의실 실시간 현황판</h1>
-        <button type="button" onclick="annualPlanMgr.openEditorModal()">
-            <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> 연간계획 관리
+<div id="view-waiting" class="full-dashboard k380v" style="display:none;">
+    <div class="view-header k380h">
+        <button type="button" class="k380-back" onclick="ui.goHomeSmart()">
+            <span class="kbk-ic" aria-hidden="true">←</span><span>뒤로</span>
         </button>
+        <div class="k380-banner">
+            <div class="k380-l"><h1><i class="fa-solid fa-desktop" aria-hidden="true"></i> 강의실 실시간 현황판</h1></div>
+            <div class="k380-r">
+                <button type="button" class="k380-tool" onclick="annualPlanMgr.openEditorModal()">
+                    <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> 연간계획 관리
+                </button>
+            </div>
+        </div>
     </div>
     <div class="waiting-table" tabindex="0" role="region" aria-label="강의실 운영 목록">
         <table class="modern-table">
@@ -2181,7 +2188,9 @@ setTimeout(function(){ try{ if(window._homeStatsReady) return; var b=document.ge
     <div class="modal-box annual-editor" role="dialog" aria-modal="true" aria-labelledby="annualEditorTitle">
         <div class="annual-editor-heading">
             <h3 id="annualEditorTitle"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> 연간 교육운영계획 편집기</h3>
-            <button type="button" class="m-btn annual-close" onclick="document.getElementById('annualPlanModal').style.display='none'"><i class="fa-solid fa-xmark" aria-hidden="true"></i> 닫기</button>
+            <button type="button" class="annual-close" data-no-close-animation onclick="document.getElementById('annualPlanModal').style.display='none'">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i><span>닫기</span>
+            </button>
         </div>
         <div class="annual-editor-body">
             <div class="annual-editor-tools">
@@ -3443,7 +3452,7 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
 
 
 
-    <script src="admin.js?v=261213S152-room-plan-survey"></script>
+    <script src="admin.js?v=261213S153-room-navigation"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <!-- ── 화면 자동 맞춤(auto-fit): 가로+세로 모두 화면에 맞게 자동 축소 · JDS260613 ──
      원인: Windows 디스플레이 배율(125%/150%)·저해상도 화면에서 유효 뷰포트가 작아져
