@@ -23497,4 +23497,74 @@ ui._planInfo = function(r, dormList){
   var aop=0; Object.keys(arrived).forEach(function(k){ if(set[k]) aop++; });
   return { count:Object.keys(set).length, list:list, set:set, arrivedOnPlan:aop };
 };
+
+/* [K359] 과정 운영 현황 '공지 및 필수 확인' — 강의 공지 바로 쓰기.
+   강의 안내 보드(courses/{room}/boardNotice {html,updatedAt})에 그대로 저장 → 교육생 앱 '강의 안내'로 바로 뜸.
+   (공지 화면의 보드와 같은 자리라 서로 내용이 맞는다. 운영부 공지·입교안내 공지는 아래 줄에 그대로 보임) */
+(function(){
+  function esc(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function toText(html){ var d=document.createElement('div'); d.innerHTML=String(html||'').replace(/<br\s*\/?>/gi,'\n').replace(/<\/(p|div|li)>/gi,'\n'); return (d.textContent||'').replace(/\n{3,}/g,'\n\n').trim(); }
+  var _ref=null, _room=null, _cur='';
+  function paint(){
+    var p=document.getElementById('dashBoardNotice'); if(!p) return;
+    var t=toText(_cur);
+    if(t){ p.textContent=t; p.style.color=''; } else { p.textContent='눌러서 교육생에게 공지 쓰기'; p.style.color='#94a3b8'; }
+  }
+  function watch(){
+    try{
+      var r=(typeof state!=='undefined')?state.room:null;
+      if(r===_room) return;
+      if(_ref){ try{ _ref.off('value'); }catch(e){} _ref=null; }
+      _room=r; _cur=''; paint();
+      if(!r || typeof firebase==='undefined') return;
+      _ref=firebase.database().ref('courses/'+r+'/boardNotice');
+      _ref.on('value', function(snap){ if(_room!==r) return; var v=snap.val(); _cur=(v&&typeof v==='object')?(v.html||''):(v||''); paint(); });
+    }catch(e){}
+  }
+  setInterval(watch, 1500); setTimeout(watch, 800);
+
+  ui.quickBoardNotice=function(){
+    if(typeof state==='undefined' || !state.room) return ui.showAlert('강의실을 먼저 선택해 주세요.');
+    if(state.isObserver) return ui.showAlert('👁️ 옵저버 모드에서는 수정할 수 없습니다.');
+    var old=document.getElementById('k359Ov'); if(old) old.remove();
+    var ov=document.createElement('div'); ov.id='k359Ov';
+    ov.style.cssText='position:fixed;inset:0;z-index:20050;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:20px;';
+    ov.innerHTML='<div style="width:min(560px,100%);background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,.35);">'
+      +'<div style="background:#14284b;color:#fff;padding:16px 20px;display:flex;align-items:center;gap:10px;font-weight:900;font-size:16px;"><i class="fa-solid fa-bullhorn"></i> 교육생에게 공지 <span style="margin-left:auto;font-size:12px;font-weight:700;color:#c7d4ea;">Room #'+esc(state.room)+'</span></div>'
+      +'<div style="padding:18px 20px;">'
+      +'<textarea id="k359Txt" rows="7" placeholder="교육생 앱에 바로 보일 공지를 쓰세요. (예: 14시 실습은 2층 실습실에서 진행합니다)" style="width:100%;box-sizing:border-box;padding:14px;border:1.5px solid #e3e9f2;border-radius:12px;font-size:16px;line-height:1.6;font-family:inherit;resize:vertical;outline:none;"></textarea>'
+      +'<div style="margin-top:8px;font-size:12.5px;color:#64748b;font-weight:700;">게시하면 교육생 화면에 \'강의 안내\'로 바로 뜹니다. 공지 화면의 강의 안내 보드와 같은 내용입니다.</div>'
+      +'<div style="display:flex;gap:8px;margin-top:16px;">'
+      +'<button type="button" data-k="clear" style="padding:13px 16px;border-radius:12px;border:1.5px solid #fecaca;background:#fff;color:#dc2626;font-weight:800;cursor:pointer;">공지 내리기</button>'
+      +'<button type="button" data-k="cancel" style="margin-left:auto;padding:13px 18px;border-radius:12px;border:1.5px solid #e3e9f2;background:#fff;color:#334155;font-weight:800;cursor:pointer;">취소</button>'
+      +'<button type="button" data-k="post" style="padding:13px 22px;border-radius:12px;border:none;background:#2459c9;color:#fff;font-weight:900;cursor:pointer;">게시</button>'
+      +'</div></div></div>';
+    document.body.appendChild(ov);
+    var ta=ov.querySelector('#k359Txt'); ta.value=toText(_cur);
+    var rich=/<(span|font|b|strong|i|u|ul|ol|li)\b|style=/i.test(_cur||'');
+    setTimeout(function(){ try{ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); }catch(e){} }, 30);
+    function close(){ ov.remove(); }
+    function save(text){
+      var t=String(text||'').trim();
+      var html=t? esc(t).replace(/\r?\n/g,'<br>') : '';
+      var room=state.room;
+      firebase.database().ref('courses/'+room+'/boardNotice').set({ html:html, updatedAt:firebase.database.ServerValue.TIMESTAMP })
+        .then(function(){ close(); ui.showAlert(t?'✅ 교육생 앱에 공지가 게시되었습니다.':'🧹 공지를 내렸습니다. (교육생 앱에 표시되지 않습니다)'); })
+        .catch(function(e){ ui.showAlert('공지 저장에 실패했습니다.\n'+(e&&e.message||e)); });
+    }
+    ov.addEventListener('click', function(e){
+      if(e.target===ov) return close();
+      var b=e.target.closest('button[data-k]'); if(!b) return;
+      var k=b.getAttribute('data-k');
+      if(k==='cancel') return close();
+      if(k==='clear') return save('');
+      if(k==='post'){
+        if(!ta.value.trim()) return ui.showAlert('공지 내용을 입력해 주세요.');
+        if(rich && !confirm('지금 게시된 공지는 글자색·크기 등 서식이 있습니다.\n여기서 게시하면 서식 없이 글자만 남습니다. 계속할까요?')) return;
+        save(ta.value);
+      }
+    });
+    ta.addEventListener('keydown', function(e){ if(e.key==='Escape') close(); if(e.key==='Enter' && (e.ctrlKey||e.metaKey)) ov.querySelector('[data-k=post]').click(); });
+  };
+})();
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
