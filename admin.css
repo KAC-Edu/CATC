@@ -7507,3 +7507,36 @@ html.catc-hd .kh2-photo{ background-image:url('catc_hd.webp') !important; }
 .lg2-photo{ background:#7fa6c8 url('data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAVADADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCpPq8shPmiNCANuyMD5fU0tvqbI5LwW846ck/0rKKr5rSOIlGchWGR+HtVvzNq/wCtjwenDj+tYRxNWK+JmMcPCWrsXPtTFv8Aj2PPPykn+lSwzQM/76O4RcdQmayIfLW8dpvmTYdvyuRnqcD6U+WS2lhUwqA4btG4IHc9feuhY2ul8X4A8FRv/wAE6ia60SWBYonCbAcMQQxPucc1VgtBcRu8Ekbhe24bj9BWOsoEWBKN3HzFHqvJcYkLFgwU44Ug1UMwqQWquTWwUN7m6+n2kkSxtFhV6YOP1p0lhbSbd8ZO0YHOOKKK+X9pNdTaxPbqlq+5EB4wAf4fpUlwy3KgOijBzkDn6fSiij207WuO72G7iUKFmKkYxnjFVlsrRHLCEZPXJzRRS55dxH//2Q==') center/cover no-repeat !important; }
 .lg2-photo .lg2-logo, .lg2-photo .lg2-cap{ opacity:0; transition:opacity .45s ease; }
 .lg2-photo.k369-on .lg2-logo, .lg2-photo.k369-on .lg2-cap{ opacity:1; }
+
+/* [K371] 공지·안내 카드 — 청렴/노조교육, 차량 소요조사 칸을 위 숫자 띠와 같은 모양으로
+   (색 상자 없이 흰 띠 하나 + 세로 구분선, 이름은 왼쪽·값은 오른쪽) */
+#view-dashboard .edu-tiles,
+#view-dashboard .nhs-grid{
+  display:grid !important; gap:0 !important; padding:0 !important;
+  background:#fff !important; border:1px solid #e3e9f2 !important; border-radius:14px !important;
+  overflow:hidden; box-shadow:0 1px 2px rgba(15,23,42,.04) !important;
+}
+#view-dashboard .edu-tiles{ grid-template-columns:1fr 1fr !important; margin-bottom:6px !important; }
+#view-dashboard .nhs-grid{ grid-template-columns:repeat(4,1fr) !important; }
+#view-dashboard .edu-tile,
+#view-dashboard .nhs-cell{
+  display:flex !important; flex-direction:row !important; align-items:center !important; justify-content:space-between !important;
+  gap:8px; min-width:0; min-height:0 !important; margin:0 !important;
+  background:transparent !important; border:none !important; border-left:1px solid #e3e9f2 !important; border-radius:0 !important;
+  box-shadow:none !important; padding:16px 18px !important;
+}
+#view-dashboard .edu-tile:first-child,
+#view-dashboard .nhs-cell:first-child{ border-left:none !important; }
+#view-dashboard .edu-tile:hover{ background:#f5f8fd !important; }
+#view-dashboard .edu-tile .et-badge{
+  display:flex !important; align-items:center; gap:7px; font-size:14px !important; font-weight:700 !important; color:#475569 !important;
+  background:none !important; padding:0 !important; border:none !important; white-space:nowrap;
+}
+#view-dashboard .edu-tile .et-badge i{ color:#64748b; }
+#view-dashboard .edu-tile .et-sub{ font-size:12px !important; color:#94a3b8 !important; }
+#view-dashboard .edu-tile > b{ font-size:20px !important; font-weight:900 !important; color:#0f172a !important; white-space:nowrap; margin:0 !important; }
+#view-dashboard .nhs-cell span{ font-size:14px !important; font-weight:700 !important; color:#475569 !important; white-space:nowrap; }
+#view-dashboard .nhs-cell b{ font-size:20px !important; font-weight:900 !important; color:#0f172a !important; margin:0 !important; }
+#view-dashboard .edu-tile > b{ flex-shrink:0 !important; max-width:none !important; overflow:visible !important; text-overflow:clip !important; width:auto !important; }
+#view-dashboard .edu-tile .et-badge{ min-width:0; overflow:hidden; text-overflow:ellipsis; }
+#view-dashboard .edu-tile::before, #view-dashboard .edu-tile::after{ display:none !important; }
