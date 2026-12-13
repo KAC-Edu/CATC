@@ -7476,3 +7476,13 @@ body:not(.night-mode) #view-dashboard{ background:transparent; }
 #view-dashboard #dashRoomBadge{ display:none !important; }
 #headerRoomTag{ align-items:center; flex-shrink:0; margin-left:4px; padding-left:12px; border-left:1.5px solid rgba(255,255,255,.3);
   color:#c7d4ea; font-size:16px; font-weight:800; white-space:nowrap; line-height:1.2; }
+
+/* [K366] 점검 보완 ① 세로 가운데 — 화면 자동배율(75%)에서는 100vh 가 실제보다 작게 잡혀 덜 내려오던 것 보정(--app-h 사용)
+                    ② 과정명 칸 안 Room 알약이 K364 규칙에 밀려 안 숨겨지던 것 확실히 숨김(상단바 'Room #A'로 통일) */
+#view-dashboard{ min-height:calc(var(--app-h, 100vh) - 110px) !important; }
+#view-dashboard #dashRoomBadge, #view-dashboard #dashRoomBadge.k364-room{ display:none !important; }
+
+/* [K367] 과정 운영 현황 — 상단바와 남색 칸 사이 간격을 홈(통합 교육 현황판)과 같게. 세로 가운데 정렬은 끔(항상 같은 위치) */
+#view-dashboard{ justify-content:flex-start !important; }
+#view-dashboard .dash-hero-container{ margin-top:30px !important; }
+#view-dashboard #dashQuickNotes{ top:0 !important; }
