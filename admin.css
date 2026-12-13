@@ -88,6 +88,40 @@ body {
 .x-close { transition: transform .3s cubic-bezier(.22,1,.36,1), background-color .2s, color .2s !important; }
 .x-close:hover { transform: rotate(90deg) !important; background:#ef4444 !important; color:#fff !important; }
 .x-close:hover i { color:#fff !important; }
+button.x-close.round-close {
+    box-sizing: border-box;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center !important;
+    flex: 0 0 auto !important;
+    width: var(--close-size, 38px) !important;
+    height: var(--close-size, 38px) !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    border: 1px solid #dbe3ef !important;
+    border-radius: 50% !important;
+    background: #f1f5f9 !important;
+    color: #334155 !important;
+    font-size: 16px !important;
+    line-height: 1 !important;
+    cursor: pointer;
+}
+button.x-close.round-close > i { margin: 0 !important; color: inherit !important; }
+button.x-close.round-close:hover {
+    border-color: #ef4444 !important;
+    background: #ef4444 !important;
+    color: #fff !important;
+}
+button.x-close.round-close:focus-visible {
+    outline: 2px solid #60a5fa !important;
+    outline-offset: 3px;
+}
+#kioskExitBtn.round-close, #gtfClose.round-close { --close-size: 48px; }
+@media (prefers-reduced-motion: reduce) {
+    button.x-close.round-close { transition: none !important; }
+    button.x-close.round-close:hover { transform: none !important; }
+}
 .action-buttons { display: flex; flex-direction: column; gap: 8px; }
 .dev-info { text-align: center; font-size: 10px; color: #475569; margin-top: 10px; }
 
@@ -4806,22 +4840,6 @@ body.in-course #courseSmartRemote { display: block; }
     font-weight: 800;
     line-height: 1.4;
 }
-#annualPlanModal .annual-close {
-    display: inline-flex;
-    align-items: center;
-    flex: 0 0 auto;
-    gap: 7px;
-    padding: 8px 13px;
-    border: 1px solid rgba(255,255,255,.5);
-    border-radius: 9px;
-    white-space: nowrap;
-    color: #fff;
-    background: rgba(255,255,255,.12);
-    font: inherit;
-    font-size: 14px;
-    font-weight: 800;
-    cursor: pointer;
-}
 .annual-editor-body {
     flex: 1;
     min-height: 0;
@@ -4872,7 +4890,6 @@ body.in-course #courseSmartRemote { display: block; }
 #annualPlanModal :is(.annual-add, .annual-convert):hover { background: #eaf3ff; }
 #annualPlanModal .m-btn-done { background: #1653ae; color: #fff; }
 #annualPlanModal .m-btn-done:hover { background: #0c418d; }
-#annualPlanModal .annual-close:hover { background: rgba(255,255,255,.26); }
 
 /* 교육생 의견 · 추이 분석 */
 #svyPage .svy-panel {
