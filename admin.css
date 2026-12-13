@@ -7947,7 +7947,7 @@ body.night-mode .k380h h1{ color:#fff !important; }
 
 /* [K400] 상단바와 남색 칸 사이를 약 1cm 더 띄움 (과정 운영 현황 + 소메뉴) */
 #view-dashboard .dash-hero-container{ margin-top:70px !important; }
-.view-header.k380h{ margin-top:46px !important; }
+html body .content-area [id^="view-"] > .view-header.k380h{ margin-top:46px !important; }   /* [K453] 우선순위 보강 — 기존 30px 규칙에 밀리던 것 */
 
 /* [K401] 상단바 시계 — 둥근 테두리 칸 없애고 글자만 */
 #headerDateTime, #headerDateTime.header-clock-large, .header-clock-large{
@@ -8182,5 +8182,5 @@ body.night-mode .k380h h1{ color:#fff !important; }
 #view-dashboard .prof-glass-card .prof-name-row span{ font-size:15px !important; }
 #view-dashboard .hero-right .date-minimal-box{ font-size:16px !important; }
 #view-dashboard .hero-right .date-minimal-box #dashCoordName{ font-size:17px !important; font-weight:900 !important; }
-#view-home .home-stat-row.kh2-stats{ margin-top:28px !important; } /* [K447] 소제목을 뺀 자리 — 사진 칸과 통계 칸 사이 간격 */
+html body #view-home.kh2 > .home-stat-row.kh2-stats{ margin-top:28px !important; } /* [K447] 소제목을 뺀 자리 — 사진 칸과 통계 칸 사이 간격 */
 #homeStatModal > div{ min-height:min(640px, 80vh) !important; } /* [K448] 홈 현황 팝업 — 내용이 적어도 일정 크기 */
