@@ -4720,45 +4720,27 @@ body.in-course #courseSmartRemote { display: block; }
 /* 강의실 실시간 현황판 */
 #view-waiting {
     box-sizing: border-box;
-    padding: 12px clamp(14px, 3vw, 30px) 36px !important;
-    gap: 18px;
+    width: 94% !important;
+    padding: 0 0 36px !important;
 }
-#view-waiting .waiting-heading {
-    width: 100%;
-    box-sizing: border-box;
-    padding: clamp(18px, 3vw, 30px);
+.content-area #view-waiting > .view-header.k380h {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 14px;
-    border-radius: 17px;
-    color: #fff;
-    background: linear-gradient(110deg, #00305f, #0051a3);
+    flex-direction: column;
+    gap: 16px;
+    width: 100% !important;
+    margin: 22px 0 16px !important;
 }
-.waiting-heading h1 {
-    margin: 0;
-    font-size: clamp(21px, 3vw, 32px);
-    font-weight: 900;
-    line-height: 1.2;
-}
-.waiting-heading h1 i, .annual-editor-heading h3 i {
-    margin-right: .35em;
+#view-waiting .k380-back { align-self: flex-start; }
+#view-waiting .k380-banner { flex-wrap: wrap; }
+#view-waiting .k380-l h1 { white-space: normal; }
+#view-waiting .k380h h1 > i {
+    display: inline-block !important;
     color: #a9d3ff;
 }
-.waiting-heading button {
-    border: 1px solid transparent;
-    border-radius: 9px;
-    padding: 10px 14px;
-    background: #fff;
-    color: #123d74;
-    font: inherit;
-    font-weight: 800;
-    cursor: pointer;
-}
-.waiting-heading button:hover { background: #e6f0ff; }
+#view-waiting .k380-tool i { color: #2459c9; }
 #view-waiting .waiting-table {
     width: 100%;
+    box-sizing: border-box;
     overflow: auto;
     border: 1px solid #dae5f1;
     border-radius: 15px;
@@ -4813,6 +4795,7 @@ body.in-course #courseSmartRemote { display: block; }
     background: linear-gradient(110deg, #00305f, #0051a3);
 }
 .annual-editor-heading h3 { margin: 0; font-size: clamp(16px, 2.4vw, 23px); }
+.annual-editor-heading h3 i { margin-right: .35em; color: #a9d3ff; }
 #annualPlanModal .m-btn {
     width: auto;
     border: 1px solid transparent;
@@ -4824,9 +4807,20 @@ body.in-course #courseSmartRemote { display: block; }
     line-height: 1.4;
 }
 #annualPlanModal .annual-close {
-    border-color: rgba(255,255,255,.5);
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: 7px;
+    padding: 8px 13px;
+    border: 1px solid rgba(255,255,255,.5);
+    border-radius: 9px;
+    white-space: nowrap;
     color: #fff;
     background: rgba(255,255,255,.12);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
 }
 .annual-editor-body {
     flex: 1;
