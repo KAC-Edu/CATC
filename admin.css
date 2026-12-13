@@ -7208,3 +7208,88 @@ body:not(.zoom-room-online) #dashZoomMeetBtn{ display:none !important; }
 .lg2-box .login-btn{ padding:18px; border-radius:12px; background:#2459c9; font-size:17px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:10px; }
 .lg2-box .login-btn:hover{ background:#1d4ed8; }
 @media (max-width:900px){ .lg2-photo{ display:none; } }
+
+/* [K342] 담임교수 검색 결과 카드 — 시안: 왼쪽 파란 띠, 큰 과정명, 아이콘+구분선 메타, 오른쪽 버튼 세로 가운데 */
+#homeSearchResults .hsr-card.hsr-v2{
+  position:relative; background:#fff !important; background-image:none !important;
+  border:1.5px solid #dfe6ef !important; border-radius:22px !important;
+  padding:26px 30px 26px 34px !important; box-shadow:0 6px 20px rgba(15,23,42,.06) !important; overflow:hidden;
+}
+#homeSearchResults .hsr-card.hsr-v2::before{
+  content:""; position:absolute; left:0; top:22px; bottom:22px; width:5px; border-radius:0 4px 4px 0; background:#2459c9;
+}
+#homeSearchResults .hsr-card.hsr-v2:hover{ border-color:#93c5fd !important; box-shadow:0 10px 26px rgba(37,99,235,.12) !important; }
+#homeSearchResults .hsr-v2 .hsr2-head{ align-items:center !important; gap:20px; }
+#homeSearchResults .hsr-v2 .hsr2-info{ gap:12px !important; }
+#homeSearchResults .hsr-v2 .hsr2-title{ font-size:clamp(24px,2.2vw,32px) !important; font-weight:900 !important; color:#0f172a !important; -webkit-text-fill-color:#0f172a !important; background:none !important; text-decoration:none !important; border:none !important; }
+#homeSearchResults .hsr-v2 .hsr2-title-go{ display:none !important; }
+#homeSearchResults .hsr-v2 .hsr2-meta{ gap:14px !important; font-size:15px !important; color:#475569 !important; }
+#homeSearchResults .hsr-v2 .hsr2-period{ display:inline-flex; align-items:center; gap:8px; font-weight:800; color:#334155; }
+#homeSearchResults .hsr-v2 .hsr2-period i{ color:#64748b; }
+#homeSearchResults .hsr-v2 .hsr2-dot{ font-size:0 !important; width:1.5px; height:18px; background:#d5dde8; opacity:1 !important; }
+#homeSearchResults .hsr-v2 .hsr2-venue{ font-size:15px !important; color:#334155 !important; }
+#homeSearchResults .hsr-v2 .hsr2-seg{ border-radius:12px !important; padding:3px !important; background:#f1f5f9 !important; }
+#homeSearchResults .hsr-v2 .hsr2-seg button{ border-radius:9px !important; padding:6px 14px !important; font-size:14px !important; }
+#homeSearchResults .hsr-v2 .hsr2-right{ align-self:center; }
+
+/* [K343] 교육생 현황 3열 (과정 목록 / 교육생 명단 / 소속 분포) */
+.hsm-stu3{ display:grid; grid-template-columns:minmax(300px,1fr) minmax(360px,1.3fr) minmax(320px,1.05fr); gap:28px; align-items:start; }
+@media (max-width:1100px){ .hsm-stu3{ grid-template-columns:1fr; } }
+.hsm-stu3 .hsm-sec{ align-items:flex-start; }
+.hsm-tbox{ border:1px solid #e2e8f0; border-radius:16px; overflow:hidden; background:#fff; }
+.hsm-chead, .hsm-crow, .hsm-cfoot{ display:grid; grid-template-columns:minmax(0,1fr) 64px 64px; align-items:center; gap:8px; padding:14px 18px; }
+.hsm-chead{ background:#f3f6fb; font-size:13px; font-weight:800; color:#475569; border-bottom:1px solid #e2e8f0; }
+.hsm-crow{ border-bottom:1px solid #eef2f7; cursor:pointer; position:relative; transition:background .15s; padding-top:18px; padding-bottom:18px; }
+.hsm-crow:hover{ background:#f8fbff; }
+.hsm-crow.on{ background:#eef4ff; }
+.hsm-crow.on::before{ content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:#2459c9; }
+.hsm-cname{ display:flex; flex-direction:column; gap:4px; min-width:0; }
+.hsm-cname span{ font-size:13.5px; font-weight:800; color:#1d4ed8; }
+.hsm-cname b{ font-size:16px; font-weight:900; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.hsm-cnum{ text-align:center; font-size:24px; font-weight:900; color:#0f172a; }
+.hsm-cnum.in{ color:#047857; } .hsm-cnum.z{ color:#0f172a; }
+.hsm-cfoot{ background:#f3f6fb; font-size:15px; font-weight:900; color:#1e293b; }
+.hsm-chead .c, .hsm-cfoot .c{ text-align:center; }
+.hsm-stu th{ background:#f3f6fb !important; color:#475569 !important; font-size:13px !important; }
+.hsm-stu td{ padding:14px 12px !important; font-size:14.5px; }
+.hsm-wait{ font-weight:800; color:#1d4ed8; }
+.hsm-mapcard{ background:#f8fafd; padding:18px 18px 16px !important; }
+.hsm-mapcard .hsm-card-sub{ margin-bottom:12px; }
+.hsm-mstat{ display:grid; grid-template-columns:1fr 1fr; border:1px solid #e2e8f0; border-radius:12px; background:#fff; margin-bottom:12px; overflow:hidden; }
+.hsm-mstat > div{ display:flex; align-items:baseline; justify-content:space-between; padding:11px 14px; }
+.hsm-mstat > div + div{ border-left:1px solid #e2e8f0; }
+.hsm-mstat span{ font-size:13.5px; font-weight:700; color:#475569; }
+.hsm-mstat b{ font-size:22px; font-weight:900; color:#0f172a; }
+.hsm-mstat small{ font-size:12px; color:#64748b; margin-left:2px; }
+.hsm-mapnote{ margin-top:10px; font-size:13px; font-weight:600; color:#475569; }
+
+/* [K344] 과정 운영 현황(과정 첫 화면)에서도 좌측 상단 = '↩ | 과정명' (로고 대신). 누르면 통합 교육 현황판으로 */
+html body.in-course #kacHdrLogo{ display:none !important; }
+html body.in-course .header > #headerCourseInfo{ margin-left:0 !important; padding-left:0 !important; }
+html body.in-course .header > #headerCourseInfo::before{ display:none !important; }
+html body.in-course #headerCourseInfo #headerBackBtn{ display:inline-flex !important; margin-right:4px; }
+html body.in-course #headerCourseInfo #headerBackBtn::after{ content:""; display:inline-block; width:1.5px; height:22px; background:rgba(255,255,255,.35); margin-left:16px; }
+html body.in-course #headerCourseInfo .course-sub-name{ padding-left:10px !important; }
+html body.in-course #headerCourseInfo:hover #headerBackBtn, html body.in-course #headerCourseInfo:hover .course-sub-name{ color:#93c5fd !important; }
+
+/* [K346] 운영 과정 현황 — 시안: 머리말 2줄(항공기술훈련원 / 제목) + 날짜는 오른쪽, 표는 한 덩어리(줄 구분선), 직군 꼬리표 */
+.hsm-head{ display:grid !important; grid-template-columns:1fr auto; grid-template-areas:"eb date" "tt date"; align-items:center; column-gap:16px; row-gap:4px; padding-right:64px; }
+.hsm-head .hsm-eyebrow{ grid-area:eb; background:none !important; border:none !important; padding:0 !important; color:#2459c9 !important; font-size:15px !important; }
+.hsm-head .hsm-title{ grid-area:tt; font-size:clamp(28px,2.5vw,36px) !important; }
+.hsm-head .hsm-date{ grid-area:date; align-self:center; padding:9px 14px !important; border-radius:12px !important; background:#eef3fb !important; border:1px solid #dbe4f0 !important; color:#1e3a8a !important; font-size:15px !important; }
+.hsm-head .hsm-live{ grid-column:1 / -1; justify-self:start; }
+.hsm-cnt2{ font-size:16px; font-weight:700; color:#475569; margin:2px 0 12px; }
+.hsm-cnt2 b{ color:#1d4ed8; font-weight:900; }
+/* 표: 한 덩어리 + 줄 구분선 (K335의 블록 간격 해제) */
+.hsm-table{ display:block !important; border:1.5px solid #e2e8f0 !important; border-radius:16px !important; overflow:hidden !important; background:#fff !important; gap:0 !important; }
+.hsm-table > .hsm-thead{ border:none !important; border-radius:0 !important; background:#f3f6fb !important; border-bottom:1px solid #e2e8f0 !important; }
+.hsm-table > .hsm-row:not(.hsm-thead):not(.hsm-tfoot){ border:none !important; border-radius:0 !important; box-shadow:none !important; border-bottom:1px solid #eef2f7 !important; transform:none !important; }
+.hsm-table > .hsm-row:not(.hsm-thead):not(.hsm-tfoot):last-child{ border-bottom:none !important; }
+.hsm-table > .hsm-row:not(.hsm-thead):not(.hsm-tfoot):hover{ background:#f8fbff !important; box-shadow:none !important; }
+.hsm-table > .hsm-row:not(.hsm-thead):not(.hsm-tfoot):active,
+.hsm-table > .hsm-row:not(.hsm-thead):not(.hsm-tfoot):focus{ background:#eef4ff !important; box-shadow:inset 4px 0 0 #2459c9 !important; outline:none !important; }
+.hsm-c-course{ font-size:clamp(17px,1.6vw,21px) !important; }
+.hsm-ctag{ display:inline-flex; align-items:center; margin-left:8px; padding:3px 9px; border-radius:7px; font-size:13px; font-weight:800; vertical-align:middle; }
+.hsm-ctag.bl{ background:#e8f0ff; color:#1d4ed8; } .hsm-ctag.gr{ background:#e7f7ee; color:#047857; } .hsm-ctag.gy{ background:#f1f5f9; color:#475569; }
+.hsm-room{ background:#f1f5fb !important; border-color:#e2e8f0 !important; color:#1e3a8a !important; }
+.hsm-go{ background:#f3f7ff !important; }
