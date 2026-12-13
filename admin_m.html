@@ -185,7 +185,6 @@
     .qa-bar .qb-chev{ margin-left:auto; color:#94a3b8; transition:transform .22s; }
     .qa-bar.open .qb-chev{ transform:rotate(180deg); }
     .qa-newbadge{ background:#ef4444; color:#fff; font-size:11px; font-weight:900; padding:3px 8px; border-radius:999px; }
-    .qa-readbtn{ border:1.5px solid #e2e8f0; background:#fff; color:#475569; border-radius:999px; padding:6px 12px; font-size:12px; font-weight:900; }
     .qa-body{ margin-top:11px; }
     /* [K5] 강사 필터 — 칩을 눈으로 훑는 대신, [필터] 버튼을 눌러 체크로 고른다 */
     .qa-fltbtn{ border:1.5px solid #cbd5e1; background:#fff; color:#0f172a; border-radius:999px;
@@ -635,7 +634,7 @@ function shuttleCount(room){
 /* ══ [K1] 질문사항 ═══════════════════════════════════════════════════
    강사분들이 질문을 확인하려면 PC를 켜야 했다. 폰에서 바로 보이게 한다.
    · 질문은 익명이다 (교육생 이름 없음 — 원래 구조가 그렇다)
-   · '읽음' 표시는 PC와 같은 방식(localStorage kac_qa_seen_{방})으로 기억한다.
+   · PC와 같은 기준으로 게시 후 2분 동안 신규 표시를 보여준다.
      단 기기별로 따로 기억되므로, 폰에서 확인해도 PC 배지는 그대로다.
    · 정렬: 최신순(기본) / 좋아요순
    ═══════════════════════════════════════════════════════════════════ */
@@ -658,11 +657,7 @@ var _qaOpen=false;
 var _qaPick=[];
 var _qaDateOpen={};         // 지난 날짜 섹션 펼침 상태
 
-function qaSeenKey(){ return 'kac_qa_seen_' + (curRID || '_'); }
-function qaSeenIds(){
-  try{ var raw=localStorage.getItem(qaSeenKey()); var a=raw?JSON.parse(raw):[]; return Array.isArray(a)?a:[]; }
-  catch(e){ return []; }
-}
+var QA_NEW_MS=120000, qaExpiryTimer;
 function qaLiveList(room){
   var q=(room && room.questions) || {};
   return Object.keys(q)
@@ -712,15 +707,9 @@ function qaFilterReset(){
   var r=DATA[curRID]; if(r) renderQa(r);
   openQaFilter();                                   // 체크 해제된 상태로 다시 그림
 }
-function qaMarkAllRead(){
-  var room=DATA[curRID]; if(!room) return;
-  try{ localStorage.setItem(qaSeenKey(), JSON.stringify(qaLiveList(room).map(function(x){return x.id;}))); }catch(e){}
-  renderQa(room);
-}
-
 /* 질문 한 건 카드 — PC의 상태 표기(📌 고정 / ⚠️ 보류 / ✅ 답변완료)를 그대로 따른다 */
-function qaCard(x, seen){
-  var isNew = seen.indexOf(x.id)<0;
+function qaCard(x, recent){
+  var isNew = recent.has(x.id);
   var pin  = (x.status==='pin' || x.status==='pin-done');
   var done = (x.status==='done' || x.status==='pin-done');
   var later= (x.status==='later');
@@ -731,6 +720,7 @@ function qaCard(x, seen){
   return '<div class="qa-item'+cls+'">'
     + '<div class="qa-txt">'+ic+qaEsc(String(x.text).replace(/\s*\n+\s*/g,' ').trim())+'</div>'
     + '<div class="qa-meta">'
+    +   (isNew?'<span class="qa-newbadge">NEW</span>':'')
     +   '<span class="qa-subj">To. '+qaEsc(x.subject)+'</span>'
     +   (x.likes>0?'<span class="qa-like"><i class="fa-solid fa-heart"></i> '+x.likes+'</span>':'')
     +   '<span class="qa-time">'+ts+'</span>'
@@ -763,12 +753,22 @@ function renderQa(room){
   var cnt=document.getElementById('dQaCnt'), nb=document.getElementById('dQaNew');
   var box=document.getElementById('dQa'), head=document.getElementById('dQaHead');
   var all=qaLiveList(room);
-  var seen=qaSeenIds();
-  var unread=all.filter(function(x){ return seen.indexOf(x.id)<0; }).length;
+  var now=Date.now(), recent=new Set(), nextExpiry=Infinity;
+  all.forEach(function(x){
+    if(x.status==='done' || x.status==='pin-done' || !(x.timestamp>0) || now-x.timestamp>=QA_NEW_MS) return;
+    recent.add(x.id);
+    nextExpiry=Math.min(nextExpiry,x.timestamp+QA_NEW_MS);
+  });
+  clearTimeout(qaExpiryTimer);
+  if(Number.isFinite(nextExpiry)){
+    var rid=curRID;
+    qaExpiryTimer=setTimeout(function(){ if(curRID===rid && DATA[rid]) renderQa(DATA[rid]); },
+      Math.min(QA_NEW_MS,Math.max(1,nextExpiry-now)));
+  }
 
   // 가로바는 접혀 있어도 건수·새 질문은 항상 보인다
   if(cnt) cnt.textContent = all.length+'건';
-  if(nb)  nb.innerHTML = unread>0 ? '<span class="qa-newbadge">새 '+unread+'</span>' : '';
+  if(nb)  nb.innerHTML = recent.size ? '<span class="qa-newbadge">새 '+recent.size+'</span>' : '';
   if(!_qaOpen || !box || !head) return;
 
   /* [K5] 상단 줄 — [필터] 버튼 + 새 질문 배지.
@@ -781,7 +781,7 @@ function renderQa(room){
     /* [K26] 정렬 — 최신순 / 추천순 */
     + '<button class="qa-sortbtn'+(_qaSort==='new'?' on':'')+'" onclick="setQaSort(\'new\')"><i class="fa-regular fa-clock"></i> 최신순</button>'
     + '<button class="qa-sortbtn'+(_qaSort==='like'?' on':'')+'" onclick="setQaSort(\'like\')"><i class="fa-solid fa-thumbs-up"></i> 추천순</button>'
-    + (unread>0 ? '<span class="qa-newbadge">새 질문 '+unread+'</span><button class="qa-readbtn" onclick="qaMarkAllRead()">모두 확인</button>'
+    + (recent.size ? '<span class="qa-newbadge">새 질문 '+recent.size+'</span>'
                 : '<span style="font-size:12px;font-weight:800;color:#94a3b8;">새 질문 없음</span>');
 
   var items = fltOn ? all.filter(function(x){ return _qaPick.indexOf(x.subject)>=0; }) : all.slice();
@@ -802,7 +802,7 @@ function renderQa(room){
 
   var html=chips;
   if(groups[today]){
-    html+='<div class="qa-list">'+groups[today].map(function(x){ return qaCard(x,seen); }).join('')+'</div>';
+    html+='<div class="qa-list">'+groups[today].map(function(x){ return qaCard(x,recent); }).join('')+'</div>';
   } else {
     html+='<div class="empty" style="padding:16px 0;">오늘 올라온 질문이 없습니다.</div>';
   }
@@ -811,7 +811,7 @@ function renderQa(room){
     var g=groups[d], dt=new Date(d+'T00:00:00');
     var open=!!_qaDateOpen[d];
     var doneN=g.filter(function(x){ return x.status==='done'||x.status==='pin-done'; }).length;
-    var newN =g.filter(function(x){ return seen.indexOf(x.id)<0; }).length;
+    var newN =g.filter(function(x){ return recent.has(x.id); }).length;
     html+='<div class="qa-date">'
       + '<div class="qa-date-h'+(open?' open':'')+'" onclick="toggleQaDate(\''+d+'\')">'
       +   '<i class="fa-regular fa-calendar"></i> '+(dt.getMonth()+1)+'/'+dt.getDate()+'('+DAYS[dt.getDay()]+')'
@@ -821,7 +821,7 @@ function renderQa(room){
       +   '<i class="fa-solid fa-chevron-down qd-chev"></i>'
       + '</div>'
       + '<div class="qa-date-b'+(open?' open':'')+'"><div class="qa-list">'
-      +   g.map(function(x){ return qaCard(x,seen); }).join('')
+      +   g.map(function(x){ return qaCard(x,recent); }).join('')
       + '</div></div></div>';
   });
   box.innerHTML=html;
