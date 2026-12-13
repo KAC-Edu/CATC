@@ -7940,3 +7940,17 @@ body.night-mode .k380h h1{ color:#fff !important; }
 #view-dinner-skip .view-header.k380h div.k380-l{ display:block !important; margin:0 !important; }
 #view-dinner-skip .view-header.k380h div.k380-sub{ justify-content:flex-start !important; margin-top:10px !important; gap:10px !important; }
 #view-dinner-skip .view-header.k380h div.k380-r{ margin-top:0 !important; justify-content:flex-end !important; gap:8px !important; }
+
+/* [K397] 공지 게시판 한 줄로 — 보기(줄/출처 버튼) + 글쓰기 버튼 */
+#view-dashboard .k391 button.k391-write{ font-family:inherit; cursor:pointer; flex:0 0 auto; }
+#view-dashboard .k391 .ops-row:hover button.k391-write:not(:hover){ background:#fff !important; color:#2459c9 !important; border-color:#c7d7fe !important; }
+
+/* [K400] 상단바와 남색 칸 사이를 약 1cm 더 띄움 (과정 운영 현황 + 소메뉴) */
+#view-dashboard .dash-hero-container{ margin-top:70px !important; }
+.view-header.k380h{ margin-top:46px !important; }
+
+/* [K401] 상단바 시계 — 둥근 테두리 칸 없애고 글자만 */
+#headerDateTime, #headerDateTime.header-clock-large, .header-clock-large{
+  background:transparent !important; background-image:none !important; border:none !important; box-shadow:none !important;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important; outline:none !important;
+}
