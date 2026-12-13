@@ -4819,17 +4819,10 @@ body.in-course #courseSmartRemote { display: block; }
 .content-area #view-waiting > .view-header.k380h {
     display: flex;
     flex-direction: column;
-    gap: 16px;
     width: 100% !important;
     margin: 22px 0 16px !important;
 }
-#view-waiting .k380-back { align-self: flex-start; }
-#view-waiting .k380-banner { flex-wrap: wrap; }
 #view-waiting .k380-l h1 { white-space: normal; }
-#view-waiting .k380h h1 > i {
-    display: inline-block !important;
-    color: #a9d3ff;
-}
 #view-waiting .k380-tool i { color: #2459c9; }
 #view-waiting .waiting-table {
     width: 100%;
@@ -8042,8 +8035,6 @@ html.catc-hd .kh2-photo{ background-image:url('catc_hd.webp') !important; }
   margin:22px auto 16px !important; padding:0 !important; text-align:left !important;
 }
 .k377 .k377-head-l{ min-width:0; }
-.k377 .k377-back{ display:inline-flex; align-items:center; gap:6px; margin-bottom:12px; font-size:14px; font-weight:800; color:var(--k-blue); cursor:pointer; background:none; border:none; padding:0; }
-.k377 .k377-back:hover{ text-decoration:underline; }
 .k377 .k377-head h1{ display:flex !important; align-items:center; gap:10px; margin:0 !important; font-size:30px !important; font-weight:900 !important; color:#0f172a !important; letter-spacing:-.02em; text-align:left !important; }
 .k377 .k377-head h1 > i, .k377 .k377-head .room-badge-global{ display:none !important; }
 .k377 .k377-head p{ margin:8px 0 0 !important; font-size:14.5px !important; color:#64748b !important; text-align:left !important; }
@@ -8100,13 +8091,12 @@ html.catc-hd .kh2-photo{ background-image:url('catc_hd.webp') !important; }
 .k377 .status-arrived{ background:#dcfce7 !important; color:#15803d !important; border:none !important; }
 /* 관리 버튼: 글자 버튼처럼 담백하게(삭제만 빨강) */
 .k377 .btn-table-action{ font-family:inherit; }
-/* 큰 ↩ 과정현황 버튼은 시안 화면에서는 숨김(제목 위 '← 과정 운영 현황'으로 대신) */
+/* 소메뉴는 제목 바의 뒤로가기 버튼을 사용한다. */
 body.k377-on #floatingHomeBtn{ display:none !important; }
 @media (max-width:1100px){ .k377 > .view-header.k377-head{ flex-direction:column; align-items:flex-start; } }
 
 /* [K378] 하위 메뉴 제목을 남색 띠 안으로 (과정 운영 현황 과정명 칸과 같은 색) — 과정명 · Room 알약 + 오른쪽 흰 버튼 */
 .k377 > .view-header.k377-head{ flex-wrap:wrap; align-items:flex-end; }
-.k377 .k377-back-row{ width:100%; }
 .k377 .k377-banner{
   width:100%; display:flex; align-items:center; justify-content:space-between; gap:16px; box-sizing:border-box;
   padding:24px 26px; border-radius:18px; background:linear-gradient(135deg,#003366 0%,#0055aa 100%); color:#fff;
@@ -8117,7 +8107,6 @@ body.k377-on #floatingHomeBtn{ display:none !important; }
 .k377 .k377-banner .k377-tool{ background:#fff; border-color:#fff; color:#0f172a; }
 .k377 .k377-banner .k377-tool:hover{ background:#eef4ff; border-color:#eef4ff; }
 .k377 .k377-banner .k377-tool i{ color:#2459c9; }
-.k377 .k377-back{ margin-bottom:12px; }
 /* 표 글자 조금 크게 */
 .k377 table.k377-table td{ font-size:16px !important; }
 .k377 table.k377-table td span[style*="font-weight:800"]{ font-size:16.5px; color:#0f172a; }
@@ -8134,11 +8123,8 @@ body.k377-on #floatingHomeBtn{ display:none !important; }
 #view-dashboard .course-hero-banner .hero-right{ flex:0 0 auto !important; }
 #view-dashboard .card-notice-hub .edu-tile .et-sub{ max-width:none !important; overflow:visible !important; text-overflow:clip !important; white-space:nowrap !important; }
 
-/* ═════ [K380] 모든 하위 메뉴 제목을 수강생 현황과 같은 '← 링크 + 남색 띠'로 통일
-   (admin.js 가 기존 제목줄을 띠 안으로 옮겨 담는다. 표·버튼·기능은 건드리지 않음) ═════ */
+/* 하위 메뉴 제목과 도구 버튼 */
 .view-header.k380h{ box-sizing:border-box; max-width:none !important; margin:22px auto 16px !important; padding:0 !important; text-align:left !important; }
-.k380h .k380-back{ display:inline-flex; align-items:center; gap:6px; margin:0 0 12px; padding:0; border:none; background:none; cursor:pointer; font-family:inherit; font-size:14px; font-weight:800; color:#2459c9; }
-.k380h .k380-back:hover{ text-decoration:underline; }
 .k380h .k380-banner{ display:flex; align-items:center; justify-content:space-between; gap:16px; box-sizing:border-box; padding:24px 26px; border-radius:18px; background:linear-gradient(135deg,#003366 0%,#0055aa 100%); color:#fff; }
 .view-header.k380h, .k380h .k380-banner{ transition:none !important; }
 .k380h .k380-l{ min-width:0; text-align:left; }
@@ -8151,19 +8137,31 @@ body.k377-on #floatingHomeBtn{ display:none !important; }
 .k380h .k380-room{ padding:4px 10px; border-radius:8px; border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.12); color:#fff; font-weight:800; font-size:13px; white-space:nowrap; }
 body.night-mode .k380h h1{ color:#fff !important; }
 
-/* [K381] '과정 운영 현황' 뒤로가기 — 흰 알약 버튼 + 남색 원 화살표 */
-.k380h .k380-back, .k377 .k377-back{
-  display:inline-flex !important; align-items:center; gap:10px; margin:0 0 14px !important; padding:6px 16px 6px 6px !important;
-  background:#fff !important; border:1px solid #dbe3ef !important; border-radius:999px !important; cursor:pointer; font-family:inherit;
-  font-size:14px !important; font-weight:800 !important; color:#14284b !important; text-decoration:none !important;
-  box-shadow:0 2px 8px rgba(20,40,75,.07); transition:box-shadow .18s, border-color .18s, transform .18s;
+.k380h .k380-banner, .k377 .k377-banner { flex-wrap: wrap; }
+.submenu-heading {
+  display: flex;
+  align-items: flex-start;
+  flex: 1 1 auto;
+  gap: 12px;
+  min-width: 0;
 }
-.k380h .k380-back .kbk-ic, .k377 .k377-back .kbk-ic{
-  width:28px; height:28px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;
-  background:#14284b; color:#fff; font-size:15px; font-weight:900; line-height:1; transition:transform .18s, background .18s;
+.submenu-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .4);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .10);
+  color: #fff;
+  font-size: 15px;
+  cursor: pointer;
 }
-.k380h .k380-back:hover, .k377 .k377-back:hover{ border-color:#9db5e6 !important; box-shadow:0 6px 16px rgba(20,40,75,.13); text-decoration:none !important; }
-.k380h .k380-back:hover .kbk-ic, .k377 .k377-back:hover .kbk-ic{ transform:translateX(-3px); background:#2459c9; }
+.submenu-back:hover { background: rgba(255, 255, 255, .24); }
+.submenu-back:focus-visible { outline: 2px solid #cce7ff; outline-offset: 3px; }
 .k380h .k380-l{ display:block !important; flex:1 1 auto; }
 .k380h .k380-l > h1, .k380h .k380-l > p{ width:auto !important; }
 .k380h .k380-sub, .k380h .k380-l > *{ justify-content:flex-start !important; text-align:left !important; }
