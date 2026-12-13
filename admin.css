@@ -1012,30 +1012,12 @@ transition: filter .12s ease;
 }
 
 /* [신규] 최신 질문 강조 스타일 (JS에서 2분 뒤 해제함) */
-@keyframes flashNew {
-    0% { background-color: #ecfdf5; transform: scale(1.02); box-shadow: 0 0 15px rgba(16, 185, 129, 0.4); }
-    100% { background-color: #f0fdf4; transform: scale(1); }
-}
-
-.q-card.is-new {
-    /* JS가 클래스를 제거하기 전까지 초록색 테두리와 배경 유지 */
-    border-left: 8px solid #10b981 !important; 
-    background-color: #f0fdf4 !important; 
-    animation: flashNew 1s ease-out; /* 첫 등장 시에만 살짝 깜빡임 */
-}
-
+.q-card.is-new:not(.status-pin):not(.status-later) { border-left-color:#168765; }
 .new-badge-icon {
-    display: inline-block;
-    background: #ef4444;
-    color: white;
-    font-size: 10px;
-    font-weight: 800;
-    padding: 2px 6px;
-    border-radius: 4px;
-    margin-right: 6px;
-    vertical-align: middle;
-    animation: bounce 1s infinite;
+    display:inline-block; padding:2px 7px; border-radius:5px; background:#e6f7ef;
+    color:#116149; font-size:11px; font-weight:800; white-space:nowrap;
 }
+body.night-mode .new-badge-icon{ background:#1c443b; color:#b6f1d8; }
 
 @keyframes bounce {
     0%, 100% { transform: translateY(0); }
@@ -7391,13 +7373,14 @@ body:not(.night-mode) #view-dashboard{ background:transparent; }
 }
 #view-dashboard .ops-row[data-key="otp"] .ops-go{ display:none !important; }
 #view-dashboard .ops-row[data-key="otp"] .ops-val::after{ content:"  →"; white-space:pre; }
-/* 새 질문 배지: 모서리 빨간 점 → 줄 안 주황 알약 */
+/* Q&A: 전체 집계와 새 질문 알림을 같은 행에서 구분 */
+#view-dashboard #nhQaBtn .ops-name{ flex-wrap:wrap; }
 #view-dashboard #nhQaBtn .nh-qa-badge{
-  position:static !important; animation:none !important; margin-left:6px; order:3;
-  background:#fff7ed !important; color:#c2410c !important; border:1px solid #fed7aa !important; box-shadow:none !important;
-  font-size:12.5px !important; padding:5px 10px !important;
+  position:static !important; animation:none !important; white-space:nowrap;
+  background:#fff3e4 !important; color:#98400e !important; border:1px solid #fed7aa !important;
+  box-shadow:none !important; font-size:12px !important; padding:4px 8px !important;
 }
-#view-dashboard #nhQaBtn.has-q{ background:transparent !important; }
+#view-dashboard #nhQaBtn .qa-total-label{ color:#52647c; font-size:12px; font-weight:700; }
 
 /* 공지 카드 */
 #view-dashboard .card-notice-hub .nh-item{ border-radius:10px !important; }
