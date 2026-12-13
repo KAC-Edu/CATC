@@ -23598,16 +23598,9 @@ ui._planInfo = function(r, dormList){
   setInterval(tick,1000); setTimeout(tick,500);
 })();
 
-/* [K377] 시안 틀 하위 메뉴(.k377) — 제목 위 '← 과정 운영 현황' 링크를 붙이고, 그 화면이 열려 있을 때 body.k377-on */
+/* 하위 메뉴 제목줄과 과정 정보 갱신 */
 (function(){
-  function back(){
-    document.querySelectorAll('.k377 .k377-head').forEach(function(h){
-      var row=h.querySelector('.k377-back-row') || h.querySelector('.k377-head-l');
-      if(!row || h.querySelector('.k377-back')) return;
-      var b=document.createElement('button'); b.type='button'; b.className='k377-back'; b.innerHTML='<span class="kbk-ic">←</span><span>과정 운영 현황</span>';
-      b.onclick=function(){ try{ ui.goHomeSmart(); }catch(e){ try{ ui.setMode('dashboard'); }catch(_){} } };
-      row.insertBefore(b, row.firstChild);
-    });
+  function syncStudentHeader(){
     /* [K378] 남색 띠 안 '과정명 [Room #A]' */
     try{
       var cn=((document.getElementById('dashCourseTitle')||{}).textContent||'').trim();
@@ -23619,14 +23612,14 @@ ui._planInfo = function(r, dormList){
   }
   function tick(){
     try{
-      back();
+      syncStudentHeader();
       var on=false;
       document.querySelectorAll('.k377').forEach(function(v){ if(v.offsetParent!==null || getComputedStyle(v).display!=='none') on = on || getComputedStyle(v).display!=='none'; });
       try{ k380(); document.querySelectorAll('.k380v').forEach(function(v){ if(getComputedStyle(v).display!=='none') on = true; }); }catch(e){}
       document.body.classList.toggle('k377-on', on);
     }catch(e){}
   }
-  /* [K380] 나머지 하위 메뉴 제목줄을 '← 링크 + 남색 띠'로 감싼다(한 번만). 띠 폭은 그 화면의 본문 카드 폭에 맞춘다. */
+  /* 제목과 뒤로가기 버튼을 같은 남색 띠에 배치한다. */
   var K380=['waiting','guide','shuttle','attendance','qa','schedule','admin-action','dinner-skip','tablet-loan','dormitory','notice','materials','foodnews','survey','presurvey'];
   function k380(){
     var cn=((document.getElementById('dashCourseTitle')||{}).textContent||'').trim(); if(/설정해주세요/.test(cn)) cn='';
@@ -23637,13 +23630,15 @@ ui._planInfo = function(r, dormList){
       var v=document.getElementById('view-'+id); if(!v) return;
       var h=v.querySelector('.view-header'); if(!h) return;
       if(!h.classList.contains('k380h')){
-        var back=document.createElement('button'); back.type='button'; back.className='k380-back';
-        back.onclick=function(){ try{ ui.goHomeSmart(); }catch(e){ try{ ui.setMode('dashboard'); }catch(_){} } };
+        var back=document.createElement('button'); back.type='button'; back.className='submenu-back';
+        back.innerHTML='<i class="fa-solid fa-arrow-left" aria-hidden="true"></i>';
+        back.onclick=function(){ ui.goHomeSmart(); };
         var ban=document.createElement('div'); ban.className='k380-banner';
+        var heading=document.createElement('div'); heading.className='submenu-heading';
         var l=document.createElement('div'); l.className='k380-l';
         while(h.firstChild) l.appendChild(h.firstChild);      /* 기존 제목·설명(안의 id 포함)을 그대로 옮긴다 */
         var sb=document.createElement('div'); sb.className='k380-sub'; l.appendChild(sb);
-        ban.appendChild(l); h.appendChild(back); h.appendChild(ban);
+        heading.append(back, l); ban.appendChild(heading); h.appendChild(ban);
         h.classList.add('k380h'); v.classList.add('k380v');
       }
       /* [K384] 화면 옆에 떠 있던 세로 버튼(출결 도구 등)을 남색 띠 오른쪽 흰 버튼으로 옮긴다(onclick 그대로) */
@@ -23674,9 +23669,9 @@ ui._planInfo = function(r, dormList){
         }
       }catch(e){}
       if(getComputedStyle(v).display==='none') return;
-      var bk=h.querySelector('.k380-back');
-      var t=(id==='waiting' ? rm : inC) ? '과정 운영 현황' : '뒤로';
-      if(bk && bk._t!==t){ bk._t=t; bk.innerHTML='<span class="kbk-ic" aria-hidden="true">←</span><span>'+t+'</span>'; }
+      var bk=h.querySelector('.submenu-back');
+      var t=rm ? '과정 운영 현황으로 돌아가기' : '통합 교육 현황판으로 돌아가기';
+      if(bk && bk.title!==t){ bk.title=t; bk.setAttribute('aria-label', t); }
       var sbx=h.querySelector('.k380-sub'); if(sbx && sbx._h!==sub){ sbx._h=sub; sbx.innerHTML=sub; }
       /* 폭: 제목줄 다음에 오는 본문(가장 넓은 것)에 맞춤 */
       if(id==='waiting') return;   /* 현황판 제목줄과 표는 같은 CSS 너비를 사용한다. */
