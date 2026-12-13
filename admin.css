@@ -7997,3 +7997,18 @@ body.night-mode .k380h h1{ color:#fff !important; }
 .k380h #emAttendEntry.k385 > button{ align-items:center !important; justify-content:center !important; gap:9px !important; line-height:1 !important; }
 .k380h #emAttendEntry.k385 > button i, .k380h #emAttendEntry.k385 > button svg{ font-size:16px !important; line-height:1 !important; margin:0 !important; width:auto !important; height:auto !important; }
 .k380h .k380-r{ align-items:center !important; }
+
+/* [K410] 신입사원 전용 표시 — 작게, '입교안내' 글자 왼쪽 + 슬라이드 왼쪽 위 */
+.k380h .k405-tag{ margin:0 12px 0 0 !important; padding:4px 11px !important; font-size:13px !important; border-radius:8px !important; vertical-align:middle; position:relative; top:-3px; }
+#pdfWrapper .k405-slide{ position:absolute; top:12px; left:12px; z-index:6; padding:4px 11px; border-radius:8px; background:#fcd34d; color:#3b2a00; font-size:13px; font-weight:900; box-shadow:0 2px 8px rgba(0,0,0,.15); pointer-events:none; }
+#pdfWrapper .k405-slide.k405-online{ background:#a5f3fc; color:#083344; }
+:fullscreen .k405-slide, :-webkit-full-screen .k405-slide, #pdfWrapper:fullscreen .k405-slide{ display:none !important; }
+
+/* [K411] 공지·교육장 확인 팝업 — 미완료자 팝업처럼 넓게 */
+.k391m .k391-box{ width:min(880px, 94vw) !important; }
+.k391m .k391-head{ padding:20px 26px !important; font-size:19px !important; }
+.k391m .k391-body{ padding:24px 26px !important; }
+.k391m .k391-foot{ padding:16px 26px 20px !important; }
+.k391m .k391-note{ font-size:16.5px !important; }
+.k391m .k391-edu{ padding:20px 22px !important; }
+.k391m .k391-edu b{ font-size:20px !important; }
