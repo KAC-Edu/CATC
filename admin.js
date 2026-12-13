@@ -918,6 +918,7 @@ forceEnterRoom: async function(room) {
     state.room = cleanRoom;
     state.qaData = {};
     state.activeQaKey = null;
+    ui.updateQaCountBadge();
 
     // [복귀확인 팝업] 과정 입장 즉시 점검 (07:00~08:59 + 어제 미복귀 대기자 있을 때만 노출)
     setTimeout(() => { try { outingReturnCheck.maybeShow(); } catch (e) {} }, 1200);
@@ -948,15 +949,6 @@ forceEnterRoom: async function(room) {
             state.qaData = rawData;
             try { if (window.mergeMgr) mergeMgr.inject(); } catch (e) {}   // [K-합반] 상대 반 질문 합치기
             ui.renderQaList();
-            // [J74] 강사가 지금 Q&A 화면을 보고 있으면 → 새 질문도 즉시 '읽음'(배지 안 뜸)
-            //  다른 화면(과정현황 등)에 있으면 → 미확인으로 남아 빨간 배지가 뜬다
-            try {
-                const _qv = document.getElementById('view-qa');
-                if (_qv && _qv.style.display !== 'none' && _qv.offsetParent !== null) {
-                    ui.markQaAllRead();
-                    return;
-                }
-            } catch(e){}
             ui.updateQaCountBadge();
         } catch (e) {
             console.error("Q&A 실시간 엔진 오류:", e);
@@ -3513,53 +3505,67 @@ _syncOpsOtpRow: function(room) {
     }catch(e){}
 },
 
-/* [J74] 질문 '읽음' 관리 ─────────────────────────────────────────────
-   빨간 배지는 '전체 질문 수'가 아니라 '아직 안 본 질문 수(미확인)'를 표시한다.
-   - 강사가 질문사항(Q&A) 화면을 열면 → 현재 질문 전부를 '읽음' 처리 → 배지 사라짐
-   - 그 뒤 새 질문이 올라오면 → 그 질문만 미확인이 되어 배지가 다시 나타남
-   읽음 기록은 방(room)별로 localStorage에 질문 ID 목록으로 저장(브라우저/PC별). */
+/* 질문을 직접 열면 읽음으로 기록한다. 기존 방별 브라우저 저장값을 이어서 사용한다. */
 _qaSeenKey: function(){ return 'kac_qa_seen_' + (state.room || '_'); },
 _qaSeenIds: function(){
+    const key = this._qaSeenKey();
+    let stored = [];
     try {
-        const raw = localStorage.getItem(this._qaSeenKey());
-        const arr = raw ? JSON.parse(raw) : [];
-        return Array.isArray(arr) ? arr : [];
-    } catch(e){ return []; }
+        const parsed = JSON.parse(localStorage.getItem(key) || '[]');
+        if (Array.isArray(parsed)) stored = parsed;
+    } catch (e) {}
+    return new Set([...stored, ...(this._qaSeenFallback?.get(key) || [])]);
 },
-// 현재 살아있는(삭제 안 된) 질문 ID 목록
 _qaActiveIds: function(){
-    const d = state.qaData || {};
-    return Object.keys(d).filter(k => d[k] && d[k].status !== 'delete');
+    const data = state.qaData || {};
+    return Object.keys(data).filter(id => data[id] && data[id].status !== 'delete');
 },
-// 아직 안 본 질문 수
-qaUnreadCount: function(){
+_qaUnreadIds: function(){
     const seen = this._qaSeenIds();
-    return this._qaActiveIds().filter(id => seen.indexOf(id) === -1).length;
+    return new Set(this._qaActiveIds().filter(id => {
+        const question = state.qaData[id];
+        return question.text && question.status !== 'done' && question.status !== 'pin-done' && !seen.has(id);
+    }));
 },
-// 질문사항 화면을 열었을 때 호출 → 지금 있는 질문을 모두 '읽음'으로 기록
-markQaAllRead: function(){
+qaUnreadCount: function(){ return this._qaUnreadIds().size; },
+markQaRead: function(id){
+    if (!state.room || !this._qaUnreadIds().has(id)) return;
+    const key = this._qaSeenKey();
+    const seen = this._qaSeenIds();
+    seen.add(id);
+    const activeSeen = this._qaActiveIds().filter(questionId => seen.has(questionId));
     try {
-        // 삭제된 질문 ID가 계속 쌓이지 않도록, 현재 살아있는 질문 ID만 저장
-        localStorage.setItem(this._qaSeenKey(), JSON.stringify(this._qaActiveIds()));
-    } catch(e){}
-    try { this.updateQaCountBadge(); } catch(e){}
+        localStorage.setItem(key, JSON.stringify(activeSeen));
+        this._qaSeenFallback?.delete(key);
+    } catch (e) {
+        if (!this._qaSeenFallback) this._qaSeenFallback = new Map();
+        this._qaSeenFallback.set(key, activeSeen);
+    }
+
+    // 카드만 갱신해 현재 필터, 스크롤 위치, 날짜별 접기 상태를 보존한다.
+    for (const card of document.querySelectorAll('#qaList .is-new[data-qa-id]')) {
+        if (card.dataset.qaId !== id) continue;
+        card.classList.remove('is-new');
+        card.querySelector('.new-badge-icon')?.remove();
+        break;
+    }
+    this.updateQaCountBadge();
 },
 
-// 질문 배지만 별도로 업데이트하는 헬퍼 함수 (필요시 호출)
-updateQaCountBadge: function() {
-    if (state.qaData) {
-        const count = this._qaActiveIds().length;   // 전체 질문 수(행 오른쪽 'N건' 숫자)
-        const unread = this.qaUnreadCount();        // 미확인 질문 수(빨간 배지)
-        const el = document.getElementById('dashQaCount');
-        if (el) el.innerText = count;
-        // [J74] 빨간 배지 = '미확인' 질문만. Q&A 화면을 열면 0이 되어 사라진다.
-        const b = document.getElementById('nhQaBadge');
-        const btn = document.getElementById('nhQaBtn');
-        if (b) {
-            if (unread > 0) { b.style.display = 'inline-flex'; b.innerText = unread + '건'; }
-            else { b.style.display = 'none'; }
-        }
-        if (btn) btn.classList.toggle('has-q', unread > 0);
+updateQaCountBadge: function(){
+    const total = String(this._qaActiveIds().length);
+    const totalEl = document.getElementById('dashQaCount');
+    if (totalEl && totalEl.textContent !== total) totalEl.textContent = total;
+    document.querySelectorAll('.opsQaMirror').forEach(el => {
+        if (el.textContent !== total) el.textContent = total;
+    });
+
+    const unread = this.qaUnreadCount();
+    const badge = document.getElementById('nhQaBadge');
+    if (badge) {
+        const label = unread ? '새 질문 ' + unread + '건' : '';
+        if (badge.textContent !== label) badge.textContent = label;
+        badge.style.display = unread ? 'inline-flex' : 'none';
     }
 },
 
@@ -5023,9 +5029,6 @@ openQrModal: function() {
     },
 
 setMode: function(mode) {
-        // [J74] 질문사항(Q&A) 화면을 열면 → 지금 있는 질문을 모두 '읽음' → 빨간 배지 사라짐
-        //  (다음에 새 질문이 올라오면 그 질문만 미확인이 되어 배지가 다시 뜬다)
-        if (mode === 'qa') { try { setTimeout(() => ui.markQaAllRead(), 0); } catch(e){} }
         /* [J91] 소메뉴로 들어갈 때 브라우저 히스토리에 한 칸을 쌓는다.
            → 브라우저 뒤로가기(또는 마우스 4번 버튼)를 눌러도 사이트를 벗어나지 않고
              '과정 운영 현황'으로 한 단계만 돌아간다. */
@@ -5508,7 +5511,7 @@ renderQaList: function(f) {
 
     // 7. HTML 빌드 — 날짜별 섹션으로 구성
     let htmlBuffer = "";
-    const now = Date.now();
+    const unreadIds = ui._qaUnreadIds();
 
     /* [J78] 특정 강사·과목을 직접 골랐을 때는 '게시판 모드'로 바꾼다.
        왜: 교육생이 모레 강의를 앞두고 미리 질문해 두면 그 질문이 과거 날짜 그룹에 접혀 들어가,
@@ -5538,8 +5541,8 @@ renderQaList: function(f) {
             else if (s === 'later') { cls = "status-later"; icon = "⚠️ "; }
             else if (isDone) { cls = "status-done"; icon = "✅ "; }
 
-            const isNew = (now - i.timestamp) < 120000;
-            const newBadge = isNew ? '<span class="new-badge-icon">NEW</span>' : '';
+            const isNew = unreadIds.has(i.id);
+            const newBadge = isNew ? '<span class="new-badge-icon">새 질문</span>' : '';
 
             let targetName = String(i.subject);
             let displayName = targetName;
@@ -5552,7 +5555,7 @@ renderQaList: function(f) {
             }
 
             return `
-            <div class="q-card ${cls} ${isNew ? 'is-new' : ''}" onclick="ui.openQaModal('${i.id}')">
+            <div class="q-card ${cls} ${isNew ? 'is-new' : ''}" data-qa-id="${ui._esc(i.id)}" onclick="ui.openQaModal('${i.id}')">
                 <div class="q-content" style="flex:1; min-width:0;">
                     <span style="display:inline-flex; align-items:center; gap:4px;">
                         ${newBadge}
@@ -5606,17 +5609,19 @@ renderQaList: function(f) {
         } else {
             // 과거 날짜: 접기/펼치기 아코디언
             const uid = 'qa_grp_' + dStr.replace(/-/g,'');
+            const existingGroup = document.getElementById(uid);
+            const groupOpen = existingGroup ? existingGroup.style.display !== 'none' : grp.some(item => unreadIds.has(item.id));
             htmlBuffer += `
             <div style="margin:8px 0 2px;">
-                <button onclick="ui.toggleQaGroup('${uid}')"
+                <button onclick="ui.toggleQaGroup('${uid}', this)" aria-controls="${uid}" aria-expanded="${groupOpen}"
                     style="width:100%; display:flex; align-items:center; gap:10px; padding:8px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; cursor:pointer; text-align:left;">
-                    <i id="${uid}_icon" class="fa-solid fa-chevron-right" style="color:#94a3b8; font-size:12px; transition:transform 0.2s;"></i>
+                    <i id="${uid}_icon" class="fa-solid fa-chevron-right" style="color:#94a3b8; font-size:12px; transition:transform 0.2s; ${groupOpen ? 'transform:rotate(90deg);' : ''}"></i>
                     <span style="font-weight:800; color:#475569; font-size:14px;">${label}</span>
                     <span style="font-size:12px; color:#94a3b8; font-weight:600;">${cnt}건</span>
                     ${doneCnt > 0 ? `<span style="font-size:11px; color:#10b981; font-weight:700;">✅ ${doneCnt}건 답변</span>` : ''}
-                    <span style="margin-left:auto; font-size:11px; color:#cbd5e1;">클릭하여 펼치기</span>
+                    <span class="qa-group-hint" style="margin-left:auto; font-size:11px; color:#64748b;">${groupOpen ? '접기' : '펼치기'}</span>
                 </button>
-                <div id="${uid}" style="display:none; flex-direction:column; gap:14px; padding-top:10px;">
+                <div id="${uid}" style="display:${groupOpen ? 'flex' : 'none'}; flex-direction:column; gap:14px; padding-top:10px;">
                     ${grp.map(buildCard).join('')}
                 </div>
             </div>`;
@@ -5631,13 +5636,18 @@ renderQaList: function(f) {
 },
 
     // Q&A 날짜 그룹 펼치기/접기
-    toggleQaGroup: function(uid) {
+    toggleQaGroup: function(uid, button) {
         const box = document.getElementById(uid);
         const icon = document.getElementById(uid + '_icon');
         if(!box) return;
         const isOpen = box.style.display !== 'none';
         box.style.display = isOpen ? 'none' : 'flex';
         if(icon) icon.style.transform = isOpen ? '' : 'rotate(90deg)';
+        if (button) {
+            button.setAttribute('aria-expanded', String(!isOpen));
+            const hint = button.querySelector('.qa-group-hint');
+            if (hint) hint.textContent = isOpen ? '펼치기' : '접기';
+        }
     },
 
 
@@ -5671,7 +5681,8 @@ renderQaList: function(f) {
             }
             var _lk=document.getElementById('k439Like'); if(_lk){ var _n=parseInt(state.qaData[k].likes||0,10)||0; _lk.innerHTML='👍 공감 <b>'+_n+'</b>'; _lk.classList.toggle('k439-zero', !_n); }   /* [K439] 공감 수 */
         }catch(_e){}
-        document.getElementById('qaModal').style.display='flex'; 
+        document.getElementById('qaModal').style.display='flex';
+        ui.markQaRead(k);
     },
     
     closeQaModal: function(e) { 
