@@ -8114,3 +8114,4 @@ body.night-mode .k380h h1{ color:#fff !important; }
 #hsmStuList .hsm-crow.on::after{ content:""; position:absolute; top:50%; left:100%; width:30px; height:3px; margin-top:-1.5px; background:#5b86e0; border-radius:2px; z-index:3; pointer-events:none; }
 #hsmStuList .hsm-crow.on::before{ display:block !important; content:""; position:absolute; top:50%; left:calc(100% + 27px); width:0; height:0; margin-top:-8px; border-top:8px solid transparent; border-bottom:8px solid transparent; border-left:11px solid #5b86e0; background:none !important; z-index:3; pointer-events:none; }
 #hsmStuMid .hsm-tbox{ border-color:#8fb0ee !important; box-shadow:0 0 0 3px rgba(91,134,224,.12); }
+#hsmStuList .hsm-crow.on{ border-bottom:1.5px solid #8fb0ee !important; } /* [K436] 고른 블록 아래 테두리 */
