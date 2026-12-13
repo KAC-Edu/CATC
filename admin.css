@@ -8160,3 +8160,18 @@ body.night-mode .k380h h1{ color:#fff !important; }
 #view-qa #subjectFilterBar{ flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:8px; overflow-x:auto; scrollbar-width:none; padding:0 !important; margin:0 !important; }
 #view-qa #subjectFilterBar::-webkit-scrollbar{ display:none; }
 #view-qa .k443-sort{ flex:0 0 auto; display:inline-flex; align-items:center; gap:6px; padding-left:12px; margin-left:4px; border-left:1.5px solid #e3e9f2; }
+
+/* [K444] 띠 안 안내칸·리셋 버튼 다듬기 — 안내칸은 버튼과 같은 높이, 작은 흰 아이콘 / 리셋 아이콘은 빨강 */
+.k380h .k380-r > p.k393-note{ height:44px !important; box-sizing:border-box; padding:0 14px !important; gap:8px !important; border-radius:10px !important; background:rgba(255,255,255,.10) !important; border:1px solid rgba(255,255,255,.22) !important; font-size:13.5px !important; line-height:1 !important; }
+.k380h .k380-r > p.k393-note i{ font-size:14px !important; width:auto !important; height:auto !important; color:#fcd34d !important; line-height:1 !important; margin:0 !important; }
+.k380h .k394-del > span:first-child i, .k380h .k394-del i{ color:#dc2626 !important; }
+.k380h .k394-del:hover{ background:#fef2f2 !important; }
+
+/* [K445] 공지·교육장·출발시간 팝업 — 질문 팝업과 같은 남색 머리, 닫기는 머리 안 하나만 */
+.k391m .k391-head{ background:linear-gradient(135deg,#003366 0%,#0055aa 100%) !important; padding:0 16px 0 26px !important; height:56px; font-size:17px !important; }
+.k391m .k391-head > span i{ color:#fcd34d; margin-right:8px; }
+.k391m .k391-x, .k391m .k391-x:focus{ width:auto !important; height:36px !important; padding:0 14px !important; display:inline-flex !important; align-items:center; gap:6px; border-radius:10px !important;
+  border:1px solid rgba(255,255,255,.3) !important; background:rgba(255,255,255,.12) !important; color:#fff !important; font-family:inherit; font-size:14px !important; font-weight:800; box-shadow:none !important; outline:none; }
+.k391m .k391-x:hover{ background:#fff !important; color:#0b2e6b !important; }
+.k391m .k391-foot .k391-b1[onclick="ui.k391Close()"]{ display:none !important; }
+.k391m .k391-foot:not(:has(button:not([onclick="ui.k391Close()"]))){ display:none !important; }
