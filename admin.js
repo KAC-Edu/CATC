@@ -3505,52 +3505,21 @@ _syncOpsOtpRow: function(room) {
     }catch(e){}
 },
 
-/* 질문을 직접 열면 읽음으로 기록한다. 기존 방별 브라우저 저장값을 이어서 사용한다. */
-_qaSeenKey: function(){ return 'kac_qa_seen_' + (state.room || '_'); },
-_qaSeenIds: function(){
-    const key = this._qaSeenKey();
-    let stored = [];
-    try {
-        const parsed = JSON.parse(localStorage.getItem(key) || '[]');
-        if (Array.isArray(parsed)) stored = parsed;
-    } catch (e) {}
-    return new Set([...stored, ...(this._qaSeenFallback?.get(key) || [])]);
-},
+/* 신규 표시는 게시 시각으로 결정하며 2분 후 사라진다. */
+_qaNewMs: 120000,
 _qaActiveIds: function(){
     const data = state.qaData || {};
     return Object.keys(data).filter(id => data[id] && data[id].status !== 'delete');
 },
-_qaUnreadIds: function(){
-    const seen = this._qaSeenIds();
+_qaRecentIds: function(now = Date.now()){
     return new Set(this._qaActiveIds().filter(id => {
         const question = state.qaData[id];
-        return question.text && question.status !== 'done' && question.status !== 'pin-done' && !seen.has(id);
+        const timestamp = Number(question.timestamp);
+        return question.text && question.status !== 'done' && question.status !== 'pin-done' &&
+            timestamp > 0 && now - timestamp < this._qaNewMs;
     }));
 },
-qaUnreadCount: function(){ return this._qaUnreadIds().size; },
-markQaRead: function(id){
-    if (!state.room || !this._qaUnreadIds().has(id)) return;
-    const key = this._qaSeenKey();
-    const seen = this._qaSeenIds();
-    seen.add(id);
-    const activeSeen = this._qaActiveIds().filter(questionId => seen.has(questionId));
-    try {
-        localStorage.setItem(key, JSON.stringify(activeSeen));
-        this._qaSeenFallback?.delete(key);
-    } catch (e) {
-        if (!this._qaSeenFallback) this._qaSeenFallback = new Map();
-        this._qaSeenFallback.set(key, activeSeen);
-    }
-
-    // 카드만 갱신해 현재 필터, 스크롤 위치, 날짜별 접기 상태를 보존한다.
-    for (const card of document.querySelectorAll('#qaList .is-new[data-qa-id]')) {
-        if (card.dataset.qaId !== id) continue;
-        card.classList.remove('is-new');
-        card.querySelector('.new-badge-icon')?.remove();
-        break;
-    }
-    this.updateQaCountBadge();
-},
+qaRecentCount: function(){ return this._qaRecentIds().size; },
 
 updateQaCountBadge: function(){
     const total = String(this._qaActiveIds().length);
@@ -3560,12 +3529,26 @@ updateQaCountBadge: function(){
         if (el.textContent !== total) el.textContent = total;
     });
 
-    const unread = this.qaUnreadCount();
+    const now = Date.now();
+    const recent = this._qaRecentIds(now);
+    for (const card of document.querySelectorAll('#qaList .is-new[data-qa-id]')) {
+        if (recent.has(card.dataset.qaId)) continue;
+        card.classList.remove('is-new');
+        card.querySelector('.new-badge-icon')?.remove();
+    }
+    clearTimeout(this._qaExpiryTimer);
+    let nextExpiry = Infinity;
+    for (const id of recent) {
+        nextExpiry = Math.min(nextExpiry, Number(state.qaData[id].timestamp) + this._qaNewMs);
+    }
+    if (Number.isFinite(nextExpiry)) {
+        this._qaExpiryTimer = setTimeout(() => this.updateQaCountBadge(), Math.min(this._qaNewMs, Math.max(1, nextExpiry - now)));
+    }
     const badge = document.getElementById('nhQaBadge');
     if (badge) {
-        const label = unread ? '새 질문 ' + unread + '건' : '';
+        const label = recent.size ? '새 질문 ' + recent.size + '건' : '';
         if (badge.textContent !== label) badge.textContent = label;
-        badge.style.display = unread ? 'inline-flex' : 'none';
+        badge.style.display = recent.size ? 'inline-flex' : 'none';
     }
 },
 
@@ -5511,7 +5494,7 @@ renderQaList: function(f) {
 
     // 7. HTML 빌드 — 날짜별 섹션으로 구성
     let htmlBuffer = "";
-    const unreadIds = ui._qaUnreadIds();
+    const recentIds = ui._qaRecentIds();
 
     /* [J78] 특정 강사·과목을 직접 골랐을 때는 '게시판 모드'로 바꾼다.
        왜: 교육생이 모레 강의를 앞두고 미리 질문해 두면 그 질문이 과거 날짜 그룹에 접혀 들어가,
@@ -5541,8 +5524,8 @@ renderQaList: function(f) {
             else if (s === 'later') { cls = "status-later"; icon = "⚠️ "; }
             else if (isDone) { cls = "status-done"; icon = "✅ "; }
 
-            const isNew = unreadIds.has(i.id);
-            const newBadge = isNew ? '<span class="new-badge-icon">새 질문</span>' : '';
+            const isNew = recentIds.has(i.id);
+            const newBadge = isNew ? '<span class="new-badge-icon">NEW</span>' : '';
 
             let targetName = String(i.subject);
             let displayName = targetName;
@@ -5682,7 +5665,6 @@ renderQaList: function(f) {
             var _lk=document.getElementById('k439Like'); if(_lk){ var _n=parseInt(state.qaData[k].likes||0,10)||0; _lk.innerHTML='👍 공감 <b>'+_n+'</b>'; _lk.classList.toggle('k439-zero', !_n); }   /* [K439] 공감 수 */
         }catch(_e){}
         document.getElementById('qaModal').style.display='flex';
-        ui.markQaRead(k);
     },
     
     closeQaModal: function(e) { 
@@ -19204,7 +19186,7 @@ try {
 try { window.ui = ui; } catch(e){}
 try { window.state = state; } catch(e){}
 /* [J74] admin.html 요약바 스크립트가 빨간 배지를 '미확인 질문 수'로 그릴 수 있도록 노출 */
-try { window.kacQaUnread = function(){ try { return ui.qaUnreadCount(); } catch(e){ return null; } }; } catch(e){}
+try { window.kacQaUnread = function(){ try { return ui.qaRecentCount(); } catch(e){ return null; } }; } catch(e){}
 try { window.dataMgr = dataMgr; } catch(e){}
 try { window.guideMgr = guideMgr; } catch(e){}
 
