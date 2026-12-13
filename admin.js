@@ -23733,10 +23733,17 @@ ui._planInfo = function(r, dormList){
     }
     $('k391NoticeSum').textContent = on.length ? (on.length+'건') : '없음';
     var ei=eduOf('integrity'), eu=eduOf('union'), any=placed(ei)||placed(eu);
-    $('k391EduSum').textContent = any ? ('청렴 ' + (placed(ei)?ei:'미정') + ' · 노조 ' + (placed(eu)?eu:'미정')) : '장소 미정';
-    setVal($('k391EduVal'), any, '장소 보기', '미정');
+    $('k391EduSum').textContent = '';   /* [K413] 줄에는 장소 글자 안 씀 */
+    /* [K413] 운영부·타과정에서 장소가 새로 정해지거나 바뀌면 '장소 지정됨' + 빨간 점, 한 번 열어 보면 '장소 보기' */
+    var _sig = ei+'|'+eu, _rm=(typeof state!=='undefined'&&state.room)?state.room:'', _seen='';
+    try{ _seen = localStorage.getItem('k413EduSeen_'+_rm) || ''; }catch(e){}
+    var _new = any && _sig !== _seen;
+    setVal($('k391EduVal'), any, _new ? '장소 지정됨' : '장소 보기', '미정');
+    $('k391EduVal').classList.toggle('k413-new', !!_new);
     var c=[['오송',txt('total-osong')],['터미널',txt('total-term')],['공항',txt('total-air')],['자차',txt('total-car')]].filter(function(x){ return +x[1]>0; });
-    $('k391ShSum').textContent = c.length ? c.map(function(x){ return x[0]+' '+x[1]; }).join(' · ') : '신청 없음';
+    $('k391ShSum').textContent = '';   /* [K414] 자차 등 내역은 줄에 안 씀 */
+    var _bus=['total-osong','total-term','total-air'].reduce(function(s,id){ return s+(+txt(id)||0); },0);   /* 자차 뺀 차량 신청자 */
+    if($('k391ShCnt')) $('k391ShCnt').textContent=_bus+'명';
   }
   setInterval(paint, 600); setTimeout(paint, 300);
 
@@ -23755,6 +23762,7 @@ ui._planInfo = function(r, dormList){
       foot = (kind==='board' || kind==='all') ? '<button type="button" class="k391-b2" onclick="ui.k391Close(); ui.quickBoardNotice();"><i class="fa-solid fa-pen"></i> 공지 쓰기</button>' : '<button type="button" class="k391-b2" onclick="ui.k391Close(); ui.setMode(\'notice\');"><i class="fa-solid fa-pen-to-square"></i> 공지 관리로 이동</button>';
     } else {
       title='청렴 및 노조 교육장'; icon='fa-scale-balanced';
+      try{ var _rm2=(typeof state!=='undefined'&&state.room)?state.room:''; localStorage.setItem('k413EduSeen_'+_rm2, eduOf('integrity')+'|'+eduOf('union')); }catch(e){}
       var tile=function(t,name,ic,id){
         var v=txt(id), sub=txt(id+'Sub');
         return '<button type="button" class="k391-edu" onclick="ui.k391Close(); ui.eduPick(\''+t+'\');" title="눌러서 이 과정 설정">'
