@@ -8068,7 +8068,7 @@ resetShuttleRequests: function() {
                 +'<div class="hsr2-title-row"><span class="hsr2-stat '+(x.active?'on':'plan')+'">'+(x.active?'진행 중':'예정')+'</span><span class="hsr2-room">Room '+e(x.room)+'</span>'
                 +'<div class="hsr2-title hsr2-title-link" role="button" tabindex="0" onclick="event.stopPropagation();ui.enterCourseMode(\''+e(x.room)+'\',\'dashboard\')" title="과정현황으로 이동">'+e(x.course)+'<i class="fa-solid fa-arrow-right hsr2-title-go"></i></div></div>'
                 +'<div class="hsr2-meta">'
-                +(x.period?'<span>'+e(x.period)+'</span><span class="hsr2-dot">·</span>':'')
+                +(x.period?'<span class="hsr2-period"><i class="fa-regular fa-calendar"></i>'+e(String(x.period).replace(/-/g,'.'))+'</span><span class="hsr2-dot">·</span>':'')   /* [K342] */
                 +'<button class="hsr2-venue'+(/온라인|zoom/i.test(x.venue||'')?' hsr2-venue-zoom':'')+'" onclick="ui.hsrVenueMenu(\''+e(x.room)+'\',event)" title="클릭하여 강의장소 선택 (연간계획 등 전 화면 공통 적용)"><i class="fa-solid '+(/온라인|zoom/i.test(x.venue||'')?'fa-video':'fa-location-dot')+'"></i><span id="hsrVenue'+e(x.room)+'">'+(x.venue?e(x.venue):'장소 미정')+'</span><i class="fa-solid fa-chevron-down hsr2-venue-cv"></i></button>'
                 +'<span class="hsr2-dot">·</span>'
                 +'<span class="hsr2-seg" id="hsrSeg'+e(x.room)+'" onclick="event.stopPropagation();" title="교육구분 — 입교안내 \'교육과정 안내\' 페이지와 연동 (평가 방식도 세트로 설정)">'
@@ -8158,14 +8158,14 @@ resetShuttleRequests: function() {
                     : '<span class="hsm-mode" title="대면(집합) 과정"><i class="fa-solid fa-chalkboard-user"></i>대면</span>';
                 return `<div class="hsm-row" role="button" tabindex="0" onclick="ui.enterHomeCourse('${room}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ui.enterHomeCourse('${room}');}" title="클릭하면 이 과정으로 입장합니다">
                     <div class="hsm-c-room"><span class="hsm-room">Room #${esc(room)}</span></div>
-                    <div class="hsm-c-course">${esc(course)}</div>
+                    <div class="hsm-c-course">${(function(){ var m=String(course).match(/^(.*?)\s*\(([^)]{1,8})\)\s*$/); if(!m) return esc(course); var t=m[2], cls=/안전/.test(t)?'gr':(/일반/.test(t)?'bl':'gy'); return esc(m[1])+' <span class="hsm-ctag '+cls+'">'+esc(t)+'</span>'; })()}</div>
                     <div class="hsm-c-mode">${_mode}</div>
                     <div class="hsm-c-prof">${esc(prof)} 교수</div>
                     <div class="hsm-c-go"><span class="hsm-go">과정 열기 <i class="fa-solid fa-chevron-right"></i></span></div>
                 </div>`;
             }).join('');
             body.innerHTML=rows
-                ? '<div class="hsm-sec"><div class="hsm-sec-t">주간 과정 목록</div><span class="hsm-count">'+_act.length+'개 과정</span></div>'
+                ? '<div class="hsm-cnt2"><b>'+_act.length+'개</b> 과정</div>'
                   +'<div class="hsm-table"><div class="hsm-row hsm-thead"><div>강의실</div><div>과정명</div><div>교육 방식</div><div>담당 교수</div><div></div></div>'+rows+'</div>'
                 : '<p style="color:#94a3b8;text-align:center;padding:36px;font-size:20px;">이번 주 강의 중인 과정이 없습니다.</p>';
         } else if(type==='students'){
@@ -8177,6 +8177,7 @@ resetShuttleRequests: function() {
             try{ dormAll=(await firebase.database().ref('system/dorm/rosters').once('value')).val()||{}; }catch(e){}
             // [이번 주 전체 소속 분포] 모든 과정 예정 명단의 소속(dept)→지역 집계 (우측 지도용)
             const _agg={}; let _aggUnknown=0, _aggTotal=0;
+            const _sd=[];
             const rows=weekRooms.map(([room,r])=>{
                 const course=(r.settings||{}).courseName||'-';
                 const _period=(r.settings||{}).period||'';
@@ -8196,67 +8197,50 @@ resetShuttleRequests: function() {
                 const _qrSeen={};
                 const _qrOnly=Object.keys(r.students||{}).map(k=>Object.assign({_k:k},(r.students||{})[k])).filter(s=>{ if(!kacIsRealStudent(s,s._k)) return false; const nk=_pnorm(s.name); if(!nk||_pi.set[nk]||_qrSeen[nk]) return false; _qrSeen[nk]=1; return true; }).map(s=>({name:s.name,empNo:(s.empNo||s.employeeNo||''),dept:(s.dept||''),_qr:true}));
                 const _disp=_pi.list.concat(_qrOnly);
-                let detail;
-                if(_disp.length){
-                    detail='<table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:10px;">'
-                      +'<thead><tr style="color:#64748b;background:#f8fafc;">'
-                      +'<th style="padding:8px;text-align:center;border-bottom:1px solid #e2e8f0;width:54px;">연번</th>'
-                      +'<th style="padding:8px;text-align:center;border-bottom:1px solid #e2e8f0;">사번</th>'
-                      +'<th style="padding:8px;text-align:left;border-bottom:1px solid #e2e8f0;">소속</th>'
-                      +'<th style="padding:8px;text-align:left;border-bottom:1px solid #e2e8f0;">이름</th>'
-                      +'</tr></thead><tbody>'
-                      +_disp.map((s,i)=>'<tr>'
-                          +'<td style="padding:7px 8px;text-align:center;border-bottom:1px solid #f1f5f9;color:#94a3b8;">'+(_arrivedSet.has(String(s.name||'').trim()) ? '<span title="입교 완료" style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:#10b981;color:#fff;font-size:12px;"><i class="fa-solid fa-check"></i></span>' : (s.seq||i+1))+'</td>'
-                          +'<td style="padding:7px 8px;text-align:center;border-bottom:1px solid #f1f5f9;color:#64748b;white-space:nowrap;">'+esc(s.empNo||'-')+'</td>'
-                          +'<td style="padding:7px 8px;border-bottom:1px solid #f1f5f9;color:#475569;word-break:keep-all;">'+(s._qr ? '<span style="color:#10b981;font-weight:700;">QR 입교(명단 외)</span>' : esc(s.dept||'-'))+'</td>'
-                          +'<td style="padding:7px 8px;border-bottom:1px solid #f1f5f9;font-weight:800;color:#0f172a;">'+esc(s.name||'-')+'</td>'
-                      +'</tr>').join('')
-                      +'</tbody></table>';
-                } else {
-                    detail='<p style="color:#94a3b8;text-align:center;padding:18px;font-size:14px;">운영부 명단도, 입교한 교육생도 아직 없습니다.</p>';
-                }
                 _sumIn+=stuCnt; _sumPlan+=cnt;
-                return '<div class="hsm-grp">'
-                  +'<div class="hsm-row hsm-srow" onclick="ui.toggleHomeDetail(\''+uid+'\')" title="클릭하면 명단을 봅니다">'
-                    +'<div><span class="hsm-room">Room #'+esc(room)+'</span></div>'
-                    +'<div class="hsm-c-course">'+esc(course)+'<i class="fa-solid fa-chevron-right hs-chev"></i></div>'
-                    +'<div class="hsm-num hsm-num-in'+(stuCnt?'':' hsm-zero')+'">'+stuCnt+'</div>'
-                    +'<div class="hsm-num'+(cnt?'':' hsm-zero')+'">'+cnt+'</div>'
-                  +'</div>'
-                  +'<div id="'+uid+'" class="hsm-detail" style="display:none;">'+detail+'</div>'
-                +'</div>';
+                _sd.push({room:room, course:course, cnt:cnt, stuCnt:stuCnt, disp:_disp, arr:_arrivedSet});
+                return '';
             }).join('');
-            const _nRooms=weekRooms.length;
-            const _listHtml = rows
-                ? '<div class="hsm-sec"><div class="hsm-sec-t">과정별 교육생</div><span class="hsm-count">'+_nRooms+'개 과정</span></div>'
-                  +'<div class="hsm-table"><div class="hsm-row hsm-srow hsm-thead"><div>강의실</div><div>과정명</div><div class="hsm-num-h">입교</div><div class="hsm-num-h">예정</div></div>'
-                  +_legend+rows
-                  +'<div class="hsm-row hsm-srow hsm-tfoot"><div>합계</div><div></div><div class="hsm-num-h">'+_sumIn+'명</div><div class="hsm-num-h">'+_sumPlan+'명</div></div></div>'
+            /* [K343] 교육생 현황 3열 — 과정 목록 / 선택 과정 명단 / 소속 분포 지도 */
+            ui._hsmStuData=_sd;
+            ui._hsmStuPick=function(rm){
+                var d=(ui._hsmStuData||[]).find(function(x){ return String(x.room)===String(rm); }) || (ui._hsmStuData||[])[0];
+                var mid=document.getElementById('hsmStuMid'); if(!mid) return;
+                document.querySelectorAll('#hsmStuList .hsm-crow').forEach(function(el){ el.classList.toggle('on', d && el.getAttribute('data-room')===String(d.room)); });
+                if(!d){ mid.innerHTML='<div class="hsm-empty"><i class="fa-regular fa-folder-open"></i>표시할 과정이 없습니다.</div>'; return; }
+                ui._hsmStuSel=d.room;
+                var rowsH=d.disp.length ? d.disp.map(function(st){
+                    var nm=String(st.name||'').trim(), ok=d.arr.has(nm);
+                    return '<tr><td class="hsm-strong">'+esc(nm||'-')+'</td><td class="hsm-muted">'+esc(st.empNo||st.sabun||'—')+'</td><td>'+(st._qr?'<span class="hsm-tag hsm-tag-cy">명단 외 입교</span>':esc(st.dept||'—'))+'</td>'
+                        +'<td class="c">'+(ok?'<span class="hsm-tag hsm-tag-gr"><i class="fa-solid fa-check"></i>&nbsp;입교 완료</span>':'<span class="hsm-wait">미입교</span>')+'</td></tr>';
+                }).join('') : '<tr><td colspan="4" class="c hsm-muted" style="padding:28px 12px;">운영부 명단도, 입교한 교육생도 아직 없습니다.</td></tr>';
+                mid.innerHTML='<div class="hsm-sec"><div><div class="hsm-sec-t">교육생 명단</div><div class="hsm-card-sub">'+esc(d.course)+'</div></div><span class="hsm-count">Room #'+esc(d.room)+'</span></div>'
+                    +'<div class="hsm-tbox"><table class="hsm-dtable hsm-stu"><colgroup><col style="width:24%"><col style="width:20%"><col style="width:30%"><col style="width:26%"></colgroup>'
+                    +'<thead><tr><th>이름</th><th>사번</th><th>소속</th><th class="c">입교 상태</th></tr></thead><tbody>'+rowsH+'</tbody></table></div>';
+            };
+            const _nRooms=_sd.length;
+            const _listHtml = _nRooms
+                ? '<div class="hsm-sec"><div class="hsm-sec-t">과정 목록</div><span class="hsm-count">'+_nRooms+'개 과정</span></div>'
+                  +'<div class="hsm-tbox" id="hsmStuList"><div class="hsm-chead"><div>과정</div><div class="c">입교</div><div class="c">예정</div></div>'
+                  +_sd.map(function(d){ return '<div class="hsm-crow" data-room="'+esc(d.room)+'" role="button" tabindex="0" onclick="ui._hsmStuPick(\''+esc(d.room)+'\')" onkeydown="if(event.key===\'Enter\'){ui._hsmStuPick(\''+esc(d.room)+'\')}">'
+                      +'<div class="hsm-cname"><span>Room #'+esc(d.room)+'</span><b>'+esc(d.course)+'</b></div>'
+                      +'<div class="hsm-cnum in'+(d.stuCnt?'':' z')+'">'+d.stuCnt+'</div><div class="hsm-cnum'+(d.cnt?'':' z')+'">'+d.cnt+'</div></div>'; }).join('')
+                  +'<div class="hsm-cfoot"><div>전체</div><div class="c">'+_sumIn+'명</div><div class="c">'+_sumPlan+'명</div></div></div>'
                 : '<p style="color:#94a3b8;text-align:center;padding:30px;font-size:16px;">이번 주 교육생 정보가 없습니다.</p>';
-            const _sorted=Object.keys(_agg).sort((a,b)=>_agg[b]-_agg[a]);
-            const _distGrid = _sorted.length ? _sorted.map(n=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 11px;background:#f8fafc;border:1px solid #eef2f7;border-radius:8px;"><span style="font-weight:700;color:#334155;font-size:13.5px;">${esc(n)}</span><span style="font-weight:900;color:#10b981;font-size:14px;">${_agg[n]}명</span></div>`).join('') : '<div style="grid-column:1/-1;padding:14px;color:#94a3b8;text-align:center;font-size:13px;">예정 명단 소속 정보가 없습니다.</div>';
-            const _unknownNote = _aggUnknown ? `<div style="font-size:12px;color:#94a3b8;">· 소속 구분 불가 ${_aggUnknown}명은 지도에서 제외</div>` : '';
-            const _mapPanel = `<div class="hsm-card">`
-                + `<div class="hsm-card-h"><div><div class="hsm-sec-t">교육생 소속 분포</div><div class="hsm-card-sub">예정 명단 기준</div></div><span class="hsm-count">집계 ${_aggTotal+_aggUnknown}명</span></div>`
-                + `<div id="homeStatMapKakao" style="width:100%;height:clamp(260px,calc(92vh - 360px),620px);border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;background:#eaf2fb;"></div>`
+            const _unknownNote = _aggUnknown ? `<div class="hsm-mapnote">· 소속 구분 불가 ${_aggUnknown}명은 지도에서 제외</div>` : '';
+            const _mapPanel = `<div class="hsm-card hsm-mapcard">`
+                + `<div class="hsm-sec-t">교육생 소속 분포</div><div class="hsm-card-sub">전체 과정 · 예정 명단 기준</div>`
+                + `<div class="hsm-mstat"><div><span>예정 명단</span><b>${_sumPlan}<small>명</small></b></div><div><span>소속 집계</span><b>${_aggTotal}<small>명</small></b></div></div>`
+                + `<div id="homeStatMapKakao" style="width:100%;height:clamp(280px,calc(92vh - 430px),560px);border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;background:#eaf2fb;"></div>`
+                + `<div class="hsm-mapnote">소속이 등록된 예정 인원만 지도에 표시돼요.</div>`
                 + _unknownNote
                 + `</div>`;
-            body.innerHTML = `<div style="display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;">`
-                + `<div style="flex:1.55 1 420px;min-width:0;">${_listHtml}</div>`
-                + `<div style="flex:1 1 340px;min-width:0;">${_mapPanel}</div>`
-                + `</div>`
-                /* [K147] '보는 방법'은 접어 두고 ⓘ 를 누를 때만 펼친다(팝업이 한 화면에 들어가도록) */
-                + `<button type="button" onclick="var d=this.nextElementSibling; d.style.display=(d.style.display==='none')?'flex':'none';" class="hsm-help"><i class="fa-solid fa-circle-info"></i> 보는 방법</button>`
-                + `<div class="screen-hint" style="margin-top:6px; display:none;">`
-                +   `<i class="fa-solid fa-circle-info"></i>`
-                +   `<div class="hint-body">`
-                +     `<span class="hint-title">보는 방법</span>`
-                +     `<span class="hint-line">• <b>입교</b> — 이번 주 실제 입교완료(QR 입장) 인원.</span>`
-                +     `<span class="hint-line">• <b>예정</b> — 배정 명단(예정) 인원.</span>`
-                +     `<span class="hint-line">• 왼쪽 <b>과정을 클릭</b>하면 해당 과정 상세로 이동합니다.</span>`
-                +     `<span class="hint-line">• 오른쪽 지도는 <b>교육생 소속(근무지) 지역 분포</b>이며, 소속 구분이 안 되는 인원은 지도에서 제외됩니다.</span>`
-                +   `</div>`
+            body.innerHTML = `<div class="hsm-stu3">`
+                + `<div>${_listHtml}</div>`
+                + `<div id="hsmStuMid"></div>`
+                + `<div>${_mapPanel}</div>`
                 + `</div>`;
+            try{ var _first=(_sd.find(function(x){ return String(x.room)===String(ui._hsmStuSel); })||_sd.find(function(x){ return x.cnt||x.stuCnt; })||_sd[0]); ui._hsmStuPick(_first?_first.room:null); }catch(_){}
             // 우측 카카오맵(집계된 전체 분포) — 외부 카카오 API라 Firebase 트래픽 증가 없음
             ui._regionLL = ui._regionLL || { '서울':[37.5586,126.7906],'인천':[37.4602,126.4407],'강원':[37.8813,127.7300],'양양':[38.0613,128.6690],'원주':[37.4416,127.9606],'송탄':[37.0807,127.0353],'청주':[36.7166,127.4990],'예천':[36.6320,128.3549],'군산':[35.9038,126.6158],'대구':[35.8941,128.6586],'포항':[35.9879,129.4204],'울산':[35.5935,129.3517],'부안':[35.7316,126.7330],'광주':[35.1264,126.8089],'무안':[34.9914,126.3828],'여수':[34.8423,127.6168],'사천':[35.0886,128.0703],'김해':[35.1795,128.9382],'부산':[35.1796,129.0756],'제주':[33.5113,126.4930] };
             const _buildHomeMap=function(){
@@ -22350,18 +22334,31 @@ ui.kakaoChOpen = function(){
     var url = ui._kakaoChUrl(), old = document.getElementById('kakaoChBig'); if(old){ old.remove(); return; }
     var ov = document.createElement('div'); ov.id = 'kakaoChBig'; ov.title = '누르면 닫힘';
     ov.style.cssText = 'position:fixed;inset:0;z-index:2147483500;background:rgba(15,23,42,.82);display:flex;align-items:center;justify-content:center;cursor:pointer;animation:kchIn .2s ease';
-    var sz = Math.min(window.innerWidth, window.innerHeight) * 0.62;
-    ov.innerHTML = '<div style="position:relative;background:#FEE500;border-radius:32px;padding:34px 40px 26px;text-align:center;box-shadow:0 30px 90px rgba(0,0,0,.45)">'
-        + '<button id="kakaoChX" title="닫기 (Esc)" style="position:absolute;top:14px;right:14px;width:46px;height:46px;border:none;border-radius:50%;background:rgba(25,25,25,.12);color:#191919;font-size:22px;cursor:pointer"><i class="fa-solid fa-xmark"></i></button>'   /* [J79] 위는 닫기, 저장은 아래로 */
-        + '<div style="font-size:' + Math.round(sz/12) + 'px;font-weight:900;color:#191919"><i class="fa-solid fa-comment"></i> ' + '카카오톡 채널로 바로 입장' + '</div>'
-        + '<div id="kakaoChBigQr" style="display:inline-block;margin-top:18px;padding:18px;background:#fff;border-radius:20px"></div>'
-        + '<div style="margin-top:16px;font-size:' + Math.round(sz/19) + 'px;font-weight:900;color:#191919">휴대폰 카메라로 비춰 주세요</div>'
-        + '<div style="margin-top:6px;font-size:14px;font-weight:800;color:#3b3b3b">' + '채널 채팅방에서 입교등록 · 질문하기 · 퀴즈(게스트 입장)를 이용하세요' + '</div>'
-        + '<div style="margin-top:14px;display:flex;align-items:center;justify-content:center;gap:16px;">'
-        +   '<button id="kakaoChSave" title="이미지로 저장 (다른 분께 전달용)" style="height:40px;padding:0 18px;border:none;border-radius:999px;background:rgba(25,25,25,.12);color:#191919;font-size:14px;font-weight:900;cursor:pointer"><i class="fa-solid fa-download" style="margin-right:7px;"></i>이미지로 저장</button>'
-        +   (state.isObserver ? '' : '<a href="#" id="kakaoChEdit" style="font-size:12.5px;font-weight:800;color:#6b5d00">채널 주소 바꾸기</a>')
-        + '</div></div>'
-        + '<style>@keyframes kchIn{from{opacity:0}to{opacity:1}}</style>';
+    /* [K345] 시안: 흰 카드 — 노란 말풍선 아이콘 + 항공기술훈련원 / 카카오톡 채널 입장, 가운데 QR, 아래 '채널 주소 바꾸기' · 노란 'QR 이미지 저장' */
+    var sz = Math.min(520, Math.round(Math.min(window.innerWidth, window.innerHeight) * 0.5));
+    ov.innerHTML = '<div class="kch2" onclick="event.stopPropagation()">'
+        + '<div class="kch2-head"><div class="kch2-ico"><i class="fa-regular fa-comment"></i></div><div><div class="kch2-eb">항공기술훈련원</div><div class="kch2-tt">카카오톡 채널 입장</div></div>'
+        + '<button id="kakaoChX" class="kch2-x" title="닫기 (Esc)"><i class="fa-solid fa-xmark"></i></button></div>'
+        + '<div class="kch2-body"><div class="kch2-lead">휴대폰 카메라로 QR을 스캔해 주세요.</div>'
+        + '<div class="kch2-qrbox"><div id="kakaoChBigQr"></div></div>'
+        + '<div class="kch2-note">채널 채팅방에서 입교 등록, 질문, 퀴즈(게스트 입장)를 이용할 수 있어요.</div></div>'
+        + '<div class="kch2-foot">' + (state.isObserver ? '<span></span>' : '<a href="#" id="kakaoChEdit" class="kch2-edit">채널 주소 바꾸기</a>')
+        + '<button id="kakaoChSave" class="kch2-save" title="이미지로 저장 (다른 분께 전달용)"><i class="fa-solid fa-download"></i> QR 이미지 저장</button></div>'
+        + '</div>'
+        + '<style>@keyframes kchIn{from{opacity:0}to{opacity:1}}'
+        + '.kch2{width:min(700px,92vw);background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.35);cursor:default;text-align:left}'
+        + '.kch2-head{display:flex;align-items:center;gap:16px;padding:24px 26px 20px;background:#f6f8fc;border-bottom:1px solid #e3e9f2}'
+        + '.kch2-ico{width:62px;height:62px;border-radius:16px;background:#FEE500;display:flex;align-items:center;justify-content:center;font-size:28px;color:#191919;flex-shrink:0}'
+        + '.kch2-eb{font-size:15px;font-weight:800;color:#2459c9}.kch2-tt{font-size:30px;font-weight:900;color:#0f172a;letter-spacing:-.02em;margin-top:2px}'
+        + '.kch2-x{margin-left:auto;width:50px;height:50px;border-radius:12px;border:1.5px solid #e3e9f2;background:#fff;color:#334155;font-size:20px;cursor:pointer}.kch2-x:hover{background:#ef4444;border-color:#ef4444;color:#fff}'
+        + '.kch2-body{padding:22px 26px 20px;text-align:center}.kch2-lead{font-size:18px;font-weight:800;color:#1e293b;margin-bottom:16px}'
+        + '.kch2-qrbox{display:inline-block;padding:clamp(18px,3vh,36px);border:1.5px solid #e3e9f2;border-radius:18px;background:#fff}'
+        + '.kch2-qrbox canvas,.kch2-qrbox img{display:block}'
+        + '.kch2-note{margin-top:16px;font-size:15px;font-weight:600;color:#475569}'
+        + '.kch2-foot{display:flex;align-items:center;justify-content:space-between;padding:16px 26px;background:#f6f8fc;border-top:1px solid #e3e9f2}'
+        + '.kch2-edit{font-size:15px;font-weight:800;color:#1e3a8a;text-decoration:none}.kch2-edit:hover{text-decoration:underline}'
+        + '.kch2-save{height:52px;padding:0 20px;border:none;border-radius:12px;background:#FEE500;color:#191919;font-size:16px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;gap:9px}.kch2-save:hover{filter:brightness(.96)}'
+        + '</style>';
     document.body.appendChild(ov);
     try{ new QRCode(ov.querySelector('#kakaoChBigQr'), { text: url, width: Math.round(sz), height: Math.round(sz), correctLevel: QRCode.CorrectLevel.M }); }catch(e){}
     var close = function(){ ov.remove(); document.removeEventListener('keydown', esc, true); }, esc = function(e){ if(e.key === 'Escape'){ e.stopPropagation(); close(); } };
