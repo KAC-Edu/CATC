@@ -7706,3 +7706,30 @@ body.night-mode .k380h h1{ color:#fff !important; }
 .k380h .k380-l{ display:block !important; flex:1 1 auto; }
 .k380h .k380-l > h1, .k380h .k380-l > p{ width:auto !important; }
 .k380h .k380-sub, .k380h .k380-l > *{ justify-content:flex-start !important; text-align:left !important; }
+#view-qa > .view-header.k380h{ width:100% !important; margin-left:0 !important; margin-right:0 !important; align-self:stretch; }
+/* [K383] 출결 화면 '공식 E-HRD QR / OTP 자체출결' 전환 버튼 숨김 (과정 운영 현황에서 들어오면 OTP 자체출결로 바로 열림) */
+#view-attendance .attendance-mode-switch{ display:none !important; }
+/* [K384] 남색 띠 오른쪽으로 옮긴 도구 버튼 */
+.k380h .k380-r{ display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; flex-shrink:0; }
+.k380h .k380-tool{
+  display:inline-flex !important; align-items:center; gap:8px; padding:10px 15px !important; width:auto !important; height:auto !important;
+  border-radius:10px !important; background:#fff !important; border:1.5px solid #fff !important; box-shadow:none !important;
+  color:#0f172a !important; font-family:inherit; font-size:14px !important; font-weight:800 !important; cursor:pointer; white-space:nowrap; flex-direction:row !important;
+}
+.k380h .k380-tool:hover{ background:#eef4ff !important; border-color:#eef4ff !important; }
+.k380h .k380-tool > span:first-child, .k380h .k380-tool .side-rail-ic{ width:auto !important; height:auto !important; background:none !important; color:#2459c9 !important; font-size:14px !important; display:inline-flex; }
+.k380h .k380-tool > span, .k380h .k380-tool .side-rail-lbl{ font-size:14px !important; font-weight:800 !important; color:#0f172a !important; line-height:1.2 !important; }
+.k380h .k380-tool > span:first-child{ color:#2459c9 !important; }
+/* [K385] 남색 띠 안 비상 출결 버튼 */
+.k380h #emAttendEntry.k385{ width:auto !important; margin:0 !important; text-align:left !important; display:inline-flex; }
+.k380h #emAttendEntry.k385[style*="display: none"], .k380h #emAttendEntry.k385[style*="display:none"]{ display:none !important; }
+.k380h #emAttendEntry.k385 > button{
+  display:inline-flex !important; align-items:center; gap:8px; padding:10px 15px !important; border-radius:10px !important;
+  background:#fff !important; border:1.5px solid #fff !important; color:#b91c1c !important; font-size:14px !important; font-weight:900 !important; white-space:nowrap;
+}
+.k380h #emAttendEntry.k385 > button:hover{ background:#fef2f2 !important; border-color:#fef2f2 !important; }
+
+/* [K386] 공지·안내 카드 — 칸 사이 점선 가로줄 제거, 대신 일정한 간격으로 구분 */
+#view-dashboard .card-notice-hub .nh-dash{ display:none !important; }
+#view-dashboard .card-notice-hub .edu-tiles{ margin-top:16px !important; margin-bottom:0 !important; }
+#view-dashboard .card-notice-hub .nh-shuttle{ padding-top:22px !important; }
