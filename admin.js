@@ -23821,9 +23821,12 @@ ui._planInfo = function(r, dormList){
       var k='offline'; try{ if(typeof guideMgr!=='undefined' && guideMgr._settingsKey) k=guideMgr._settingsKey(); }catch(e){}
       var txt = k==='newbie' ? '신입사원 전용 자료' : (k==='online' ? '비대면(온라인) 자료' : '');
       var tag=l.querySelector('.k405-tag');
-      if(!txt){ if(tag) tag.remove(); return; }
-      if(!tag){ tag=document.createElement('span'); tag.className='k405-tag'; var h=l.querySelector('h1'); if(h) h.appendChild(tag); else l.insertBefore(tag, l.firstChild); }
+      if(!txt){ if(tag) tag.remove(); var _s=document.querySelector('#pdfWrapper .k405-slide'); if(_s) _s.remove(); return; }
+      if(!tag){ tag=document.createElement('span'); tag.className='k405-tag'; var h=l.querySelector('h1'); if(h) h.insertBefore(tag, h.firstChild); else l.insertBefore(tag, l.firstChild); }
       if(tag.textContent!==txt){ tag.textContent=txt; tag.classList.toggle('k405-online', k==='online'); }
+      /* 슬라이드 왼쪽 위에도 작게 (전체화면으로 교육생에게 띄울 때는 숨김) */
+      var pw=document.getElementById('pdfWrapper');
+      if(pw){ var st=pw.querySelector('.k405-slide'); if(!st){ st=document.createElement('span'); st.className='k405-slide'; pw.appendChild(st); } if(st.textContent!==txt){ st.textContent=txt; st.classList.toggle('k405-online', k==='online'); } }
     }catch(e){}
   }
   setInterval(tick, 700); setTimeout(tick, 500);
