@@ -7486,3 +7486,8 @@ body:not(.night-mode) #view-dashboard{ background:transparent; }
 #view-dashboard{ justify-content:flex-start !important; }
 #view-dashboard .dash-hero-container{ margin-top:30px !important; }
 #view-dashboard #dashQuickNotes{ top:0 !important; }
+
+/* [K368] 바로가기 설정 — 오늘의 운영에 이미 있는 메뉴는 흐리게·선택 불가 */
+.hex-settings-list label.k368-off{ opacity:.5; cursor:not-allowed !important; border-style:dashed !important; background:#f8fafc !important; }
+.hex-settings-list label.k368-off span{ display:flex; flex-direction:column; line-height:1.25; }
+.hex-settings-list label.k368-off small{ font-size:11px; font-weight:800; color:#94a3b8; }
