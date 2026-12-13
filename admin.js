@@ -5277,6 +5277,7 @@ setMode: function(mode) {
         }
         // 첫 화면이 그려지기 전에 상단바를 본문 폭에 맞춘다.
         ui._syncSubmenuHeaders?.();
+        ui._dockRemote?.();
     },
 
 
@@ -5595,7 +5596,7 @@ renderQaList: function(f) {
             // 과거 날짜: 접기/펼치기 아코디언
             const uid = 'qa_grp_' + dStr.replace(/-/g,'');
             const existingGroup = document.getElementById(uid);
-            const groupOpen = existingGroup ? existingGroup.style.display !== 'none' : grp.some(item => unreadIds.has(item.id));
+            const groupOpen = existingGroup ? existingGroup.style.display !== 'none' : grp.some(item => recentIds.has(item.id));
             htmlBuffer += `
             <div style="margin:8px 0 2px;">
                 <button onclick="ui.toggleQaGroup('${uid}', this)" aria-controls="${uid}" aria-expanded="${groupOpen}"
@@ -15115,7 +15116,7 @@ annualPlanMgr.renderEditor = function(keepIdx) {
         return `${d.getMonth()+1}/${d.getDate()} ~ ${e.getMonth()+1}/${e.getDate()}`;
     };
     let html = `
-        <div style="position:sticky; top:0; z-index:11; display:flex; gap:14px; flex-wrap:wrap; padding:0 12px; height:37px; box-sizing:border-box; font-size:12px; color:#475569; align-items:center; background:#fff; border-bottom:1px solid #e2e8f0;">
+        <div class="annual-status-key" style="position:sticky; top:0; z-index:11; display:flex; gap:14px; padding:0 12px; height:37px; box-sizing:border-box; font-size:12px; color:#475569; align-items:center; background:#fff; border-bottom:1px solid #e2e8f0;">
             <span style="font-weight:800;">상태 색상:</span>
             <span><span style="display:inline-block; width:12px; height:12px; border-radius:3px; background:#dbeafe; vertical-align:middle; margin-right:4px;"></span>진행 중</span>
             <span><span style="display:inline-block; width:12px; height:12px; border-radius:3px; background:#fce7f3; vertical-align:middle; margin-right:4px;"></span>차주 진행 예정</span>
@@ -18591,7 +18592,6 @@ ui.confirmRouletteLeader = function(){
           host.style.right = 'auto'; host.style.transform = 'none';
         }
       }catch(e){}
-      setTimeout(function(){ try{ scheduleAutoCollapse(host, 3000); }catch(e){} }, 0);   // [K251] 펼친 상태 약 3초
     }
     host.innerHTML =
       '<div class="hex-drag-handle" title="길게 눌러 위치 이동"><i class="fa-solid fa-grip-lines"></i><span>길게 눌러 이동</span></div>'+
@@ -18604,7 +18604,7 @@ ui.confirmRouletteLeader = function(){
         else if (item.mode === 'admin-action') hot = ' hex-key-mint';
         return '<button class="hex-key hex-pos-'+index+hot+'" type="button" data-mode="'+esc(item.mode)+'" title="'+esc(item.label)+'"><i class="fa-solid '+esc(item.icon)+'"></i><span>'+esc(item.label)+'</span></button>';
       }).join('')+
-      '<button class="hex-center has-forty" type="button" title="탭: 메뉴 펼침/접힘 · (과정현황이 아닌 화면에선 접힌 뒤 한번 더 누르면 과정현황으로 이동) · 길게: 위치 이동">' +
+      '<button class="hex-center has-forty" type="button" title="과정 운영 현황으로 이동 · 길게 눌러 위치 이동">' +
       '<img class="hex-forty" src="forty.png" alt="포티" draggable="false" ' +
       'onerror="this.remove(); var b=this.closest(\'.hex-center\'); if(b){ b.classList.remove(\'has-forty\'); b.insertAdjacentHTML(\'afterbegin\',\'<i class=&quot;fa-solid fa-gauge-high&quot;></i>\'); }">' +
       '<span>과정현황</span></button></div>';
@@ -18617,8 +18617,6 @@ ui.confirmRouletteLeader = function(){
         if (m === 'attendance') {
           setTimeout(function(){ try { ui.toggleAttendanceMode('internal'); } catch(e){} }, 80);
         }
-        _remotePendingNav = false;
-        scheduleAutoCollapse(host);   // 메뉴 확인 후 약 4초 뒤 자동 축소
       });
     });
     // 중앙 과정현황: 짧게=펼침+과정현황 이동 / 길게=위치 이동(드래그) — bindDrag()에서 처리
@@ -18893,15 +18891,12 @@ ui.confirmRouletteLeader = function(){
     else host.classList.remove('hex-collapsed');
   }
 
-  // 중앙 과정현황 탭 동작:
-  //  · 접힘 상태 → 펼침
-  //  · 펼침 상태 → 축소만(페이지 이동 X) + 다음 탭은 과정현황 페이지로 대기
-  //  · 축소 상태(대기중) → 과정현황 페이지로 이동
-  var _remotePendingNav = false;
   var _autoCollapseTimer = null;
   function scheduleAutoCollapse(host, ms){
     clearTimeout(_autoCollapseTimer);
-    _autoCollapseTimer = setTimeout(function(){ setCollapsed(host, true); _remotePendingNav = false; }, (ms||3000));   // [K251] 4초 → 3초
+    _autoCollapseTimer = setTimeout(function(){
+      if(!host.matches(':hover, :focus-within') && !_drag.pressEl) ui._dockRemote?.();
+    }, ms||3000);
   }
   // [J75] 이미 과정현황 페이지에 있으면 '과정현황으로 이동' 단계는 의미가 없다.
   //  → 그럴 땐 중앙 버튼을 '펼침 ↔ 접힘' 단순 토글로만 동작시킨다.
@@ -18915,27 +18910,8 @@ ui.confirmRouletteLeader = function(){
   function handleCenterTap(host){
     if(!host) return;
     clearTimeout(_autoCollapseTimer);
-    var collapsed = host.classList.contains('hex-collapsed');
-
-    // ── 과정현황 페이지: 갈 곳이 없으므로 펼침/접힘만 반복 ──
-    if(_onDashboard()){
-      _remotePendingNav = false;
-      if(collapsed){ setCollapsed(host, false); scheduleAutoCollapse(host); }  // 접힘 → 펼침(4초 뒤 자동 접힘)
-      else { setCollapsed(host, true); }                                        // 펼침 → 접힘
-      return;
-    }
-
-    // ── 다른 페이지: 기존 3단계(접기 → 한번 더 누르면 과정현황 이동 → 펼침) ──
-    if(!collapsed){
-      setCollapsed(host, true);      // 펼쳐진 상태 → 축소만
-      _remotePendingNav = true;      // 다음 탭은 과정현황 페이지로
-    } else if(_remotePendingNav){
-      _remotePendingNav = false;
-      try{ ui.setMode('dashboard'); }catch(e){}   // 축소 상태에서 한번 더 → 과정현황 페이지
-    } else {
-      setCollapsed(host, false);     // 평상시 축소 → 펼침
-      scheduleAutoCollapse(host);    // 펼친 뒤 4초 무동작이면 자동 축소
-    }
+    if(_onDashboard()) ui._dockRemote?.();
+    else ui.setMode('dashboard');
   }
 
   function bindDrag(host){
@@ -18949,7 +18925,11 @@ ui.confirmRouletteLeader = function(){
       host._hoverBound = true;
     }
     if(handle){ handle.style.touchAction='none'; handle.addEventListener('pointerdown', _dragDown); }
-    if(center){ center.style.touchAction='none'; center.addEventListener('pointerdown', _dragDown); }
+    if(center){
+      center.style.touchAction='none';
+      center.addEventListener('pointerdown', _dragDown);
+      center.addEventListener('click', function(event){ if(event.detail===0) handleCenterTap(host); });
+    }
     if(!_dragWinBound){
       window.addEventListener('pointermove', _dragMove, {passive:false});
       window.addEventListener('pointerup', _dragUp);
@@ -18988,6 +18968,10 @@ ui.confirmRouletteLeader = function(){
 
   // [과정별 리모컨] 방 settings 변경 시 호출 → 해당 과정의 메뉴 적용 후 재렌더
   ui.renderRemote = render;
+  ui._openRemoteRing = function(host){
+    setCollapsed(host, false);
+    scheduleAutoCollapse(host);
+  };
   ui.applyRemoteMenu = function(settings){
     var rm = (settings && Array.isArray(settings.remoteMenu) && settings.remoteMenu.length === 6) ? settings.remoteMenu : null;
     currentRoomMenu = rm;
@@ -19001,35 +18985,25 @@ ui.confirmRouletteLeader = function(){
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else setTimeout(boot, 0);
 })();
-/* [K247] 넓은 화면(교육생 의견·강사 사전조사)에서는 리모컨이 내용을 가리지 않도록 화면 왼쪽 가장자리 탭으로 접어 둔다.
-   탭을 누르면 리모컨이 다시 나오고, 3초 동안 손대지 않으면 다시 탭으로 들어간다 */
+/* 과정 화면에서는 왼쪽 탭을 눌렀을 때만 리모컨을 펼친다. */
 (function(){
-  var DOCK = null /* [K251] 모든 화면 */, tab = null, lastMode = '', idleT = null;
-  function ensureTab(){
-    if(tab) return tab;
-    tab = document.createElement('button'); tab.id = 'remoteDockTab'; tab.type = 'button'; tab.title = '리모컨 열기';
-    tab.innerHTML = '<img src="forty.png" alt="" onerror="this.outerHTML=\'<i class=&quot;fa-solid fa-gamepad&quot;></i>\'"><span>리모컨</span>';
-    tab.style.cssText = 'position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:9000;display:none;flex-direction:column;align-items:center;gap:4px;padding:10px 7px 10px 5px;border:none;border-radius:0 14px 14px 0;background:linear-gradient(180deg,#4f46e5,#7c3aed);color:#fff;font:inherit;font-size:12px;font-weight:900;cursor:pointer;box-shadow:2px 4px 14px rgba(79,70,229,.35);writing-mode:horizontal-tb';
-    var st = document.createElement('style'); st.textContent = '#remoteDockTab img{width:30px;height:30px;object-fit:contain}#remoteDockTab span{writing-mode:vertical-rl;letter-spacing:2px}#remoteDockTab:hover{padding-left:9px}#courseSmartRemote.kac-docked{opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:opacity .2s}';
-    document.head.appendChild(st); document.body.appendChild(tab);
-    tab.addEventListener('click', function(){ var host = document.getElementById('courseSmartRemote'); if(!host) return; host._dockOpen = true; host.classList.remove('kac-docked'); tab.style.display = 'none'; arm(host); });
-    return tab;
+  var host = document.getElementById('courseSmartRemote'), tab = document.getElementById('remoteDockTab');
+  if(!host || !tab) return;
+  function setOpen(open){
+    var restoreFocus=!open && host.contains(document.activeElement) && document.body.classList.contains('in-course');
+    host.classList.toggle('kac-docked', !open);
+    host.inert = !open;
+    tab.setAttribute('aria-expanded', String(open));
+    tab.title = open ? '리모컨 접기' : '리모컨 펼치기';
+    if(open) ui._openRemoteRing(host);
+    if(restoreFocus) tab.focus({preventScroll:true});
   }
-  function arm(host){ clearTimeout(idleT); idleT = setTimeout(function(){ host._dockOpen = false; }, 3000);
-    if(!host._dockArm){ host._dockArm = true; ['pointerdown','pointermove','wheel'].forEach(function(ev){ host.addEventListener(ev, function(){ if(host._dockOpen) arm(host); }, { passive:true }); }); } }
-  setInterval(function(){
-    var host = document.getElementById('courseSmartRemote'); if(!host) return;
-    var mode = (window.state && state.currentMode) || '';
-    if(mode !== lastMode){ lastMode = mode; host._dockOpen = true; arm(host); }   /* [K251] 화면을 옮기면 3초간 보여 주고, 안 쓰면 왼쪽 탭으로 */
-    var shown = getComputedStyle(host).display !== 'none' && !!(window.state && state.room);
-    var dock = shown && (!DOCK || DOCK.indexOf(mode) >= 0) && !host._dockOpen;
-    host.classList.toggle('kac-docked', dock);
-    var t = ensureTab(); t.style.display = dock ? 'flex' : 'none';
-    if(dock){   /* [K248·K249] 사이드바 접기 탭(◀)과 겹치지 않게 그 위쪽에 */
-      var sb = document.getElementById('sidebarToggleTab'), r = sb && getComputedStyle(sb).display !== 'none' ? sb.getBoundingClientRect() : null;
-      if(r && r.height){ t.style.left = Math.max(0, r.left) + 'px'; t.style.top = Math.max(70, r.top - (t.offsetHeight || 90) - 70) + 'px';   /* [K249] 사이드바 탭보다 위쪽으로 넉넉히 띄움 */ t.style.transform = 'none'; }
-      else { t.style.left = '0px'; t.style.top = '50%'; t.style.transform = 'translateY(-50%)'; } }
-  }, 400);
+  ui._dockRemote = function(){ setOpen(false); };
+  tab.addEventListener('click',function(event){
+    var open=tab.getAttribute('aria-expanded')!=='true';
+    setOpen(open);
+    if(open && event.detail===0) host.querySelector('.hex-key')?.focus({preventScroll:true});
+  });
 })();
 
 
@@ -19306,113 +19280,28 @@ ui.applyShuttleFilter = function () {
     } catch (e) { try { console.warn('[수송 필터]', e); } catch (_) {} }
 };
 
-/* ══════════════════════════════════════════════════════════════════════
-   [J96] 좌측 상단 'KAC Training Platform' = 상황에 맞는 뒤로가기
-   ──────────────────────────────────────────────────────────────────────
-   '강의실 실시간 현황판(waiting)'은 두 곳에서 들어올 수 있다.
-     ① 통합 교육 현황판(home)  → 헤더의 모니터 아이콘
-     ② 과정 운영 현황(dashboard) → 헤더의 모니터 아이콘
-   예전엔 어느 쪽으로 들어왔든 좌측 상단이 그냥 브랜드(키오스크 미리보기)여서
-   '왔던 곳으로' 돌아갈 방법이 없었다.
-   → 들어온 곳을 기억해 두었다가, 현황판에서는 그 자리를 '뒤로가기'로 바꾼다.
-      글자도 목적지 이름으로 바꿔 어디로 가는지 눈으로 알 수 있게 한다.
-   현황판이 아닌 화면에서는 예전 그대로 키오스크 미리보기다.
-   ══════════════════════════════════════════════════════════════════════ */
+/* [K311] 키오스크 진입: 가운데 날짜·시계 블록을 5초 길게 누르기 (예전: 좌측 'KAC Training Platform') */
 (function () {
+    var b = document.getElementById('headerDateTime');
+    if (!b || b._kacLong) return; b._kacLong = true;
     try {
-        if (typeof ui === 'undefined' || !ui.setMode) return;
-
-        var _waitFrom = 'home';   // 현황판에 들어오기 '직전' 화면 (home | dashboard)
-
-        // 지금이 '강의실 실시간 현황판'인가?
-        function _onWaiting() {
-            try { return state.currentMode === 'waiting'; } catch (e) { return false; }
-        }
-
-        // 좌측 상단 글자/모양을 지금 상황에 맞게 갱신
-        function _syncBrand() {
-            var b = document.getElementById('kacBrandBtn');
-            if (!b) return;
-            if (_onWaiting()) {
-                var backToCourse = (_waitFrom === 'dashboard');
-                var label = backToCourse ? '과정 운영 현황' : '통합 교육 현황판';
-                b.innerHTML = '<i class="fa-solid fa-reply"></i><span>' + label + '</span>';   // [K284] 다른 화면과 같은 ↩ 아이콘
-                b.title = '뒤로 — ' + label + '으로 돌아갑니다';
-                b.classList.add('is-back');
-            } else {
-                b.innerHTML = 'KAC Training Platform';
-                b.title = '누르면 통합 교육 현황판';
-                b.classList.remove('is-back');
-            }
-        }
-        ui._syncBrandBtn = _syncBrand;
-
-        // 좌측 상단 클릭 시 동작
-        window.kacBrandClick = function () {
-            if (_onWaiting()) {
-                var hasRoom = false;
-                try { hasRoom = !!state.room; } catch (e) {}
-                if (_waitFrom === 'dashboard' && hasRoom) { ui.setMode('dashboard'); }
-                else { ui.goHomePortal(); }
-                return;
-            }
-            /* [K98] 짧게 누르면 통합 교육 현황판, 5초 길게 누르면 키오스크 */
-            if (window._kacBrandLongFired) { window._kacBrandLongFired = false; return; }
-            try { ui.goHomePortal(); } catch (e) {}
-        };
-        /* [K311] 키오스크 진입: 가운데 날짜·시계 블록을 5초 길게 누르기 (예전: 좌측 'KAC Training Platform') */
-        (function () {
-            var b = document.getElementById('headerDateTime');
-            if (!b || b._kacLong) return; b._kacLong = true;
-            try {
-                var st = document.createElement('style');
-                st.textContent = '#headerDateTime{pointer-events:auto !important;cursor:pointer;user-select:none;-webkit-user-select:none;overflow:hidden;}#headerDateTime::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:0;border-radius:3px;background:linear-gradient(90deg,#60a5fa,#fbbf24);pointer-events:none;}#headerDateTime.kac-pressing::after{width:100%;transition:width 5s linear;}';
-                document.head.appendChild(st);
-            } catch (e) {}
-            b.title = '5초 길게 누르면 키오스크 화면';
-            var t = null;
-            function cancel() { if (t) { clearTimeout(t); t = null; } b.classList.remove('kac-pressing'); }
-            b.addEventListener('pointerdown', function (e) {
-                if (e.button !== undefined && e.button !== 0) return;
-                void b.offsetWidth; b.classList.add('kac-pressing');
-                t = setTimeout(function () {
-                    t = null; b.classList.remove('kac-pressing');
-                    try { kiosk.openTemp(); } catch (er) {}
-                }, 5000);
-            });
-            ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, cancel); });
-            b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-        })();
-
-        // setMode 를 감싸서 '현황판에 어디서 들어왔는지'를 기억한다
-        var _origSetMode = ui.setMode;
-        ui.setMode = function (mode) {
-            try {
-                if (mode === 'waiting' && state.currentMode !== 'waiting') {
-                    // 과정(방)에 들어가 있는 상태에서 들어왔으면 과정 운영 현황으로 되돌린다
-                    _waitFrom = (state.room && state.currentMode && state.currentMode !== 'home')
-                        ? 'dashboard' : 'home';
-                }
-            } catch (e) {}
-            var r = _origSetMode.apply(this, arguments);
-            try { _syncBrand(); } catch (e) {}
-            return r;
-        };
-
-        // 통합 현황판으로 나가면 브랜드도 원래대로
-        var _origHome = ui.goHomePortal;
-        if (typeof _origHome === 'function') {
-            ui.goHomePortal = function () {
-                var r = _origHome.apply(this, arguments);
-                try { _syncBrand(); } catch (e) {}
-                return r;
-            };
-        }
-
-        // 새로고침 직후(마지막 모드가 현황판이었던 경우 등) 대비
-        try { document.addEventListener('DOMContentLoaded', function () { setTimeout(_syncBrand, 400); }); } catch (e) {}
-        setTimeout(_syncBrand, 1500);
-    } catch (e) { try { console.warn('[J96] 브랜드 뒤로가기 설치 실패', e); } catch (_) {} }
+        var st = document.createElement('style');
+        st.textContent = '#headerDateTime{pointer-events:auto !important;cursor:pointer;user-select:none;-webkit-user-select:none;overflow:hidden;}#headerDateTime::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:0;border-radius:3px;background:linear-gradient(90deg,#60a5fa,#fbbf24);pointer-events:none;}#headerDateTime.kac-pressing::after{width:100%;transition:width 5s linear;}';
+        document.head.appendChild(st);
+    } catch (e) {}
+    b.title = '5초 길게 누르면 키오스크 화면';
+    var t = null;
+    function cancel() { if (t) { clearTimeout(t); t = null; } b.classList.remove('kac-pressing'); }
+    b.addEventListener('pointerdown', function (e) {
+        if (e.button !== undefined && e.button !== 0) return;
+        void b.offsetWidth; b.classList.add('kac-pressing');
+        t = setTimeout(function () {
+            t = null; b.classList.remove('kac-pressing');
+            try { kiosk.openTemp(); } catch (er) {}
+        }, 5000);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, cancel); });
+    b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 })();
 
 /* [Q&A 강사필터] 스크롤 연동 자동 접힘 로직은 제거함.
@@ -21911,13 +21800,22 @@ ui._svyIngest = async function(files){
 
 /* ── 화면 ─────────────────────────────────────────── */
 ui._svyCount = function(){
-    /* [K189] 메인 블록 — 올린 결과지 전체의 평균 종합 만족도(빼 둔 값·잘못 읽힌 값 제외) */
+    /* 메인 블록 — 2021~2026년 신입사원 과정 종합 만족도 */
     ui._svyRef().once('value').then(function(s){
-        var v = s.val() || {}, arr = [];
-        Object.keys(v).forEach(function(k){ var r = Object.assign({ id: k }, v[k]); if(r.off) return; var t = ui._svyVal ? ui._svyVal(r, 'total') : r.total; if(t != null && t > 30) arr.push(t); });
-        var el = document.getElementById('stat-survey-count'), sub = document.getElementById('stat-survey-sub');
-        if(el) el.textContent = arr.length ? (Math.round(arr.reduce(function(a,b){ return a+b; },0) / arr.length * 10) / 10).toFixed(1) : '-';
-        if(sub) sub.textContent = arr.length ? '전체 과정 평균 · 결과지 ' + arr.length + '건' : '결과지를 올리면 표시됩니다';
+        var scores = [];
+        Object.values(s.val() || {}).forEach(function(r){
+            if(!r || r.off) return;
+            var year = Number(r.year) || Number(String(r.period || '').slice(0,4));
+            if(!Number.isInteger(year) || year < 2021 || year > 2026) return;
+            var isNewHire = [r.series, r.seriesName, r.title].some(function(name){
+                return /^신입사원(?:교육)?(?:과정)?$/.test(ui._svySeriesOf(name).key);
+            });
+            if(!isNewHire) return;
+            var score = Number(ui._svyVal(r, 'total'));
+            if(score > 30 && score <= 100) scores.push(score);
+        });
+        var el = document.getElementById('stat-survey-count');
+        if(el) el.textContent = scores.length ? (Math.round(scores.reduce(function(a,b){ return a+b; },0) / scores.length * 10) / 10).toFixed(1) : '-';
     }).catch(function(){});
 };
 ui.surveyOpen = async function(){
@@ -21954,7 +21852,7 @@ ui.surveyOpen = async function(){
     var yrs = function(sr){ var ys = sr.list.map(function(r){ return r.year; }).filter(Boolean).sort(); return ys.length ? (ys[0] === ys[ys.length-1] ? ys[0] + '년' : ys[0] + '~' + ys[ys.length-1]) : ''; };
     var skeys = Object.keys(series).sort(function(a,b){ return (series[a].name).localeCompare(series[b].name); });
     var upBtn = '<button onclick="ui.surveyUpload()" class="svyHB pri"><i class="fa-solid fa-file-arrow-up"></i> 설문평가 결과 올리기</button>';
-    var h = '<div style="background:#fff;border-radius:24px;padding:20px 26px;box-shadow:0 18px 45px rgba(15,23,42,.08)">'
+    var h = '<div class="svy-panel svy-toolbar">'
       /* [K220] 과정을 보고 있을 때는 검색창 없이 한 줄 — [‹ 과정 목록] › 과정명 · 건수 ……… 기간 [올리기] */
       + (sel ? '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">'
           + (inCourse ? '<span title="이 과정과 같은 이름의 설문만 보여 줍니다" style="color:#94a3b8"><i class="fa-solid fa-lock"></i></span>' : '<button id="svyBack" class="svyBk"><i class="fa-solid fa-chevron-left"></i> 과정 목록</button><i class="fa-solid fa-angle-right" style="font-size:12px;color:#94a3b8"></i>')
@@ -21963,9 +21861,9 @@ ui.surveyOpen = async function(){
           + '<span style="font-size:13.5px;font-weight:800;color:#94a3b8">결과지 ' + S.list.length + '건 · ' + yrs(S) + '</span>'
           + '<span style="flex:1"></span>'
           + (years.length > 1 ? '<span style="display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:900;color:#475569">기간 <select id="svyYF" class="svyYs">' + years.map(function(y){ return '<option' + (y === yf ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select> ~ <select id="svyYT" class="svyYs">' + years.map(function(y){ return '<option' + (y === yt ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select>' + ((yf !== years[0] || yt !== years[years.length-1]) ? ' <a href="#" id="svyYAll" style="color:#6366f1;text-decoration:none;font-size:13px">전체</a>' : '') + '</span>' : '') + (full.length ? '<button onclick="ui.svyReportOpen()" class="svyHB" style="background:#0f172a;color:#fff" title="교육운영 결과보고(1쪽) — 회차를 골라 출력"><i class="fa-solid fa-file-lines"></i> 결과 보고서</button>' : '') + upBtn + '</div>'
-        : '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="position:relative;flex:1;min-width:280px"><i class="fa-solid fa-magnifying-glass" style="position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:16px"></i>'
-          + '<input id="svyQ" autocomplete="off" placeholder="과정명으로 찾기 (예: 항공정보통신 초기, 감시 정기)" value="' + esc(ui._svyQ || '') + '" style="width:100%;box-sizing:border-box;padding:14px 16px 14px 44px;border:2px solid #e2e8f0;border-radius:14px;font:inherit;font-size:17px;font-weight:800;outline:none"></div>' + upBtn + '</div>')
-      + '<div style="margin-top:10px;font-size:12.5px;font-weight:700;color:#94a3b8"><i class="fa-solid fa-shield-halved"></i> PDF 원본은 저장하지 않고 점수·의견만 저장 · 강사 이름은 장*석처럼 가림 · 10년 지난 자료는 자동 정리 · 여러 개를 한 번에 골라도 됩니다</div>'
+        : '<div class="svy-toolbar-actions"><label class="svy-course-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>'
+          + '<input id="svyQ" autocomplete="off" aria-label="과정명 검색" placeholder="과정명으로 검색" value="' + esc(ui._svyQ || '') + '"></label>' + upBtn + '</div>')
+      + '<details class="svy-upload-help"><summary><i class="fa-solid fa-circle-info" aria-hidden="true"></i> 업로드 안내</summary><p>PDF 여러 개를 한 번에 올릴 수 있습니다. 원본은 저장하지 않고 점수와 의견만 저장합니다. 강사 이름은 가려서 표시하며, 10년이 지난 자료는 자동으로 정리됩니다.</p></details>'
       + '<div id="svyMsg" style="' + (ui._svyLastMsg ? '' : 'display:none;') + 'margin-top:12px;padding:12px 14px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;font-size:14px">' + (ui._svyLastMsg || '') + '</div></div>';
     ui._svySeries = series; ui._svySkeys = skeys; ui._svyCur = cur;
     var css0 = '<style>.svySug{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:50;background:#fff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 16px 40px rgba(15,23,42,.15);overflow:hidden;max-height:360px;overflow-y:auto}.svySug div{padding:12px 16px;font-size:15.5px;font-weight:800;color:#1e293b;cursor:pointer;display:flex;gap:8px;align-items:center}.svySug div:hover,.svySug div.on{background:#eef2ff}.svySug small{margin-left:auto;color:#94a3b8;font-weight:800}.svyHB{padding:14px 18px;border:2px solid #e2e8f0;border-radius:14px;background:#fff;font:inherit;font-size:15px;font-weight:900;color:#334155;cursor:pointer;white-space:nowrap}.svyHB:hover,.svyHB.on{border-color:#6366f1;color:#3730a3;background:#eef2ff}.svyHB.pri{border:none;background:#4f46e5;color:#fff;box-shadow:0 8px 20px rgba(79,70,229,.25)}.svyHB.pri:hover{background:#4338ca;color:#fff}.svyBk{display:inline-flex;align-items:center;gap:8px;padding:9px 16px 9px 12px;border:none;border-radius:999px;background:#eef2ff;color:#4338ca;font:inherit;font-size:15px;font-weight:900;cursor:pointer;transition:background .15s,transform .15s}.svyBk:hover{background:#e0e7ff;transform:translateX(-2px)}.svyCat{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}.svyCard{padding:18px 20px;border:1.5px solid #e2e8f0;border-radius:18px;background:#fff;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}.svyCard:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(15,23,42,.1);border-color:#a5b4fc}.svyCard .nm{font-size:17px;font-weight:900;color:#0f172a;line-height:1.35}.svyCard .mt{margin-top:6px;font-size:13px;font-weight:800;color:#94a3b8}.svyCard .sc{margin-top:12px;display:flex;align-items:baseline;gap:6px}.svyCard .sc b{font-size:28px;color:#1e3a8a}.svyCard .sc span{font-size:13px;font-weight:800;color:#64748b}</style>';
@@ -21973,16 +21871,21 @@ ui.surveyOpen = async function(){
         ui._svyLastMsg = '';
         var avgOf = function(sr){ var a = sr.list.filter(function(r){ return !r.off; }).map(function(r){ return ui._svyVal(r, 'total'); }).filter(function(v){ return v != null; }); return a.length ? a.reduce(function(x,y){ return x+y; },0) / a.length : null; };
         var lastP = function(sr){ var lr = lastOf(sr); return lr ? String(lr.period).slice(0,10) : ''; };
-        host.innerHTML = h + '<div style="' + card + '"><div style="font-size:21px;font-weight:900;color:#0f172a;margin-bottom:12px"><i class="fa-solid fa-table-list" style="color:#6366f1"></i> 설문평가 결과를 볼 수 있는 과정 <span id="svyCnt">' + skeys.length + '</span> <span style="font-size:13px;color:#94a3b8;font-weight:700">· 가나다순 · 눌러서 추이 보기</span></div>'
-          + (skeys.length ? '<div style="overflow:auto;border:1px solid #e2e8f0;border-radius:16px"><table class="svyT svyCatT" id="svyCat" style="width:100%;border-collapse:separate;border-spacing:0"><thead><tr><th style="text-align:left;padding-left:18px">과정명</th><th>결과지</th><th>기간</th><th>평균 만족도</th><th>최근 결과</th><th></th></tr></thead><tbody>'
-              + skeys.map(function(k){ var sr = series[k], av = avgOf(sr), lr = lastOf(sr);
-                  return '<tr class="svyCard" data-sel="' + esc(k) + '" data-name="' + esc(sr.name) + '"><td style="text-align:left;padding-left:18px;font-weight:900;font-size:16px;color:#0f172a">' + esc(sr.name) + (k === cur ? ' <span style="padding:2px 8px;border-radius:999px;background:#dcfce7;color:#15803d;font-size:11.5px;font-weight:900;vertical-align:middle">현재 과정</span>' : '') + '</td>'
-                    + '<td><b>' + sr.list.length + '</b>건</td><td style="color:#64748b;font-weight:800">' + yrs(sr) + '</td>'
-                    + '<td><b style="font-size:17px;color:#1e3a8a">' + f1(av) + '</b>' + (av != null ? '점' : '') + '</td>'
-                    + '<td style="color:#64748b;font-weight:800">' + (lr ? f1(ui._svyVal(lr, 'total')) + '점 <small style="color:#94a3b8">(' + esc(lastP(sr)) + ')</small>' : '-') + '</td>'
-                    + '<td style="color:#a5b4fc"><i class="fa-solid fa-chevron-right"></i></td></tr>'; }).join('') + '</tbody></table></div>'
-            : '<div style="padding:40px;text-align:center;color:#94a3b8;font-weight:800">아직 올린 설문평가 결과가 없습니다. [설문평가 결과 올리기]로 시작하세요.</div>')
-          + '</div><div id="svyPlanCard" style="' + card + '"><div style="padding:30px;text-align:center;color:#94a3b8;font-weight:800"><i class="fa-solid fa-spinner fa-spin"></i> 연도별 과정 불러오는 중…</div></div>' + css0 + '<style>.svyCatT th{padding:12px;font-size:14px;font-weight:900;color:#64748b;background:#f8fafc;border-bottom:1px solid #e2e8f0;text-align:center;white-space:nowrap}.svyCatT td{padding:16px 12px;font-size:16px;text-align:center;border-bottom:1px solid #f1f5f9;white-space:nowrap}.svyCatT tbody tr{cursor:pointer;transition:background .12s}.svyCatT tbody tr:hover td{background:#f5f7ff}.svyCatT tbody tr:last-child td{border-bottom:none}.svyCatT mark{background:#fef08a;border-radius:4px;padding:0 2px}</style>' + '<div id="svyNone" style="display:none;padding:30px;text-align:center;color:#94a3b8;font-weight:800">찾는 과정이 없습니다</div>';
+        host.innerHTML = h + '<section class="svy-panel"><h2 class="svy-section-title">과정별 설문 결과 <span id="svyCnt">' + skeys.length + '</span></h2>'
+          + (skeys.length ? '<div id="svyCat" class="svy-catalog">'
+              + skeys.map(function(k){
+                  var sr = series[k], avg = avgOf(sr), last = lastOf(sr), latest = last ? ui._svyVal(last, 'total') : null;
+                  var period = yrs(sr), date = lastP(sr);
+                  return '<button type="button" class="svyCard svy-course-card" data-sel="' + esc(k) + '" data-name="' + esc(sr.name) + '">'
+                    + '<span class="svy-course-line"><strong class="svy-course-name">' + esc(sr.name) + '</strong><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>'
+                    + '<span class="svy-course-meta">' + esc(period) + (period ? ' · ' : '') + '결과지 ' + sr.list.length + '건</span>'
+                    + '<span class="svy-course-scores"><span><small>평균 만족도</small><b>' + f1(avg) + (avg != null ? '<em>점</em>' : '') + '</b></span>'
+                    + '<span><small>최근 결과</small><strong>' + f1(latest) + (latest != null ? '점' : '') + '</strong>'
+                    + (date ? '<small>' + esc(date) + '</small>' : '') + '</span></span></button>';
+                }).join('') + '</div>'
+            : '<p class="svy-empty">등록된 설문평가 결과가 없습니다.</p>')
+          + '<p id="svyNone" class="svy-empty" style="display:none">검색 결과가 없습니다.</p></section>'
+          + '<section id="svyPlanCard" class="svy-panel"><p class="svy-empty"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> 연도별 과정 불러오는 중…</p></section>' + css0;
         ui._svyBind(host); ui._svyPlanLoad(); return;
     }
     ui._svyLastMsg = '';
@@ -22222,8 +22125,8 @@ ui._svyBind = function(host){
             var v = norm(q.value), rows = host.querySelectorAll('#svyCat .svyCard'), n = 0;
             rows.forEach(function(r){ var nm = r.getAttribute('data-name') || '', hit = !v || norm(nm).indexOf(v) >= 0 || v.split('').every(function(ch){ return norm(nm).indexOf(ch) >= 0; });
                 r.style.display = hit ? '' : 'none'; if(hit) n++;
-                var td = r.querySelector('td'); if(td){ var badge = td.querySelector('span'); var bh = badge ? badge.outerHTML : ''; var raw = ui._esc(nm), qq = q.value.trim();
-                    td.innerHTML = (qq && raw.indexOf(ui._esc(qq)) >= 0 ? raw.split(ui._esc(qq)).join('<mark>' + ui._esc(qq) + '</mark>') : raw) + (bh ? ' ' + bh : ''); } });
+                var name = r.querySelector('.svy-course-name'); if(name){ var raw = ui._esc(nm), qq = ui._esc(q.value.trim());
+                    name.innerHTML = qq && raw.includes(qq) ? raw.split(qq).join('<mark>' + qq + '</mark>') : raw; } });
             var c = document.getElementById('svyCnt'); if(c) c.textContent = n; var none = document.getElementById('svyNone'); if(none) none.style.display = (rows.length && !n) ? 'block' : 'none';
             return n;
         };
@@ -23898,19 +23801,21 @@ ui._planInfo = function(r, dormList){
   }
   window.kacDepPick = pick;
   function period(){
-    var t=((document.getElementById('dashPeriod')||{}).textContent||''); var m=t.match(/(\d{4}-\d{2}-\d{2})\s*~\s*(\d{4}-\d{2}-\d{2})/);
+    var t=((document.getElementById('dashPeriod')||{}).textContent||''); var m=t.match(/(\d{4}-\d{2}-\d{2})\s*[~–]\s*(\d{4}-\d{2}-\d{2})/);
     if(!m) return null; return { s:new Date(m[1]+'T00:00:00'), e:new Date(m[2]+'T00:00:00') };
   }
   function defaults(){
-    var p=period(); if(!p) return { w1:today(), w2:'' };
+    var p=period();
+    if(!p || !Number.isFinite(+p.s) || !Number.isFinite(+p.e) || p.e<p.s) return { w1:today(), w2:'', twoWeeks:true };
+    var days = (Date.parse(ymd(p.e)) - Date.parse(ymd(p.s))) / 86400000 + 1;
+    if(days<=7) return { w1:ymd(p.e), w2:'', twoWeeks:false };
     var fri=new Date(p.s); fri.setDate(fri.getDate()+((5-fri.getDay()+7)%7));   // 첫 주 금요일
-    if(fri>=p.e) return { w1:ymd(p.e), w2:'' };
-    return { w1:ymd(fri), w2:ymd(p.e) };
+    return { w1:ymd(fri), w2:ymd(p.e), twoWeeks:true };
   }
-  function validDepartureTime(time){ return /^(?:1[3-6]:[0-5]\d|17:00)$/.test(time); }
-  function timeOptions(first,last,selected,suffix){
-    return Array.from({length:last-first+1},function(_,i){
-      var value=z(first+i);
+  function validDepartureTime(time){ return /^(?:1[3-6]:[0-5]0|17:00)$/.test(time); }
+  function timeOptions(values,selected,suffix){
+    return values.map(function(n){
+      var value=z(n);
       return '<option value="'+value+'"'+(value===selected?' selected':'')+'>'+value+suffix+'</option>';
     }).join('');
   }
@@ -23929,15 +23834,17 @@ ui._planInfo = function(r, dormList){
         +'<select id="k419'+k+'H" aria-label="'+label+' 출발 시각">'
         +'<option value="">시 선택</option>'
         +(legacy?'<option value="legacy" selected disabled>기존 '+E(saved)+'</option>':'')
-        +timeOptions(13,17,hour,'시')+'</select>'
+        +timeOptions([13,14,15,16,17],hour,'시')+'</select>'
         +'<select id="k419'+k+'M" aria-label="'+label+' 출발 분"'+(!hour||hour==='17'?' disabled':'')+'>'
-        +timeOptions(0,59,minute,'분')+'</select></div></div></div>';
+        +timeOptions([0,10,20,30,40,50],minute,'분')+'</select></div></div></div>';
     }
     var o=document.createElement('div'); o.id='k391Pop'; o.className='k391m';
     o.innerHTML='<div class="k391-box" role="dialog"><div class="k391-head"><span><i class="fa-solid fa-bus"></i> 퇴교 차량 출발 시간 공지</span>'
       +'<button type="button" class="k391-x" onclick="ui.k391Close()" title="닫기"><i class="fa-solid fa-xmark"></i><span>닫기</span></button></div>'
-      +'<div class="k391-body">'+row('W1','1주차',w1,df.w1)+row('W2','2주차',w2,df.w2)
-      +'<p class="k417-n">출발 시간은 13:00~17:00 사이에서 선택할 수 있습니다.<br>2주차는 미리 넣어 두면 <b>2주차가 되는 주에 그 시간으로 자동 공지</b>됩니다. 1주 과정이면 2주차 시간은 비워 두세요.<br>공지는 교육생 플랫폼 퇴교 차량 화면과 기사님 화면에 표시됩니다.'
+      +'<div class="k391-body">'+row('W1','1주차',w1,df.w1)+(df.twoWeeks?row('W2','2주차',w2,df.w2):'')
+      +'<p class="k417-n">출발 시간은 13:00~17:00 사이에서 10분 단위로 선택할 수 있습니다.<br>'
+      +(df.twoWeeks?'2주차는 미리 넣어 두면 <b>2주차가 되는 주에 그 시간으로 자동 공지</b>됩니다.<br>':'')
+      +'공지는 교육생 플랫폼 퇴교 차량 화면과 기사님 화면에 표시됩니다.'
       +(state._autoDep && state._autoDep.departTime ? '<br><b>지원부 시간표로 자동 판정된 출발 시간('+E(state._autoDep.departTime)+')이 있으면 그 시간이 먼저 표시됩니다.</b>' : '')+'</p></div>'
       +'<div class="k391-foot">'+(dep.time?'<button type="button" class="k391-b1 k417-clr" onclick="ui.k417DepClear()">공지 지우기</button>':'')
       +'<button type="button" class="k391-b2" onclick="ui.k417DepSave()"><i class="fa-solid fa-bullhorn"></i> 공지하기</button><button type="button" class="k391-b1" onclick="ui.k391Close()">닫기</button></div></div>';
@@ -23946,6 +23853,7 @@ ui._planInfo = function(r, dormList){
     document.body.appendChild(o);
     ['W1','W2'].forEach(function(week){
       var hour=o.querySelector('#k419'+week+'H'), minute=o.querySelector('#k419'+week+'M');
+      if(!hour) return;
       hour.addEventListener('change',function(){
         if(hour.value==='17') minute.value='00';
         minute.disabled=!hour.value||hour.value==='17';
@@ -23960,8 +23868,8 @@ ui._planInfo = function(r, dormList){
   }
   ui.k417DepSave = function(){
     var plan={}, d1=val('k419W1D'), t1=departureValue('W1'), d2=val('k419W2D'), t2=departureValue('W2');
-    if(t1&&!validDepartureTime(t1)) return ui.showAlert('1주차 출발 시간은 13:00~17:00 사이에서 선택해 주세요.');
-    if(t2&&!validDepartureTime(t2)) return ui.showAlert('2주차 출발 시간은 13:00~17:00 사이에서 선택해 주세요.');
+    if(t1&&!validDepartureTime(t1)) return ui.showAlert('1주차 출발 시간은 13:00~17:00 사이에서 10분 단위로 선택해 주세요.');
+    if(t2&&!validDepartureTime(t2)) return ui.showAlert('2주차 출발 시간은 13:00~17:00 사이에서 10분 단위로 선택해 주세요.');
     if(d1&&t1) plan.w1={date:d1,time:t1}; else if(t1&&!d1) return ui.showAlert('1주차 날짜를 넣어 주세요.');
     if(d2&&t2) plan.w2={date:d2,time:t2}; else if(t2&&!d2) return ui.showAlert('2주차 날짜를 넣어 주세요.');
     if(!plan.w1 && !plan.w2) return ui.showAlert('1주차 또는 2주차의 날짜와 시간을 넣어 주세요.');
