@@ -23751,14 +23751,15 @@ ui._planInfo = function(r, dormList){
     {k:'admin', id:'dashNoticeAdmin', name:'교육운영부 공지', ic:'fa-clipboard-list', cls:'amber'},
     {k:'global', id:'dashNoticeGlobal', name:'훈련원 공지', ic:'fa-file-lines', cls:'gray'}];
   function has(x){ var t=txt(x.id); return !!t && !/로딩 중|없습니다|눌러서 교육생에게 공지 쓰기|교육생에게 공지 올리기|쓴 글 없음/.test(t); }
-  var _sig='';
+  var noticeChipSignature='';
   function paint(){
     if(!$('k391NoticeRow')) return;
     var on=SRC.filter(has);
-    var sig=on.map(function(x){return x.k;}).join(',');
-    if(sig!==_sig){
-      _sig=sig;
-      $('k391Chips').innerHTML=on.map(function(x){ return '<button type="button" class="k391-chip '+x.cls+'" onclick="event.stopPropagation(); ui.setMode(\'notice\')" title="'+x.name+' — 통합 공지사항 관리에서 보기"><i class="fa-solid '+x.ic+'"></i><span>'+x.name.replace(' 공지','')+'</span></button>'; }).join('');
+    var shortcuts=on.filter(function(x){ return x.k!=='board'; });
+    var sig=shortcuts.map(function(x){return x.k;}).join(',');
+    if(sig!==noticeChipSignature){
+      noticeChipSignature=sig;
+      $('k391Chips').innerHTML=shortcuts.map(function(x){ return '<button type="button" class="k391-chip '+x.cls+'" onclick="event.stopPropagation(); ui.setMode(\'notice\')" title="'+x.name+' — 통합 공지사항 관리에서 보기"><i class="fa-solid '+x.ic+'"></i><span>'+x.name.replace(' 공지','')+'</span></button>'; }).join('');
     }
     $('k391NoticeSum').textContent = on.length ? (on.length+'건') : '없음';
     var ei=eduOf('integrity'), eu=eduOf('union'), any=placed(ei)||placed(eu);
