@@ -1468,14 +1468,32 @@ try{
                     </div>
                 </div>
 
-                <div style="margin-top:12px;">
-                    <label style="font-size:12px; font-weight:800; color:#64748b;">행선지</label>
-                    <input type="text" id="destination" list="destHistory" placeholder="예: 청주시내" style="width:100%; margin-top:4px; padding:12px; border:1.5px solid #e2e8f0; border-radius:10px; outline:none; font-size:15px;">
+                <div class="outing-choice">
+                    <label for="destinationChoice">행선지</label>
+                    <select id="destinationChoice" onchange="showOutingCustomField('destination')">
+                        <option value="">행선지를 선택해 주세요</option>
+                        <option>청주시내</option>
+                        <option>문의면 일대</option>
+                        <option>오송역</option>
+                        <option>청주 시외·고속버스터미널</option>
+                        <option>세종시</option>
+                        <option value="__custom__">직접 입력</option>
+                    </select>
+                    <input type="text" id="destination" list="destHistory" aria-label="행선지 직접 입력" placeholder="행선지를 적어 주세요" hidden disabled>
                     <datalist id="destHistory"></datalist>
                 </div>
-                <div style="margin-top:10px;">
-                    <label style="font-size:12px; font-weight:800; color:#64748b;">신청 사유</label>
-                    <input type="text" id="outingReason" list="reasonHistory" placeholder="예: 개인용무" style="width:100%; margin-top:4px; padding:12px; border:1.5px solid #e2e8f0; border-radius:10px; outline:none; font-size:15px;">
+                <div class="outing-choice">
+                    <label for="outingReasonChoice">신청 사유</label>
+                    <select id="outingReasonChoice" onchange="showOutingCustomField('outingReason')">
+                        <option value="">신청 사유를 선택해 주세요</option>
+                        <option>개인용무</option>
+                        <option>식사</option>
+                        <option>생필품 구입</option>
+                        <option>병원·약국 방문</option>
+                        <option>자택·가족 방문</option>
+                        <option value="__custom__">직접 입력</option>
+                    </select>
+                    <input type="text" id="outingReason" list="reasonHistory" aria-label="신청 사유 직접 입력" placeholder="신청 사유를 적어 주세요" hidden disabled>
                     <datalist id="reasonHistory"></datalist>
                 </div>
 
@@ -2284,15 +2302,38 @@ function _outingGotoForm(){
     var bar=document.getElementById('adminStepBar'); if(bar) bar.style.display='flex';
     if(typeof showAdminStep==='function') showAdminStep(1);
 }
+function showOutingCustomField(id){
+    const field = document.getElementById(id);
+    const custom = document.getElementById(id + 'Choice').value === '__custom__';
+    field.hidden = !custom;
+    field.disabled = !custom;
+}
+function setOutingChoice(id, value){
+    const select = document.getElementById(id + 'Choice');
+    const field = document.getElementById(id);
+    const text = String(value || '').trim();
+    const isPreset = text !== '__custom__' && Array.from(select.options).some(option => option.value === text);
+    select.value = isPreset ? text : '__custom__';
+    field.value = isPreset ? '' : text;
+    showOutingCustomField(id);
+}
+function readOutingChoice(id){
+    const value = document.getElementById(id + 'Choice').value;
+    return value === '__custom__' ? document.getElementById(id).value.trim() : value;
+}
 function applyPrevOuting(){
     var lo = window._lastOutingCache || {};
     var setVal = function(id, v){ var el=document.getElementById(id); if(el && v) el.value = v; };
-    setVal('userDept', lo.dept); setVal('destination', lo.destination); setVal('outingReason', lo.reason); setVal('fullPhone', lo.phone);
+    setVal('userDept', lo.dept); setVal('fullPhone', lo.phone);
+    setOutingChoice('destination', lo.destination);
+    setOutingChoice('outingReason', lo.reason);
     _outingGotoForm();
 }
 function dismissPrevOuting(){
     // [새로 작성] 이전 입력값을 비우고 1단계부터 새로 작성
-    ['destination','outingReason','fullPhone'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=''; });
+    setOutingChoice('destination', '');
+    setOutingChoice('outingReason', '');
+    var phone=document.getElementById('fullPhone'); if(phone) phone.value='';
     var ud=document.getElementById('userDept'); if(ud && !ud.readOnly) ud.value='';
     window._lastOutingCache=null;
     _outingGotoForm();
@@ -4446,9 +4487,10 @@ async function openAdminAction() {
 
     // --- [추가] 자동완성 목록 불러오기 ---
     const loadHistory = (id, datalistId) => {
-        const history = JSON.parse(localStorage.getItem('kac_auto_' + id) || '[]');
+        let history;
+        try { history = JSON.parse(localStorage.getItem('kac_auto_' + id) || '[]'); } catch(e) { history = []; }
         const dl = document.getElementById(datalistId);
-        if(dl) dl.innerHTML = history.map(item => `<option value="${item}">`).join('');
+        if(dl) dl.replaceChildren(...(Array.isArray(history) ? history.filter(item => typeof item === 'string').map(item => new Option(item, item)) : []));
     };
     loadHistory('dept', 'deptHistory');
     loadHistory('dest', 'destHistory');
@@ -4493,8 +4535,8 @@ async function openAdminAction() {
         document.getElementById('userDept').value = "";
         document.getElementById('startTime').value = '18:00';
         document.getElementById('endTime').value   = '20:00';
-        document.getElementById('destination').value  = "";
-        document.getElementById('outingReason').value = "";
+        setOutingChoice('destination', '');
+        setOutingChoice('outingReason', '');
         selectedAdminType = 'none';
         updateAdminTypeButtons();
         try { setGroupMode('solo'); } catch(e){}
@@ -4873,8 +4915,8 @@ async function submitAdminAction() {
         endTime = document.getElementById('endTime').value || '20:00';
     }
     const returnDate = document.getElementById('returnDate').value;
-    const dest = document.getElementById('destination').value.trim();
-    const reason = document.getElementById('outingReason').value.trim();
+    const dest = readOutingChoice('destination');
+    const reason = readOutingChoice('outingReason');
     const fullPhone = document.getElementById('fullPhone').value.trim();
 
     // 3. 유형 미선택 차단
@@ -4885,7 +4927,11 @@ async function submitAdminAction() {
 
     // 4. 외출/외박 선택 시 필수 입력 검사
     if (selectedAdminType !== 'none') {
-        if (!dept || !dest || !reason || !fullPhone) {
+        if (!dest || !reason) {
+            showKacAlert(!dest ? "행선지를 선택하거나 직접 입력해 주세요." : "신청 사유를 선택하거나 직접 입력해 주세요.");
+            return;
+        }
+        if (!dept || !fullPhone) {
             showKacAlert("외출·외박 대장 기록을 위해 모든 항목을 입력해주세요.");
             return;
         }
@@ -4930,12 +4976,15 @@ async function submitAdminAction() {
 
             // [기능 추가] 자동완성을 위해 로컬 스토리지에 입력 내용 저장
             const saveAutoHistory = (id, val) => {
-                let history = JSON.parse(localStorage.getItem('kac_auto_' + id) || '[]');
-                if (val && !history.includes(val)) {
-                    history.unshift(val); // 새 기록을 맨 앞으로
-                    if(history.length > 5) history.pop(); // 최근 5개만 유지
-                    localStorage.setItem('kac_auto_' + id, JSON.stringify(history));
-                }
+                const key = 'kac_auto_' + id;
+                let history = [];
+                try {
+                    const saved = JSON.parse(localStorage.getItem(key) || '[]');
+                    if (Array.isArray(saved)) history = saved;
+                } catch(e) {}
+                try {
+                    if (val) localStorage.setItem(key, JSON.stringify([val, ...history.filter(item => typeof item === 'string' && item !== val)].slice(0, 5)));
+                } catch(e) {}
             };
             saveAutoHistory('dept', dept);
             saveAutoHistory('dest', dest);
@@ -8011,6 +8060,27 @@ body.kac-quiz-active .quiz-overlay,
   border-color:#2563eb !important;
   background:#fff !important;
   box-shadow:0 0 0 4px rgba(37,99,235,.12) !important;
+}
+#adminActionModal .outing-choice {
+  margin-top:12px;
+}
+#adminActionModal .outing-choice label {
+  display:block;
+  margin-bottom:5px;
+  color:#475569;
+  font-size:13px;
+  font-weight:800;
+}
+#adminActionModal .outing-choice select,
+#adminActionModal .outing-choice input {
+  box-sizing:border-box;
+  width:100%;
+  padding:10px 12px;
+  font:inherit;
+  font-size:16px;
+}
+#adminActionModal .outing-choice input {
+  margin-top:6px;
 }
 #adminActionModal .admin-step button{
   min-height:50px !important;
