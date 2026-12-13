@@ -8109,3 +8109,8 @@ body.night-mode .k380h h1{ color:#fff !important; }
 .hsm-head .k433-x:hover{ background:#fff; color:#0b2e6b; }
 .hsm-head .k433-x i{ font-size:15px; }
 .hsm-head:has(.hsm-date) .hsm-live{ grid-column:1 / -1 !important; }
+
+/* [K434] 고른 과정 → 오른쪽 명단으로 이어지는 연결선 + 화살표 */
+#hsmStuList .hsm-crow.on::after{ content:""; position:absolute; top:50%; left:100%; width:30px; height:3px; margin-top:-1.5px; background:#5b86e0; border-radius:2px; z-index:3; pointer-events:none; }
+#hsmStuList .hsm-crow.on::before{ display:block !important; content:""; position:absolute; top:50%; left:calc(100% + 27px); width:0; height:0; margin-top:-8px; border-top:8px solid transparent; border-bottom:8px solid transparent; border-left:11px solid #5b86e0; background:none !important; z-index:3; pointer-events:none; }
+#hsmStuMid .hsm-tbox{ border-color:#8fb0ee !important; box-shadow:0 0 0 3px rgba(91,134,224,.12); }
