@@ -11521,5 +11521,81 @@ html.ke-lock, html.ke-lock body{ overflow:hidden !important; overscroll-behavior
   border: none !important;
 }
 </style>
+<style id="student-ui-k339">
+/* [K339] 교육생 앱 통일 디자인 — 남색 머리띠 + KAC 로고 + 둥근 카드.
+   ★ 색·테두리·둥근 모서리·글자만 바꾼다. 위치/높이/표시/움직임(position·height·display·transform·transition)은
+     건드리지 않는다 → 질문 입력창 키보드 처리, 퀴즈 열림·닫힘 타이밍은 그대로. (#inputDock, .quiz-overlay 미수정) */
+:root{ --k339-navy:#14284b; --k339-blue:#2459c9; --k339-line:#e3e9f2; --k339-bg:#f4f7fb; }
+
+/* 1) 모든 패널 머리띠: 남색 + KAC | 제목 */
+.menu-box > .kac-pbar, .kac-pbar,
+body #shuttleModal .kac-pbar, body #adminActionModal .kac-pbar, body #noticeModal .kac-pbar, body #surveyModal .kac-pbar{
+  background:var(--k339-navy) !important; background-image:none !important; box-shadow:none !important; border-bottom:none !important; backdrop-filter:none !important;
+  justify-content:flex-start !important; gap:10px;
+}
+.kac-pbar .kac-pt, body #shuttleModal .kac-pbar .kac-pt, body #adminActionModal .kac-pbar .kac-pt, body #noticeModal .kac-pbar .kac-pt{
+  color:#fff !important; font-size:16px !important; font-weight:800 !important; display:inline-flex; align-items:center;
+}
+.kac-pbar .kac-pt::before{
+  content:"KAC"; font-weight:900; font-style:italic; letter-spacing:-.5px; font-size:19px; color:#fff;
+  padding-right:11px; margin-right:11px; border-right:1.5px solid rgba(255,255,255,.35); line-height:1;
+}
+.kac-pbar .kac-px{ margin-left:auto; background:rgba(255,255,255,.12) !important; color:#fff !important; }
+.kac-pbar .kac-px:hover{ background:#ef4444 !important; }
+
+/* 2) 패널 본문: 연한 회청 바탕 + 흰 카드 */
+#shuttleModal > .menu-box, #adminActionModal > .menu-box, #noticeModal > .menu-box, #menuModal > .menu-box{
+  background:var(--k339-bg) !important;
+}
+#shuttleModal .shuttle-btn, #adminActionModal .admin-step button.quiz-opt-btn{
+  background:#fff !important; border:1.5px solid var(--k339-line) !important; border-radius:14px !important;
+  box-shadow:0 1px 2px rgba(15,23,42,.04) !important; color:#0f172a !important;
+}
+#shuttleModal .shuttle-btn.shuttle-active, #shuttleModal .shuttle-btn[aria-pressed="true"]{
+  border:2px solid var(--k339-blue) !important; background:#f3f7ff !important; color:#0f172a !important;
+}
+#adminActionModal #adminStatusText > div, #adminActionModal #prevOutingBanner{
+  border-radius:16px !important; border-color:var(--k339-line) !important;
+}
+
+/* 3) 메인(Q&A) 머리띠: 남색, 글자 흰색 — 높이·배치는 그대로 */
+.app-container > .header, #mainApp .header{
+  background:var(--k339-navy) !important; color:#fff !important; border-bottom:none !important;
+  box-shadow:0 2px 10px rgba(15,23,42,.18) !important;
+}
+.app-container > .header .header-title, #mainApp .header .header-title{ color:#fff !important; }
+.app-container > .header .header-btn, #mainApp .header .header-btn{ color:#fff !important; }
+
+/* 4) 정렬 칩(최신순·공감순): 흰 칩 / 선택 시 연파랑 */
+.sort-chip{ background:#fff !important; color:#475569 !important; border:1px solid var(--k339-line) !important; border-radius:10px !important; }
+.sort-chip.active{ background:#e8f0ff !important; color:#1d4ed8 !important; border-color:#c7d7fe !important; }
+
+/* 5) 퀴즈 카드(색·테두리만) */
+.quiz-box{ border:1px solid var(--k339-line) !important; border-radius:22px !important; box-shadow:0 8px 24px rgba(15,23,42,.07) !important; }
+
+/* 6) 입교 화면(정보 입력): 카드 맨 위에 남색 'KAC | 입교' 띠 */
+#keduEnroll .ke-card{ overflow:hidden !important; border:1px solid var(--k339-line) !important; }
+#keduEnroll .ke-card::before{
+  content:"KAC\00a0\00a0|\00a0\00a0입교"; display:block; margin:-24px -20px 18px; padding:16px 20px;
+  background:var(--k339-navy); color:#fff; font-weight:900; font-size:16px; letter-spacing:-.2px; text-align:left;
+}
+#keduEnroll .ke-card h2{ color:#0f172a !important; }
+
+/* 7) 입교 완료 카드: 머리 남색 단색 + 버튼 통일 */
+#keduHome .kh-head{ background:var(--k339-navy) !important; background-image:none !important; }
+#keduHome .kh-att:not(.done){ background:var(--k339-blue) !important; background-image:none !important; box-shadow:0 6px 14px rgba(36,89,201,.22) !important; }
+#keduHome .kh-close{ background:#fff !important; color:#334155 !important; border:1.5px solid var(--k339-line) !important; }
+
+/* 8) 주 버튼 = 파랑 단색 / 닫기 버튼 = 흰 바탕 테두리 (색만 변경) */
+#shuttleModal .shuttle-submit-btn{ background:var(--k339-blue) !important; background-image:none !important; border-radius:14px !important; }
+button[onclick^="closeShuttleModal"]:not(.kac-px),
+button[onclick^="closePanelSmooth('adminActionModal')"]:not(.kac-px),
+button[onclick^="closePanelSmooth('noticeModal')"]:not(.kac-px),
+button[onclick^="closePanelSmooth('surveyModal')"]:not(.kac-px){
+  background:#fff !important; color:#334155 !important; border:1.5px solid var(--k339-line) !important; box-shadow:none !important;
+}
+#keduEnroll .ke-actions button:not(.ke-back){ background:var(--k339-blue) !important; background-image:none !important; }
+</style>
+
 </body>
 </html>
