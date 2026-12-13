@@ -7827,3 +7827,116 @@ body.night-mode .k380h h1{ color:#fff !important; }
 #view-dashboard .card-notice-hub.k388{ padding:20px !important; }
 #view-dashboard .card-notice-hub.k388 .k388-h{ min-height:34px; }
 #view-dashboard .ops-card .ops-list{ flex:1 1 auto; }   /* 왼쪽 상자 아래 끝도 오른쪽 마지막 상자와 맞춤 */
+
+
+/* ═════ [K391] 공지 · 안내 카드 — 왼쪽 '오늘의 운영'과 같은 버튼 줄, 요약만. 누르면 확인 팝업 ═════ */
+#view-dashboard .card-notice-hub.k391 .ops-head .ops-title > i{ color:#2459c9; }
+#view-dashboard .k391 .ops-row{ cursor:pointer; }
+#view-dashboard .k391 .ops-list{ display:flex !important; flex-direction:column !important; }
+#view-dashboard .k391 .ops-list > .ops-row{ flex:1 1 0 !important; margin:0 !important; min-height:0; }
+#view-dashboard .k391 .ops-list > .ops-row:last-child{ border-bottom:none !important; }
+#view-dashboard .k391 .ops-name{ min-width:0; flex:1 1 auto; overflow:hidden; display:flex !important; align-items:baseline; gap:8px; white-space:nowrap; }
+#view-dashboard .k391 .k391-sub{ display:block !important; flex:1 1 auto; min-width:0; margin:0 !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+#view-dashboard .k391 .k391-sub .nhs-time{ color:#2459c9; font-weight:800; }
+#view-dashboard .k391 .ops-val.k391-pill{
+  background:#fff !important; color:#2459c9 !important; border:1.5px solid #c7d7fe !important; border-radius:10px !important;
+  padding:8px 16px !important; font-weight:900 !important; font-size:15px !important; white-space:nowrap; transition:background .15s,color .15s,border-color .15s;
+}
+#view-dashboard .k391 .ops-row:hover .ops-val.k391-pill{ background:#2459c9 !important; color:#fff !important; border-color:#2459c9 !important; }
+#view-dashboard .k391 .ops-val.k391-off{ color:#94a3b8 !important; font-weight:800 !important; font-size:15px !important; white-space:nowrap; }
+#view-dashboard .k391 .k391-copy{ flex:0 0 auto; width:38px; height:38px; margin-right:10px; border-radius:10px; border:1.5px solid #c7d7fe; background:#fff; color:#2459c9; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; font-size:15px; }
+#view-dashboard .k391 .k391-copy:hover{ background:#2459c9; color:#fff; border-color:#2459c9; }
+
+#view-dashboard .dash-premium-grid{ grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) !important; }
+#view-dashboard .dash-premium-grid > *{ min-width:0 !important; }
+
+/* 확인 팝업 */
+.k391m{ position:fixed; inset:0; z-index:9000; background:rgba(15,23,42,.45); display:flex; align-items:center; justify-content:center; padding:24px; }
+.k391m .k391-box{ width:min(620px,100%); max-height:86vh; display:flex; flex-direction:column; background:#fff; border-radius:18px; overflow:hidden; box-shadow:0 24px 60px rgba(15,23,42,.35); }
+.k391m .k391-head{ display:flex; align-items:center; justify-content:space-between; padding:18px 22px; background:linear-gradient(135deg,#0b2e6b,#1e4fa8); color:#fff; font-size:18px; font-weight:900; }
+.k391m .k391-head i{ margin-right:6px; }
+.k391m .k391-x{ width:34px; height:34px; border:none; border-radius:10px; background:rgba(255,255,255,.14); color:#fff; cursor:pointer; font-size:16px; }
+.k391m .k391-x:hover{ background:rgba(255,255,255,.26); }
+.k391m .k391-body{ padding:20px 22px; overflow:auto; }
+.k391m .k391-note{ font-size:15.5px; line-height:1.75; color:#1e293b; font-weight:600; word-break:keep-all; overflow-wrap:anywhere; }
+.k391m .k391-sec + .k391-sec{ margin-top:18px; padding-top:16px; border-top:1px solid #edf1f7; }
+.k391m .k391-sec-h{ display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:900; padding:4px 12px; border-radius:99px; margin-bottom:10px; }
+.k391m .k391-sec-h.blue, #view-dashboard .k391 .k391-chip.blue{ background:#eff6ff; color:#2459c9; }
+.k391m .k391-sec-h.amber, #view-dashboard .k391 .k391-chip.amber{ background:#fff7ed; color:#c2410c; }
+.k391m .k391-sec-h.gray, #view-dashboard .k391 .k391-chip.gray{ background:#f1f5f9; color:#475569; }
+#view-dashboard .k391 .k391-chips{ display:inline-flex; gap:6px; flex:0 0 auto; margin-right:6px; }
+#view-dashboard .k391 .k391-chip{ display:inline-flex; align-items:center; gap:6px; border:1px solid transparent; border-radius:10px; padding:7px 11px; font-family:inherit; font-size:13.5px; font-weight:900; cursor:pointer; white-space:nowrap; transition:transform .12s, box-shadow .12s, border-color .12s; }
+#view-dashboard .k391 .k391-chip:hover{ transform:translateY(-1px); border-color:currentColor; box-shadow:0 4px 10px rgba(15,23,42,.10); }
+.k391m .k391-empty{ color:#94a3b8; text-align:center; padding:26px 0; font-weight:800; }
+.k391m .k391-edus{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.k391m .k391-edu{ display:flex; flex-direction:column; align-items:flex-start; gap:8px; text-align:left; padding:16px 18px; border:1px solid #e3e9f2; border-radius:14px; background:#fff; cursor:pointer; font-family:inherit; transition:border-color .15s, box-shadow .15s; }
+.k391m .k391-edu:hover{ border-color:#93c5fd; box-shadow:0 6px 16px rgba(37,99,235,.12); }
+.k391m .k391-edu-n{ font-size:14px; font-weight:800; color:#475569; }
+.k391m .k391-edu-n em{ font-style:normal; margin-left:6px; padding:1px 8px; border-radius:99px; border:1px solid #cbd5e1; font-size:12px; color:#64748b; }
+.k391m .k391-edu b{ font-size:18px; font-weight:900; color:#0f172a; line-height:1.35; word-break:keep-all; }
+.k391m .k391-edu b.off{ color:#94a3b8; }
+.k391m .k391-edu-s{ font-size:12.5px; font-weight:700; color:#2459c9; }
+.k391m .k391-foot{ display:flex; justify-content:flex-end; gap:8px; padding:14px 22px; border-top:1px solid #edf1f7; background:#f8fafc; }
+.k391m .k391-foot button{ font-family:inherit; font-size:14px; font-weight:800; padding:10px 18px; border-radius:10px; cursor:pointer; }
+.k391m .k391-b1{ border:1px solid #cbd5e1; background:#fff; color:#334155; }
+.k391m .k391-b2{ border:none; background:#2459c9; color:#fff; }
+
+/* Zoom 과정: 버튼이 늘어나도 오른쪽(교수 카드)이 아래로 밀리거나 화면 밖으로 넓어지지 않게 — 왼쪽 버튼 줄이 접힘 */
+#view-dashboard .course-hero-banner > .hero-left{ flex:1 1 0 !important; min-width:0 !important; }
+#view-dashboard .course-hero-banner > .hero-right{ flex:0 0 auto !important; }
+#view-dashboard .course-hero-banner .hero-info-row{ flex-wrap:wrap !important; row-gap:10px !important; min-width:0; }
+#view-dashboard .course-hero-banner .hero-meta-bar{ flex-wrap:wrap !important; max-width:100%; row-gap:6px; }
+
+
+/* ═════ [K392] 공항별 입교 현황 지도 팝업 — 남색 머리, 지도 왼쪽 + 공항별 인원 오른쪽 (지도 자체는 그대로) ═════ */
+#studentMapModal.k392 .k392-box{ background:#fff; border-radius:20px; width:min(1180px,96vw); max-height:94vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 30px 70px rgba(0,0,0,.35); }
+#studentMapModal .k392-head{ display:flex; align-items:center; justify-content:space-between; gap:14px; padding:16px 22px; background:linear-gradient(135deg,#0b2e6b,#1e4fa8); color:#fff; }
+#studentMapModal .k392-ht{ display:flex; align-items:center; gap:12px; min-width:0; }
+#studentMapModal .k392-hi{ width:42px; height:42px; border-radius:12px; background:rgba(255,255,255,.14); display:inline-flex; align-items:center; justify-content:center; font-size:19px; flex:0 0 auto; }
+#studentMapModal .k392-ht b{ display:block; font-size:19px; font-weight:900; }
+#studentMapModal .k392-ht span{ display:block; font-size:13px; font-weight:700; color:rgba(255,255,255,.78); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#studentMapModal .k392-hr{ display:flex; align-items:center; gap:12px; flex:0 0 auto; }
+#studentMapModal .k392-tot{ font-size:14px; font-weight:800; padding:7px 14px; border-radius:99px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.22); }
+#studentMapModal .k392-tot b{ font-size:17px; color:#fcd34d; margin:0 2px; }
+#studentMapModal .k392-x{ width:36px; height:36px; border:none; border-radius:10px; background:rgba(255,255,255,.14); color:#fff; font-size:17px; cursor:pointer; }
+#studentMapModal .k392-x:hover{ background:rgba(255,255,255,.26); }
+#studentMapModal .k392-body{ display:flex; gap:16px; padding:18px; background:#f5f7fb; min-height:0; }
+#studentMapModal .k392-map{ flex:1 1 auto; min-width:0; height:66vh; min-height:460px; border-radius:14px; overflow:hidden; border:1px solid #e3e9f2; background:#eaf2fb; }
+#studentMapModal .k392-side{ flex:0 0 280px; display:flex; flex-direction:column; gap:10px; min-height:0; }
+#studentMapModal .k392-sh{ display:flex; align-items:center; justify-content:space-between; font-size:15px; font-weight:900; color:#0f172a; padding:2px 4px; }
+#studentMapModal .k392-sh span{ font-size:12.5px; font-weight:800; color:#64748b; }
+#studentMapModal .k392-list{ flex:1 1 auto; overflow:auto; background:#fff; border:1px solid #e3e9f2; border-radius:14px; }
+#studentMapModal .k392-it{ display:flex; align-items:center; gap:10px; padding:12px 14px; border-bottom:1px solid #edf1f7; }
+#studentMapModal .k392-it:last-child{ border-bottom:none; }
+#studentMapModal .k392-rk{ width:22px; height:22px; border-radius:7px; background:#eef3ff; color:#2459c9; font-size:12px; font-weight:900; display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; }
+#studentMapModal .k392-nm{ flex:0 0 64px; font-size:14.5px; font-weight:800; color:#1e293b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#studentMapModal .k392-bar{ flex:1 1 auto; height:8px; border-radius:99px; background:#eef2f7; overflow:hidden; }
+#studentMapModal .k392-bar i{ display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#3b82f6,#2459c9); }
+#studentMapModal .k392-it b{ font-size:17px; font-weight:900; color:#0f172a; min-width:42px; text-align:right; }
+#studentMapModal .k392-it b small{ font-size:12px; font-weight:800; color:#64748b; margin-left:1px; }
+#studentMapModal .k392-empty{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; height:100%; min-height:200px; padding:24px 16px; color:#94a3b8; }
+#studentMapModal .k392-empty i{ font-size:30px; color:#cbd5e1; }
+#studentMapModal .k392-empty b{ font-size:15px; color:#64748b; font-weight:900; }
+#studentMapModal .k392-empty span{ font-size:12.5px; font-weight:700; line-height:1.6; }
+#studentMapModal .k392-sum{ display:flex; align-items:center; justify-content:space-between; padding:14px 16px; border-radius:14px; background:#0b2e6b; color:#fff; }
+#studentMapModal .k392-sum span{ font-size:14.5px; font-weight:800; }
+#studentMapModal .k392-sum b{ font-size:20px; font-weight:900; color:#fcd34d; }
+#studentMapModal .k392-note{ font-size:12px; font-weight:700; color:#94a3b8; padding:0 4px; }
+@media (max-width:860px){ #studentMapModal .k392-body{ flex-direction:column; } #studentMapModal .k392-side{ flex:0 0 auto; } #studentMapModal .k392-map{ height:50vh; } }
+
+/* [K393] 소메뉴 남색 띠 — 제목 아래 설명 문구(주석) 모두 숨김 */
+.k380h .k380-l > p, .k380v .view-header > p{ display:none !important; }
+
+/* [K394] 교육시간표 — 교체·삭제 버튼은 남색 띠 오른쪽, 사진 아래 줄에는 '마지막 업로드' 글자만 */
+.k380h .k394{ display:flex; gap:8px; flex-wrap:wrap; }
+.k380h .k394-del:hover{ background:#fef2f2 !important; border-color:#fef2f2 !important; }
+.k380h .k394-del > span, .k380h .k394-del > span:first-child{ color:#dc2626 !important; }
+#schedulePhotoBlock div:has(> button[onclick^="scheduleMgr.deletePhoto"]) > button{ display:none !important; }
+
+/* [K393] 필요한 안내만 띠 오른쪽 작은 칸 / 석식 화면 띠 위 여백(옛 버튼줄 규칙) 정리 */
+.k380h .k380-r > p.k393-note{ display:inline-flex !important; align-items:center; gap:7px; margin:0 !important; padding:9px 14px; border-radius:10px; background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.24); color:#e6eefb !important; font-size:13.5px !important; font-weight:700 !important; white-space:nowrap; }
+.k380h .k380-r > p.k393-note b, .k380h .k380-r > p.k393-note span{ color:#fcd34d !important; font-weight:900 !important; }
+#view-dinner-skip .view-header.k380h div.k380-banner{ margin-top:0 !important; justify-content:space-between !important; }
+#view-dinner-skip .view-header.k380h div.k380-l{ display:block !important; margin:0 !important; }
+#view-dinner-skip .view-header.k380h div.k380-sub{ justify-content:flex-start !important; margin-top:10px !important; gap:10px !important; }
+#view-dinner-skip .view-header.k380h div.k380-r{ margin-top:0 !important; justify-content:flex-end !important; gap:8px !important; }
