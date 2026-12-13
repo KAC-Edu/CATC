@@ -7462,3 +7462,17 @@ body:not(.night-mode) #view-dashboard{ background:transparent; }
 #view-dashboard .dash-premium-grid > .stat-premium-card{ height:auto !important; }
 #view-dashboard .card-notice-hub{ display:flex !important; flex-direction:column; }
 #view-dashboard .card-notice-hub .nh-shuttle{ margin-top:auto !important; }
+
+/* [K364] '과정 운영 현황' 제목줄 숨김 + Room 배지는 과정명 위 작은 알약으로 */
+#view-dashboard .dash-hero-header{ display:none !important; }
+#view-dashboard #dashRoomBadge.k364-room{
+  display:inline-flex !important; align-items:center; margin:0 0 10px !important; padding:5px 12px !important;
+  background:rgba(255,255,255,.14) !important; color:#fff !important; border:1px solid rgba(255,255,255,.25) !important;
+  border-radius:999px !important; font-size:13px !important; font-weight:800 !important; box-shadow:none !important;
+}
+#view-dashboard .dash-hero-container{ margin-top:18px !important; }
+
+/* [K365] 상단바 '과정명 | Room #A' — 과정명 칸 안의 Room 알약(K364)은 숨김 */
+#view-dashboard #dashRoomBadge{ display:none !important; }
+#headerRoomTag{ align-items:center; flex-shrink:0; margin-left:4px; padding-left:12px; border-left:1.5px solid rgba(255,255,255,.3);
+  color:#c7d4ea; font-size:16px; font-weight:800; white-space:nowrap; line-height:1.2; }
