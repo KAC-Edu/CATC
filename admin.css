@@ -7857,8 +7857,19 @@ body:not(.night-mode) #view-dashboard{ background:transparent; }
 /* [K366] 점검 보완 ① 세로 가운데 — 화면 자동배율(75%)에서는 100vh 가 실제보다 작게 잡혀 덜 내려오던 것 보정(--app-h 사용)
                     ② 과정명 칸 안 Room 알약이 K364 규칙에 밀려 안 숨겨지던 것 확실히 숨김(상단바 'Room #A'로 통일) */
 #view-dashboard{ min-height:calc(var(--app-h, 100vh) - 110px - var(--dashboard-bottom-strip, 0px)) !important; }
-/* 과정 운영 현황과 수강생 현황 아래에 배치하는 띠 */
-body:is([data-mode="dashboard"], [data-mode="students"]) .main-stage { --dashboard-bottom-strip: 22px; }
+/* 과정 운영 현황과 수강생 현황의 바깥 프레임 */
+body:is([data-mode="dashboard"], [data-mode="students"]) {
+    --dashboard-frame-gap: 6px;
+    background: #dce5f0;
+}
+body.night-mode:is([data-mode="dashboard"], [data-mode="students"]) { background: #0b1220; }
+body:is([data-mode="dashboard"], [data-mode="students"]) .main-stage {
+    --dashboard-bottom-strip: 22px;
+    margin: var(--dashboard-frame-gap) !important;
+    height: calc(var(--app-h, 100vh) - 2 * var(--dashboard-frame-gap));
+    border-radius: 14px;
+    overflow: hidden;
+}
 body:is([data-mode="dashboard"], [data-mode="students"]) .main-stage::after {
     content: "";
     box-sizing: border-box;
