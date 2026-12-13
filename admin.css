@@ -4927,22 +4927,40 @@ body.in-course #courseSmartRemote { display: block; }
     font-size: 13px;
     font-weight: 800;
 }
-#outingCheckHeld { color: #9f2929; }
+#outingCheckSelection { color: #405674; }
 #outingReturnCheckList { display: grid; gap: 6px; max-height: min(260px, 42vh); overflow: auto; }
-.outing-check-row, .outing-check-person, .outing-check-toggle { display: flex; align-items: center; gap: 8px; }
+.outing-check-row, .outing-check-person, .outing-check-options { display: flex; align-items: center; gap: 8px; }
 .outing-check-row {
     justify-content: space-between;
+    flex-wrap: wrap;
     padding: 9px 12px;
     border: 1px solid #dbe5f1;
     border-radius: 9px;
     background: #f7fafe;
-    cursor: pointer;
 }
-.outing-check-row:has(input:checked) { border-color: #eebaba; background: #fff5f5; }
+.outing-check-row:has(input[value="returned"]:checked) { border-color: #acd6bf; background: #f2fbf6; }
+.outing-check-row:has(input[value="held"]:checked) { border-color: #eebaba; background: #fff5f5; }
 .outing-check-person { flex-wrap: wrap; min-width: 0; overflow-wrap: anywhere; }
 .outing-check-person small { padding: 2px 6px; border-radius: 5px; background: #e7effa; color: #365580; white-space: nowrap; }
-.outing-check-toggle { flex: none; font-size: 13px; font-weight: 800; color: #9f2929; }
-.outing-check-toggle input { width: 18px; height: 18px; margin: 0; accent-color: #b73232; }
+.outing-check-options { flex: none; flex-wrap: wrap; }
+.outing-check-options label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 9px;
+    border: 1px solid #dbe5f1;
+    border-radius: 7px;
+    background: #fff;
+    color: #244363;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+}
+.outing-check-options input { width: 16px; height: 16px; margin: 0; accent-color: #196747; }
+.outing-check-options input[value="held"] { accent-color: #a62222; }
+.outing-check-options label:has(input:checked) { border-color: currentColor; }
+.outing-check-options label:has(input[value="returned"]:checked) { color: #196747; }
+.outing-check-options label:has(input[value="held"]:checked) { color: #a62222; }
 .outing-check-body .outing-check-note {
     margin-top: 12px;
     padding: 8px 10px;
@@ -7838,7 +7856,18 @@ body:not(.night-mode) #view-dashboard{ background:transparent; }
 
 /* [K366] 점검 보완 ① 세로 가운데 — 화면 자동배율(75%)에서는 100vh 가 실제보다 작게 잡혀 덜 내려오던 것 보정(--app-h 사용)
                     ② 과정명 칸 안 Room 알약이 K364 규칙에 밀려 안 숨겨지던 것 확실히 숨김(상단바 'Room #A'로 통일) */
-#view-dashboard{ min-height:calc(var(--app-h, 100vh) - 110px) !important; }
+#view-dashboard{ min-height:calc(var(--app-h, 100vh) - 110px - var(--dashboard-bottom-strip, 0px)) !important; }
+/* 과정 운영 현황에서 전체화면을 띄웠을 때 화면 하단을 잡아 주는 띠 */
+html:fullscreen body[data-mode="dashboard"] .main-stage { --dashboard-bottom-strip: 22px; }
+html:fullscreen body[data-mode="dashboard"] .main-stage::after {
+    content: "";
+    box-sizing: border-box;
+    flex: 0 0 var(--dashboard-bottom-strip);
+    margin-top: auto;
+    background: var(--header-bg, #0f172a);
+    border-top: 1px solid #233752;
+    pointer-events: none;
+}
 #view-dashboard #dashRoomBadge, #view-dashboard #dashRoomBadge.k364-room{ display:none !important; }
 
 /* [K367] 과정 운영 현황 — 상단바와 남색 칸 사이 간격을 홈(통합 교육 현황판)과 같게. 세로 가운데 정렬은 끔(항상 같은 위치) */
