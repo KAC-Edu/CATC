@@ -5732,25 +5732,22 @@ renderQaList: function(f) {
                 .filter(s => !attendedKeys.has(s.key) && !attendedKeys.has(s.token))
                 .sort((a,b) => a.name.localeCompare(b.name));
 
-            summaryEl.innerText = `오늘 자체 출결 기준 · 완료 ${expected.length - missing.length}명 / 전체 ${expected.length}명 · 미완료 ${missing.length}명`;
+            /* [K387] 숫자 띠: 전체 / 출결 완료 / 미완료 */
+            summaryEl.innerHTML = '<div class="k386-cell"><span>전체</span><b>'+expected.length+'명</b></div>'
+                + '<div class="k386-cell"><span>출결 완료</span><b class="ok">'+(expected.length - missing.length)+'명</b></div>'
+                + '<div class="k386-cell"><span>미완료</span><b class="no">'+missing.length+'명</b></div>';
             if (!expected.length) {
-                listEl.innerHTML = '<div style="padding:28px; text-align:center; color:#94a3b8; font-weight:800;">수강생 명단이 없습니다.</div>';
+                listEl.innerHTML = '<div class="k386-empty">수강생 명단이 없습니다.</div>';
                 return;
             }
             if (!missing.length) {
-                listEl.innerHTML = '<div style="padding:32px; text-align:center; color:#10b981; font-size:18px; font-weight:900;"><i class="fa-solid fa-circle-check"></i><br>모두 출석 완료했습니다.</div>';
+                listEl.innerHTML = '<div class="k386-empty ok"><i class="fa-solid fa-circle-check"></i> 모두 출석 완료했습니다.</div>';
                 return;
             }
-            listEl.innerHTML = missing.map((s, i) => `
-                <div style="display:flex; align-items:center; gap:12px; padding:12px 14px; background:#fff; border:1px solid #e2e8f0; border-radius:11px; margin-bottom:8px;">
-                    <div style="width:28px; height:28px; border-radius:50%; background:#fffbeb; color:#d97706; display:flex; align-items:center; justify-content:center; font-weight:900; flex-shrink:0;">${i + 1}</div>
-                    <div style="flex:1; min-width:0;">
-                        <div style="font-size:15px; color:#0f172a; font-weight:900;">${s.name}</div>
-                        <div style="font-size:12px; color:#64748b; font-weight:700; margin-top:2px;">식별ID: ${s.id || '-'}</div>
-                    </div>
-                    <span style="font-size:12px; color:#b45309; background:#fffbeb; border:1px solid #fde68a; padding:5px 9px; border-radius:999px; font-weight:900;">미완료</span>
-                </div>
-            `).join('');
+            /* [K387] 표 모양 목록 (연번 · 이름 · 식별ID · 상태) */
+            const _e = x => String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+            listEl.innerHTML = '<div class="k386-row k386-th"><span>연번</span><span>이름</span><span>식별ID</span><span>상태</span></div>'
+                + missing.map((s, i) => '<div class="k386-row"><span class="n">'+(i+1)+'</span><span class="nm">'+_e(s.name)+'</span><span class="id">'+_e(s.id || '-')+'</span><span><em>미완료</em></span></div>').join('');
         } catch(e) {
             console.error('[자체출결 미완료자]', e);
             summaryEl.innerText = '미완료자 확인 실패';
