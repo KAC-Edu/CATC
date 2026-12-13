@@ -13238,8 +13238,6 @@ const outingReturnCheck = {
         const date = getYesterdayString();
         this._loading = true;
         try {
-            const ackSnap = await firebase.database().ref(`courses/${room}/returnCheckAck/${date}`).once('value');
-            if (ackSnap.val()) return;                      // 이미 확인 완료
             const snap = await firebase.database().ref(`courses/${room}/admin_actions/${date}`).once('value');
             const data = snap.val() || {};
             // '복귀완료를 누르지 않은' 대기 인원만 (이미 복귀/미복귀 제외)
@@ -13260,20 +13258,27 @@ const outingReturnCheck = {
         modal.dataset.date = date;
         document.getElementById('outingCheckDate').textContent = date;
         document.getElementById('outingCheckCount').textContent = '복귀 미보고 ' + pending.length + '명';
-        const held = document.getElementById('outingCheckHeld');
-        held.textContent = '미복귀 선택 0명';
+        const selection = document.getElementById('outingCheckSelection');
+        const save = document.getElementById('outingCheckSave');
         document.getElementById('outingCheckError').hidden = true;
         const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-        listEl.innerHTML = pending.map(a => {
+        listEl.innerHTML = pending.map((a, i) => {
             const kind = a.type === 'overnight' ? '외박' : (a.type === 'group_outing' ? '단체외출' : '외출');
-            return `<label class="outing-check-row">
-                <span class="outing-check-person"><strong>${esc(a.name)}</strong><small>${kind}</small></span>
-                <span class="outing-check-toggle">
-                    <input type="checkbox" data-rc-token="${esc(a.token)}"> 미복귀
-                </span>
-            </label>`;
+            return `<div class="outing-check-row">
+                <span class="outing-check-person"><strong id="outingCheckName${i}">${esc(a.name)}</strong><small>${kind}</small></span>
+                <div class="outing-check-options" role="radiogroup" aria-labelledby="outingCheckName${i}">
+                    <label><input type="radio" name="outingCheckStatus${i}" value="returned" data-rc-token="${esc(a.token)}"> 복귀</label>
+                    <label><input type="radio" name="outingCheckStatus${i}" value="held" data-rc-token="${esc(a.token)}"> 미복귀</label>
+                </div>
+            </div>`;
         }).join('');
-        listEl.onchange = () => { held.textContent = '미복귀 선택 ' + listEl.querySelectorAll('input:checked').length + '명'; };
+        listEl.onchange = () => {
+            const returned = listEl.querySelectorAll('input[value="returned"]:checked').length;
+            const held = listEl.querySelectorAll('input[value="held"]:checked').length;
+            selection.textContent = `복귀 ${returned}명 · 미복귀 ${held}명 · 미확인 ${pending.length - returned - held}명`;
+            save.disabled = returned + held === 0;
+        };
+        listEl.onchange();
         modal.style.display = 'flex';
     },
     confirm: async function() {
@@ -13284,45 +13289,62 @@ const outingReturnCheck = {
         const error = document.getElementById('outingCheckError');
         const save = document.getElementById('outingCheckSave');
         const later = document.getElementById('outingCheckLater');
-        const boxes = [...modal.querySelectorAll('[data-rc-token]')];
-        const picked = boxes.filter(box => box.checked).map(box => box.dataset.rcToken);
+        const choices = [...modal.querySelectorAll('[data-rc-token]')];
+        const picked = choices.filter(choice => choice.checked);
+        if (!picked.length) return;
+        const selectedTokens = new Set(picked.map(choice => choice.dataset.rcToken));
         const dayPath = `courses/${room}/admin_actions/${date}`;
         const ackPath = `courses/${room}/returnCheckAck/${date}`;
         this._saving = true;
         save.disabled = later.disabled = true;
-        boxes.forEach(box => { box.disabled = true; });
+        choices.forEach(choice => { choice.disabled = true; });
         error.hidden = true;
         try {
             const db = firebase.database();
-            const [daySnap, ackSnap] = await Promise.all([db.ref(dayPath).once('value'), db.ref(ackPath).once('value')]);
+            const daySnap = await db.ref(dayPath).once('value');
             if (state.room !== room || state.isObserver) { modal.style.display = 'none'; return; }
-            if (ackSnap.val()) {
-                modal.style.display = 'none';
-                ui.showAlert('이 과정의 복귀 확인이 이미 저장되었습니다. 신청 현황에서 기록을 확인할 수 있습니다.');
-                return;
-            }
             if (!this._inWindow()) {
                 error.textContent = '복귀 확인 시간이 지났습니다. 외출·외박 신청 현황에서 최신 상태를 확인해 주세요.';
                 error.hidden = false;
                 return;
             }
             const day = daySnap.val() || {};
-            const tokens = picked.filter(token => this._isPending(day[token]));
             const updates = {};
-            tokens.forEach(token => { updates[`${dayPath}/${token}/held`] = true; });
-            updates[ackPath] = { at: firebase.database.ServerValue.TIMESTAMP, by: state.sessionId || '', held: tokens.length };
-            await db.ref().update(updates);
+            const timestamp = firebase.database.ServerValue.TIMESTAMP;
+            let returned = 0, held = 0, heldTotal = 0, pending = 0;
+            for (const [token, record] of Object.entries(day)) {
+                if (record?.held === true) heldTotal++;
+                if (this._isPending(record) && !selectedTokens.has(token)) pending++;
+            }
+            for (const choice of picked) {
+                const token = choice.dataset.rcToken;
+                if (!this._isPending(day[token])) continue;
+                const path = `${dayPath}/${token}`;
+                if (choice.value === 'returned') {
+                    updates[`${path}/returned`] = true;
+                    updates[`${path}/returnedAt`] = timestamp;
+                    returned++;
+                } else {
+                    updates[`${path}/held`] = true;
+                    held++;
+                }
+            }
+            if (!pending && returned + held > 0) {
+                updates[ackPath] = { at: timestamp, by: state.sessionId || '', held: heldTotal + held };
+            }
+            if (returned + held > 0) await db.ref().update(updates);
             modal.style.display = 'none';
-            const changed = picked.length - tokens.length;
-            ui.showAlert(`확인 내용을 저장했습니다. 미복귀 ${tokens.length}명`
-                + (changed ? ` · 먼저 상태가 바뀐 ${changed}명은 기존 기록을 유지했습니다.` : ''));
+            const changed = picked.length - returned - held;
+            const result = returned + held > 0 ? `저장했습니다. 복귀 ${returned}명 · 미복귀 ${held}명` : '선택한 교육생의 복귀 상태가 이미 바뀌었습니다.';
+            ui.showAlert(result + (pending ? ` · 미확인 ${pending}명` : '')
+                + (changed && returned + held ? `\n먼저 상태가 바뀐 ${changed}명은 기존 기록을 유지했습니다.` : ''));
         } catch (e) {
             error.textContent = '저장하지 못했습니다. 연결을 확인한 뒤 다시 시도해 주세요.';
             error.hidden = false;
         } finally {
             this._saving = false;
             save.disabled = later.disabled = false;
-            boxes.forEach(box => { box.disabled = false; });
+            choices.forEach(choice => { choice.disabled = false; });
         }
     },
     dismiss: function() {
