@@ -23840,4 +23840,108 @@ ui._planInfo = function(r, dormList){
   setInterval(tick, 700); setTimeout(tick, 500);
 })();
 
+
+/* [K417][K419] 퇴교 수송 — 파란 출발시간 칸을 눌러 출발 시간을 직접 공지.
+   1주차·2주차를 한 번에 입력해 두면(plan) 그 주가 되면 그 주 시간으로 공지된다.
+   저장 위치: courses/{방}/shuttle/departure = { date, time, plan:{ w1:{date,time}, w2:{date,time} } }
+   date/time 은 '지금 공지 중인 주' 값(기사님 화면·교육생 화면이 그대로 읽음). */
+(function(){
+  function E(v){ return String(v==null?'':v).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function z(n){ return String(n).padStart(2,'0'); }
+  function ymd(d){ return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()); }
+  function today(){ return ymd(new Date()); }
+  function pick(plan){
+    var a=['w1','w2'].map(function(k){ return plan && plan[k]; }).filter(function(x){ return x && x.date && x.time; }).sort(function(x,y){ return x.date<y.date?-1:1; });
+    if(!a.length) return null; var t=today();
+    for(var i=0;i<a.length;i++){ if(a[i].date>=t) return a[i]; }
+    return a[a.length-1];
+  }
+  window.kacDepPick = pick;
+  function period(){
+    var t=((document.getElementById('dashPeriod')||{}).textContent||''); var m=t.match(/(\d{4}-\d{2}-\d{2})\s*~\s*(\d{4}-\d{2}-\d{2})/);
+    if(!m) return null; return { s:new Date(m[1]+'T00:00:00'), e:new Date(m[2]+'T00:00:00') };
+  }
+  function defaults(){
+    var p=period(); if(!p) return { w1:today(), w2:'' };
+    var fri=new Date(p.s); fri.setDate(fri.getDate()+((5-fri.getDay()+7)%7));   // 첫 주 금요일
+    if(fri>=p.e) return { w1:ymd(p.e), w2:'' };
+    return { w1:ymd(fri), w2:ymd(p.e) };
+  }
+  ui.k417DepEdit = function(){
+    if(typeof state==='undefined' || !state.room) return;
+    if(state.isObserver) return ui.showAlert('👁️ 옵저버는 출발시간을 설정할 수 없습니다.');
+    var dep=state._lastDep||{}, plan=dep.plan||{}, df=defaults();
+    var w1=plan.w1||(dep.date?{date:dep.date,time:dep.time}:{}), w2=plan.w2||{};
+    function row(k,label,v,dd){
+      return '<div class="k419-row"><b class="k419-w">'+label+'</b>'
+        +'<label>날짜<input type="date" id="k419'+k+'D" value="'+E(v.date||dd||'')+'"></label>'
+        +'<label>출발 시간<input type="time" id="k419'+k+'T" value="'+E(/^\d{1,2}:\d{2}$/.test(v.time||'')?v.time:'')+'"></label></div>';
+    }
+    var o=document.createElement('div'); o.id='k391Pop'; o.className='k391m';
+    o.innerHTML='<div class="k391-box" role="dialog"><div class="k391-head"><span><i class="fa-solid fa-bus"></i> 퇴교 차량 출발 시간 공지</span>'
+      +'<button type="button" class="k391-x" onclick="ui.k391Close()" title="닫기"><i class="fa-solid fa-xmark"></i></button></div>'
+      +'<div class="k391-body">'+row('W1','1주차',w1,df.w1)+row('W2','2주차',w2,df.w2)
+      +'<p class="k417-n">2주차는 미리 넣어 두면 <b>2주차가 되는 주에 그 시간으로 자동 공지</b>됩니다. 1주 과정이면 2주차 시간은 비워 두세요.<br>공지는 교육생 플랫폼 퇴교 차량 화면과 기사님 화면에 표시됩니다.'
+      +(state._autoDep && state._autoDep.departTime ? '<br><b>지원부 시간표로 자동 판정된 출발 시간('+E(state._autoDep.departTime)+')이 있으면 그 시간이 먼저 표시됩니다.</b>' : '')+'</p></div>'
+      +'<div class="k391-foot">'+(dep.time?'<button type="button" class="k391-b1 k417-clr" onclick="ui.k417DepClear()">공지 지우기</button>':'')
+      +'<button type="button" class="k391-b2" onclick="ui.k417DepSave()"><i class="fa-solid fa-bullhorn"></i> 공지하기</button><button type="button" class="k391-b1" onclick="ui.k391Close()">닫기</button></div></div>';
+    o.addEventListener('click', function(e){ if(e.target===o) ui.k391Close(); });
+    var old=document.getElementById('k391Pop'); if(old) old.remove();
+    document.body.appendChild(o);
+    setTimeout(function(){ var t=document.getElementById('k419W1T'); if(t) t.focus(); }, 50);
+  };
+  function val(id){ return ((document.getElementById(id)||{}).value||'').trim(); }
+  ui.k417DepSave = function(){
+    var plan={}, d1=val('k419W1D'), t1=val('k419W1T'), d2=val('k419W2D'), t2=val('k419W2T');
+    if(d1&&t1) plan.w1={date:d1,time:t1}; else if(t1&&!d1) return ui.showAlert('1주차 날짜를 넣어 주세요.');
+    if(d2&&t2) plan.w2={date:d2,time:t2}; else if(t2&&!d2) return ui.showAlert('2주차 날짜를 넣어 주세요.');
+    if(!plan.w1 && !plan.w2) return ui.showAlert('1주차 또는 2주차의 날짜와 시간을 넣어 주세요.');
+    var cur=pick(plan);
+    firebase.database().ref('courses/'+state.room+'/shuttle/departure').set({ date:cur.date, time:cur.time, plan:plan })
+      .then(function(){
+        ui.k391Close();
+        var msg='✅ 퇴교 차량 출발 시간을 공지했습니다.';
+        if(plan.w1) msg+='\n1주차 '+plan.w1.date+' '+plan.w1.time;
+        if(plan.w2) msg+='\n2주차 '+plan.w2.date+' '+plan.w2.time+' (그 주가 되면 자동 공지)';
+        ui.showAlert(msg);
+      })
+      .catch(function(){ ui.showAlert('저장하지 못했습니다. 잠시 후 다시 해 주세요.'); });
+  };
+  ui.k417DepClear = function(){
+    if(!confirm('출발 시간 공지(1·2주차 모두)를 지울까요?')) return;
+    firebase.database().ref('courses/'+state.room+'/shuttle/departure').set(null).then(function(){ ui.k391Close(); });
+  };
+  /* 주가 바뀌면(1주차 날짜가 지나면) 공지 중인 시간을 2주차 값으로 바꿔 둔다 — 기사님 화면도 같은 값을 보도록 */
+  setInterval(function(){
+    try{
+      if(typeof state==='undefined' || !state.room || state.isObserver) return;
+      var dep=state._lastDep; if(!dep || !dep.plan) return;
+      var c=pick(dep.plan); if(!c) return;
+      if(c.date!==dep.date || c.time!==dep.time){
+        firebase.database().ref('courses/'+state.room+'/shuttle/departure').update({ date:c.date, time:c.time });
+      }
+    }catch(e){}
+  }, 60000);
+})();
+
+
+/* [K420] 퇴교 수송 — '전체 리셋' 버튼을 남색 띠 오른쪽으로 + 자동 초기화 안내 */
+(function(){
+  function tick(){
+    try{
+      var v=document.getElementById('view-shuttle'); if(!v) return;
+      var ban=v.querySelector('.k380-banner'); if(!ban) return;
+      var r=ban.querySelector('.k380-r'); if(!r){ r=document.createElement('div'); r.className='k380-r'; ban.appendChild(r); }
+      var b=document.getElementById('k420Reset');
+      if(b && !b.classList.contains('k380-tool')){
+        b.className='k380-tool k394-del'; b.removeAttribute('style');
+        b.innerHTML='<span><i class="fa-solid fa-trash-can"></i></span><span>전체 리셋</span>';
+        var n=document.createElement('p'); n.className='k393-note'; n.innerHTML='<i class="fa-regular fa-clock"></i> 금요일 18시가 지나면 신청 명단 자동 초기화';
+        r.appendChild(n); r.appendChild(b);
+      }
+    }catch(e){}
+  }
+  setInterval(tick, 700); setTimeout(tick, 450);
+})();
+
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
