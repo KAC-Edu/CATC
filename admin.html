@@ -55,7 +55,7 @@
     <style id="kacWkndCss">.flatpickr-day.kac-wknd:not(.selected):not(.inRange):not(.startRange):not(.endRange):not(.flatpickr-disabled){background:#eef2f7 !important;}.flatpickr-day.kac-wknd:not(.selected):not(.inRange){color:#64748b;}</style>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
-    <link rel="stylesheet" href="admin.css?v=261214S163-submenu-frame">
+    <link rel="stylesheet" href="admin.css?v=261214S164-submenu-back">
     <link rel="stylesheet" href="kac-tokens.css?v=20260622">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=b260620c">
     <script>
@@ -2157,11 +2157,13 @@ setTimeout(function(){ try{ if(window._homeStatsReady) return; var b=document.ge
 <!-- ══ 강의실 실시간 현황판 (#view-waiting) ══ -->
 <div id="view-waiting" class="full-dashboard k380v" style="display:none;">
     <div class="view-header k380h">
-        <button type="button" class="k380-back" onclick="ui.goHomeSmart()">
-            <span class="kbk-ic" aria-hidden="true">←</span><span>뒤로</span>
-        </button>
         <div class="k380-banner">
-            <div class="k380-l"><h1><i class="fa-solid fa-desktop" aria-hidden="true"></i> 강의실 실시간 현황판</h1></div>
+            <div class="submenu-heading">
+                <button type="button" class="submenu-back" onclick="ui.goHomeSmart()" aria-label="뒤로가기" title="뒤로가기">
+                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                </button>
+                <div class="k380-l"><h1>강의실 실시간 현황판</h1></div>
+            </div>
             <div class="k380-r">
                 <button type="button" class="k380-tool" onclick="annualPlanMgr.openEditorModal()">
                     <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> 연간계획 관리
@@ -2481,16 +2483,20 @@ setTimeout(function(){ try{ if(window._homeStatsReady) return; var b=document.ge
 <div id="view-students" class="k377" style="display:none; width:100%; flex-direction:column; align-items:center;">
     <!-- [K377] 자문 시안 틀: 제목 + 오른쪽 도구 버튼 / 카드(요약줄 + 표). id·onclick 은 모두 기존 그대로 -->
     <div class="view-header k377-head">
-        <div class="k377-back-row"></div>
         <div class="k377-banner">
-        <div class="k377-head-l">
-            <h1><i class="fa-solid fa-users-viewfinder"></i> 수강생 현황 <span class="header-room-badge room-badge-global"></span></h1>
-            <div class="k377-sub"></div>
-        </div>
-        <div class="k377-head-r">
-            <button type="button" class="k377-tool" onclick="ui.openStudentMap()" title="공항별 입교 현황 지도"><i class="fa-solid fa-map-location-dot"></i> 지도에서 보기</button>
-            <button type="button" class="k377-tool" onclick="ui.openLeaderRoulette()" title="학생장 룰렛 뽑기"><i class="fa-solid fa-trophy"></i> 학생장 룰렛</button>
-        </div>
+            <div class="submenu-heading">
+                <button type="button" class="submenu-back" onclick="ui.goHomeSmart()" aria-label="과정 운영 현황으로 돌아가기" title="과정 운영 현황으로 돌아가기">
+                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                </button>
+                <div class="k377-head-l">
+                    <h1><i class="fa-solid fa-users-viewfinder"></i> 수강생 현황 <span class="header-room-badge room-badge-global"></span></h1>
+                    <div class="k377-sub"></div>
+                </div>
+            </div>
+            <div class="k377-head-r">
+                <button type="button" class="k377-tool" onclick="ui.openStudentMap()" title="공항별 입교 현황 지도"><i class="fa-solid fa-map-location-dot"></i> 지도에서 보기</button>
+                <button type="button" class="k377-tool" onclick="ui.openLeaderRoulette()" title="학생장 룰렛 뽑기"><i class="fa-solid fa-trophy"></i> 학생장 룰렛</button>
+            </div>
         </div>
     </div>
     <div class="k377-card">
@@ -3436,7 +3442,7 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
 
 
 
-    <script src="admin.js?v=261214S159-roster-groups"></script>
+    <script src="admin.js?v=261214S164-submenu-back"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <!-- ── 화면 자동 맞춤(auto-fit): 가로+세로 모두 화면에 맞게 자동 축소 · JDS260613 ──
      원인: Windows 디스플레이 배율(125%/150%)·저해상도 화면에서 유효 뷰포트가 작아져
