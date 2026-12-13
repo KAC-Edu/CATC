@@ -23622,7 +23622,7 @@ ui._planInfo = function(r, dormList){
     document.querySelectorAll('.k377 .k377-head').forEach(function(h){
       var row=h.querySelector('.k377-back-row') || h.querySelector('.k377-head-l');
       if(!row || h.querySelector('.k377-back')) return;
-      var b=document.createElement('button'); b.type='button'; b.className='k377-back'; b.innerHTML='← 과정 운영 현황';
+      var b=document.createElement('button'); b.type='button'; b.className='k377-back'; b.innerHTML='<span class="kbk-ic">←</span><span>과정 운영 현황</span>';
       b.onclick=function(){ try{ ui.goHomeSmart(); }catch(e){ try{ ui.setMode('dashboard'); }catch(_){} } };
       row.insertBefore(b, row.firstChild);
     });
@@ -23640,8 +23640,41 @@ ui._planInfo = function(r, dormList){
       back();
       var on=false;
       document.querySelectorAll('.k377').forEach(function(v){ if(v.offsetParent!==null || getComputedStyle(v).display!=='none') on = on || getComputedStyle(v).display!=='none'; });
+      try{ k380(); document.querySelectorAll('.k380v').forEach(function(v){ if(getComputedStyle(v).display!=='none') on = true; }); }catch(e){}
       document.body.classList.toggle('k377-on', on);
     }catch(e){}
+  }
+  /* [K380] 나머지 하위 메뉴 제목줄을 '← 링크 + 남색 띠'로 감싼다(한 번만). 띠 폭은 그 화면의 본문 카드 폭에 맞춘다. */
+  var K380=['shuttle','attendance','qa','schedule','admin-action','dinner-skip','tablet-loan','dormitory','notice','materials','foodnews','survey','presurvey'];
+  function k380(){
+    var cn=((document.getElementById('dashCourseTitle')||{}).textContent||'').trim(); if(/설정해주세요/.test(cn)) cn='';
+    var rm=(typeof state!=='undefined' && state.room)?String(state.room):'';
+    var inC=document.body.classList.contains('in-course');
+    var sub=inC ? ((cn?'<span>'+cn.replace(/[<>&]/g,'')+'</span>':'')+(rm?'<span class="k380-room">Room #'+rm.replace(/[<>&]/g,'')+'</span>':'')) : '';
+    K380.forEach(function(id){
+      var v=document.getElementById('view-'+id); if(!v) return;
+      var h=v.querySelector('.view-header'); if(!h) return;
+      if(!h.classList.contains('k380h')){
+        var back=document.createElement('button'); back.type='button'; back.className='k380-back';
+        back.onclick=function(){ try{ ui.goHomeSmart(); }catch(e){ try{ ui.setMode('dashboard'); }catch(_){} } };
+        var ban=document.createElement('div'); ban.className='k380-banner';
+        var l=document.createElement('div'); l.className='k380-l';
+        while(h.firstChild) l.appendChild(h.firstChild);      /* 기존 제목·설명(안의 id 포함)을 그대로 옮긴다 */
+        var sb=document.createElement('div'); sb.className='k380-sub'; l.appendChild(sb);
+        ban.appendChild(l); h.appendChild(back); h.appendChild(ban);
+        h.classList.add('k380h'); v.classList.add('k380v');
+      }
+      if(getComputedStyle(v).display==='none') return;
+      var bk=h.querySelector('.k380-back'); var t=inC?'과정 운영 현황':'뒤로'; if(bk && bk._t!==t){ bk._t=t; bk.innerHTML='<span class="kbk-ic">←</span><span>'+t+'</span>'; }
+      var sbx=h.querySelector('.k380-sub'); if(sbx && sbx._h!==sub){ sbx._h=sub; sbx.innerHTML=sub; }
+      /* 폭: 제목줄 다음에 오는 본문(가장 넓은 것)에 맞춤 */
+      var _pw=(h.parentNode&&h.parentNode.clientWidth)||99999; var w=0, e=h.nextElementSibling;   /* 화면 전체 폭짜리 요소는 기준에서 뺀다 */
+      while(e){ var cs=getComputedStyle(e); if(cs.display!=='none' && cs.position!=='absolute' && cs.position!=='fixed'){ var ow=e.offsetWidth||0; if(ow<_pw*0.985) w=Math.max(w, ow); } e=e.nextElementSibling; }
+      var pw=(h.parentNode&&h.parentNode.clientWidth)||0;
+      if(w<400) w=Math.min(1200, pw*0.94);
+      if(pw && w>pw) w=pw;
+      var ws=Math.round(w)+'px'; if(h.style.width!==ws) h.style.width=ws;
+    });
   }
   setInterval(tick, 500); setTimeout(tick, 300);
 })();
