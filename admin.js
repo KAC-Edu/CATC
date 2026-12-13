@@ -5275,6 +5275,8 @@ setMode: function(mode) {
             // 옵저버 헤더 배지를 공통 함수로 통일 (주황 '보기 전용' 배지)
             if (state.room) ui.updateHeaderRoom(state.room);
         }
+        // 첫 화면이 그려지기 전에 상단바를 본문 폭에 맞춘다.
+        ui._syncSubmenuHeaders?.();
     },
 
 
@@ -23732,6 +23734,12 @@ ui._planInfo = function(r, dormList){
       var ws=Math.round(w)+'px'; if(h.style.width!==ws) h.style.width=ws;
     });
   }
+  ui._syncSubmenuHeaders=function(){
+    tick();
+    ui._syncScheduleSubmenuHeader?.();
+    ui._syncGuideSubmenuHeader?.();
+    ui._syncShuttleSubmenuHeader?.();
+  };
   setInterval(tick, 500); setTimeout(tick, 300);
 })();
 
@@ -23845,6 +23853,7 @@ ui._planInfo = function(r, dormList){
       }catch(e){}
     });
   }
+  ui._syncScheduleSubmenuHeader=function(){ note(); tick(); };
   setInterval(note, 600); setTimeout(note, 450);
   setInterval(tick, 600); setTimeout(tick, 400);
 })();
@@ -23867,6 +23876,7 @@ ui._planInfo = function(r, dormList){
       if(pw){ var st=pw.querySelector('.k405-slide'); if(!st){ st=document.createElement('span'); st.className='k405-slide'; pw.appendChild(st); } if(st.textContent!==txt){ st.textContent=txt; st.classList.toggle('k405-online', k==='online'); } }
     }catch(e){}
   }
+  ui._syncGuideSubmenuHeader=tick;
   setInterval(tick, 700); setTimeout(tick, 500);
 })();
 
@@ -23897,32 +23907,61 @@ ui._planInfo = function(r, dormList){
     if(fri>=p.e) return { w1:ymd(p.e), w2:'' };
     return { w1:ymd(fri), w2:ymd(p.e) };
   }
+  function validDepartureTime(time){ return /^(?:1[3-6]:[0-5]\d|17:00)$/.test(time); }
+  function timeOptions(first,last,selected,suffix){
+    return Array.from({length:last-first+1},function(_,i){
+      var value=z(first+i);
+      return '<option value="'+value+'"'+(value===selected?' selected':'')+'>'+value+suffix+'</option>';
+    }).join('');
+  }
   ui.k417DepEdit = function(){
     if(typeof state==='undefined' || !state.room) return;
     if(state.isObserver) return ui.showAlert('👁️ 옵저버는 출발시간을 설정할 수 없습니다.');
     var dep=state._lastDep||{}, plan=dep.plan||{}, df=defaults();
     var w1=plan.w1||(dep.date?{date:dep.date,time:dep.time}:{}), w2=plan.w2||{};
     function row(k,label,v,dd){
+      var saved=String(v.time||''), valid=validDepartureTime(saved);
+      var hour=valid?saved.slice(0,2):'', minute=valid?saved.slice(3):'00';
+      var legacy=saved&&!valid;
       return '<div class="k419-row"><b class="k419-w">'+label+'</b>'
         +'<label>날짜<input type="date" id="k419'+k+'D" value="'+E(v.date||dd||'')+'"></label>'
-        +'<label>출발 시간<input type="time" id="k419'+k+'T" value="'+E(/^\d{1,2}:\d{2}$/.test(v.time||'')?v.time:'')+'"></label></div>';
+        +'<div class="k419-time"><span>출발 시간</span><div class="k419-time-selects">'
+        +'<select id="k419'+k+'H" aria-label="'+label+' 출발 시각">'
+        +'<option value="">시 선택</option>'
+        +(legacy?'<option value="legacy" selected disabled>기존 '+E(saved)+'</option>':'')
+        +timeOptions(13,17,hour,'시')+'</select>'
+        +'<select id="k419'+k+'M" aria-label="'+label+' 출발 분"'+(!hour||hour==='17'?' disabled':'')+'>'
+        +timeOptions(0,59,minute,'분')+'</select></div></div></div>';
     }
     var o=document.createElement('div'); o.id='k391Pop'; o.className='k391m';
     o.innerHTML='<div class="k391-box" role="dialog"><div class="k391-head"><span><i class="fa-solid fa-bus"></i> 퇴교 차량 출발 시간 공지</span>'
       +'<button type="button" class="k391-x" onclick="ui.k391Close()" title="닫기"><i class="fa-solid fa-xmark"></i><span>닫기</span></button></div>'
       +'<div class="k391-body">'+row('W1','1주차',w1,df.w1)+row('W2','2주차',w2,df.w2)
-      +'<p class="k417-n">2주차는 미리 넣어 두면 <b>2주차가 되는 주에 그 시간으로 자동 공지</b>됩니다. 1주 과정이면 2주차 시간은 비워 두세요.<br>공지는 교육생 플랫폼 퇴교 차량 화면과 기사님 화면에 표시됩니다.'
+      +'<p class="k417-n">출발 시간은 13:00~17:00 사이에서 선택할 수 있습니다.<br>2주차는 미리 넣어 두면 <b>2주차가 되는 주에 그 시간으로 자동 공지</b>됩니다. 1주 과정이면 2주차 시간은 비워 두세요.<br>공지는 교육생 플랫폼 퇴교 차량 화면과 기사님 화면에 표시됩니다.'
       +(state._autoDep && state._autoDep.departTime ? '<br><b>지원부 시간표로 자동 판정된 출발 시간('+E(state._autoDep.departTime)+')이 있으면 그 시간이 먼저 표시됩니다.</b>' : '')+'</p></div>'
       +'<div class="k391-foot">'+(dep.time?'<button type="button" class="k391-b1 k417-clr" onclick="ui.k417DepClear()">공지 지우기</button>':'')
       +'<button type="button" class="k391-b2" onclick="ui.k417DepSave()"><i class="fa-solid fa-bullhorn"></i> 공지하기</button><button type="button" class="k391-b1" onclick="ui.k391Close()">닫기</button></div></div>';
     o.addEventListener('click', function(e){ if(e.target===o) ui.k391Close(); });
     var old=document.getElementById('k391Pop'); if(old) old.remove();
     document.body.appendChild(o);
-    setTimeout(function(){ var t=document.getElementById('k419W1T'); if(t) t.focus(); }, 50);
+    ['W1','W2'].forEach(function(week){
+      var hour=o.querySelector('#k419'+week+'H'), minute=o.querySelector('#k419'+week+'M');
+      hour.addEventListener('change',function(){
+        if(hour.value==='17') minute.value='00';
+        minute.disabled=!hour.value||hour.value==='17';
+      });
+    });
+    o.querySelector('#k419W1H').focus();
   };
   function val(id){ return ((document.getElementById(id)||{}).value||'').trim(); }
+  function departureValue(week){
+    var hour=val('k419'+week+'H');
+    return hour ? hour+':'+val('k419'+week+'M') : '';
+  }
   ui.k417DepSave = function(){
-    var plan={}, d1=val('k419W1D'), t1=val('k419W1T'), d2=val('k419W2D'), t2=val('k419W2T');
+    var plan={}, d1=val('k419W1D'), t1=departureValue('W1'), d2=val('k419W2D'), t2=departureValue('W2');
+    if(t1&&!validDepartureTime(t1)) return ui.showAlert('1주차 출발 시간은 13:00~17:00 사이에서 선택해 주세요.');
+    if(t2&&!validDepartureTime(t2)) return ui.showAlert('2주차 출발 시간은 13:00~17:00 사이에서 선택해 주세요.');
     if(d1&&t1) plan.w1={date:d1,time:t1}; else if(t1&&!d1) return ui.showAlert('1주차 날짜를 넣어 주세요.');
     if(d2&&t2) plan.w2={date:d2,time:t2}; else if(t2&&!d2) return ui.showAlert('2주차 날짜를 넣어 주세요.');
     if(!plan.w1 && !plan.w2) return ui.showAlert('1주차 또는 2주차의 날짜와 시간을 넣어 주세요.');
@@ -23971,6 +24010,7 @@ ui._planInfo = function(r, dormList){
       }
     }catch(e){}
   }
+  ui._syncShuttleSubmenuHeader=tick;
   setInterval(tick, 700); setTimeout(tick, 450);
 })();
 
