@@ -5928,18 +5928,18 @@ function renderAdminList(todayData, yesterdayData) {
                 const isReturned = !isHeld && (item.returned === true || !!item.returnReportTime);
                 let returnedBadge;
                 if (isHeld) {
-                    returnedBadge = '<span style="color:#dc2626; font-weight:800; font-size:12px;">🚫 미복귀</span>';
+                    returnedBadge = '';   // [K395] 미복귀는 아래 체크칸(체크됨) 하나로만 — 한 줄 표시
                 } else if (isReturned && item.autoReturn) {
                     returnedBadge = '<span style="color:#0891b2; font-weight:800; font-size:12px;">✅ 복귀완료(자동)</span>';
                 } else if (isReturned) {
                     returnedBadge = '<span style="color:#10b981; font-weight:800; font-size:12px;">✅ 복귀완료</span>';
                 } else {
-                    returnedBadge = '<span style="color:#f59e0b; font-weight:800; font-size:12px;">⏳ 대기</span>';
+                    returnedBadge = '';   // [K395] '대기' 표기 없앰 — 아직 안 돌아왔으면 미복귀 체크칸만
                 }
                 // 미복귀 체크박스: 이미 복귀완료한 사람은 표시하지 않음
                 const holdCellHtml = isReturned
                     ? ''
-                    : `<div style="margin-top:5px;"><label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer; font-size:11px; color:#dc2626; font-weight:700;"><input type="checkbox" ${isHeld ? 'checked' : ''} data-hold-token="${token}" data-hold-date="${targetDate}" style="cursor:pointer; accent-color:#dc2626; width:15px; height:15px; margin:0;"> 미복귀</label></div>`;
+                    : `<div style="display:inline-flex; white-space:nowrap;"><label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-size:13px; color:#dc2626; font-weight:800; white-space:nowrap;"><input type="checkbox" ${isHeld ? 'checked' : ''} data-hold-token="${token}" data-hold-date="${targetDate}" style="cursor:pointer; accent-color:#dc2626; width:15px; height:15px; margin:0;"> 미복귀</label></div>`;
 
                 // tr 생성 (innerHTML 따옴표 충돌 방지 위해 DOM API 사용)
                 const returnedStr = isReturned ? 'true' : 'false';
@@ -17301,23 +17301,24 @@ ui.openStudentMap = async function(){
   // ── 지역별 위경도(홈 통계 지도와 동일) + 카카오 분포지도 ──
   ui._regionLL = ui._regionLL || { '서울':[37.5586,126.7906],'인천':[37.4602,126.4407],'강원':[37.8813,127.7300],'양양':[38.0613,128.6690],'원주':[37.4416,127.9606],'송탄':[37.0807,127.0353],'청주':[36.7166,127.4990],'예천':[36.6320,128.3549],'군산':[35.9038,126.6158],'대구':[35.8941,128.6586],'포항':[35.9879,129.4204],'울산':[35.5935,129.3517],'부안':[35.7316,126.7330],'광주':[35.1264,126.8089],'무안':[34.9914,126.3828],'여수':[34.8423,127.6168],'사천':[35.0886,128.0703],'김해':[35.1795,128.9382],'부산':[35.1796,129.0756],'제주':[33.5113,126.4930] };
   var _sorted=Object.keys(counts).sort(function(a,b){ return counts[b]-counts[a]; });
-  var _distGrid = _sorted.length ? _sorted.map(function(n){ return '<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 12px;background:#f8fafc;border:1px solid #eef2f7;border-radius:8px;"><span style="font-weight:700;color:#334155;font-size:14px;">'+esc(n)+'</span><span style="font-weight:900;color:#10b981;font-size:14px;">'+counts[n]+'명</span></div>'; }).join('') : '<div style="grid-column:1/-1;padding:14px;color:#94a3b8;text-align:center;font-size:13px;">소속 정보가 없습니다.</div>';
-  var _unknownNote = unknown ? '<div style="font-size:12px;color:#94a3b8;margin-top:2px;">· 소속 구분 불가 '+unknown+'명은 지도에서 제외</div>' : '';
+  // [K392] 오른쪽 공항별 목록 — 순위·막대
+  var _max=_sorted.length?counts[_sorted[0]]:1;
+  var _distGrid = _sorted.length ? _sorted.map(function(n,i){ var w=Math.max(8,Math.round(counts[n]/_max*100)); return '<div class="k392-it"><span class="k392-rk">'+(i+1)+'</span><span class="k392-nm">'+esc(n)+'</span><span class="k392-bar"><i style="width:'+w+'%"></i></span><b>'+counts[n]+'<small>명</small></b></div>'; }).join('') : '<div class="k392-empty"><i class="fa-solid fa-plane-circle-xmark"></i><b>소속 정보가 없습니다</b><span>숙소 명단의 소속(공항)이 들어오면<br>지도에 인원이 표시됩니다.</span></div>';
+  var _unknownNote = unknown ? '<div class="k392-note"><i class="fa-solid fa-circle-info"></i> 소속 구분 불가 '+unknown+'명은 지도에서 제외</div>' : '';
   var _old=document.getElementById('studentMapModal'); if(_old) _old.remove();
   var modal=document.createElement('div'); modal.id='studentMapModal';
   modal.setAttribute('style','position:fixed;inset:0;z-index:9700;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);padding:20px;');
   modal.onclick=function(e){ if(e.target===modal) ui.closeStudentMap(); };
-  modal.innerHTML = '<div style="background:#fff;border-radius:22px;width:min(880px,96vw);max-height:94vh;overflow:auto;box-shadow:0 30px 70px rgba(0,0,0,.35);">'
-    + '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px;background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;position:sticky;top:0;z-index:2;">'
-      + '<div style="font-size:18px;font-weight:900;"><i class="fa-solid fa-map-location-dot" style="margin-right:8px;"></i>공항별 입교 현황 지도</div>'
-      + '<button onclick="ui.closeStudentMap()" style="background:rgba(255,255,255,.18);border:none;color:#fff;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;">&times;</button>'
-    + '</div>'
-    + '<div style="padding:18px 22px;">'
-      + '<div style="font-size:13.5px;color:#64748b;font-weight:800;margin-bottom:12px;">'+esc(course||'현재 과정')+' · 전체 '+total+'명</div>'
-      + '<div id="studentMapKakao" style="width:100%;height:62vh;min-height:480px;border-radius:14px;overflow:hidden;border:1px solid #e2e8f0;background:#eaf2fb;"></div>'
-      + '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:12px;">'+_distGrid+'</div>'
-      + '<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 13px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:9px;margin-top:8px;"><span style="font-weight:900;color:#166534;">합계</span><span style="font-weight:900;color:#16a34a;">'+(total+unknown)+'명</span></div>'
-      + _unknownNote
+  modal.className='k392';
+  modal.innerHTML = '<div class="k392-box">'
+    + '<div class="k392-head"><div class="k392-ht"><span class="k392-hi"><i class="fa-solid fa-map-location-dot"></i></span><div><b>공항별 입교 현황</b><span>'+esc(course||'현재 과정')+'</span></div></div>'
+      + '<div class="k392-hr"><span class="k392-tot">전체 <b>'+(total+unknown)+'</b>명</span><button class="k392-x" onclick="ui.closeStudentMap()" title="닫기"><i class="fa-solid fa-xmark"></i></button></div></div>'
+    + '<div class="k392-body">'
+      + '<div id="studentMapKakao" class="k392-map"></div>'
+      + '<div class="k392-side"><div class="k392-sh">공항별 인원 <span>'+_sorted.length+'곳</span></div>'
+        + '<div class="k392-list">'+_distGrid+'</div>'
+        + '<div class="k392-sum"><span>합계</span><b>'+(total+unknown)+'명</b></div>'+_unknownNote
+      + '</div>'
     + '</div></div>';
   (document.fullscreenElement || document.webkitFullscreenElement || document.body).appendChild(modal);   // 전체화면(top layer) 위에 보이도록 전체화면 요소에 붙임
   var _buildMap=function(){
@@ -23703,4 +23704,111 @@ ui._planInfo = function(r, dormList){
   }
   setInterval(tick, 500); setTimeout(tick, 300);
 })();
+
+/* [K391] 공지 · 안내 카드 — 버튼 줄 요약 + 누르면 확인 팝업 */
+(function(){
+  function $(id){ return document.getElementById(id); }
+  function txt(id){ var e=$(id); return e ? String(e.textContent||'').replace(/\s+/g,' ').trim() : ''; }
+  function eduOf(t){ var v=txt(t==='integrity'?'feedEduIntegrity':'feedEduUnion'); return v; }
+  function placed(v){ return !!v && v!=='미정' && v!=='장소 미정' && v!=='이 과정 없음'; }
+  function setVal(el, on, onText, offText){
+    if(!el) return; el.textContent = on ? onText : offText;
+    el.classList.toggle('k391-pill', !!on); el.classList.toggle('k391-off', !on);
+  }
+  function short(t,n){ t=String(t||''); return t.length>n ? t.slice(0,n)+'…' : t; }
+  var SRC=[
+    {k:'board', id:'dashBoardNotice', name:'강의 공지', ic:'fa-chalkboard-user', cls:'blue'},
+    {k:'admin', id:'dashNoticeAdmin', name:'운영부 공지', ic:'fa-clipboard-list', cls:'amber'},
+    {k:'global', id:'dashNoticeGlobal', name:'입교안내 공지', ic:'fa-file-lines', cls:'gray'}];
+  function has(x){ var t=txt(x.id); return !!t && !/로딩 중|없습니다|눌러서 교육생에게 공지 쓰기/.test(t); }
+  var _sig='';
+  function paint(){
+    if(!$('k391NoticeRow')) return;
+    var on=SRC.filter(has);
+    var sig=on.map(function(x){return x.k;}).join(',');
+    if(sig!==_sig){
+      _sig=sig;
+      $('k391Chips').innerHTML=on.map(function(x){ return '<button type="button" class="k391-chip '+x.cls+'" onclick="event.stopPropagation(); ui.k391Pop(\''+x.k+'\')" title="'+x.name+' 보기"><i class="fa-solid '+x.ic+'"></i><span>'+x.name.replace(' 공지','')+'</span></button>'; }).join('');
+    }
+    $('k391NoticeSum').textContent = on.length ? ('새 공지 '+on.length+'건') : '올라온 공지 없음';
+    $('k391NoticeVal').style.display = on.length ? 'none' : '';
+    var ei=eduOf('integrity'), eu=eduOf('union'), any=placed(ei)||placed(eu);
+    $('k391EduSum').textContent = any ? ('청렴 ' + (placed(ei)?ei:'미정') + ' · 노조 ' + (placed(eu)?eu:'미정')) : '장소 미정';
+    setVal($('k391EduVal'), any, '장소 확인', '미정');
+    var c=[['오송',txt('total-osong')],['터미널',txt('total-term')],['공항',txt('total-air')],['자차',txt('total-car')]].filter(function(x){ return +x[1]>0; });
+    $('k391ShSum').textContent = c.length ? c.map(function(x){ return x[0]+' '+x[1]; }).join(' · ') : '신청 없음';
+  }
+  setInterval(paint, 600); setTimeout(paint, 300);
+
+  function close(){ var o=$('k391Pop'); if(o) o.remove(); document.removeEventListener('keydown', esc); }
+  function esc(e){ if(e.key==='Escape') close(); }
+  ui.k391Close = close;
+  ui.k391Pop = function(kind){
+    close(); paint();
+    var title, icon, body, foot;
+    if(kind!=='edu'){
+      var list = kind==='all' ? SRC.filter(has) : SRC.filter(function(x){ return x.k===kind; });
+      title = kind==='all' ? '공지 확인' : list[0].name; icon = kind==='all' ? 'fa-bell' : list[0].ic;
+      body = list.length ? list.map(function(x){
+          return '<div class="k391-sec"><div class="k391-sec-h '+x.cls+'"><i class="fa-solid '+x.ic+'"></i> '+x.name+'</div><div class="k391-note">'+(has(x)?$(x.id).innerHTML.replace(/\n/g,'<br>'):'<div class="k391-empty">등록된 공지가 없습니다.</div>')+'</div></div>';
+        }).join('') : '<div class="k391-empty">올라온 공지가 없습니다.</div>';
+      foot = (kind==='board' || kind==='all') ? '<button type="button" class="k391-b2" onclick="ui.k391Close(); ui.quickBoardNotice();"><i class="fa-solid fa-pen"></i> 강의 공지 쓰기</button>' : '<button type="button" class="k391-b2" onclick="ui.k391Close(); ui.setMode(\'notice\');"><i class="fa-solid fa-pen-to-square"></i> 공지 관리로 이동</button>';
+    } else {
+      title='청렴 · 노조 교육 장소'; icon='fa-scale-balanced';
+      var tile=function(t,name,ic,id){
+        var v=txt(id), sub=txt(id+'Sub');
+        return '<button type="button" class="k391-edu" onclick="ui.k391Close(); ui.eduPick(\''+t+'\');" title="눌러서 이 과정 설정">'
+          + '<span class="k391-edu-n"><i class="fa-solid '+ic+'"></i> '+name+(sub?'<em>'+sub.replace(/</g,'&lt;')+'</em>':'')+'</span>'
+          + '<b class="'+(placed(v)?'':'off')+'">'+(v||'미정').replace(/</g,'&lt;')+'</b>'
+          + '<span class="k391-edu-s">눌러서 이 과정 설정 <i class="fa-solid fa-chevron-right"></i></span></button>';
+      };
+      body = '<div class="k391-edus">' + tile('integrity','청렴교육','fa-scale-balanced','feedEduIntegrity') + tile('union','노조교육','fa-handshake','feedEduUnion') + '</div>';
+      foot = '';
+    }
+    var o=document.createElement('div'); o.id='k391Pop'; o.className='k391m';
+    o.innerHTML='<div class="k391-box" role="dialog" aria-label="'+title+'"><div class="k391-head"><span><i class="fa-solid '+icon+'"></i> '+title+'</span>'
+      + '<button type="button" class="k391-x" onclick="ui.k391Close()" title="닫기"><i class="fa-solid fa-xmark"></i></button></div>'
+      + '<div class="k391-body">'+body+'</div>'
+      + '<div class="k391-foot">'+foot+'<button type="button" class="k391-b1" onclick="ui.k391Close()">닫기</button></div></div>';
+    o.addEventListener('click', function(e){ if(e.target===o) close(); });
+    document.body.appendChild(o); document.addEventListener('keydown', esc);
+  };
+})();
+
+
+/* [K394] 교육시간표 — 사진 아래 'QR로 교체 · PC에서 교체 · 삭제' 버튼을 남색 띠 오른쪽으로 (기능 그대로 scheduleMgr 호출) */
+(function(){
+  function tick(){
+    try{
+      var v=document.getElementById('view-schedule'); if(!v) return;
+      var ban=v.querySelector('.k380-banner'); if(!ban) return;
+      var r=ban.querySelector('.k380-r'); if(!r){ r=document.createElement('div'); r.className='k380-r'; ban.appendChild(r); }
+      var box=r.querySelector('.k394'); 
+      if(!box){
+        box=document.createElement('div'); box.className='k394';
+        box.innerHTML='<button type="button" class="k380-tool" onclick="scheduleMgr.showPhotoQr()" title="휴대폰 QR로 새 시간표 사진 올리기"><span><i class="fa-solid fa-qrcode"></i></span><span>QR로 교체</span></button>'
+          +'<button type="button" class="k380-tool" onclick="scheduleMgr.pickFromPC()" title="이 PC의 파일로 교체"><span><i class="fa-solid fa-folder-open"></i></span><span>PC에서 교체</span></button>'
+          +'<button type="button" class="k380-tool k394-del" onclick="scheduleMgr.deletePhoto()" title="시간표 삭제"><span><i class="fa-solid fa-trash"></i></span><span>삭제</span></button>';
+        r.appendChild(box);
+      }
+      var has=!!document.querySelector('#schedulePhotoBlock button[onclick^="scheduleMgr.deletePhoto"]');
+      var d=has?'':'none'; if(box.style.display!==d) box.style.display=d;
+    }catch(e){}
+  }
+  /* [K393] 꼭 필요한 안내(석식 마감·외출 명단 유지)는 띠 오른쪽 작은 안내칸으로 — 나머지 설명 문구는 숨김 */
+  function note(){
+    ['dinner-skip','admin-action'].forEach(function(id){
+      try{
+        var v=document.getElementById('view-'+id); if(!v) return;
+        var ban=v.querySelector('.k380-banner'); if(!ban) return;
+        var p=v.querySelector('.k380-l > p'); if(!p || p.classList.contains('k393-note')) return;
+        var r=ban.querySelector('.k380-r'); if(!r){ r=document.createElement('div'); r.className='k380-r'; ban.appendChild(r); }
+        p.classList.add('k393-note'); p.insertAdjacentHTML('afterbegin','<i class="fa-regular fa-clock"></i> '); r.insertBefore(p, r.firstChild);
+      }catch(e){}
+    });
+  }
+  setInterval(note, 600); setTimeout(note, 450);
+  setInterval(tick, 600); setTimeout(tick, 400);
+})();
+
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
