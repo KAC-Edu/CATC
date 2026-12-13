@@ -7663,6 +7663,7 @@ body.k377-on #floatingHomeBtn{ display:none !important; }
 .k380h .k380-back{ display:inline-flex; align-items:center; gap:6px; margin:0 0 12px; padding:0; border:none; background:none; cursor:pointer; font-family:inherit; font-size:14px; font-weight:800; color:#2459c9; }
 .k380h .k380-back:hover{ text-decoration:underline; }
 .k380h .k380-banner{ display:flex; align-items:center; justify-content:space-between; gap:16px; box-sizing:border-box; padding:24px 26px; border-radius:18px; background:linear-gradient(135deg,#003366 0%,#0055aa 100%); color:#fff; }
+.view-header.k380h, .k380h .k380-banner{ transition:none !important; }
 .k380h .k380-l{ min-width:0; text-align:left; }
 .k380h h1{ display:flex !important; align-items:center; justify-content:flex-start !important; flex-wrap:wrap; gap:10px; margin:0 !important; font-size:30px !important; font-weight:900 !important; color:#fff !important; letter-spacing:-.02em; text-align:left !important; }
 .k380h h1 > i, .k380h h1 .room-badge-global, .k380h h1 .room-badge, .k380h h1 .header-room-badge{ display:none !important; }
@@ -8032,9 +8033,12 @@ html body .content-area [id^="view-"] > .view-header.k380h{ margin-top:46px !imp
 .k391m .k419-row{ display:grid; grid-template-columns:70px 1fr 1fr; gap:14px; align-items:end; padding:12px 0; border-bottom:1px solid #edf1f7; }
 .k391m .k419-row:first-child{ padding-top:0; }
 .k391m .k419-w{ align-self:center; display:inline-flex; justify-content:center; padding:8px 0; border-radius:10px; background:#eef3ff; color:#2459c9; font-size:15px; font-weight:900; }
-.k391m .k419-row label{ display:flex; flex-direction:column; gap:6px; font-size:13.5px; font-weight:800; color:#334155; }
-.k391m .k419-row input{ font-family:inherit; font-size:19px; font-weight:800; padding:11px 13px; border:1.5px solid #cbd5e1; border-radius:12px; color:#0f172a; }
-.k391m .k419-row input:focus{ outline:none; border-color:#2459c9; box-shadow:0 0 0 4px rgba(36,89,201,.12); }
+.k391m .k419-row label, .k391m .k419-time{ display:flex; flex-direction:column; gap:6px; min-width:0; font-size:13.5px; font-weight:800; color:#334155; }
+.k391m .k419-time-selects{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.k391m .k419-row :is(input,select){ min-width:0; width:100%; box-sizing:border-box; font-family:inherit; font-size:19px; font-weight:800; padding:11px 13px; border:1.5px solid #cbd5e1; border-radius:12px; background:#fff; color:#0f172a; }
+.k391m .k419-row :is(input,select):focus{ outline:none; border-color:#2459c9; box-shadow:0 0 0 4px rgba(36,89,201,.12); }
+.k391m .k419-row select:disabled{ background:#f1f5f9; color:#475569; }
+@media(max-width:560px){ .k391m .k419-row{ grid-template-columns:1fr 1fr; } .k391m .k419-w{ grid-column:1/-1; justify-self:start; padding:5px 10px; } .k391m .k419-row :is(input,select){ padding:9px 5px; font-size:14px; } }
 
 /* [K422] 운영 과정 현황 — 담당 교수 이름도 과정 구분 꼬리표처럼 음영 블록 */
 .hsm-ptag{ display:inline-flex; align-items:center; gap:7px; padding:6px 12px; border-radius:9px; background:#f1f5f9; color:#1e293b; font-weight:800; white-space:nowrap; }
