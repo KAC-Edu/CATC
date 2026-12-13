@@ -23765,7 +23765,7 @@ ui._planInfo = function(r, dormList){
     var sig=on.map(function(x){return x.k;}).join(',');
     if(sig!==_sig){
       _sig=sig;
-      $('k391Chips').innerHTML=on.map(function(x){ return '<button type="button" class="k391-chip '+x.cls+'" onclick="event.stopPropagation(); ui.k391Pop(\''+x.k+'\')" title="'+x.name+' 보기"><i class="fa-solid '+x.ic+'"></i><span>'+x.name.replace(' 공지','')+'</span></button>'; }).join('');
+      $('k391Chips').innerHTML=on.map(function(x){ return '<button type="button" class="k391-chip '+x.cls+'" onclick="event.stopPropagation(); ui.setMode(\'notice\')" title="'+x.name+' — 통합 공지사항 관리에서 보기"><i class="fa-solid '+x.ic+'"></i><span>'+x.name.replace(' 공지','')+'</span></button>'; }).join('');
     }
     $('k391NoticeSum').textContent = on.length ? (on.length+'건') : '없음';
     var ei=eduOf('integrity'), eu=eduOf('union'), any=placed(ei)||placed(eu);
@@ -23811,7 +23811,7 @@ ui._planInfo = function(r, dormList){
     }
     var o=document.createElement('div'); o.id='k391Pop'; o.className='k391m';
     o.innerHTML='<div class="k391-box" role="dialog" aria-label="'+title+'"><div class="k391-head"><span><i class="fa-solid '+icon+'"></i> '+title+'</span>'
-      + '<button type="button" class="k391-x" onclick="ui.k391Close()" title="닫기"><i class="fa-solid fa-xmark"></i></button></div>'
+      + '<button type="button" class="k391-x" onclick="ui.k391Close()" title="닫기"><i class="fa-solid fa-xmark"></i><span>닫기</span></button></div>'
       + '<div class="k391-body">'+body+'</div>'
       + '<div class="k391-foot">'+foot+'<button type="button" class="k391-b1" onclick="ui.k391Close()">닫기</button></div></div>';
     o.addEventListener('click', function(e){ if(e.target===o) close(); });
@@ -23915,7 +23915,7 @@ ui._planInfo = function(r, dormList){
     }
     var o=document.createElement('div'); o.id='k391Pop'; o.className='k391m';
     o.innerHTML='<div class="k391-box" role="dialog"><div class="k391-head"><span><i class="fa-solid fa-bus"></i> 퇴교 차량 출발 시간 공지</span>'
-      +'<button type="button" class="k391-x" onclick="ui.k391Close()" title="닫기"><i class="fa-solid fa-xmark"></i></button></div>'
+      +'<button type="button" class="k391-x" onclick="ui.k391Close()" title="닫기"><i class="fa-solid fa-xmark"></i><span>닫기</span></button></div>'
       +'<div class="k391-body">'+row('W1','1주차',w1,df.w1)+row('W2','2주차',w2,df.w2)
       +'<p class="k417-n">2주차는 미리 넣어 두면 <b>2주차가 되는 주에 그 시간으로 자동 공지</b>됩니다. 1주 과정이면 2주차 시간은 비워 두세요.<br>공지는 교육생 플랫폼 퇴교 차량 화면과 기사님 화면에 표시됩니다.'
       +(state._autoDep && state._autoDep.departTime ? '<br><b>지원부 시간표로 자동 판정된 출발 시간('+E(state._autoDep.departTime)+')이 있으면 그 시간이 먼저 표시됩니다.</b>' : '')+'</p></div>'
