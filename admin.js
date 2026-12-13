@@ -23643,7 +23643,7 @@ ui._planInfo = function(r, dormList){
     }catch(e){}
   }
   /* [K380] 나머지 하위 메뉴 제목줄을 '← 링크 + 남색 띠'로 감싼다(한 번만). 띠 폭은 그 화면의 본문 카드 폭에 맞춘다. */
-  var K380=['shuttle','attendance','qa','schedule','admin-action','dinner-skip','tablet-loan','dormitory','notice','materials','foodnews','survey','presurvey'];
+  var K380=['guide','shuttle','attendance','qa','schedule','admin-action','dinner-skip','tablet-loan','dormitory','notice','materials','foodnews','survey','presurvey'];
   function k380(){
     var cn=((document.getElementById('dashCourseTitle')||{}).textContent||'').trim(); if(/설정해주세요/.test(cn)) cn='';
     var rm=(typeof state!=='undefined' && state.room)?String(state.room):'';
