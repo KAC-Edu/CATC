@@ -55,7 +55,7 @@
     <style id="kacWkndCss">.flatpickr-day.kac-wknd:not(.selected):not(.inRange):not(.startRange):not(.endRange):not(.flatpickr-disabled){background:#eef2f7 !important;}.flatpickr-day.kac-wknd:not(.selected):not(.inRange){color:#64748b;}</style>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
-    <link rel="stylesheet" href="admin.css?v=261213S98">
+    <link rel="stylesheet" href="admin.css?v=261213S104">
     <link rel="stylesheet" href="kac-tokens.css?v=20260622">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=b260620c">
     <script>
@@ -1300,28 +1300,30 @@ body.in-course #moreToggleTab{ display:flex !important; }
                     <span class="ops-title"><i class="fa-solid fa-bullhorn"></i> 공지 · 안내</span>
                 </div>
                 <div class="ops-list">
-                    <div class="ops-row k391-row" id="k391NoticeRow" onclick="ui.k391Pop('all')" title="눌러서 올라온 공지 모두 보기">
-                        <span class="ops-ic" style="color:#d97706; background:#fffbeb;"><i class="fa-solid fa-bell"></i></span>
-                        <span class="ops-name">공지 확인<span class="ops-subline k391-sub" id="k391NoticeSum">올라온 공지 없음</span></span>
-                        <span class="k391-chips" id="k391Chips"></span>
-                        <span class="ops-val k391-v k391-off" id="k391NoticeVal">없음</span>
+                    <!-- [K398] 입교안내 — 공지사항 맨 위 -->
+                    <div class="ops-row k391-row" id="k391GuideRow" onclick="ui.openGuideFullscreen()" title="입교안내를 전체화면으로 엽니다">
+                        <span class="ops-ic" style="color:#dc2626; background:#fef2f2;"><i class="fa-solid fa-file-pdf"></i></span>
+                        <span class="ops-name">입교안내<span class="ops-subline k391-sub">교육생에게 보여주는 과정 안내</span></span>
+                        <span class="ops-val k391-pill">전체화면</span>
                         <i class="fa-solid fa-arrow-right ops-go"></i>
                     </div>
-                    <div class="ops-row k391-row" id="dashBoardRow" onclick="ui.quickBoardNotice()" title="눌러서 교육생에게 바로 공지">
-                        <span class="ops-ic" style="color:#2563eb; background:#eff6ff;"><i class="fa-solid fa-chalkboard-user"></i></span>
-                        <span class="ops-name">강의 공지 쓰기<span class="ops-subline k391-sub" id="dashBoardNotice">눌러서 교육생에게 공지 쓰기</span></span>
-                        <span class="ops-val k391-pill">공지 쓰기</span>
+                    <div class="ops-row k391-row" id="k391NoticeRow" onclick="ui.k391Pop('all')" title="눌러서 게시된 공지 보기">
+                        <span class="ops-ic" style="color:#d97706; background:#fffbeb;"><i class="fa-solid fa-bell"></i></span>
+                        <span class="ops-name">공지사항<span class="ops-subline k391-sub" id="k391NoticeSum">없음</span></span>
+                        <span class="k391-chips" id="k391Chips"></span>
+                        <span id="k391NoticeVal" style="display:none;"></span>
+                        <button type="button" class="ops-val k391-pill k391-write" onclick="event.stopPropagation(); ui.quickBoardNotice();" title="교육생에게 담임교수 공지 올리기">글쓰기</button>
                         <i class="fa-solid fa-arrow-right ops-go"></i>
                     </div>
                     <div class="ops-row k391-row" id="k391EduRow" onclick="ui.k391Pop('edu')" title="눌러서 청렴·노조 교육 장소 보기 · 이 과정 설정">
                         <span class="ops-ic" style="color:#0d9488; background:#f0fdfa;"><i class="fa-solid fa-scale-balanced"></i></span>
-                        <span class="ops-name">청렴 · 노조 교육<span class="ops-subline k391-sub" id="k391EduSum">장소 미정</span></span>
+                        <span class="ops-name">청렴 및 노조 교육장<span class="ops-subline k391-sub" id="k391EduSum">장소 미정</span></span>
                         <span class="ops-val k391-v" id="k391EduVal">미정</span>
                         <i class="fa-solid fa-arrow-right ops-go"></i>
                     </div>
                     <div class="ops-row k391-row nh-shuttle" onclick="ui.setMode('shuttle')" title="클릭하면 퇴교차량 관리로 이동">
                         <span class="ops-ic" style="color:#4f46e5; background:#eef2ff;"><i class="fa-solid fa-bus"></i></span>
-                        <span class="ops-name">퇴교 차량 신청<span class="ops-subline k391-sub"><span id="k391ShSum">신청 없음</span> <span id="dashShuttleTimeInline" class="nhs-time"></span></span></span>
+                        <span class="ops-name">퇴교차량 신청<span class="ops-subline k391-sub"><span id="k391ShSum">신청 없음</span> <span id="dashShuttleTimeInline" class="nhs-time"></span></span></span>
                         <button type="button" class="k388-copy k391-copy" onclick="event.stopPropagation(); ui.copyShuttleRequest();" title="기사님께 보낼 수송 요청문 복사 (카카오톡에 붙여넣기)"><i class="fa-solid fa-copy"></i></button>
                         <span class="ops-val"><b id="dashShuttleTotal">0명</b></span>
                         <i class="fa-solid fa-arrow-right ops-go"></i>
@@ -1329,6 +1331,7 @@ body.in-course #moreToggleTab{ display:flex !important; }
                 </div>
                 <!-- 숨김 칸: 실시간 값 보관용(화면에는 안 보임) -->
                 <div id="k391Store" style="display:none;" aria-hidden="true">
+                    <p id="dashBoardNotice"></p>
                     <div class="nh-item"><p id="dashNoticeAdmin"></p></div>
                     <div class="nh-item"><p id="dashNoticeGlobal"></p></div>
                     <b id="feedEduIntegrity">미정</b><span id="feedEduIntegritySub" style="display:none;"></span>
@@ -3478,7 +3481,7 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
 
 
 
-    <script src="admin.js?v=261213S98"></script>
+    <script src="admin.js?v=261213S104"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <!-- ── 화면 자동 맞춤(auto-fit): 가로+세로 모두 화면에 맞게 자동 축소 · JDS260613 ──
      원인: Windows 디스플레이 배율(125%/150%)·저해상도 화면에서 유효 뷰포트가 작아져
@@ -3623,6 +3626,7 @@ var opsCfg = (function(){
     {k:'quiz',     n:'퀴즈모드'}
   ];
   var DEFAULT=['otp','action','dinner','shuttle'];
+  var MAXN=4;   /* [K399] 최대 선택 개수 */
   var cur=DEFAULT.slice(), reorder=false, lpT=null, mergeAt=1;
 
   function rows(){ return Array.prototype.slice.call(document.querySelectorAll('.ops-list .ops-row[data-key]')); }
@@ -3632,6 +3636,7 @@ var opsCfg = (function(){
   function rowOf(k){ return k==='merge' ? mergeRow() : document.querySelector('.ops-list .ops-row[data-key="'+k+'"]'); }
   function apply(items, mAt){
     cur=(Array.isArray(items)&&items.length)?items.filter(function(k){return CATALOG.some(function(c){return c.k===k;});}):DEFAULT.slice();
+    cur=cur.slice(0,MAXN);   /* [K399] 오늘의 운영은 최대 4개 — 오른쪽 공지·안내 4줄과 높이를 맞춤 */
     if(typeof mAt==='number') mergeAt=mAt;
     rows().forEach(function(r){
       var k=r.getAttribute('data-key'), idx=cur.indexOf(k);
@@ -3677,7 +3682,7 @@ var opsCfg = (function(){
     }).join('');
     ov.innerHTML='<div style="background:#fff;border-radius:20px;padding:24px;max-width:400px;width:100%;box-shadow:0 24px 60px rgba(15,23,42,.35);">'
       +'<h3 style="margin:0 0 4px;font-size:17px;font-weight:900;color:#0f172a;"><i class="fa-solid fa-gear" style="color:#2563eb;margin-right:7px;"></i>오늘의 운영 — 표시 메뉴 선택<span style="display:inline-block;margin-left:7px;padding:2px 9px;border-radius:999px;background:#dcfce7;color:#15803d;font-size:11.5px;font-weight:900;vertical-align:middle;">🌐 전체 공통</span></h3>'
-      +'<p style="margin:0 0 14px;font-size:12.5px;font-weight:700;color:#64748b;line-height:1.6;">체크한 메뉴만 카드에 표시됩니다. 순서는 카드에서 행을 <b>5초 길게 누른 뒤 드래그</b>로 바꿀 수 있습니다.<br>설정은 <b>모든 과정의 과정현황에 공통</b> 적용됩니다.</p>'
+      +'<p style="margin:0 0 14px;font-size:12.5px;font-weight:700;color:#64748b;line-height:1.6;">체크한 메뉴만 카드에 표시됩니다(<b>최대 4개</b>). 순서는 카드에서 행을 <b>5초 길게 누른 뒤 드래그</b>로 바꿀 수 있습니다.<br>설정은 <b>모든 과정의 과정현황에 공통</b> 적용됩니다.</p>'
       +'<div style="display:flex;flex-direction:column;gap:8px;">'+items+'</div>'
       +'<div style="display:flex;gap:9px;margin-top:16px;">'
       +'<button id="opsCfgSave" style="flex:1;padding:12px;border:none;border-radius:12px;background:#2563eb;color:#fff;font-weight:900;font-size:14px;cursor:pointer;">저장</button>'
@@ -3685,6 +3690,19 @@ var opsCfg = (function(){
       +'</div></div>';
     ov.addEventListener('click',function(e){ if(e.target===ov) ov.remove(); });
     document.body.appendChild(ov);
+    /* [K399] 4개를 고르면 나머지는 잠금 */
+    (function(){
+      var cbs=Array.prototype.slice.call(ov.querySelectorAll('input[type=checkbox][data-k]')).filter(function(x){ return !x.hasAttribute('disabled'); });
+      var hint=document.createElement('div'); hint.style.cssText='margin-top:10px;font-size:12.5px;font-weight:800;color:#2563eb;text-align:right;';
+      var list=ov.querySelector('input[data-k]'); if(list && list.closest('div')) list.closest('label').parentNode.after(hint);
+      function sync(){
+        var n=cbs.filter(function(x){ return x.checked; }).length;
+        hint.textContent='선택 '+n+' / '+MAXN+'개';
+        cbs.forEach(function(x){ var lock=(!x.checked && n>=MAXN); x.disabled=lock; var lb=x.closest('label'); if(lb){ lb.style.opacity=lock?'.45':''; lb.style.cursor=lock?'not-allowed':'pointer'; } });
+      }
+      cbs.forEach(function(x){ x.addEventListener('change', sync); });
+      sync();
+    })();
     document.getElementById('opsCfgSave').onclick=function(){
       var picked=[];
       ordered.forEach(function(k){
@@ -3692,6 +3710,7 @@ var opsCfg = (function(){
         if(cb && cb.checked) picked.push(k);
       });
       if(!picked.length){ alert('최소 1개 이상 선택하세요.'); return; }
+      if(picked.length>MAXN){ alert('최대 '+MAXN+'개까지 선택할 수 있습니다.'); return; }
       apply(picked); save(picked); ov.remove();
     };
   }
