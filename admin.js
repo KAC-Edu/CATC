@@ -6313,10 +6313,11 @@ cancelIndividualShuttle: function(waveId, locId, token, name) {
                     const cell = (label, val, color, bg, bd) => '<div style="flex:1;background:'+bg+';border:1.5px solid '+bd+';border-radius:14px;padding:14px 10px;text-align:center;box-shadow:0 2px 8px rgba(15,23,42,.06);">'
                         +'<div style="font-size:12px;font-weight:800;color:#475569;margin-bottom:4px;">'+label+'</div>'
                         +'<div style="font-size:30px;font-weight:900;color:'+color+';line-height:1;">'+val+'</div></div>';
-                    const rateDisp = _plan > 0 ? (percent + '<span style=\'font-size:15px;\'>%</span>') : '<span style=\'font-size:20px;color:#94a3b8;\'>—</span>';
-                    sb.innerHTML = cell('명단 인원', _plan, '#334155', '#f8fafc', '#e8edf3')
-                        + cell('입교 완료', arrivedOnPlan, '#2563eb', '#f8fafc', '#e8edf3')
-                        + cell('입교율', rateDisp, '#2563eb', '#f8fafc', '#e8edf3');
+                    /* [K377] 시안: '입교 완료 N명 / 명단 M명 [P%]' + 진행 막대 (예전 3칸 카드 대신) */
+                    sb.innerHTML = '<div class="k377-sum"><span class="k377-sum-l">입교 완료</span><b>'+arrivedOnPlan+'명</b>'
+                        + '<span class="k377-sum-of">/ 명단 '+(_plan>0?_plan+'명':'없음')+'</span>'
+                        + (_plan>0 ? '<em>'+percent+'%</em>' : '') + '</div>'
+                        + '<div class="k377-bar"><i style="width:'+(_plan>0?Math.min(100,percent):0)+'%"></i></div>';
                 }
                 /* [J81] 과정현황 '오늘의 운영 > 수강생 현황' 행에 같은 값을 그대로 내보낸다.
                    ★ 입교율 기준은 여기(수강생 현황 화면)와 100% 동일하다:
@@ -23613,5 +23614,35 @@ ui._planInfo = function(r, dormList){
     }catch(e){}
   }
   setInterval(tick,1000); setTimeout(tick,500);
+})();
+
+/* [K377] 시안 틀 하위 메뉴(.k377) — 제목 위 '← 과정 운영 현황' 링크를 붙이고, 그 화면이 열려 있을 때 body.k377-on */
+(function(){
+  function back(){
+    document.querySelectorAll('.k377 .k377-head').forEach(function(h){
+      var row=h.querySelector('.k377-back-row') || h.querySelector('.k377-head-l');
+      if(!row || h.querySelector('.k377-back')) return;
+      var b=document.createElement('button'); b.type='button'; b.className='k377-back'; b.innerHTML='← 과정 운영 현황';
+      b.onclick=function(){ try{ ui.goHomeSmart(); }catch(e){ try{ ui.setMode('dashboard'); }catch(_){} } };
+      row.insertBefore(b, row.firstChild);
+    });
+    /* [K378] 남색 띠 안 '과정명 [Room #A]' */
+    try{
+      var cn=((document.getElementById('dashCourseTitle')||{}).textContent||'').trim();
+      if(/설정해주세요/.test(cn)) cn='';
+      var rm=(typeof state!=='undefined' && state.room)?String(state.room):'';
+      var html=(cn?'<span>'+cn.replace(/[<>&]/g,'')+'</span>':'')+(rm?'<span class="k377-room">Room #'+rm.replace(/[<>&]/g,'')+'</span>':'');
+      document.querySelectorAll('.k377 .k377-sub').forEach(function(x){ if(x._h!==html){ x._h=html; x.innerHTML=html; } });
+    }catch(e){}
+  }
+  function tick(){
+    try{
+      back();
+      var on=false;
+      document.querySelectorAll('.k377').forEach(function(v){ if(v.offsetParent!==null || getComputedStyle(v).display!=='none') on = on || getComputedStyle(v).display!=='none'; });
+      document.body.classList.toggle('k377-on', on);
+    }catch(e){}
+  }
+  setInterval(tick, 500); setTimeout(tick, 300);
 })();
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
