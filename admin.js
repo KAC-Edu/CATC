@@ -8158,13 +8158,12 @@ resetShuttleRequests: function() {
                     <div class="hsm-c-room"><span class="hsm-room">Room #${esc(room)}</span></div>
                     <div class="hsm-c-course">${(function(){ var m=String(course).match(/^(.*?)\s*\(([^)]{1,8})\)\s*$/); if(!m) return esc(course); var t=m[2], cls=/안전/.test(t)?'gr':(/일반/.test(t)?'bl':'gy'); return esc(m[1])+' <span class="hsm-ctag '+cls+'">'+esc(t)+'</span>'; })()}</div>
                     <div class="hsm-c-mode">${_mode}</div>
-                    <div class="hsm-c-prof">${esc(prof)} 교수</div>
+                    <div class="hsm-c-prof"><span class="hsm-ptag"><i class="fa-solid fa-user-tie"></i>${esc(prof)} 교수</span></div>
                     <div class="hsm-c-go"><span class="hsm-go">과정 열기 <i class="fa-solid fa-chevron-right"></i></span></div>
                 </div>`;
             }).join('');
             body.innerHTML=rows
-                ? '<div class="hsm-cnt2"><b>'+_act.length+'개</b> 과정</div>'
-                  +'<div class="hsm-table"><div class="hsm-row hsm-thead"><div>강의실</div><div>과정명</div><div>교육 방식</div><div>담당 교수</div><div></div></div>'+rows+'</div>'
+                ? '<div class="hsm-table">'+rows+'</div>'   /* [K421] 'N개 과정' 글자·표 머리줄 없앰 */
                 : '<p style="color:#94a3b8;text-align:center;padding:36px;font-size:20px;">이번 주 강의 중인 과정이 없습니다.</p>';
         } else if(type==='students'){
             title.innerHTML='<div class="hsm-head"><div class="hsm-eyebrow">항공기술훈련원</div><div class="hsm-title">교육생 현황</div><div class="hsm-date"><i class="fa-regular fa-calendar"></i> '+_wkRange+'</div></div>';   /* [K330] */
