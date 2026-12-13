@@ -8182,3 +8182,5 @@ body.night-mode .k380h h1{ color:#fff !important; }
 #view-dashboard .prof-glass-card .prof-name-row span{ font-size:15px !important; }
 #view-dashboard .hero-right .date-minimal-box{ font-size:16px !important; }
 #view-dashboard .hero-right .date-minimal-box #dashCoordName{ font-size:17px !important; font-weight:900 !important; }
+#view-home .home-stat-row.kh2-stats{ margin-top:28px !important; } /* [K447] 소제목을 뺀 자리 — 사진 칸과 통계 칸 사이 간격 */
+#homeStatModal > div{ min-height:min(640px, 80vh) !important; } /* [K448] 홈 현황 팝업 — 내용이 적어도 일정 크기 */
