@@ -23971,4 +23971,19 @@ ui._planInfo = function(r, dormList){
   setInterval(tick, 700); setTimeout(tick, 450);
 })();
 
+
+/* [K433] 홈 현황 팝업 — 남색 머리 띠를 끝까지 늘리고, 닫기(✕)를 띠 오른쪽 안에 */
+(function(){
+  setInterval(function(){
+    try{
+      var m=document.getElementById('homeStatModal'); if(!m || m.style.display==='none') return;
+      var h=m.querySelector('.hsm-head'); if(!h || h.querySelector('.k433-x')) return;
+      var b=document.createElement('button'); b.type='button'; b.className='k433-x'; b.title='닫기';
+      b.innerHTML='<i class="fa-solid fa-xmark"></i><span>닫기</span>';
+      b.onclick=function(){ m.style.display='none'; };
+      h.appendChild(b);
+    }catch(e){}
+  }, 300);
+})();
+
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
