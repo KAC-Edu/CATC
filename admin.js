@@ -8273,7 +8273,7 @@ resetShuttleRequests: function() {
             else if(window.kakao && kakao.maps && kakao.maps.load){ kakao.maps.load(_buildHomeMap); }
             else { let _t=0; const _iv=setInterval(function(){ _t++; if(window.kakao&&kakao.maps){ clearInterval(_iv); (kakao.maps.load?kakao.maps.load(_buildHomeMap):_buildHomeMap()); } else if(_t>20){ clearInterval(_iv); } }, 300); }
         } else if(type==='outing'){
-            title.innerHTML='<div class="hsm-head"><div class="hsm-eyebrow">항공기술훈련원</div><div class="hsm-title">외출·외박 신청 현황</div><div class="hsm-date"><i class="fa-regular fa-clock"></i> 집계 기준 09:00 ~ 익일 09:00</div><div class="hsm-live"><span class="hsm-live-dot"></span>실시간 · '+(function(){ var t=new Date(); return String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+':'+String(t.getSeconds()).padStart(2,'0'); })()+' 갱신</div></div>';   /* [K330][K336] */
+            title.innerHTML='<div class="hsm-head"><div class="hsm-eyebrow">항공기술훈련원</div><div class="hsm-title">외출·외박 신청 현황</div><div class="hsm-date"><i class="fa-regular fa-clock"></i> 오늘 신청 · 미복귀자 포함</div><div class="hsm-live"><span class="hsm-live-dot"></span>실시간 · '+(function(){ var t=new Date(); return String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+':'+String(t.getSeconds()).padStart(2,'0'); })()+' 갱신</div></div>';   /* [K330][K336] */
             let _outTot=0, _outRooms=0, _outNow=0;
             const _dormO=window._dormRosters||{};
             const rows=weekRooms.map(([room,r])=>{
