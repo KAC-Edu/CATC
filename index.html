@@ -11597,5 +11597,114 @@ button[onclick^="closePanelSmooth('surveyModal')"]:not(.kac-px){
 #keduEnroll .ke-actions button:not(.ke-back){ background:var(--k339-blue) !important; background-image:none !important; }
 </style>
 
+<style id="student-ui-k351">
+/* [K351] 교육생 앱 통일 디자인 2차 — 하위 화면(출결·입교완료·알림·비품·태블릿·맛집·설문·QR·설치안내 등).
+   K339와 같은 원칙: 색·테두리·둥근 모서리·글자만 바꾼다. 퀴즈(.quiz-*)·질문 입력창(#inputDock)은 손대지 않는다. */
+:root{ --k351-navy:#14284b; --k351-blue:#2459c9; --k351-line:#e3e9f2; --k351-bg:#f4f7fb; }
+
+/* 1) 알림·확인·본인확인 창: 남색 'KAC | 항공기술훈련원' 띠, 파란 테두리 제거 */
+.kac-confirm-box{ border:1px solid var(--k351-line) !important; box-shadow:0 20px 50px rgba(15,23,42,.28) !important; }
+.kac-confirm-box::before{ content:"KAC\00a0\00a0|\00a0\00a0항공기술훈련원" !important; background:var(--k351-navy) !important; background-image:none !important; font-size:15px !important; padding:15px 18px !important; }
+.kac-confirm-box .kac-modal-x{ color:rgba(255,255,255,.75) !important; }
+.kac-confirm-btns{ gap:8px !important; padding:4px 16px 16px !important; background:#fff !important; border-top:none !important; }
+.kac-confirm-btns .kac-btn-yes{ background:var(--k351-blue) !important; background-image:none !important; color:#fff !important; border-radius:12px !important; border:none !important; }
+.kac-confirm-btns .kac-btn-no{ background:#fff !important; color:#334155 !important; border:1.5px solid var(--k351-line) !important; border-radius:12px !important; }
+#enrollDupModal button[onclick="resolveEnrollDup('me')"]{ background:var(--k351-blue) !important; }
+#enrollDupModal button[onclick="resolveEnrollDup('close')"]:not(.kac-modal-x){ background:#fff !important; color:#334155 !important; border:1.5px solid var(--k351-line) !important; }
+
+/* 2) OTP 출결 */
+#keduOtp .ko-card{ border:1px solid var(--k351-line) !important; overflow:hidden !important; }
+#keduOtp .ko-head{ background:var(--k351-navy) !important; background-image:none !important; border-bottom:none !important; }
+#keduOtp .ko-head .ko-title{ color:#fff !important; }
+#keduOtp .ko-head .ko-sub{ color:#c7d4ea !important; }
+#keduOtp .ko-head .ko-icon{ background:rgba(255,255,255,.14) !important; color:#fff !important; box-shadow:none !important; }
+#keduOtp .ko-digit{ background:#fff !important; border:1.5px solid var(--k351-line) !important; border-radius:12px !important; }
+#keduOtp .ko-digit:focus{ border-color:var(--k351-blue) !important; box-shadow:0 0 0 3px #dbe6ff !important; }
+#keduOtp .ko-submit{ background:var(--k351-blue) !important; background-image:none !important; }
+#keduOtp .ko-cancel{ background:#fff !important; color:#334155 !important; border:1.5px solid var(--k351-line) !important; }
+
+/* 3) 출석 인증 완료 */
+#keduAttProof .kap-card{ border:1px solid var(--k351-line) !important; overflow:hidden !important; }
+#keduAttProof .kap-head{ background:var(--k351-navy) !important; background-image:none !important; }
+#keduAttProof .kap-head .kap-icon{ background:#16a34a !important; color:#fff !important; box-shadow:none !important; }
+#keduAttProof .kap-close{ background:var(--k351-blue) !important; background-image:none !important; color:#fff !important; }
+
+/* 4) 입교 완료 */
+#keduDone .kd-card{ overflow:hidden !important; border:1px solid var(--k351-line) !important; padding-top:0 !important; }
+#keduDone .kd-card::before{ content:"KAC\00a0\00a0|\00a0\00a0입교"; display:block; margin:0 -24px 18px; padding:15px 22px; background:var(--k351-navy); color:#fff; font-weight:900; font-size:15px; text-align:left; }
+#keduDone #kdTitle{ color:#0f172a !important; }
+#keduDone .kd-close{ background:var(--k351-blue) !important; background-image:none !important; color:#fff !important; }
+
+/* 5) 출결 QR 완료 화면 */
+#checkinDonePage{ background:var(--k351-bg) !important; background-image:none !important; }
+#checkinDonePage::before{ content:"KAC\00a0\00a0|\00a0\00a0출결"; position:absolute; top:0; left:0; right:0; padding:16px 20px; padding-top:calc(16px + env(safe-area-inset-top)); background:var(--k351-navy); color:#fff; font-weight:900; font-size:16px; text-align:left; }
+#checkinDonePage .landing-course{ color:#0f172a !important; }
+#checkinDonePage .landing-room{ background:#fff !important; color:var(--k351-blue) !important; border:1.5px solid var(--k351-line) !important; }
+#checkinDonePage .btn-enter{ background:var(--k351-blue) !important; background-image:none !important; box-shadow:0 8px 18px rgba(36,89,201,.25) !important; border-radius:14px !important; }
+
+/* 6) 출결 강의실 선택 */
+#roomSelectOverlay > div{ overflow:hidden; padding-top:0 !important; border:1px solid var(--k351-line); }
+#roomSelectOverlay > div::before{ content:"KAC\00a0\00a0|\00a0\00a0출결 강의실 선택"; display:block; margin:0 -24px 20px; padding:15px 20px; background:var(--k351-navy); color:#fff; font-weight:900; font-size:15px; text-align:left; }
+#roomSelectBtns button{ background:var(--k351-blue) !important; }
+
+/* 7) 비품 요청 · 태블릿 대여 · 설문(즉석) · 앱 설치: 머리띠 남색 */
+#facilityModal > .menu-box > div:first-child,
+#tabletLoanModal > .menu-box > div:first-child{ background:var(--k351-navy) !important; border-bottom:none !important; }
+#facilityModal > .menu-box > div:first-child > span:nth-child(2),
+#tabletLoanModal > .menu-box > div:first-child > span:nth-child(2){ color:#fff !important; }
+#facilityModal > .menu-box > div:first-child > span:first-child,
+#tabletLoanModal > .menu-box > div:first-child > span:first-child{ background:rgba(255,255,255,.14) !important; color:#fff !important; }
+#facilityModal > .menu-box > div:first-child > button,
+#tabletLoanModal > .menu-box > div:first-child > button{ background:rgba(255,255,255,.12) !important; color:#fff !important; }
+#facilityModal > .menu-box, #tabletLoanModal > .menu-box{ background:var(--k351-bg) !important; }
+#instantSurveyOverlay > .menu-box > div:first-child,
+#installGuideModal > .menu-box > div:first-child{ background:var(--k351-navy) !important; background-image:none !important; }
+
+/* 8) 맛집: 상단 소개 띠 남색 */
+#foodModal .food-hero{ background:var(--k351-navy) !important; background-image:none !important; }
+
+/* 9) 강의 안내 · 복귀 알림 · 출결 QR: 카드 테두리·머리 통일 */
+#lectureBoardOverlay > div{ border:1px solid var(--k351-line) !important; box-shadow:0 20px 50px rgba(15,23,42,.25) !important; }
+#lectureBoardOverlay > div > div:first-child > span:last-child{ color:var(--k351-navy) !important; }
+#returnAlertOverlay > div{ overflow:hidden; padding-top:0 !important; }
+#returnAlertOverlay > div::before{ content:"KAC\00a0\00a0|\00a0\00a0복귀 알림"; display:block; margin:0 -24px 22px; padding:15px 20px; background:var(--k351-navy); color:#fff; font-weight:900; font-size:15px; text-align:left; }
+#qrModal > .menu-box h3{ color:var(--k351-navy) !important; font-weight:900 !important; }
+
+/* 10) 주 버튼 파랑 단색 · '닫기' 버튼 흰 바탕 테두리 */
+#tabletLoanModal button[onclick^="submitTablet"], #tabletLoanModal button[onclick^="applyTablet"],
+#facilityModal button[onclick^="submitFacility"]{ background:var(--k351-blue) !important; background-image:none !important; box-shadow:none !important; }
+#surveyModal button[onclick*="skycampus"]{ background:var(--k351-blue) !important; background-image:none !important; box-shadow:0 6px 14px rgba(36,89,201,.22) !important; }
+button[onclick^="closeTabletLoan"]:not([aria-label]),
+button[onclick^="closeFacilityModal"]:not([aria-label]),
+button[onclick^="closeFoodDetail"]:not([aria-label]),
+button[onclick^="closeInstallGuide"]:not([aria-label]),
+button[onclick^="closePanelSmooth('qrModal')"]:not([aria-label]),
+#returnAlertOverlay > div > button:last-child,
+#roomSelectOverlay > div > button:last-child{
+  background:#fff !important; color:#334155 !important; border:1.5px solid var(--k351-line) !important; box-shadow:none !important; border-radius:13px !important;
+}
+</style>
+
+<style id="student-ui-k352">
+/* [K352] 남색 띠 앞의 'KAC' 글자 → 한국공항공사 로고(logo.png, 흰색) 그림으로 교체. 색·배경만 바꿈 */
+.kac-pbar .kac-pt::before{
+  content:"" !important; display:inline-block; width:120px; height:16px; font-size:0 !important;
+  background:url(logo.png) left center/contain no-repeat !important;
+}
+#keduEnroll .ke-card::before, #keduDone .kd-card::before, #checkinDonePage::before,
+#roomSelectOverlay > div::before, #returnAlertOverlay > div::before, .kac-confirm-box::before{
+  padding-left:163px !important;
+  background:url(logo.png) 20px center/120px 16px no-repeat,
+             linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,.4)) 151px center/1.5px 16px no-repeat,
+             #14284b !important;
+}
+#keduEnroll .ke-card::before{ content:"입교" !important; }
+#keduDone .kd-card::before{ content:"입교" !important; }
+#checkinDonePage::before{ content:"출결" !important; }
+#roomSelectOverlay > div::before{ content:"출결 강의실 선택" !important; }
+#returnAlertOverlay > div::before{ content:"복귀 알림" !important; }
+.kac-confirm-box::before{ content:"항공기술훈련원" !important; }
+</style>
+
 </body>
 </html>
