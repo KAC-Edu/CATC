@@ -1299,6 +1299,13 @@ try{
             <button onclick="cancelShuttleRequest()" style="width:100%; padding:15px; background:#ef4444; color:white; border:none; border-radius:12px; font-size:15px; font-weight:bold;">신청 취소하기</button>
         </div>
 
+        <!-- [K416] 운행 순서 안내 (도착 예정 시각 표시는 없앰) -->
+        <div class="k416-route">
+            <div class="k416-rt"><i class="fa-solid fa-route"></i> 운행 순서 <small>(일반 과정 기준)</small></div>
+            <div class="k416-path"><span>오송역</span><b class="k416-ar">→</b><span>청주 터미널</span><b class="k416-ar">→</b><span>청주국제공항</span></div>
+            <p>정류장 사이는 약 <b>30분</b>씩 걸려, 청주국제공항까지는 출발 후 <b>1시간 30분</b> 정도 걸립니다. 신청자가 없는 정류장은 들르지 않으니 그만큼 <b>더 일찍 도착</b>할 수 있습니다.</p>
+            <p class="k416-ex">※ 신입사원 과정 등 단체 교육은 이 운행 순서·시간이 적용되지 않으며, 별도로 안내합니다.</p>
+        </div>
         <button onclick="closeShuttleModal()" style="margin-top:20px; width:100%; padding:15px; border:none; border-radius:13px; background:#0f172a; color:#fff; font-size:15px; font-weight:800;">닫기</button>
     </div>
 </div>
@@ -4069,6 +4076,15 @@ async function openShuttleApply() {
     // [vJ101] 렌더를 명명 함수로 분리 — 자동판정(autoDeparture) 변경 시에도 동일 경로로 즉시 재렌더
     window._renderStudentDeparture = function(dep) {
         window._shuttleDepLastSnapVal = dep;
+        /* [K419] 강사가 1·2주차 출발 시간을 미리 넣어 둔 경우 — 오늘 이후 가장 가까운 주의 시간으로 표시 */
+        try {
+            if (dep && dep.plan) {
+                var _pl = ['w1','w2'].map(function(k){ return dep.plan[k]; }).filter(function(x){ return x && x.date && x.time; }).sort(function(x,y){ return x.date < y.date ? -1 : 1; });
+                var _td = getTodayString(), _pk = null;
+                for (var _i = 0; _i < _pl.length; _i++) { if (_pl[_i].date >= _td) { _pk = _pl[_i]; break; } }
+                if (_pk) dep = Object.assign({}, dep, { date: _pk.date, time: _pk.time, time2: '' });
+            }
+        } catch(e) {}
         const timeEl = document.getElementById('departureTimeText');
         if (!timeEl) return;
         // [vJ101] 자동판정 우선: 지원부 시간표에서 판정된 '이 과정 출발시간'을 1차/2차 구분 없이 단일 표시
@@ -11798,6 +11814,18 @@ html body #lectureBoardOverlay > div.k396-nb > button.k396-nb-ok{
   background:#2459c9 !important; color:#fff !important; font-size:15.5px !important; font-weight:800 !important; cursor:pointer; box-shadow:0 8px 18px rgba(36,89,201,.25) !important;
 }
 html body #lectureBoardOverlay > div.k396-nb > button.k396-nb-ok:active{ transform:scale(.98); }
+
+/* [K416] 퇴교 차량 — 정류장별 도착 예정 시각 숨김 + 운행 순서 안내 */
+#arrival-osong, #arrival-terminal, #arrival-airport{ display:none !important; }
+.k416-route{ margin-top:16px; padding:14px 16px; border-radius:16px; background:#f4f7fb; border:1px solid #e3e9f2; text-align:left; }
+.k416-rt{ font-size:13px; font-weight:900; color:#14284b; display:flex; align-items:center; gap:6px; }
+.k416-rt small{ font-size:11.5px; font-weight:700; color:#94a3b8; }
+.k416-path{ display:flex; align-items:center; flex-wrap:nowrap; gap:4px; margin:10px 0 9px; }
+.k416-path span{ padding:6px 8px; border-radius:10px; background:#fff; border:1px solid #dbe4f0; font-size:12.5px; font-weight:800; color:#0f172a; white-space:nowrap; letter-spacing:-.3px; }
+.k416-path .k416-ar{ font-size:16px; font-weight:900; color:#2459c9; line-height:1; }
+.k416-route p{ margin:0; font-size:12.5px; font-weight:600; color:#475569; line-height:1.6; word-break:keep-all; }
+.k416-route p b{ color:#14284b; font-weight:800; }
+.k416-route p.k416-ex{ margin-top:8px; font-size:12px; font-weight:700; color:#b45309; }
 </style>
 
 </body>
