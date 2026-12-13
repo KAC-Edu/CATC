@@ -8012,3 +8012,13 @@ body.night-mode .k380h h1{ color:#fff !important; }
 .k391m .k391-note{ font-size:16.5px !important; }
 .k391m .k391-edu{ padding:20px 22px !important; }
 .k391m .k391-edu b{ font-size:20px !important; }
+
+/* [K412] 숫자 띠 — 항목명과 숫자를 붙여 가운데로 */
+#view-dashboard .dash-today-summary .dts-chip{ justify-content:center !important; gap:16px !important; }
+#view-dashboard .dash-today-summary .dts-chip .dts-v{ margin-left:0 !important; flex:0 0 auto !important; }
+#view-dashboard .dash-today-summary .dts-chip .dts-t{ flex:0 0 auto !important; }
+
+/* [K413] 청렴·노조 교육장 — 줄 설명 글자 숨김, 새로 지정되면 빨간 점 */
+#view-dashboard .k391 #k391EduSum{ display:none !important; }
+#view-dashboard .k391 .ops-val.k413-new{ position:relative; }
+#view-dashboard .k391 .ops-val.k413-new::after{ content:""; position:absolute; top:-4px; right:-4px; width:10px; height:10px; border-radius:50%; background:#ef4444; box-shadow:0 0 0 2px #fff; }
