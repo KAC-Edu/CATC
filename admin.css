@@ -8101,3 +8101,11 @@ body.night-mode .k380h h1{ color:#fff !important; }
 /* [K432] 남색 머리 띠와 헷갈리지 않게 — 표 머리줄은 연한 파랑회색 + 남색 글자 */
 .hsm-chead, .hsm-dtable thead tr, .hsm-row.hsm-thead{ background:#e6edf7 !important; }
 .hsm-chead > div, .hsm-dtable thead th, .hsm-row.hsm-thead > div{ color:#1e3a6e !important; border-color:#d5dfee !important; }
+
+/* [K433] 머리 띠 끝까지 + 띠 안 닫기 버튼 (원래 바깥 ✕는 숨김) */
+.hsm-head{ margin-right:0 !important; padding-right:26px !important; grid-template-columns:1fr auto auto !important; grid-template-areas:"tt date x" !important; }
+#homeStatModal > div:has(.hsm-head) > button:first-child{ display:none !important; }
+.hsm-head .k433-x{ grid-area:x; align-self:center; display:inline-flex; align-items:center; gap:7px; height:40px; padding:0 14px; border-radius:12px; border:1px solid rgba(255,255,255,.3); background:rgba(255,255,255,.12); color:#fff; font-family:inherit; font-size:14px; font-weight:800; cursor:pointer; }
+.hsm-head .k433-x:hover{ background:#fff; color:#0b2e6b; }
+.hsm-head .k433-x i{ font-size:15px; }
+.hsm-head:has(.hsm-date) .hsm-live{ grid-column:1 / -1 !important; }
