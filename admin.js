@@ -3809,7 +3809,7 @@ loadAttendanceView: function() {
             ov.innerHTML = '<div style="font-size:clamp(22px,3vw,38px);font-weight:900;letter-spacing:1px;">🚨 비상 출결 번호 🚨</div>'
                 + '<div id="emFsCode" style="font-family:\'Courier New\',monospace;font-size:clamp(120px,22vw,340px);font-weight:900;letter-spacing:.12em;line-height:1;text-shadow:0 8px 40px rgba(0,0,0,.5);">' + (document.getElementById('emAttendCode') ? document.getElementById('emAttendCode').textContent : '') + '</div>'
                 + '<div style="font-size:clamp(15px,1.6vw,22px);font-weight:800;color:rgba(255,255,255,.85);">교육생 화면의 출결하기에서 위 번호를 입력하세요</div>'
-                + '<button id="emFsCloseBtn" style="margin-top:8px;padding:13px 26px;border:none;border-radius:13px;background:rgba(255,255,255,.16);color:#fff;font-weight:900;font-size:16px;cursor:pointer;">✕ 닫기</button>';
+                + '<button id="emFsCloseBtn" style="margin-top:8px;padding:13px 26px;border:none;border-radius:13px;background:rgba(255,255,255,.16);color:#fff;font-weight:900;font-size:16px;cursor:pointer;" class="x-close round-close" type="button" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>';
             document.body.appendChild(ov);
             // [J33] 배경 클릭으로는 닫히지 않게 — 클릭 이벤트를 여기서 소비(전파 차단).
             //  닫기는 오직 ✕ 버튼으로만. (마우스 한 번에 화면이 닫히던 문제 해결)
@@ -4040,7 +4040,10 @@ loadAttendanceView: function() {
         img.src = src;
         img.style.cssText = 'max-width:92%; max-height:90%; object-fit:contain; border-radius:18px; border:1.5px solid rgba(255,255,255,.2); box-shadow:0 14px 50px rgba(0,0,0,.55); background:#fff; padding:10px;';
         const close = document.createElement('button');
-        close.innerHTML = '<i class="fa-solid fa-xmark"></i> ' + (embed ? 'OTP 화면으로 돌아가기 (ESC)' : '닫기 (ESC)');
+        close.className = 'x-close round-close';
+        close.setAttribute('aria-label', embed ? 'OTP 화면으로 돌아가기 (Esc)' : '닫기 (Esc)');
+        close.title = close.getAttribute('aria-label');
+        close.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
         close.style.cssText = 'position:fixed; top:20px; right:22px; padding:12px 24px; border:2.5px solid #fff; border-radius:13px; background:rgba(255,255,255,.15); color:#fff; font-size:16px; font-weight:900; cursor:pointer;';
         const remove = () => {
             const e=document.getElementById('otpGuideFs'); if(e) e.remove();
@@ -13419,15 +13422,10 @@ const kiosk = {
         var b=document.createElement('button');
         b.id='kioskExitBtn';
         b.type='button';
-        b.innerHTML='<span style="font-size:26px;line-height:1;">✕</span><span>닫기</span>';
-        b.style.cssText=
-            'position:absolute; left:50%; bottom:calc(26px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%);'
-          + 'z-index:100004; display:inline-flex; align-items:center; gap:12px;'
-          + 'padding:16px 42px; border:2px solid rgba(255,255,255,.35); border-radius:999px;'
-          + 'background:rgba(15,23,42,.72); color:#fff; font-size:20px; font-weight:900; letter-spacing:.5px;'
-          + 'cursor:pointer; box-shadow:0 12px 34px rgba(0,0,0,.45); backdrop-filter:blur(6px);';
-        b.onmouseover=function(){ b.style.background='#ef4444'; b.style.borderColor='#fca5a5'; };
-        b.onmouseout =function(){ b.style.background='rgba(15,23,42,.72)'; b.style.borderColor='rgba(255,255,255,.35)'; };
+        b.className='x-close round-close';
+        b.setAttribute('aria-label','닫기');
+        b.innerHTML='<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
+        b.style.cssText='position:absolute; left:50%; bottom:calc(26px + env(safe-area-inset-bottom, 0px)); translate:-50%; z-index:100004;';
         b.onclick=function(e){ e.stopPropagation(); kiosk.close(); };
         m.appendChild(b);
     },
@@ -13698,7 +13696,6 @@ function _unifyXClose(root) {
             const isTxtX = (t === '✕' || t === '×' || t === '✖' || t === '╳');
             if (!isFaX && !isTxtX) return;
             const target = (el.tagName === 'I' || el.tagName === 'SPAN') ? (el.closest('button') || el) : el;
-            if (target.hasAttribute('data-no-close-animation')) return;
             target.classList.add('x-close');
         });
     } catch (e) {}
@@ -17441,8 +17438,8 @@ ui.openScheduleView = function(){
       '<div class="guide-schedule-frame">'
     + '<div id="guideScheduleSpin" style="color:#e2e8f0; font-size:17px; font-weight:800;"><i class="fa-solid fa-circle-notch fa-spin" style="margin-right:9px;"></i>시간표 사진 불러오는 중…</div>'
     + '<img id="guideScheduleImg" alt="교육 시간표" style="display:none;" title="클릭하면 모니터 전체화면으로 다시 전환됩니다">'
-    + '<button id="guideScheduleClose" class="guide-schedule-close" type="button" title="시간표 사진 닫기">'
-    + '<i class="fa-solid fa-xmark"></i><span>시간표 닫기</span></button>'
+    + '<button id="guideScheduleClose" class="guide-schedule-close x-close round-close" type="button" title="시간표 사진 닫기" aria-label="시간표 사진 닫기">'
+    + '<i class="fa-solid fa-xmark" aria-hidden="true"></i></button>'
     + '<div id="guideScheduleFsHint" style="display:none; position:fixed; top:24px; left:50%; transform:translateX(-50%); z-index:5; background:#2563eb; color:#fff; font-size:17px; font-weight:900; padding:14px 26px; border-radius:999px; box-shadow:0 10px 34px rgba(37,99,235,.5); cursor:pointer; animation:schedFsPulse 1.6s ease-in-out infinite; white-space:nowrap;">'
     + '<i class="fa-solid fa-expand" style="margin-right:9px;"></i>화면을 클릭하면 모니터 전체화면으로 전환됩니다'
     + '</div>'
@@ -17537,7 +17534,7 @@ ui.openScheduleQrUpload = function(){
     + '<div style="font-size:13.5px;color:#64748b;font-weight:700;line-height:1.65;margin-bottom:18px;">담당 교수님 <b>휴대폰 카메라로 아래 QR을 스캔</b>한 뒤<br>시간표를 <b>촬영</b>하거나 <b>앨범에서 선택</b>해 업로드하세요.</div>'
     + '<div id="guideSchedUploadQr" style="display:inline-block;padding:14px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;"></div>'
     + '<div id="guideSchedUploadWait" style="margin-top:16px;font-size:13px;font-weight:800;color:#94a3b8;"><i class="fa-solid fa-circle-notch fa-spin"></i> 업로드 대기 중… 사진이 올라오면 자동으로 표시됩니다.</div>'
-    + '<button id="guideSchedUploadClose" style="margin-top:18px;background:#f1f5f9;color:#475569;border:none;border-radius:12px;padding:11px 24px;font-weight:800;font-size:14px;cursor:pointer;">닫기</button>'
+    + '<button id="guideSchedUploadClose" style="margin-top:18px;background:#f1f5f9;color:#475569;border:none;border-radius:12px;padding:11px 24px;font-weight:800;font-size:14px;cursor:pointer;" class="x-close round-close" type="button" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>'
     + '</div>';
   // PDF 페이지가 뒤에서 넘어가지 않도록 전파 차단
   modal.addEventListener('click', function(e){ e.stopPropagation(); if(e.target === modal) closeUp(); });
@@ -18369,7 +18366,7 @@ ui.openLeaderRoulette = async function(){
               + '<button onclick="ui.confirmRouletteLeader()" style="width:100%;max-width:400px;background:linear-gradient(135deg,#0f4c81,#2563eb);color:#fff;border:none;padding:16px 22px;border-radius:15px;font-weight:900;font-size:clamp(16px,2.4vh,24px);cursor:pointer;box-shadow:0 8px 22px rgba(37,99,235,.3);"><i class="fa-solid fa-crown" style="margin-right:8px;"></i>학생장으로 지정</button>'
               + '<div style="display:flex;gap:10px;width:100%;max-width:400px;">'
                 + '<button onclick="ui._spinWheel()" style="flex:1;background:#f1f5f9;color:#475569;border:1px solid #e2e8f0;padding:12px;border-radius:12px;font-weight:800;font-size:clamp(13px,1.8vh,18px);cursor:pointer;"><i class="fa-solid fa-rotate-right"></i> 다시 돌리기</button>'
-                + '<button onclick="ui.closeLeaderRoulette()" style="flex:1;background:#fff;color:#94a3b8;border:1px solid #e2e8f0;padding:12px;border-radius:12px;font-weight:800;font-size:clamp(13px,1.8vh,18px);cursor:pointer;">닫기</button>'
+                + '<button onclick="ui.closeLeaderRoulette()" style="flex:1;background:#fff;color:#94a3b8;border:1px solid #e2e8f0;padding:12px;border-radius:12px;font-weight:800;font-size:clamp(13px,1.8vh,18px);cursor:pointer;" class="x-close round-close" type="button" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>'
               + '</div>'
             + '</div>'
           + '</div>'
@@ -19401,7 +19398,7 @@ ui.matEditUploader = function(id){
       + '<div style="display:flex; gap:7px;"><input id="matUpName" placeholder="이름" style="flex:1; min-width:0; padding:11px 13px; border:1.5px solid #cbd5e1; border-radius:11px; font-size:15px; font-weight:700;">'
       + '<select id="matUpRole" style="padding:11px 10px; border:1.5px solid #cbd5e1; border-radius:11px; font-size:14px; font-weight:700;"><option>교수</option><option>과정운영자</option><option>강사</option><option>기타</option></select>'
       + '<button type="button" id="matUpOk" style="padding:11px 16px; border:none; border-radius:11px; background:#2563eb; color:#fff; font-weight:900; cursor:pointer;">저장</button></div>'
-      + '<button type="button" id="matUpNo" style="width:100%; margin-top:16px; padding:12px; border:none; border-radius:11px; background:#f1f5f9; color:#475569; font-weight:800; cursor:pointer;">닫기</button></div>';
+      + '<button type="button" id="matUpNo" style="width:100%; margin-top:16px; padding:12px; border:none; border-radius:11px; background:#f1f5f9; color:#475569; font-weight:800; cursor:pointer;" class="x-close round-close" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>';
     document.body.appendChild(ov);
     var save = function(nm, rl){
         if(!nm) return;
@@ -19894,7 +19891,7 @@ ui.matSetQuota = async function(){
       + '<div style="font-size:13px; color:#64748b; font-weight:700; margin-bottom:14px; line-height:1.6;">무료 한도 10GB를 나눠 씁니다. 현재 <b>' + people.length + '명</b>이 사용 중입니다.</div>'
       + opts.map(function(o){ var on = (ui._matQuotaMB === o[0]);
           return '<button type="button" class="mqOpt" data-v="'+o[0]+'" style="width:100%; display:flex; justify-content:space-between; align-items:center; padding:13px 15px; margin-bottom:8px; border-radius:12px; border:1.5px solid '+(on?'#2563eb':'#e2e8f0')+'; background:'+(on?'#eff6ff':'#fff')+'; cursor:pointer; font-size:15px; font-weight:900; color:#0f172a;">'+o[1]+' <span style="font-size:12.5px; font-weight:800; color:#64748b;">'+o[2]+(on?' · 현재':'')+'</span></button>'; }).join('')
-      + '<button type="button" id="mqNo" style="width:100%; margin-top:6px; padding:12px; border:none; border-radius:11px; background:#f1f5f9; color:#475569; font-weight:800; cursor:pointer;">닫기</button></div>';
+      + '<button type="button" id="mqNo" style="width:100%; margin-top:6px; padding:12px; border:none; border-radius:11px; background:#f1f5f9; color:#475569; font-weight:800; cursor:pointer;" class="x-close round-close" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>';
     document.body.appendChild(ov);
     ov.addEventListener('click', function(e){
         if(e.target === ov || e.target.id === 'mqNo') return ov.remove();
@@ -20482,7 +20479,7 @@ ui.matShowQr = function(){
       + '<div id="matQrBox" style="display:inline-block; padding:14px; border:1px solid #e2e8f0; border-radius:14px;"></div>'
       + '<div style="margin-top:16px; padding:11px 13px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:11px; font-size:11.5px; color:#475569; font-weight:700; word-break:break-all; text-align:left; line-height:1.5;">' + ui._esc(url) + '</div>'
       + '<button onclick="ui._matCopy(ui.matListUrl())" style="width:100%; margin-top:11px; padding:13px; border:none; border-radius:11px; background:#2563eb; color:#fff; font-size:14.5px; font-weight:800; cursor:pointer;"><i class="fa-solid fa-copy"></i> 주소 복사 (카카오톡으로 보내기)</button>'
-      + '<button onclick="document.getElementById(\'matShareOv\').remove()" style="width:100%; margin-top:9px; padding:12px; border:none; border-radius:11px; background:#f1f5f9; color:#475569; font-weight:800; cursor:pointer;">닫기</button>'
+      + '<button onclick="document.getElementById(\'matShareOv\').remove()" style="width:100%; margin-top:9px; padding:12px; border:none; border-radius:11px; background:#f1f5f9; color:#475569; font-weight:800; cursor:pointer;" class="x-close round-close" type="button" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>'
       + '</div>';
     document.body.appendChild(ov);
     var qb = ov.querySelector('#matQrBox');
@@ -20658,7 +20655,7 @@ ui.copyShuttleRequest = function(){
       + '<div style="font-size:12.5px; color:#64748b; font-weight:700; margin-bottom:14px;">복사해서 기사님 카카오톡방에 붙여넣으세요.</div>'
       + '<textarea id="shReqText" readonly style="width:100%; box-sizing:border-box; height:260px; padding:14px; border:1px solid #e2e8f0; border-radius:12px; background:#f8fafc; font-family:inherit; font-size:13px; line-height:1.75; color:#0f172a; resize:none;"></textarea>'
       + '<button onclick="ui._shReqCopy()" style="width:100%; margin-top:12px; padding:13px; border:none; border-radius:11px; background:#2563eb; color:#fff; font-size:14.5px; font-weight:800; cursor:pointer;"><i class="fa-solid fa-copy"></i> 복사하기</button>'
-      + '<button onclick="document.getElementById(\'shReqOv\').remove();" style="width:100%; margin-top:9px; padding:12px; border:none; border-radius:11px; background:#f1f5f9; color:#475569; font-weight:800; font-size:14px; cursor:pointer;">닫기</button>'
+      + '<button onclick="document.getElementById(\'shReqOv\').remove();" style="width:100%; margin-top:9px; padding:12px; border:none; border-radius:11px; background:#f1f5f9; color:#475569; font-weight:800; font-size:14px; cursor:pointer;" class="x-close round-close" type="button" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>'
       + '</div>';
     document.body.appendChild(ov);
     var ta = ov.querySelector('#shReqText');
@@ -21061,11 +21058,11 @@ ui.matExtLink = async function(){
         ? '<div style="display:flex;align-items:center;gap:8px;padding:12px 14px;border:1.5px solid #e2e8f0;border-radius:12px;background:#f8fafc"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;font-weight:800;color:#334155">' + ui._esc(cur.url) + '</span><span style="flex-shrink:0;font-size:12.5px;font-weight:800;color:#16a34a">' + fmt(Number(cur.exp)) + '까지</span></div>'
           + '<div style="display:flex;gap:8px;margin-top:14px"><button id="lcp" style="flex:1;padding:14px;background:#2563eb;color:#fff;font-size:15.5px;' + btnS + '"><i class="fa-solid fa-link"></i> 링크 복사</button>'
           + '<button id="lmsg" style="flex:1;padding:14px;background:#FEE500;color:#191919;font-size:15.5px;' + btnS + '"><i class="fa-solid fa-comment-dots"></i> 안내 메시지 복사</button></div>'
-          + '<div style="display:flex;gap:8px;margin-top:8px"><button id="lstop" style="flex:1;padding:11px;background:#fef2f2;color:#dc2626;font-size:13.5px;' + btnS + '">링크 중지</button><button id="lno" style="flex:1;padding:11px;background:#f1f5f9;color:#475569;font-size:13.5px;' + btnS + '">닫기</button></div>'
+          + '<div style="display:flex;gap:8px;margin-top:8px"><button id="lstop" style="flex:1;padding:11px;background:#fef2f2;color:#dc2626;font-size:13.5px;' + btnS + '">링크 중지</button><button id="lno" style="flex:1;padding:11px;background:#f1f5f9;color:#475569;font-size:13.5px;' + btnS + '" class="x-close round-close" type="button" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>'
         : '<div style="font-size:13px;font-weight:900;color:#334155;margin-bottom:8px">사용 기간</div>'
           + '<div style="display:flex;flex-wrap:wrap;gap:8px">' + opts.map(function(x,i){ return '<label style="display:flex;align-items:center;gap:6px;padding:9px 13px;border:1.5px solid #e2e8f0;border-radius:11px;cursor:pointer;font-size:13.5px;font-weight:800"><input type="radio" name="lexp" value="'+x[0]+'"'+(i===0?' checked':'')+'>'+x[1]+' <span style="color:#94a3b8;font-weight:700">('+fmt(x[0])+')</span></label>'; }).join('') + '</div>'
           + '<button id="lmk" style="margin-top:16px;width:100%;padding:14px;background:#ea580c;color:#fff;font-size:15.5px;' + btnS + '"><i class="fa-solid fa-wand-magic-sparkles"></i> 링크 만들고 복사</button>'
-          + '<button id="lno" style="margin-top:8px;width:100%;padding:11px;background:#f1f5f9;color:#475569;font-size:13.5px;' + btnS + '">닫기</button>')
+          + '<button id="lno" style="margin-top:8px;width:100%;padding:11px;background:#f1f5f9;color:#475569;font-size:13.5px;' + btnS + '" class="x-close round-close" type="button" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>')
       + '</div>';
     document.body.appendChild(o);
     o.addEventListener('click', async function(e){
@@ -21139,7 +21136,7 @@ ui._bigDatePick = function(anchor, val, onPick, opt){
             var edu = es && ds >= es && ds <= ee, sel = ds === val, td = ds === today;
             c += '<button data-d="' + ds + '" class="bdD" style="height:50px;border:' + (td ? '2px solid #6366f1' : '2px solid transparent') + ';border-radius:12px;font:inherit;font-size:17px;font-weight:900;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;'
               + (sel ? 'background:#4f46e5;color:#fff;' : (edu ? 'background:#fee2e2;color:#dc2626;' : 'background:#f8fafc;color:' + (w === 0 ? '#ef4444' : (w === 6 ? '#3b82f6' : '#1e293b')) + ';')) + '">' + d + (edu ? '<small style="font-size:10px;font-weight:900">교육</small>' : (td ? '<small style="font-size:10px;font-weight:900;color:' + (sel ? '#fff' : '#6366f1') + '">오늘</small>' : '')) + '</button>'; }
-        c += '</div><div style="display:flex;align-items:center;gap:8px;margin-top:14px">' + (es ? '<span style="font-size:13px;font-weight:800;color:#b91c1c"><i style="display:inline-block;width:12px;height:12px;border-radius:4px;background:#fee2e2;border:1.5px solid #f87171;vertical-align:middle;margin-right:4px"></i>교육 기간</span>' : '') + '<span style="flex:1"></span><button data-act="clear" class="bdB">자동으로</button><button data-act="close" class="bdB">닫기</button></div></div>'
+        c += '</div><div style="display:flex;align-items:center;gap:8px;margin-top:14px">' + (es ? '<span style="font-size:13px;font-weight:800;color:#b91c1c"><i style="display:inline-block;width:12px;height:12px;border-radius:4px;background:#fee2e2;border:1.5px solid #f87171;vertical-align:middle;margin-right:4px"></i>교육 기간</span>' : '') + '<span style="flex:1"></span><button data-act="clear" class="bdB">자동으로</button><button data-act="close" class="bdB x-close round-close" type="button" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div></div>'
           + '<style>#bigDp .bdN{width:42px;height:42px;border:none;border-radius:12px;background:#f1f5f9;color:#475569;font-size:16px;cursor:pointer}#bigDp .bdD:hover{filter:brightness(.95);border-color:#a5b4fc!important}#bigDp .bdB{padding:10px 16px;border:none;border-radius:11px;background:#f1f5f9;color:#475569;font:inherit;font-size:14px;font-weight:900;cursor:pointer}</style>';
         ov.innerHTML = c; };
     draw(); document.body.appendChild(ov);
@@ -21305,7 +21302,7 @@ ui.preSurveyOpen = async function(){
               + '<div style="margin-top:16px;font-size:13px;font-weight:900;color:#334155">사유</div>'
               + '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">' + REASONS.map(function(r){ var on = why === r; return '<button data-why="' + r + '" style="padding:8px 13px;border:2px solid ' + (on ? '#ea580c' : '#e2e8f0') + ';background:' + (on ? '#fff7ed' : '#fff') + ';color:' + (on ? '#c2410c' : '#475569') + ';border-radius:999px;font-weight:900;cursor:pointer;font-size:13px">' + r + '</button>'; }).join('')
               + '<input id="dW" placeholder="직접 입력" value="' + (REASONS.indexOf(why) < 0 ? esc(why) : '') + '" style="flex:1;min-width:110px;padding:8px 12px;border:2px solid #e2e8f0;border-radius:999px;font:inherit;font-size:13px;font-weight:800"></div>'
-              + '<div style="display:flex;gap:8px;margin-top:18px"><button id="dOk" style="' + B + 'flex:2;padding:13px;background:#ea580c;color:#fff;font-size:15px"><i class="fa-solid fa-ban"></i> ' + (sel[0] <= 9 && sel[1] >= 18 ? '종일' : sel[0] + '~' + sel[1] + '시') + ' 막기</button><button id="dNo" style="' + B + 'flex:1;padding:13px;background:#f1f5f9;color:#475569">닫기</button></div></div>';
+              + '<div style="display:flex;gap:8px;margin-top:18px"><button id="dOk" style="' + B + 'flex:2;padding:13px;background:#ea580c;color:#fff;font-size:15px"><i class="fa-solid fa-ban"></i> ' + (sel[0] <= 9 && sel[1] >= 18 ? '종일' : sel[0] + '~' + sel[1] + '시') + ' 막기</button><button id="dNo" style="' + B + 'flex:1;padding:13px;background:#f1f5f9;color:#475569" class="x-close round-close" type="button" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div></div>';
         };
         paint(); document.body.appendChild(pop);
         pop.addEventListener('mousedown', function(e){ if(e.target === pop) pop.remove(); });
@@ -21461,7 +21458,7 @@ ui.preSurveyOpen = async function(){
             var pv = document.createElement('div'); pv.style.cssText = 'position:fixed;inset:0;z-index:2147483200;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:20px';
             pv.innerHTML = '<div style="background:#fff;border-radius:20px;padding:22px 24px;width:100%;max-width:460px;box-shadow:0 30px 70px rgba(0,0,0,.35)"><div style="font-size:18px;font-weight:900;color:#0f172a;margin-bottom:12px"><i class="fa-solid fa-comment" style="color:#eab308"></i> 안내 메시지 미리보기</div>'
               + '<div style="max-height:55vh;overflow:auto;padding:14px 16px;border-radius:14px;background:#fef9c3;border:1px solid #fde68a;font-size:14.5px;font-weight:700;color:#1e293b;line-height:1.7;white-space:pre-wrap;word-break:break-all">' + esc(txt) + '</div>'
-              + '<div style="display:flex;gap:8px;margin-top:14px"><button id="pvCp" style="flex:2;padding:13px;border:none;border-radius:12px;background:#FEE500;color:#191919;font:inherit;font-size:15.5px;font-weight:900;cursor:pointer"><i class="fa-solid fa-copy"></i> ' + (L0 && L0.url ? '복사' : '링크 만들고 복사') + '</button><button id="pvNo" style="flex:1;padding:13px;border:none;border-radius:12px;background:#f1f5f9;color:#475569;font:inherit;font-size:15px;font-weight:900;cursor:pointer">닫기</button></div></div>';
+              + '<div style="display:flex;gap:8px;margin-top:14px"><button id="pvCp" style="flex:2;padding:13px;border:none;border-radius:12px;background:#FEE500;color:#191919;font:inherit;font-size:15.5px;font-weight:900;cursor:pointer"><i class="fa-solid fa-copy"></i> ' + (L0 && L0.url ? '복사' : '링크 만들고 복사') + '</button><button id="pvNo" style="flex:1;padding:13px;border:none;border-radius:12px;background:#f1f5f9;color:#475569;font:inherit;font-size:15px;font-weight:900;cursor:pointer" class="x-close round-close" type="button" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div></div>';
             document.body.appendChild(pv);
             pv.addEventListener('mousedown', function(e){ if(e.target === pv) pv.remove(); });
             pv.querySelector('#pvNo').onclick = function(){ pv.remove(); };
@@ -21507,7 +21504,7 @@ ui._showLinkCopy = function(url, until){
       + '<input id="lnkTxt" readonly value="' + ui._esc(url) + '" style="width:100%;box-sizing:border-box;padding:12px 13px;border:1.5px solid #cbd5e1;border-radius:11px;font-size:14px;font-weight:700;color:#1e3a8a;background:#f8fafc">'
       + '<div style="display:flex;gap:8px;margin-top:12px"><button id="lnkCp" style="flex:2;padding:13px;border:none;border-radius:12px;background:#2563eb;color:#fff;font-size:15px;font-weight:900;cursor:pointer"><i class="fa-solid fa-copy"></i> 링크 복사</button>'
       + '<a href="' + ui._esc(url) + '" target="_blank" rel="noopener" style="flex:1;display:flex;align-items:center;justify-content:center;padding:13px;border:1px solid #cbd5e1;border-radius:12px;color:#334155;font-weight:800;text-decoration:none">열어 보기</a>'
-      + '<button id="lnkNo" style="flex:1;padding:13px;border:none;border-radius:12px;background:#f1f5f9;color:#475569;font-weight:800;cursor:pointer">닫기</button></div>'
+      + '<button id="lnkNo" style="flex:1;padding:13px;border:none;border-radius:12px;background:#f1f5f9;color:#475569;font-weight:800;cursor:pointer" class="x-close round-close" type="button" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>'
       + '<div id="lnkMsg" style="margin-top:10px;font-size:13px;font-weight:800;color:#16a34a;min-height:18px"></div></div>';
     document.body.appendChild(o);
     var t = o.querySelector('#lnkTxt'); setTimeout(function(){ try{ t.focus(); t.select(); }catch(e){} }, 50);
@@ -22148,7 +22145,7 @@ ui._svyBind = function(host){
         var r = (ui._svyList || []).filter(function(x){ return x.id === td.getAttribute('data-rid'); })[0], n = td.getAttribute('data-n'); if(!r) return;
         var cs = ui._svyInsCms(r, n), TN = { neg:'불만', sug:'개선요청', pos:'칭찬', etc:'의견' };
         var ym = /^\d{4}-\d{2}/.test(r.period || '') ? String(r.period).slice(0,4) + '년 ' + Number(String(r.period).slice(5,7)) + '월' : '';
-        det.innerHTML = '<div class="svyDet" style="border-color:#ddd6fe;background:#faf5ff"><div style="display:flex;align-items:center;gap:8px;font-size:16px;font-weight:900;color:#1e293b"><i class="fa-solid fa-chalkboard-user" style="color:#7c3aed"></i> ' + ui._esc(ui._svyLab(r)) + ' · ' + ui._esc(n) + ' 강사님 언급 ' + cs.length + '건<button class="svyDetX2" style="margin-left:auto;border:none;background:#ede9fe;color:#6d28d9;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:900;cursor:pointer">✕ 닫기</button></div>'
+        det.innerHTML = '<div class="svyDet" style="border-color:#ddd6fe;background:#faf5ff"><div style="display:flex;align-items:center;gap:8px;font-size:16px;font-weight:900;color:#1e293b"><i class="fa-solid fa-chalkboard-user" style="color:#7c3aed"></i> ' + ui._esc(ui._svyLab(r)) + ' · ' + ui._esc(n) + ' 강사님 언급 ' + cs.length + '건<button class="svyDetX2 x-close round-close" style="margin-left:auto;border:none;background:#ede9fe;color:#6d28d9;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:900;cursor:pointer" type="button" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>'
           + '<div style="margin-top:10px;border:1px solid #ede9fe;border-radius:12px;background:#fff">' + cs.map(function(c){ var tg = ui._svyTag(c.t), t = ui._esc(c.t).split(ui._esc(n)).join('<mark style="background:#ede9fe;color:#5b21b6;border-radius:4px;padding:0 2px">' + ui._esc(n) + '</mark>'); return '<div class="svyC"><span class="tg ' + tg + '">' + TN[tg] + '</span>' + ui._svyWx(c.t, r) + '<div style="flex:1">' + t + '</div><span class="svyYm">' + ym + '</span></div>'; }).join('') + '</div></div>';
         det.querySelector('.svyDetX2').onclick = function(){ td.classList.remove('on'); ui._svyDetClose('svyInsDet'); };
         try{ det.scrollIntoView({ behavior:'smooth', block:'nearest' }); }catch(e){}
@@ -22161,7 +22158,7 @@ ui._svyBind = function(host){
         var cs = ui._svyItemCms(r, k).filter(function(c){ return c.tag !== 'pos'; }), TN = { neg:'불만', sug:'개선요청', pos:'칭찬', etc:'의견' }, ord = { neg:0, sug:1, etc:2, pos:3 };   // [K214] 칭찬은 빼고
         var ymR = /^\d{4}-\d{2}/.test(r.period || '') ? String(r.period).slice(0,4) + '년 ' + Number(String(r.period).slice(5,7)) + '월' : '';
         cs.sort(function(a,b){ return ord[a.tag] - ord[b.tag]; });
-        det.innerHTML = '<div class="svyDet"><div style="display:flex;align-items:center;gap:8px;font-size:16px;font-weight:900;color:#1e293b"><i class="fa-solid fa-comment-dots" style="color:#6366f1"></i> ' + ui._esc(ui._svyLab(r)) + ' · ' + ui._esc(k) + ' <b style="color:#4f46e5">' + (Math.round(Number(td.getAttribute('data-sc'))*10)/10).toFixed(1) + '점</b><span style="font-size:13px;color:#94a3b8;font-weight:800">· 관련 의견 ' + cs.length + '건</span><button id="svyDetX" style="margin-left:auto;border:none;background:#e0e7ff;color:#4338ca;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:900;cursor:pointer">✕ 닫기</button></div>'
+        det.innerHTML = '<div class="svyDet"><div style="display:flex;align-items:center;gap:8px;font-size:16px;font-weight:900;color:#1e293b"><i class="fa-solid fa-comment-dots" style="color:#6366f1"></i> ' + ui._esc(ui._svyLab(r)) + ' · ' + ui._esc(k) + ' <b style="color:#4f46e5">' + (Math.round(Number(td.getAttribute('data-sc'))*10)/10).toFixed(1) + '점</b><span style="font-size:13px;color:#94a3b8;font-weight:800">· 관련 의견 ' + cs.length + '건</span><button id="svyDetX" style="margin-left:auto;border:none;background:#e0e7ff;color:#4338ca;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:900;cursor:pointer" class="x-close round-close" type="button" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>'
           + ui._svySolve(cs.filter(function(c){ return c.tag === 'neg' || c.tag === 'sug'; }).map(function(c){ return { t: c.t, r: r }; })) + ui._SVY_SOL_CSS   /* [K258] 개선 방향 제안 먼저, 의견은 그 아래 */
           + (cs.length ? '<div style="margin-top:10px;border:1px solid #e0e7ff;border-radius:12px;background:#fff">' + cs.map(function(c){ return '<div class="svyC"><span class="tg ' + c.tag + '">' + TN[c.tag] + '</span>' + ui._svyWx(c.t, r) + '<div style="flex:1">' + ui._esc(c.t) + '</div><span class="svyYm">' + ymR + '</span></div>'; }).join('') + '</div>'
               : '<div style="margin-top:10px;padding:16px;text-align:center;color:#94a3b8;font-weight:800">이 회차에는 이 문항에 대한 불만·개선 의견이 없습니다</div>') + '</div>';
@@ -22462,7 +22459,7 @@ ui.svyReportOpen = async function(id){
         + '<button id="rpReset" style="padding:8px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#475569;font:inherit;font-weight:800;cursor:pointer" title="저장한 내용을 지우고 설문 결과로 다시 자동 작성">자동 작성으로 되돌리기</button>'
         + '<button id="rpPrint" style="padding:8px 14px;border:none;border-radius:9px;background:#2563eb;color:#fff;font:inherit;font-weight:900;cursor:pointer"><i class="fa-solid fa-print"></i> 인쇄 · PDF</button>'
         + '<button id="rpFit" style="padding:8px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#334155;font:inherit;font-weight:900;cursor:pointer" title="A4 한 장이 화면에 다 보이게 / 실제 크기"><i class="fa-solid fa-expand"></i> <span>실제 크기</span></button>'
-        + '<button id="rpX" style="padding:8px 12px;border:none;border-radius:9px;background:#f1f5f9;color:#334155;font:inherit;font-weight:900;cursor:pointer">✕ 닫기</button></div>'
+        + '<button id="rpX" style="padding:8px 12px;border:none;border-radius:9px;background:#f1f5f9;color:#334155;font:inherit;font-weight:900;cursor:pointer" class="x-close round-close" type="button" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>'
         + '<div id="rpWrap" style="box-shadow:0 20px 60px rgba(0,0,0,.4);transform-origin:top center">' + page + '</div><style>' + CSS + '</style>';
     document.body.appendChild(ov);
     var collect = function(){ var o = {}; ov.querySelectorAll('[data-f]').forEach(function(el){ o[el.getAttribute('data-f')] = el.classList.contains('pw') ? el.innerText.replace(/\s+$/,'') : el.innerText.replace(/\u00a0/g,' ').trim(); }); return o; };
@@ -23035,7 +23032,7 @@ ui.openScheduleView = function(){
   ov.innerHTML = '<div id="gtfMsg" style="color:#e2e8f0;font-size:18px;font-weight:800;"><i class="fa-solid fa-circle-notch fa-spin" style="margin-right:9px;"></i>교육 시간표 불러오는 중…</div>'
     + '<canvas id="gtfCv" style="display:none;max-width:100%;max-height:100%;background:#fff;"></canvas>'
     + '<img id="gtfImg" alt="교육 시간표" style="display:none;width:100%;height:100%;object-fit:contain;">'
-    + '<button id="gtfClose" type="button" title="닫기 (Esc)" style="position:fixed;top:18px;right:18px;z-index:3;height:46px;padding:0 18px;border:none;border-radius:999px;background:rgba(255,255,255,.92);color:#0f172a;font-size:16px;font-weight:900;cursor:pointer;"><i class="fa-solid fa-xmark" style="margin-right:6px;"></i>시간표 닫기</button>'
+    + '<button id="gtfClose" type="button" title="닫기 (Esc)" style="position:fixed;top:18px;right:18px;z-index:3;height:46px;padding:0 18px;border:none;border-radius:999px;background:rgba(255,255,255,.92);color:#0f172a;font-size:16px;font-weight:900;cursor:pointer;" class="x-close round-close" aria-label="시간표 닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>'
     + '<div id="gtfNav" style="display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:3;align-items:center;gap:14px;background:rgba(15,23,42,.75);padding:8px 14px;border-radius:999px;">'
     +   '<button id="gtfPrev" type="button" style="width:44px;height:44px;border:none;border-radius:50%;background:#fff;color:#1e3a8a;font-size:16px;cursor:pointer;"><i class="fa-solid fa-chevron-left"></i></button>'
     +   '<span id="gtfNo" style="min-width:70px;text-align:center;color:#fff;font-size:16px;font-weight:900;"></span>'
@@ -23070,7 +23067,7 @@ ui.openScheduleView = function(){
   var SW = function(){ var s = document.getElementById('gtfStage'); return s ? s.clientWidth : window.innerWidth; };
   try{   /* [K323] 닫기 버튼을 플랫폼 공통 X(.x-close: 마우스 대면 빨갛게+회전)로 */
     var gx = ov.querySelector('#gtfClose');
-    if(gx){ gx.className = 'x-close'; gx.innerHTML = '<i class="fa-solid fa-xmark"></i>'; gx.setAttribute('aria-label','시간표 닫기');
+    if(gx){ gx.classList.add('x-close', 'round-close');
       gx.style.cssText = 'position:fixed;top:18px;right:18px;z-index:5;width:54px;height:54px;padding:0;border:none;border-radius:50%;background:#fff;color:#334155;font-size:24px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px rgba(15,23,42,.25);'; }
   }catch(e){}
   try{   /* [K324] 쪽 넘김(◀ 1/2 ▶)은 시간표를 가리지 않게 오른쪽 아래로 */
@@ -23720,9 +23717,9 @@ ui._planInfo = function(r, dormList){
     }
     var o=document.createElement('div'); o.id='k391Pop'; o.className='k391m';
     o.innerHTML='<div class="k391-box" role="dialog" aria-label="'+title+'"><div class="k391-head"><span><i class="fa-solid '+icon+'"></i> '+title+'</span>'
-      + '<button type="button" class="k391-x" onclick="ui.k391Close()" title="닫기"><i class="fa-solid fa-xmark"></i><span>닫기</span></button></div>'
+      + '<button type="button" class="k391-x x-close round-close" onclick="ui.k391Close()" title="닫기" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>'
       + '<div class="k391-body">'+body+'</div>'
-      + '<div class="k391-foot">'+foot+'<button type="button" class="k391-b1" onclick="ui.k391Close()">닫기</button></div></div>';
+      + '<div class="k391-foot">'+foot+'<button type="button" class="k391-b1 x-close round-close" onclick="ui.k391Close()" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div></div>';
     o.addEventListener('click', function(e){ if(e.target===o) close(); });
     document.body.appendChild(o); document.addEventListener('keydown', esc);
   };
@@ -23844,14 +23841,14 @@ ui._planInfo = function(r, dormList){
     }
     var o=document.createElement('div'); o.id='k391Pop'; o.className='k391m';
     o.innerHTML='<div class="k391-box" role="dialog"><div class="k391-head"><span><i class="fa-solid fa-bus"></i> 퇴교 차량 출발 시간 공지</span>'
-      +'<button type="button" class="k391-x" onclick="ui.k391Close()" title="닫기"><i class="fa-solid fa-xmark"></i><span>닫기</span></button></div>'
+      +'<button type="button" class="k391-x x-close round-close" onclick="ui.k391Close()" title="닫기" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>'
       +'<div class="k391-body">'+row('W1','1주차',w1,df.w1)+(df.twoWeeks?row('W2','2주차',w2,df.w2):'')
       +'<p class="k417-n">출발 시간은 13:00~17:00 사이에서 10분 단위로 선택할 수 있습니다.<br>'
       +(df.twoWeeks?'2주차는 미리 넣어 두면 <b>2주차가 되는 주에 그 시간으로 자동 공지</b>됩니다.<br>':'')
       +'공지는 교육생 플랫폼 퇴교 차량 화면과 기사님 화면에 표시됩니다.'
       +(state._autoDep && state._autoDep.departTime ? '<br><b>지원부 시간표로 자동 판정된 출발 시간('+E(state._autoDep.departTime)+')이 있으면 그 시간이 먼저 표시됩니다.</b>' : '')+'</p></div>'
       +'<div class="k391-foot">'+(dep.time?'<button type="button" class="k391-b1 k417-clr" onclick="ui.k417DepClear()">공지 지우기</button>':'')
-      +'<button type="button" class="k391-b2" onclick="ui.k417DepSave()"><i class="fa-solid fa-bullhorn"></i> 공지하기</button><button type="button" class="k391-b1" onclick="ui.k391Close()">닫기</button></div></div>';
+      +'<button type="button" class="k391-b2" onclick="ui.k417DepSave()"><i class="fa-solid fa-bullhorn"></i> 공지하기</button><button type="button" class="k391-b1 x-close round-close" onclick="ui.k391Close()" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div></div>';
     o.addEventListener('click', function(e){ if(e.target===o) ui.k391Close(); });
     var old=document.getElementById('k391Pop'); if(old) old.remove();
     document.body.appendChild(o);
@@ -23933,8 +23930,8 @@ ui._planInfo = function(r, dormList){
     try{
       var m=document.getElementById('homeStatModal'); if(!m || m.style.display==='none') return;
       var h=m.querySelector('.hsm-head'); if(!h || h.querySelector('.k433-x')) return;
-      var b=document.createElement('button'); b.type='button'; b.className='k433-x'; b.title='닫기';
-      b.innerHTML='<i class="fa-solid fa-xmark"></i><span>닫기</span>';
+      var b=document.createElement('button'); b.type='button'; b.className='k433-x x-close round-close'; b.title='닫기'; b.setAttribute('aria-label','닫기');
+      b.innerHTML='<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
       b.onclick=function(){ m.style.display='none'; };
       h.appendChild(b);
     }catch(e){}
