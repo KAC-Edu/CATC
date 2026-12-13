@@ -7733,3 +7733,83 @@ body.night-mode .k380h h1{ color:#fff !important; }
 #view-dashboard .card-notice-hub .nh-dash{ display:none !important; }
 #view-dashboard .card-notice-hub .edu-tiles{ margin-top:16px !important; margin-bottom:0 !important; }
 #view-dashboard .card-notice-hub .nh-shuttle{ padding-top:22px !important; }
+
+
+/* [K387] 자체 출결 미완료자 팝업 — 남색 머리띠 · 숫자 띠 · 표 목록 · 흰 닫기 */
+.k386m .modal-box.k386-box{ width:92% !important; max-width:560px !important; padding:0 !important; overflow:hidden; border-radius:20px !important; text-align:left; background:#fff !important; }
+.k386-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px 22px; background:linear-gradient(135deg,#003366 0%,#0055aa 100%); color:#fff; }
+.k386-tt{ display:flex; align-items:center; gap:10px; font-size:19px; font-weight:900; letter-spacing:-.02em; }
+.k386-tt i{ color:#fcd34d; }
+.k386-x{ width:34px; height:34px; border-radius:50%; border:none; background:rgba(255,255,255,.14); color:#fff; font-size:15px; cursor:pointer; }
+.k386-x:hover{ background:rgba(255,255,255,.26); }
+.k386-sum{ display:grid; grid-template-columns:repeat(3,1fr); margin:18px 22px 0; border:1px solid #e3e9f2; border-radius:14px; overflow:hidden; font-size:14px; color:#64748b; }
+.k386-cell{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:14px 16px; border-left:1px solid #e3e9f2; }
+.k386-cell:first-child{ border-left:none; }
+.k386-cell span{ font-size:13.5px; font-weight:700; color:#475569; white-space:nowrap; }
+.k386-cell b{ font-size:20px; font-weight:900; color:#0f172a; white-space:nowrap; }
+.k386-cell b.ok{ color:#15803d; } .k386-cell b.no{ color:#b45309; }
+.k386-list{ margin:14px 22px 0; max-height:420px; overflow:auto; border:1px solid #e3e9f2; border-radius:14px; background:#fff; }
+.k386-row{ display:grid; grid-template-columns:56px 1fr 1fr 84px; align-items:center; gap:8px; padding:13px 16px; border-bottom:1px solid #edf1f7; font-size:15px; color:#1e293b; }
+.k386-row:last-child{ border-bottom:none; }
+.k386-th{ position:sticky; top:0; background:#f4f7fb; font-size:13px; font-weight:800; color:#64748b; padding:11px 16px; }
+.k386-row .n{ color:#64748b; font-weight:700; } .k386-row .nm{ font-weight:900; color:#0f172a; } .k386-row .id{ color:#64748b; font-weight:700; }
+.k386-row em{ font-style:normal; display:inline-flex; padding:4px 10px; border-radius:8px; background:#fff7ed; color:#b45309; font-size:13px; font-weight:800; }
+.k386-empty{ padding:30px; text-align:center; color:#94a3b8; font-weight:800; }
+.k386-empty.ok{ color:#15803d; font-size:16px; }
+.k386-foot{ display:flex; justify-content:flex-end; padding:16px 22px 20px; }
+.k386-close{ padding:11px 22px; border-radius:11px; border:1.5px solid #dbe3ef; background:#fff; color:#334155; font-size:14.5px; font-weight:800; cursor:pointer; font-family:inherit; }
+.k386-close:hover{ border-color:#9db5e6; background:#f6f9ff; }
+
+
+/* ═════ [K388] 공지 · 안내 카드 — 3개 항목, 항목마다 같은 흰 표 상자 ═════ */
+#view-dashboard .card-notice-hub.k388{ display:flex !important; flex-direction:column; gap:22px; padding:20px !important; }
+#view-dashboard .k388 .k388-sec{ display:flex; flex-direction:column; gap:10px; }
+#view-dashboard .k388 .k388-sec.nh-shuttle{ margin-top:0 !important; padding:0 !important; background:none !important; border:none !important; cursor:pointer; }
+#view-dashboard .k388 .k388-h{ display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:34px; }
+#view-dashboard .k388 .k388-t{ display:flex; align-items:center; gap:9px; font-size:16.5px; font-weight:900; color:#0f172a; letter-spacing:-.02em; }
+#view-dashboard .k388 .k388-t i{ width:30px; height:30px; border-radius:9px; display:inline-flex; align-items:center; justify-content:center; background:#eef3ff; color:#2459c9; font-size:14px; }
+#view-dashboard .k388 .k388-hint{ font-size:12.5px; font-weight:700; color:#94a3b8; }
+#view-dashboard .k388 .k388-r{ display:flex; align-items:center; gap:10px; }
+#view-dashboard .k388 .nhs-total{ font-size:14px; font-weight:800; color:#475569; white-space:nowrap; }
+#view-dashboard .k388 .nhs-total #dashShuttleTotal{ font-size:17px; font-weight:900; color:#0f172a; }
+#view-dashboard .k388 .k388-copy{ width:34px; height:34px; border-radius:10px; border:1.5px solid #dbe3ef; background:#fff; color:#2459c9; cursor:pointer; font-size:14px; display:inline-flex; align-items:center; justify-content:center; }
+#view-dashboard .k388 .k388-copy:hover{ background:#2459c9; color:#fff; border-color:#2459c9; }
+#view-dashboard .k388 .k388-go{ color:#94a3b8; font-size:13px; }
+/* 공통 상자 */
+#view-dashboard .k388 .k388-box{ background:#fff !important; border:1px solid #e3e9f2 !important; border-radius:14px !important; overflow:hidden; box-shadow:0 1px 2px rgba(15,23,42,.04) !important; margin:0 !important; }
+/* 1) 공지 줄들: 상자 안 가로 구분선 */
+#view-dashboard .k388 .k388-rows .nh-item{ display:flex !important; align-items:center; gap:12px; margin:0 !important; padding:14px 16px !important; background:#fff !important; border:none !important; border-bottom:1px solid #edf1f7 !important; border-radius:0 !important; cursor:pointer; }
+#view-dashboard .k388 .k388-rows .nh-item:last-child{ border-bottom:none !important; }
+#view-dashboard .k388 .k388-rows .nh-item:hover{ background:#f7f9fc !important; }
+#view-dashboard .k388 .k388-rows .nh-item.k359-board{ border-style:solid !important; border-width:0 0 1px 0 !important; border-color:#edf1f7 !important; }
+#view-dashboard .k388 .k388-rows .nh-item p{ flex:1; min-width:0; margin:0; font-size:14.5px !important; font-weight:700; color:#1e293b; line-height:1.45; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+#view-dashboard .k388 .k388-tag{ flex:0 0 64px; text-align:center; padding:5px 0 !important; border-radius:8px !important; font-size:12.5px !important; font-weight:900 !important; border:none !important; }
+#view-dashboard .k388 .k388-tag.blue{ background:#e8f0fe !important; color:#1d4ed8 !important; }
+#view-dashboard .k388 .k388-tag.amber{ background:#fff7ed !important; color:#c2410c !important; }
+#view-dashboard .k388 .k388-tag.gray{ background:#f1f5f9 !important; color:#475569 !important; }
+#view-dashboard .k388 .nh-go{ color:#94a3b8 !important; font-size:12px; }
+#view-dashboard .k388 .k359-board .nh-go{ color:#2459c9 !important; }
+/* 2) 청렴·노조: 2칸 */
+#view-dashboard .k388 .edu-tiles.k388-box{ display:grid !important; grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important; }
+#view-dashboard .k388 .edu-tile{ background:#fff !important; border:none !important; border-left:1px solid #e3e9f2 !important; border-radius:0 !important; padding:14px 16px !important; }
+#view-dashboard .k388 .edu-tile:first-child{ border-left:none !important; }
+#view-dashboard .k388 .edu-tile:hover{ background:#f7f9fc !important; }
+#view-dashboard .k388 .edu-tile .et-badge, #view-dashboard .k388 .edu-tile .et-badge i{ color:#475569 !important; }
+/* 3) 퇴교 차량: 4칸 */
+#view-dashboard .k388 .nhs-grid.k388-box{ display:grid !important; grid-template-columns:repeat(4,minmax(0,1fr)) !important; }
+
+
+/* ═════ [K389] 과정명 칸 + 숫자 띠 합치기 — 띠는 남색 칸 아래쪽 한 줄, 흰 글자·흰 선, 강조 숫자는 노랑 ═════ */
+#view-dashboard .course-hero-banner{ flex-wrap:wrap !important; row-gap:22px !important; }
+#view-dashboard .course-hero-banner > .dash-today-summary{
+  flex:0 0 100% !important; order:10; margin:0 !important;
+  background:rgba(255,255,255,.07) !important; border:1px solid rgba(255,255,255,.22) !important; box-shadow:none !important;
+  border-radius:14px !important; position:relative; z-index:2;
+}
+#view-dashboard .course-hero-banner > .dash-today-summary .dts-chip{ border-left:1px solid rgba(255,255,255,.22) !important; background:transparent !important; }
+#view-dashboard .course-hero-banner > .dash-today-summary .dts-chip:first-of-type{ border-left:none !important; }
+#view-dashboard .course-hero-banner > .dash-today-summary .dts-chip i{ color:#fff !important; opacity:.9; }
+#view-dashboard .course-hero-banner > .dash-today-summary .dts-t{ color:rgba(255,255,255,.88) !important; }
+#view-dashboard .course-hero-banner > .dash-today-summary .dts-v{ color:#fff !important; }
+#view-dashboard .course-hero-banner > .dash-today-summary .dts-hot .dts-v{ color:#fcd34d !important; }
+#view-dashboard .course-hero-banner > .dash-today-summary .dts-click:hover{ background:rgba(255,255,255,.10) !important; }
