@@ -7857,9 +7857,9 @@ body:not(.night-mode) #view-dashboard{ background:transparent; }
 /* [K366] 점검 보완 ① 세로 가운데 — 화면 자동배율(75%)에서는 100vh 가 실제보다 작게 잡혀 덜 내려오던 것 보정(--app-h 사용)
                     ② 과정명 칸 안 Room 알약이 K364 규칙에 밀려 안 숨겨지던 것 확실히 숨김(상단바 'Room #A'로 통일) */
 #view-dashboard{ min-height:calc(var(--app-h, 100vh) - 110px - var(--dashboard-bottom-strip, 0px)) !important; }
-/* 과정 운영 현황에서 전체화면을 띄웠을 때 화면 하단을 잡아 주는 띠 */
-html:fullscreen body[data-mode="dashboard"] .main-stage { --dashboard-bottom-strip: 22px; }
-html:fullscreen body[data-mode="dashboard"] .main-stage::after {
+/* 과정 운영 현황과 수강생 현황 아래에 배치하는 띠 */
+body:is([data-mode="dashboard"], [data-mode="students"]) .main-stage { --dashboard-bottom-strip: 22px; }
+body:is([data-mode="dashboard"], [data-mode="students"]) .main-stage::after {
     content: "";
     box-sizing: border-box;
     flex: 0 0 var(--dashboard-bottom-strip);
@@ -8020,6 +8020,14 @@ html.catc-hd .kh2-photo{ background-image:url('catc_hd.webp') !important; }
 .k377 table.k377-table th.k377-r, .k377 table.k377-table td:last-child{ text-align:right !important; }
 .k377 table.k377-table td > div{ justify-content:flex-start !important; }
 .k377 table.k377-table td:last-child > div{ justify-content:flex-end !important; display:inline-flex !important; }
+.k377 table.k377-table .roster-divider td,
+.hsm-stu .roster-divider td {
+    background: #f0f5fb !important;
+    color: #405773 !important;
+    font-size: 13px !important;
+    font-weight: 800;
+    text-align: left !important;
+}
 /* 상태 배지 */
 .k377 .status-badge{ display:inline-flex; align-items:center; padding:5px 10px !important; border-radius:8px !important; font-size:13px !important; font-weight:800 !important; }
 .k377 .status-wait{ background:#eef2f7 !important; color:#64748b !important; border:none !important; }
