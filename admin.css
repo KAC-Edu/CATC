@@ -8175,3 +8175,10 @@ body.night-mode .k380h h1{ color:#fff !important; }
 .k391m .k391-x:hover{ background:#fff !important; color:#0b2e6b !important; }
 .k391m .k391-foot .k391-b1[onclick="ui.k391Close()"]{ display:none !important; }
 .k391m .k391-foot:not(:has(button:not([onclick="ui.k391Close()"]))){ display:none !important; }
+
+/* [K446] 과정명 칸 — '과정 담임'·'과정담당' 글자 키움 */
+#view-dashboard .prof-glass-card .prof-label{ font-size:14px !important; font-weight:800 !important; opacity:.9; }
+#view-dashboard .prof-glass-card .prof-name-row strong{ font-size:24px !important; }
+#view-dashboard .prof-glass-card .prof-name-row span{ font-size:15px !important; }
+#view-dashboard .hero-right .date-minimal-box{ font-size:16px !important; }
+#view-dashboard .hero-right .date-minimal-box #dashCoordName{ font-size:17px !important; font-weight:900 !important; }
