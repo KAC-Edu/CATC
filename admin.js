@@ -18623,6 +18623,14 @@ ui.confirmRouletteLeader = function(){
   var NC = choices.concat([{ mode:'kakaoch', label:'카카오채널 QR', icon:'fa-qrcode' }]);
   function kakaoCardSync(picked){ try{ var c = document.getElementById('kakaoChCard'); if(c) c.style.display = (picked || []).indexOf('kakaoch') >= 0 ? 'flex' : 'none'; }catch(e){} }
   setTimeout(function(){ try{ noteWatch(); }catch(e){} try{ kakaoCardSync(noteSelected()); }catch(e){} }, 2500);
+  /* [K368] 오늘의 운영(ops) ↔ 바로가기(note) 같은 메뉴 짝 — 한쪽에 켜져 있으면 다른 쪽은 비활성 */
+  window.KAC_OPS_NOTE_MAP = { otp:'attendance', action:'admin-action', dinner:'dinner-skip', shuttle:'shuttle', qa:'qa', students:'students', quiz:'quiz' };
+  function opsOnModes(){
+    try{
+      var cur = (typeof opsCfg!=='undefined' && opsCfg.cur) ? opsCfg.cur() : [];
+      return cur.map(function(k){ return window.KAC_OPS_NOTE_MAP[k]; }).filter(Boolean);
+    }catch(e){ return []; }
+  }
   function noteSelected(){
     try{
       var w = noteWho(), sv = _noteSrv[w];
@@ -18634,12 +18642,15 @@ ui.confirmRouletteLeader = function(){
     }catch(e){}
     return ['attendance','qa','quiz','schedule','materials'];
   }
+  var _opsOn = [];
   function openNoteSettings(){
     var old = document.getElementById('dashNoteSettings'); if(old) old.remove();
     var cur = noteSelected();
     var ov = document.createElement('div'); ov.id = 'dashNoteSettings'; ov.className = 'hex-settings-overlay';
     ov.innerHTML = '<div class="hex-settings-card"><div class="hex-settings-head"><div><b>바로가기 포스트잇 설정 <span style="display:inline-block; margin-left:6px; padding:2px 9px; border-radius:999px; background:#dcfce7; color:#15803d; font-size:11.5px; font-weight:900; vertical-align:middle;">🌐 전체 공통</span></b><small>필요한 메뉴만 골라 주세요(개수 제한 없음). 모든 교수님·모든 PC·모든 과정에 똑같이 적용됩니다.</small></div><button type="button" data-close>&times;</button></div>'
-      + '<div class="hex-settings-list">' + NC.filter(function(item){ return item.mode !== 'guide'; }).map(function(item){   /* [K361] 입교안내는 항상 고정이라 목록에서 뺌 */
+      + '<div class="hex-settings-list">' + (function(){ _opsOn = opsOnModes(); return ''; })() + NC.filter(function(item){ return item.mode !== 'guide'; }).map(function(item){   /* [K361] 입교안내는 항상 고정이라 목록에서 뺌 */
+          var _blk = _opsOn.indexOf(item.mode) >= 0;   /* [K368] 오늘의 운영에 있으면 비활성 */
+          if(_blk) return '<label class="k368-off" title="오늘의 운영에 이미 있어 선택할 수 없습니다"><input type="checkbox" value="'+esc(item.mode)+'" disabled><i class="fa-solid '+esc(item.icon)+'"></i><span>'+esc(item.label)+'<small>오늘의 운영에 있음</small></span></label>';
           return '<label><input type="checkbox" value="'+esc(item.mode)+'" '+(cur.indexOf(item.mode)>=0?'checked':'')+'><i class="fa-solid '+esc(item.icon)+'"></i><span>'+esc(item.label)+'</span></label>';
         }).join('') + '</div><div class="hex-settings-foot"><span data-cnt></span><button type="button" data-save>적용</button></div></div>';
     document.body.appendChild(ov);
@@ -18658,9 +18669,13 @@ ui.confirmRouletteLeader = function(){
     sync();
   }
   var NOTE_COLORS = [['#fef9c3','#ca8a04'],['#dcfce7','#16a34a'],['#dbeafe','#2563eb'],['#fce7f3','#db2777'],['#ede9fe','#7c3aed'],['#ffedd5','#ea580c']];
+  window._kacNoteSelected = function(){ var on = opsOnModes(); return noteSelected().filter(function(m){ return on.indexOf(m) < 0; }); };   /* 오늘의 운영이 우선 — 겹치면 바로가기 쪽을 뺀 실제 표시분 */   /* [K368] 오늘의 운영 설정창이 바로가기 선택을 읽음 */
+  window._kacNotesRefresh = function(){ try{ if(document.getElementById('dashQuickNotes')) renderNotes(noteSelected()); }catch(e){} };
   function renderNotes(picked){
     /* [K361] 입교안내는 바로가기 맨 위에 항상 고정(과정명 칸의 노란 입교안내 버튼은 없앰) */
     picked = ['guide'].concat((picked||[]).filter(function(m){ return m !== 'guide'; }));
+    /* [K368] 오늘의 운영에 이미 있는 메뉴는 바로가기에서 뺀다(중복 표시 방지) */
+    (function(){ var on = opsOnModes(); picked = picked.filter(function(m){ return on.indexOf(m) < 0; }); })();
     try{ noteWatch(); }catch(e){}
     kakaoCardSync(picked);
     try{
