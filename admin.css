@@ -8054,3 +8054,20 @@ body.night-mode .k380h h1{ color:#fff !important; }
 /* [K422] 운영 과정 현황 — 담당 교수 이름도 과정 구분 꼬리표처럼 음영 블록 */
 .hsm-ptag{ display:inline-flex; align-items:center; gap:7px; padding:6px 12px; border-radius:9px; background:#f1f5f9; color:#1e293b; font-weight:800; white-space:nowrap; }
 .hsm-ptag i{ font-size:.85em; color:#64748b; }
+
+/* [K423] 교육생 현황 — 고른 과정은 둥근 파란 블록, 명단 머리 오른쪽엔 과정명 */
+#hsmStuList .hsm-crow{ margin:6px 8px; border:1.5px solid transparent; border-radius:14px; border-bottom:1.5px solid transparent !important; }
+#hsmStuList .hsm-crow + .hsm-crow{ margin-top:2px; }
+#hsmStuList .hsm-crow:hover{ background:#f6f9ff; }
+#hsmStuList .hsm-crow.on{ background:#eaf1ff; border-color:#8fb0ee; box-shadow:0 4px 12px rgba(36,89,201,.12); }
+#hsmStuList .hsm-crow.on::before{ display:none; }
+.hsm-count.k423-cn{ max-width:62%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; background:#eaf1ff !important; border:1.5px solid #8fb0ee !important; color:#1d4ed8 !important; }
+/* [K425] 교육생 현황 — 팝업 폭 그대로, 과정 목록 칸을 넓게 / 명단은 이름·소속·입교 상태 */
+.hsm-stu3{ grid-template-columns:minmax(0,1.25fr) minmax(0,1.1fr) minmax(300px,.85fr) !important; }
+.hsm-stu .hsm-muted{ word-break:keep-all; }
+@media (max-width:1100px){ .hsm-stu3{ grid-template-columns:1fr !important; } }
+
+/* [K426] 홈 현황 팝업 표 머리줄 — 소메뉴 상단바와 같은 남색 */
+.hsm-chead, .hsm-dtable thead tr, .hsm-row.hsm-thead{ background:linear-gradient(135deg,#003366 0%,#0055aa 100%) !important; }
+.hsm-chead > div, .hsm-dtable thead th, .hsm-row.hsm-thead > div{ color:#fff !important; background:transparent !important; border-color:rgba(255,255,255,.15) !important; font-weight:800 !important; }
+.hsm-cfoot{ background:#eef3fb !important; }
