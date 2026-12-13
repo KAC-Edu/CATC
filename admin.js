@@ -5662,6 +5662,15 @@ renderQaList: function(f) {
         if(!state.qaData || !state.qaData[k]) return;   // [J43] 데이터 미로딩 시 안전(옵저버 동기화 수신측 재시도와 연동)
         state.activeQaKey=k; 
         document.getElementById('m-text').innerHTML='<div style="white-space:pre-wrap; word-break:break-word;">'+ui._esc(state.qaData[k].text)+'</div>'; 
+        try{   /* [K438] 공통 질문인지, 특정 강사에게 한 질문인지 머리 띠에 표시 */
+            var _tg=document.getElementById('k437Tag'), _sj=String(state.qaData[k].subject||'공통질문').trim();
+            if(_tg){
+                if(!_sj || _sj==='공통질문' || _sj==='일반'){ _tg.textContent='공통 질문'; _tg.className='k437-tag'; }
+                else { var _tt=['본부장','공항장','센터장','부장','차장','과장','주임','교수','강사'].some(function(t){ return _sj.indexOf(t)>=0; });
+                       _tg.textContent='To. '+_sj+(_tt ? (_sj.indexOf('님')>=0?'':'님') : ' 강사님'); _tg.className='k437-tag k437-to'; }
+            }
+            var _lk=document.getElementById('k439Like'); if(_lk){ var _n=parseInt(state.qaData[k].likes||0,10)||0; _lk.innerHTML='👍 공감 <b>'+_n+'</b>'; _lk.classList.toggle('k439-zero', !_n); }   /* [K439] 공감 수 */
+        }catch(_e){}
         document.getElementById('qaModal').style.display='flex'; 
     },
     
