@@ -7311,3 +7311,8 @@ html body.in-course #headerCourseInfo:hover #headerBackBtn, html body.in-course 
 /* '과정 열기' 버튼: 줄에 올리면 파랑으로 채움(글자 흰색) — 글자가 안 보이던 문제 수정 */
 .hsm-table > .hsm-row:hover .hsm-go,
 .hsm-table > .hsm-row:focus .hsm-go{ background:#2459c9 !important; border-color:#2459c9 !important; color:#fff !important; }
+
+/* [K349] 교육생 현황 — 과정 목록과 교육생 명단 같은 폭, 과정명은 줄바꿈 허용, 위아래 여유 */
+.hsm-stu3{ grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(320px,.95fr) !important; }
+.hsm-cname b{ white-space:normal !important; overflow:visible !important; word-break:keep-all; line-height:1.35; }
+#hsmStuMid .hsm-tbox{ min-height:min(560px,calc(90vh - 330px)); }
