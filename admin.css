@@ -9434,3 +9434,55 @@ html body #view-home #familySiteMenu a:hover i{ background:#1e3a6e; color:#fff !
 #view-annual > .view-header{ width:92% !important; max-width:1200px !important; box-sizing:border-box; }
 #view-annual > .view-header .k380-banner{ width:100%; }
 #view-annual .k461-plan .annual-editor-heading{ display:none !important; }
+/* [K463] 상단바 뒤로가기 아이콘 — 소메뉴에서는 숨김(과정명 누르면 뒤로는 유지) / 소메뉴 띠의 뒤로가기는 상단바와 같은 모양 */
+html body.in-course.k463-sub #headerCourseInfo #headerBackBtn, html body.k463-sub #headerCourseInfo #headerBackBtn{ display:none !important; }
+body.k463-sub #headerCourseInfo::before{ display:none !important; }
+html body .view-header .submenu-back{ font-size:22px !important; width:40px; height:40px; flex:0 0 40px; border-radius:10px; }
+/* [K464] 퇴교 카드: 00:00 아래 안내 문구 */
+#k417DepCard::after{ content:"눌러서 출발 시간 입력·수정" !important; }
+/* [K465] 연간계획 — 표 머리 고정(표 안에서 스크롤), 해당 없음 표시, 띠 버튼 아이콘 정렬 */
+#view-annual .k461-plan #annualPlanEditorArea{ max-height:calc(100vh - 300px) !important; overflow:auto !important; }
+#view-annual .k461-na{ display:inline-block; padding:5px 12px; border-radius:999px; background:#f1f5f9; color:#94a3b8; font-size:13px; font-weight:800; }
+#view-annual .k380-r .k380-tool{ display:inline-flex !important; align-items:center !important; gap:8px !important; height:44px; padding:0 18px !important; font-size:15px !important; }
+#view-annual .k380-r .k380-tool i{ font-size:16px !important; width:18px; text-align:center; margin:0 !important; line-height:1 !important; }
+/* [K466] 배정 창 명단 추가·삭제 */
+.prof-swap-box .k466-ed{ margin-top:14px; border-top:1px solid #e2e8f0; padding-top:12px; }
+.prof-swap-box .k466-ed summary{ cursor:pointer; font-size:15px; font-weight:800; color:#1e3a6e; list-style:none; display:flex; align-items:center; gap:8px; }
+.prof-swap-box .k466-ed summary::after{ content:'\25BE'; margin-left:auto; color:#94a3b8; }
+.prof-swap-box .k466-ed[open] summary::after{ content:'\25B4'; }
+.prof-swap-box .k466-list{ list-style:none; margin:10px 0; padding:0; max-height:180px; overflow:auto; display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.prof-swap-box .k466-list li{ display:flex; align-items:center; justify-content:space-between; gap:6px; padding:7px 10px; border:1px solid #e2e8f0; border-radius:10px; font-size:14px; font-weight:700; color:#334155; }
+.prof-swap-box .k466-list li.k466-none{ grid-column:1/-1; justify-content:center; color:#94a3b8; }
+.prof-swap-box .k466-del{ border:0; background:#fef2f2; color:#dc2626; width:28px; height:28px; border-radius:8px; cursor:pointer; flex:0 0 28px; }
+.prof-swap-box .k466-add{ display:flex; gap:8px; }
+.prof-swap-box .k466-add .k466-in{ flex:1; min-width:0; height:42px; padding:0 12px; border:1.5px solid #dbe3ef; border-radius:10px; font:inherit; font-size:15px; }
+.prof-swap-box .k466-add .k466-rank{ height:42px; border:1.5px solid #dbe3ef; border-radius:10px; padding:0 8px; font:inherit; font-size:14px; }
+.prof-swap-box .k466-addbtn{ height:42px; padding:0 16px; border:0; border-radius:10px; background:#2459c9; color:#fff; font:inherit; font-size:15px; font-weight:800; cursor:pointer; }
+/* [K467] 과정담임·과정운영 카드 — 이름 크게 */
+html body #view-dashboard .staff-label{ font-size:16px !important; }
+html body #view-dashboard .staff-person .staff-rank{ font-size:15px !important; }
+html body #view-dashboard .staff-role-button .staff-person strong, html body #view-dashboard #dashCoordName strong{ font-size:24px !important; }
+html body #view-dashboard .staff-icon{ width:34px !important; height:34px !important; font-size:16px !important; }
+html body #view-dashboard .staff-role-button{ grid-template-columns:34px max-content minmax(0,1fr) !important; gap:12px !important; padding:10px 6px !important; }
+html body #view-dashboard .course-hero-refined .prof-glass-card{ padding:8px 16px !important; }
+/* [K468] 강의실 실시간 현황판 — 운영 과정 현황 팝업처럼 둥근 줄 카드 */
+html body #view-waiting .waiting-table{ background:transparent !important; border:0 !important; box-shadow:none !important; padding:0 !important; overflow:visible !important; }
+html body #view-waiting .modern-table{ border-collapse:separate !important; border-spacing:0 12px !important; width:100%; table-layout:auto; background:transparent !important; }
+html body #view-waiting .modern-table thead th{ background:transparent !important; border:0 !important; color:#64748b !important; font-size:15px !important; font-weight:800 !important; padding:4px 16px !important; text-align:center; }
+html body #view-waiting .modern-table thead th.k468-course{ text-align:left; }
+html body #view-waiting tr.k468-row td{ background:#fff !important; border-top:1px solid #e2e8f0 !important; border-bottom:1px solid #e2e8f0 !important; padding:22px 16px !important; text-align:center; font-size:18px; color:#1e293b; vertical-align:middle; }
+html body #view-waiting tr.k468-row td:first-child{ border-left:1px solid #e2e8f0 !important; border-radius:18px 0 0 18px; }
+html body #view-waiting tr.k468-row td:last-child{ border-right:1px solid #e2e8f0 !important; border-radius:0 18px 18px 0; }
+html body #view-waiting tr.k468-row:hover td{ background:#f7faff !important; }
+html body #view-waiting tr.k468-row.is-my-room td{ background:#eff6ff !important; border-color:#bfdbfe !important; }
+#view-waiting .k468-no{ width:70px; font-weight:900; color:#64748b; }
+#view-waiting td.k468-course{ text-align:left !important; }
+#view-waiting .k468-room{ display:inline-block; padding:6px 14px; border-radius:10px; background:#eef2ff; color:#1e3a8a; font-size:16px; font-weight:900; margin-right:16px; vertical-align:middle; }
+#view-waiting td.k468-course b{ font-size:21px; font-weight:900; color:#0f172a; vertical-align:middle; }
+#view-waiting .k468-end{ margin-left:10px; padding:3px 10px; border-radius:999px; background:#e5e7eb; color:#6b7280; font-size:13px; font-weight:800; }
+#view-waiting .k468-prof span{ display:inline-flex; align-items:center; gap:8px; padding:8px 16px; border-radius:10px; background:#f1f5f9; font-weight:800; font-size:17px; white-space:nowrap; }
+#view-waiting .k468-prof i{ color:#64748b; }
+#view-waiting .k468-cnt b{ font-size:24px; font-weight:900; color:#0f172a; margin-right:2px; }
+#view-waiting .k468-place{ font-size:15px !important; font-weight:700; color:#475569 !important; }
+#view-waiting .k468-btn{ display:inline-flex; align-items:center; gap:8px; padding:11px 20px; border-radius:12px; border:1px solid #c7d7fe; background:#eff6ff; color:#1d4ed8; font:inherit; font-size:16px; font-weight:900; cursor:pointer; white-space:nowrap; }
+#view-waiting .k468-btn:hover{ background:#2459c9; color:#fff; border-color:#2459c9; }
