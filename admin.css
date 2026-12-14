@@ -9671,3 +9671,13 @@ html body .prof-swap-box .k466-list{ max-height:none !important; grid-template-c
 html body .prof-swap-box .k466-list li{ font-size:15px !important; padding:9px 12px !important; }
 /* [K489] 상단바 검색창은 과정에 들어갔을 때(과정운영현황·소메뉴)만 보이고, 통합 교육 현황판(홈)에서는 숨김 */
 html body:not(.in-course) .k484-search{ display:none !important; }
+/* [K490] 상단바 돋보기 — 과정 안에서만 보임 / 누르면 통합 검색이 '페이지'처럼 상단바 아래를 크게 덮음 */
+html body:not(.in-course) .k490-btn{ display:none !important; }
+html body .k479m.k490-page{ left:0 !important; right:0 !important; bottom:0 !important; padding:36px 40px 40px !important; align-items:stretch !important; background:#eef2f7 !important; backdrop-filter:none !important; z-index:9000 !important; animation:k490in .18s ease-out; }
+@keyframes k490in{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
+html body .k479m.k490-page .k479-box{ width:min(1500px,100%) !important; max-height:none !important; height:100% !important; margin:0 auto; box-shadow:0 10px 40px rgba(15,23,42,.10) !important; border:1px solid #e2e8f0; }
+html body .k479m.k490-page .k479-head{ padding:30px 40px !important; font-size:34px !important; border-radius:26px 26px 0 0; }
+html body .k479m.k490-page .k479-x{ width:auto !important; height:52px !important; padding:0 22px !important; border-radius:14px !important; font-size:18px !important; font-weight:900; display:inline-flex; align-items:center; gap:10px; }
+html body .k479m.k490-page .k479-search{ margin:30px 40px 10px !important; height:84px !important; }
+html body .k479m.k490-page .k479-search input{ font-size:30px !important; }
+html body .k479m.k490-page .k479-res{ flex:1; padding:8px 40px 36px !important; }
