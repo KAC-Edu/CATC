@@ -7432,7 +7432,7 @@ resetShuttleRequests: function() {
             _vu['courses/'+room+'/settings/roomDetailName']=v||null;
             _vu['courses/'+room+'/settings/venuePick']=null;
             _vu['courses/'+room+'/status/roomDetailManual']=true;
-            firebase.database().ref().update(_vu).catch(function(){});
+            firebase.database().ref().update(_vu).then(function(){ try{ window.k497PlanSync&&window.k497PlanSync(room); }catch(e){} }).catch(function(){});   /* [K497] 연간계획에도 반영 */
             var lbl=document.getElementById('hsrVenue'+room); if(lbl) lbl.textContent=v||'장소 미정';
             // [J12.2] 온라인(Zoom) 선택 시 Zoom 블루 블록 + 비디오 아이콘 즉시 반영
             try{
@@ -14987,6 +14987,8 @@ annualPlanMgr.openEditorModal = async function() {
             .map(c => ({
                 _origName: c.name || '',   // [K286] 편집기에서 과정명만 바꾼 경우를 '이름 교체'로 알아보기 위해
                 _origPeriod: c.period || ((c.startDate && c.endDate) ? `${c.startDate} ~ ${c.endDate}` : ''),   // [K312] 편집기에서 기간을 바꾼 경우 방에도 반영
+                _origCoord: c.coord || '',                                        // [K497] 편집기에서 운영담당을 바꾸면 방에도 반영
+                _origRoomDetail: (c.roomDetail || c.classroom || c.roomName || ''),   // [K497] 편집기에서 강의실(온라인 포함)을 바꾸면 방에도 반영
                 no:        c.no || 0,
                 name:      c.name || '',
                 startDate: c.startDate || '',
@@ -15405,6 +15407,29 @@ annualPlanMgr.saveAndSync = async function() {
             });
             if (Object.keys(pu).length) { await firebase.database().ref().update(pu); console.log('[annualPlanMgr] 기간 변경·연결 초기화 반영:', pu); }
         } catch (e) { console.warn('[annualPlanMgr] 기간 변경 반영 실패', e); }
+
+        /* [K497] 편집기에서 운영담당·강의실을 바꾼 과정은 그 과정 방에도 바로 반영한다.
+           (예전엔 방에서 한 번이라도 직접 고친 값(수동 표시)이 있으면 계획을 바꿔도 방이 그대로라 서로 어긋났다) */
+        try {
+            const N = x => String(x || '').replace(/\s+/g, '').toLowerCase();
+            const chg = this.currentEditingData.filter(c => c && c.name && ((c.coord || '') !== (c._origCoord || '') || (c.roomDetail || '') !== (c._origRoomDetail || '')));
+            if (chg.length) {
+                const rs = (await firebase.database().ref('courses').once('value')).val() || {}, cu = {};
+                Object.keys(rs).forEach(r => {
+                    const st = (rs[r] || {}).settings || {}; const nm = N(st.courseName); if (!nm) return;
+                    const hit = chg.find(x => (N(x.name) === nm || N(x._origName) === nm) && N(`${x.startDate} ~ ${x.endDate}`) === N(st.period)) || (chg.filter(x => N(x.name) === nm || N(x._origName) === nm).length === 1 ? chg.find(x => N(x.name) === nm || N(x._origName) === nm) : null);
+                    if (!hit) return;
+                    if ((hit.coord || '') !== (hit._origCoord || '')) {
+                        const full = (typeof coordMgr !== 'undefined' && coordMgr.matchName ? coordMgr.matchName(hit.coord) : '') || (hit.coord || '');
+                        cu[`courses/${r}/settings/coordinatorName`] = full || null; cu[`courses/${r}/status/coordManual`] = null;
+                    }
+                    if ((hit.roomDetail || '') !== (hit._origRoomDetail || '')) {
+                        cu[`courses/${r}/settings/roomDetailName`] = hit.roomDetail || ''; cu[`courses/${r}/settings/venuePick`] = null; cu[`courses/${r}/status/roomDetailManual`] = null;
+                    }
+                });
+                if (Object.keys(cu).length) { await firebase.database().ref().update(cu); console.log('[annualPlanMgr] 운영담당·강의실 변경 방 반영:', cu); }
+            }
+        } catch (e) { console.warn('[annualPlanMgr] 운영담당·강의실 변경 반영 실패', e); }
 
         // 2) 잠금 인식 룸 재배치
         const syncRes = await this._syncRoomsLockAware(clean);
@@ -19208,6 +19233,8 @@ var kacPlanLink = {
             if (ed) updates['system/annualPlan/' + key + '/endDate'] = ed;
         }
         if (typeof o.prof === 'string') updates['system/annualPlan/' + key + '/prof'] = o.prof;
+        if (typeof o.coord === 'string') updates['system/annualPlan/' + key + '/coord'] = o.coord;            // [K497]
+        if (typeof o.roomDetail === 'string' && o.roomDetail) updates['system/annualPlan/' + key + '/roomDetail'] = o.roomDetail;   // [K497] 빈 값으로 계획 강의실을 지우지는 않음
     }
 };
 try { window.kacPlanLink = kacPlanLink; } catch (e) {}
@@ -24519,5 +24546,34 @@ document.addEventListener('toggle', function(e){
     ui.closeProfProfileModal._k495=1; return true;
   }
   if(!hook()){ var k=0, iv=setInterval(function(){ if(hook()||++k>50) clearInterval(iv); },200); }
+})();
+/* [K497] 과정 방에서 고친 '운영담당·강의실(온라인 포함)'을 연간교육계획에도 함께 반영 — 두 곳이 어긋나지 않게.
+   (담임·기간·과정명은 이미 함께 반영되고 있었음. 운영담당·강의실만 방에만 저장되고 계획엔 안 들어가던 것이 원인) */
+window.k497PlanSync = async function(room){
+  try{
+    if(!room || (window.state && state.isObserver)) return;
+    var s=(await firebase.database().ref('courses/'+room+'/settings').once('value')).val()||{};
+    var nm=String(s.courseName||'').trim(); if(!nm) return;
+    var key=await kacPlanLink.resolveKey(room,[{ name:nm, period:String(s.period||'').trim() }]); if(!key) return;
+    var raw=String(s.coordinatorName||'').trim(), coord='';
+    if(raw){ try{ var full=coordMgr.matchName(raw); var p=(coordMgr.list||[]).find(function(c){ return coordMgr.fullName(c)===full; }); coord=p?p.name:raw.split(/\s+/)[0]; }catch(e){ coord=raw.split(/\s+/)[0]; } }
+    var u={}; kacPlanLink.applyTo(u, room, key, { coord:coord, roomDetail:String(s.roomDetailName||'').trim() });
+    await firebase.database().ref().update(u);
+    console.log('[K497] 연간계획 반영', room, u);
+  }catch(e){ try{ console.warn('[K497] 연간계획 반영 실패', e); }catch(_){} }
+};
+(function(){
+  function wrap(){
+    var ok=0;
+    if(window.ui && ui._assignCoordToRoom && !ui._assignCoordToRoom._k497){
+      var a=ui._assignCoordToRoom; ui._assignCoordToRoom=async function(room){ var r=await a.apply(this,arguments); window.k497PlanSync(String(room||'').trim()); return r; }; ui._assignCoordToRoom._k497=1; }
+    if(window.ui && ui.saveFieldEdit && !ui.saveFieldEdit._k497){
+      var b=ui.saveFieldEdit; ui.saveFieldEdit=async function(){ var f=ui._editField, room=window.state&&state.room; var r=await b.apply(this,arguments); if(f==='coord'||f==='roomDetail') window.k497PlanSync(room); return r; }; ui.saveFieldEdit._k497=1; }
+    if(typeof setupMgr!=='undefined' && setupMgr.saveAll && !setupMgr.saveAll._k497){
+      var c=setupMgr.saveAll; setupMgr.saveAll=function(){ var room=window.state&&state.room; var r=c.apply(this,arguments); setTimeout(function(){ window.k497PlanSync(room); },3000); return r; }; setupMgr.saveAll._k497=1; }
+    ok = (ui._assignCoordToRoom&&ui._assignCoordToRoom._k497) && (ui.saveFieldEdit&&ui.saveFieldEdit._k497);
+    return ok;
+  }
+  if(!wrap()){ var k=0, iv=setInterval(function(){ if(wrap()||++k>50) clearInterval(iv); },200); }
 })();
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
