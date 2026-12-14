@@ -11590,15 +11590,11 @@ init: function() {
                 el.style.cssText = 'position:fixed; inset:0; z-index:2147483000; display:flex;'
                     + 'align-items:center; justify-content:center;'
                     + 'background:rgba(226,236,250,.55); backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px);';
-                el.innerHTML =
-                    '<div style="display:inline-flex; align-items:center; gap:16px; padding:20px 40px; border-radius:999px;'
-                  + ' background:#fff; border:1px solid #dbeafe; color:#2563eb; font-size:26px; font-weight:800;'
-                  + ' box-shadow:0 16px 44px rgba(37,99,235,.24);">'
-                  + '<span style="display:inline-block; width:24px; height:24px; border:3px solid rgba(37,99,235,.25);'
-                  + ' border-top-color:#2563eb; border-radius:50%; animation:guideSpin .7s linear infinite;"></span>'
-                  + '<span>📘 입교안내를 불러오는 중입니다</span>'
-                  + '<span id="guideLoadingSub" style="font-size:16px; font-weight:700; color:#94a3b8;">잠시만 기다려 주세요…</span>'
-                  + '</div>';
+                /* [K522] 로딩 카드 새 디자인 — 가운데 큰 원형 진행률(%)이 숫자로 올라감 */
+                el.innerHTML = '<div class="k522-card"><div class="k522-ring wait" id="guideLoadingRing"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="guideLoadingArc" cx="60" cy="60" r="52"/></svg>'
+                  + '<div class="k522-pct" id="guideLoadingPct"><i class="fa-solid fa-book-open"></i></div></div>'
+                  + '<div class="k522-t">입교안내를 불러오는 중입니다</div><div class="k522-bar"><u id="guideLoadingBar"></u></div>'
+                  + '<div class="k522-s" id="guideLoadingSub">잠시만 기다려 주세요…</div></div>';
                 host.appendChild(el);
                 if (!document.getElementById('guideSpinKf')) {
                     const st = document.createElement('style');
@@ -11609,6 +11605,7 @@ init: function() {
             }
             const sub = document.getElementById('guideLoadingSub');
             if (sub && msg) sub.textContent = msg;
+            try { window.k522Set && window.k522Set(null); } catch (e) {}   // [K522] 새로 열 때 진행률 초기화
             el.style.display = 'flex';
         } catch (e) {}
     },
@@ -11667,9 +11664,9 @@ init: function() {
                             if (!sub) return;
                             if (p && p.total) {
                                 const pct = Math.min(100, Math.round(p.loaded / p.total * 100));
-                                sub.textContent = '내려받는 중… ' + pct + '%';
+                                sub.textContent = '내려받는 중…'; try { window.k522Set && window.k522Set(pct); } catch (e) {}   // [K522] 가운데 큰 숫자로
                             } else if (p && p.loaded) {
-                                sub.textContent = '내려받는 중… ' + (p.loaded / 1048576).toFixed(1) + 'MB';
+                                sub.textContent = '내려받는 중… ' + (p.loaded / 1048576).toFixed(1) + 'MB';   /* 전체 크기를 모를 때는 MB만 */
                             }
                         };
                     } catch (pe) {}
@@ -24499,6 +24496,9 @@ window.dashboardLayout = (function(){
     /* [K496] 본문(.content-area)의 둥근 모서리 틀 안에 정확히 맞춰 덮음 — 상단바·양옆·아래 띠는 그대로 보이게 */
     (window.k496Fit=function(){ try{
       if(o.style.display==='none') return;
+      /* [K521] 본문 틀 안에 맞추던 방식 대신 화면 전체를 덮고 뒤(상단바 포함)를 흐리게 — 상단바 뒤로가기를 실수로 누르지 않게 */
+      { var S0=function(p,v){ o.style.setProperty(p,v,'important'); }; S0('left','100px'); var k0=(o.getBoundingClientRect().left/100)||1;
+        S0('left','0px'); S0('top','0px'); S0('width',(window.innerWidth/k0)+'px'); S0('height',(window.innerHeight/k0)+'px'); o.style.borderRadius='0'; return; }
       var ca=document.querySelector('.main-stage > .content-area'); if(!ca){ ['left','top'].forEach(function(p){ o.style.setProperty(p,'0','important'); }); o.style.setProperty('width','100vw','important'); o.style.setProperty('height','100vh','important'); return; }
       var S=function(p,v){ o.style.setProperty(p,v,'important'); };
       S('left','100px'); var k=(o.getBoundingClientRect().left/100)||1;   /* 화면 배율(zoom) 보정 */
@@ -24507,7 +24507,7 @@ window.dashboardLayout = (function(){
       o.style.borderRadius=getComputedStyle(ca).borderTopLeftRadius;
     }catch(e){} });
     if(!o._k496){ o._k496=1; window.addEventListener('resize', function(){ window.k496Fit&&window.k496Fit(); }); }
-    var xb=o.querySelector('.k479-x'); if(xb && !xb._k490){ xb._k490=1; xb.innerHTML='<i class="fa-solid fa-reply"></i> 돌아가기'; xb.setAttribute('aria-label','검색 닫고 돌아가기'); }
+    var xb=o.querySelector('.k479-x'); if(xb && !xb._k490){ xb._k490=1; xb.innerHTML='<i class="fa-solid fa-xmark"></i>'; xb.classList.add('x-close','round-close'); xb.title='닫기'; xb.setAttribute('aria-label','검색 닫기');   /* [K520] 돌아가기 글자 버튼 → 플랫폼 공통 둥근 X(마우스 대면 회전) */ }
     o.style.display='flex'; try{ window.k496Fit(); }catch(e){} paint();
     setTimeout(function(){ var i=document.getElementById('k479In'); if(i){ i.focus(); i.select(); } },50);
   };
@@ -24789,5 +24789,19 @@ window.k515Fit=function(){ try{
   });
 }catch(e){} };
 (function(){ var o=window.k508Fit; window.k508Fit=function(){ try{ o&&o.apply(this,arguments); }catch(e){} window.k515Fit(); }; })();
+}catch(e){}
+/* [K522] 입교안내 로딩 카드 — 진행률(%)을 가운데 큰 숫자로, 0→목표값까지 부드럽게 올라가게(원형 링 + 아래 막대 함께) */
+try{
+window.k522Set=function(pct){ try{
+  var ring=document.getElementById('guideLoadingRing'), box=document.getElementById('guideLoadingPct'), arc=document.getElementById('guideLoadingArc'), bar=document.getElementById('guideLoadingBar');
+  if(!ring||!box) return; var C=2*Math.PI*52;
+  if(pct==null){ window._k522v=0; window._k522t=0; ring.classList.add('wait'); box.innerHTML='<i class="fa-solid fa-book-open"></i>'; if(arc) arc.style.strokeDashoffset=C*0.75; if(bar) bar.style.width='0%'; return; }
+  ring.classList.remove('wait'); window._k522t=Math.max(window._k522t||0, Math.min(100,pct));
+  if(!box.querySelector('b')) box.innerHTML='<b>0</b><small>%</small>';
+  if(window._k522raf) return;
+  (function step(){ var v=window._k522v||0, t=window._k522t||0; v+=Math.max(.4,(t-v)*.18); if(v>t) v=t; window._k522v=v;
+    var b=box.querySelector('b'); if(b) b.textContent=Math.round(v); if(arc) arc.style.strokeDashoffset=C*(1-v/100); if(bar) bar.style.width=v+'%';
+    window._k522raf = v<t ? requestAnimationFrame(step) : 0; })();
+}catch(e){} };
 }catch(e){}
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
