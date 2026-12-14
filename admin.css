@@ -7835,21 +7835,67 @@ body:not(.night-mode) #view-dashboard{ background:transparent; }
 #view-dashboard .nh-shuttle{ background:transparent !important; border:none !important; padding:4px 0 0 !important; }
 #view-dashboard .nhs-cell{ background:#f4f7fb !important; border:none !important; border-radius:10px !important; }
 
-/* 오른쪽 바로가기: 포스트잇 → 흰 카드 줄 */
-#view-dashboard #dashQuickNotes{ width:220px !important; gap:10px !important; top:0 !important; }
-#view-dashboard #dashQuickNotes .dqn-head{ font-size:15px !important; color:#0f172a !important; padding:4px 4px 2px !important; }
-#view-dashboard #dashQuickNotes .dqn{
-  flex-direction:row !important; justify-content:flex-start !important; gap:11px !important;
-  background:#fff !important; border:1px solid #e3e9f2 !important; border-radius:12px !important;
-  padding:15px 16px !important; transform:none !important; box-shadow:0 1px 2px rgba(15,23,42,.04) !important;
+/* 과정 운영 현황 하단의 바로가기와 카카오톡 채널 */
+#view-dashboard .dash-shortcuts { width: 100%; margin-top: 18px; gap: 16px; }
+#dashQuickNotes {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border: 1px solid #dce6f2;
+  border-radius: 22px;
+  background: #fff;
+  color: #14284b;
+  box-shadow: 0 6px 22px rgba(15, 23, 42, .05);
 }
-#view-dashboard #dashQuickNotes .dqn::before{ display:none !important; }
-#view-dashboard #dashQuickNotes .dqn::after{ content:"›"; margin-left:auto; font-size:20px; font-weight:700; color:#94a3b8; line-height:1; }
-#view-dashboard #dashQuickNotes .dqn:hover{ transform:none !important; border-color:#bfd0ee !important; background:#f7f9fd !important; }
-#view-dashboard #dashQuickNotes .dqn i{ font-size:16px !important; color:#2459c9 !important; width:18px; text-align:center; }
-#view-dashboard #dashQuickNotes .dqn span{ font-size:15px !important; text-align:left !important; }
-#view-dashboard #dashQuickNotes .dqn[data-mode="kakaoch"]{ background:#fee500 !important; border-color:#f5d800 !important; }
-#view-dashboard #dashQuickNotes .dqn[data-mode="kakaoch"] i{ color:#3c1e1e !important; }
+#dashQuickNotes .dqn-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 900;
+}
+#dashQuickNotes .dqn-head button {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid #dce6f2;
+  border-radius: 8px;
+  background: #f7fafd;
+  color: #2459c9;
+  cursor: pointer;
+}
+#dashQuickNotes .dqn-list { display: flex; align-items: stretch; }
+#dashQuickNotes .dqn {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px;
+  border: 0;
+  background: transparent;
+  color: #14284b;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  word-break: keep-all;
+  cursor: pointer;
+}
+#dashQuickNotes .dqn + .dqn { border-inline-start: 1px solid #dce6f2; }
+#dashQuickNotes .dqn > i { flex: none; color: #2459c9; }
+#dashQuickNotes .dqn:hover, #dashQuickNotes .dqn-head button:hover { background: #edf4ff; }
+#dashQuickNotes .dqn-list p { margin: 8px 0; color: #475569; font-size: 13px; }
+#view-dashboard .dash-shortcuts .kh2-kakao { font: inherit; text-align: left; }
+#view-dashboard .dash-shortcuts button:focus-visible { outline: 2px solid #2459c9; outline-offset: 2px; }
+@media (max-width: 740px) {
+  #dashQuickNotes .dqn { flex-direction: column; font-size: 13px; }
+}
 
 /* [K357] 과정 운영 현황 — 큰 모니터(전체화면)에서 위에 붙지 않게 세로 가운데 + 넓은 화면은 폭 키움 */
 #view-dashboard{ min-height:calc(100vh - 110px); justify-content:safe center !important; padding-bottom:30px; box-sizing:border-box; }
@@ -7934,7 +7980,6 @@ body[data-mode]:not([data-mode="home"], [data-mode="prof-presentation"]) .main-s
 /* [K367] 과정 운영 현황 — 상단바와 남색 칸 사이 간격을 홈(통합 교육 현황판)과 같게. 세로 가운데 정렬은 끔(항상 같은 위치) */
 #view-dashboard{ justify-content:flex-start !important; }
 #view-dashboard .dash-hero-container{ margin-top:30px !important; }
-#view-dashboard #dashQuickNotes{ top:0 !important; }
 
 /* [K368] 바로가기 설정 — 오늘의 운영에 이미 있는 메뉴는 흐리게·선택 불가 */
 .hex-settings-list label.k368-off{ opacity:.5; cursor:not-allowed !important; border-style:dashed !important; background:#f8fafc !important; }
