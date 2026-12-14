@@ -7678,7 +7678,7 @@ resetShuttleRequests: function() {
         box.innerHTML = '<div class="prof-swap-item'+(undec?' is-current':'')+'" style="border-style:dashed">'
                  + '<button class="prof-swap-pick" onclick="ui._profSwapUndecided()" title="아직 담임이 정해지지 않았을 때">'
                  +   (undec?'<i class="fa-solid fa-square-check"></i>':'<i class="fa-regular fa-square"></i>')
-                 +   '<span class="prof-swap-name" style="color:#64748b">미정</span><span style="margin-left:8px;font-size:13px;font-weight:700;color:#94a3b8">담임이 아직 정해지지 않음</span>'
+                 +   '<span class="prof-swap-name" style="color:#64748b">미정</span>'
                  + '</button></div>' + list.map(function(p){
             var raw = String(p.name).trim();
             var nm  = e(raw);
@@ -24475,5 +24475,40 @@ try{ ui.k484Search=function(q){ try{ ui.k479Open(); }catch(e){ return; }
   document.addEventListener('pointercancel', end, true);
   document.addEventListener('click', function(e){ if(eatClick && e.target.closest && e.target.closest('#dashQuickNotes')){ e.preventDefault(); e.stopPropagation(); eatClick=false; } }, true);
   document.addEventListener('contextmenu', function(e){ if(e.target.closest && e.target.closest('#dashQuickNotes .dqn')) e.preventDefault(); }, true);
+})();
+/* [K494] 배정 창의 '명단 추가·삭제'를 펼치면 창을 맨 아래까지 부드럽게 내려 펼친 내용이 다 보이게 */
+document.addEventListener('toggle', function(e){
+  var d=e.target; if(!d || !d.classList || !d.classList.contains('k466-ed') || !d.open) return;
+  var box=d.closest('.prof-swap-box'); if(!box) return;
+  setTimeout(function(){ try{ box.scrollTo({top:box.scrollHeight, behavior:'smooth'}); }catch(err){ box.scrollTop=box.scrollHeight; } },60);
+}, true);
+/* [K495] 담임교수 배정 창 → '프로필'로 들어간 뒤 닫기/취소/저장하면 과정운영현황이 아니라 배정 창으로 돌아옴(고르던 선택도 유지) */
+(function(){
+  document.addEventListener('click', function(e){
+    var t=e.target; if(!t||!t.closest) return;
+    if(t.closest('#profSwapModal .prof-swap-edit, #profSwapModal .prof-swap-profile')){
+      try{ var s=ui._profSwap||{}; window._k495Back={ room:s.room, names:(s.names||[]).slice(), main:s.main, undecided:s.undecided }; }catch(err){}
+      return;
+    }
+    var b=t.closest('#profProfileModal button'); if(b && /showProfPresentation/.test(b.getAttribute('onclick')||'')) window._k495Back=null;   /* '저장된 프로필 보기'는 그 화면으로 */
+  }, true);
+  function hook(){
+    if(!window.ui || typeof ui.closeProfProfileModal!=='function' || ui.closeProfProfileModal._k495) return !!(window.ui&&ui.closeProfProfileModal&&ui.closeProfProfileModal._k495);
+    var orig=ui.closeProfProfileModal;
+    ui.closeProfProfileModal=function(){
+      var r=orig.apply(this, arguments);
+      var back=window._k495Back; window._k495Back=null;
+      if(back && back.room && typeof ui._openProfSwap==='function'){
+        ui._openProfSwap(back.room);
+        var n=0, t=setInterval(function(){ n++;
+          if(document.getElementById('profSwapList') && ui._profSwap && ui._profSwap.room===back.room){ clearInterval(t);
+            ui._profSwap.names=back.names; ui._profSwap.main=back.main; ui._profSwap.undecided=back.undecided; try{ ui._profSwapRender(); }catch(e){} }
+          else if(n>40) clearInterval(t); },100);
+      }
+      return r;
+    };
+    ui.closeProfProfileModal._k495=1; return true;
+  }
+  if(!hook()){ var k=0, iv=setInterval(function(){ if(hook()||++k>50) clearInterval(iv); },200); }
 })();
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
