@@ -655,16 +655,24 @@ verifyTakeover: async function() {
     },
 
     switchToObserverMode: async function() {
-        if(confirm("제어권을 내려놓고 '옵저버 모드'로 전환하시겠습니까?")) {
-            // 서버 점유권 삭제
-            await firebase.database().ref(`courses/${state.room}/status/ownerSessionId`).set(null);
-            // 옵저버 메모 저장
-            sessionStorage.setItem('kac_observer_room', state.room);
+        const dialog = document.getElementById('observerSwitchDialog');
+        if (!state.room || dialog.open) return;
+        const room = state.room;
+        dialog.returnValue = '';
+        const accepted = new Promise(resolve => {
+            dialog.addEventListener('close', () => resolve(dialog.returnValue === 'observer'), { once: true });
+        });
+        dialog.showModal();
+        if (!(await accepted) || state.room !== room || state.isObserver) return;
+        try {
+            await firebase.database().ref('courses/'+room+'/status/ownerSessionId').set(null);
+            if (state.room !== room) return;
+            sessionStorage.setItem('kac_observer_room', room);
             state.isObserver = true;
-            // 화면 갱신
-            this.forceEnterRoom(state.room);
-            ui.updateObserverButton(); // 버튼 모양 즉시 변경
-            ui.showAlert("👁️ 옵저버 모드로 전환되었습니다.");
+            this.forceEnterRoom(room);
+            ui.updateObserverButton();
+        } catch (err) {
+            ui.showAlert('옵저버 모드로 전환하지 못했습니다. 다시 시도해 주세요.');
         }
     },
 
@@ -2342,6 +2350,8 @@ const coordMgr = {
             });
 
             coordMgr.list = items;
+            const coordinator = document.getElementById("dashCoordName");
+            if (coordinator?.dataset.savedName) ui.renderDashboardCoordinator(coordinator.dataset.savedName);
             coordMgr.renderSelects();
             coordMgr.renderManageList();
         });
@@ -3114,12 +3124,7 @@ loadDashboardStats: function() {
                 }
             }
         } catch(e){}
-        if (document.getElementById('dashCoordName')) {
-            // [I45/J74] 표시는 항상 "직책 성함"(예: 과장 백유민)으로 통일
-            const savedCoord = s.coordinatorName || '';
-            const disp = coordMgr.displayName(coordMgr.matchName(savedCoord) || savedCoord);
-            document.getElementById('dashCoordName').innerText = disp || '미지정';
-        }
+        ui.renderDashboardCoordinator(s.coordinatorName);
     });
 
     // 3. 공지사항 피드 실시간 업데이트
@@ -4711,7 +4716,7 @@ updateObserverButton: function() {
         clear('dashPeriod', '-');
         clear('dashRoomDetail', '-');
         try { var _gb = document.getElementById('dashGradBtn'); if (_gb) _gb.classList.remove('is-visible'); } catch (e) {}   // [M9]
-        clear('dashCoordName', '-');
+        ui.renderDashboardCoordinator('');
         clear('dashProfNameOnly', '-');
         try { var _pm = document.getElementById('dashProfMore'); if (_pm) { _pm.style.display='none'; _pm.innerHTML=''; } } catch(e){}   // [J89] 방 전환 시 "외 N명" 잔상 제거
         clear('dashArrivedCount', '0');
@@ -7715,6 +7720,35 @@ resetShuttleRequests: function() {
     /* [담임교수 배정] 교수 배지 클릭 → 팝업.
        [J89] 여러 명 선택 가능 — 체크로 담임을 고르고, ★ 로 대표를 정한 뒤 [저장].
              대표 = 프로필 사진·입교안내·교육생 앱에 표시되는 그 사람. */
+    renderDashboardCoordinator: function(raw) {
+        const target = document.getElementById('dashCoordName');
+        if (!target) return;
+        target.dataset.savedName = raw || '';
+        const matched = coordMgr.matchName(raw);
+        const listed = coordMgr.list.find(person => coordMgr.fullName(person) === matched);
+        const display = coordMgr.displayName(listed || raw);
+        const [firstWord, ...rest] = display.split(' ');
+        const rank = listed ? (listed.title || '').trim() : (rest.length ? firstWord : '');
+        const name = rank ? display.slice(rank.length).trim() : display;
+        target.textContent = '';
+        if (rank) {
+            const badge = document.createElement('small');
+            badge.className = 'staff-rank';
+            badge.textContent = rank;
+            target.append(badge, ' ');
+        }
+        const strong = document.createElement('strong');
+        strong.textContent = name || '미지정';
+        target.append(strong);
+    },
+    openDashboardProfProfile: function() {
+        const name = document.getElementById('dashProfNameOnly').textContent.trim();
+        if (!name || /^(?:-|미지정|미정|미상)$/.test(name)) {
+            return ui.showAlert('과정담임을 먼저 배정해 주세요.');
+        }
+        if (state.isObserver) return ui.showProfPresentation(name);
+        ui._openProfFromSearch(name);
+    },
     _profSwap: { room:'', names:[], main:'' },
     _openProfSwap: function(room, currentName, ev){
         try{ if(ev){ ev.stopPropagation(); ev.preventDefault(); } }catch(_){}
@@ -7977,7 +8011,7 @@ resetShuttleRequests: function() {
         try{
             await firebase.database().ref().update(updates);
             var m=document.getElementById('coordSwapModal'); if(m) m.remove();
-            var el=document.getElementById('dashCoordName'); if(el) el.textContent=name||'-';
+            if (state.room === room) ui.renderDashboardCoordinator(name);
             if(ui.showAlert) ui.showAlert('✅ 과정담당을 '+(name||'미지정')+'(으)로 변경했습니다.');
         }catch(err){ try{ alert('배정 중 오류: '+(err&&err.message||err)); }catch(_){} }
     },
@@ -8638,33 +8672,25 @@ loadFile: function(e) {
         firebase.database().ref(`courses/${state.room}/quizBank`).on('value', snap => {
             container.innerHTML = "";
             const data = snap.val();
-            if (!data) {
-                container.innerHTML = `<div style="text-align:center; padding:34px 20px 28px; color:#94a3b8;">
-                    <div style="font-size:34px; margin-bottom:10px;">📂</div>
-                    <div style="font-weight:700;">저장된 퀴즈가 없습니다.</div>
-                    <div style="font-size:12.5px; margin-top:7px; line-height:1.7;">아래 <b style="color:#f59e0b;">[퀴즈 파일 업로드]</b> 로 .txt 파일을 올리거나<br><b style="color:#2563eb;">[샘플 문항]</b> 으로 바로 시작하세요.</div>
-                    <div style="margin-top:8px; font-size:20px; color:#cbd5e1;">↓</div>
-                </div>`;
+            if (!data || !Object.keys(data).length) {
+                container.innerHTML = '<p class="quiz-select-empty">저장된 퀴즈가 없습니다. 퀴즈 파일을 업로드해 주세요.</p>';
                 return;
             }
             Object.keys(data).reverse().forEach(key => {
                 const quizSet = data[key];
                 const item = document.createElement('div');
-                item.className = 'saved-quiz-item';
-                item.style.cssText = 'display:flex; align-items:center; gap:13px; padding:15px 16px; background:linear-gradient(135deg,#ffffff,#f4f9ff); border:1.5px solid #dbeafe; border-radius:16px; transition:all .18s; box-shadow:0 2px 8px rgba(37,99,235,.06);';
-                item.onmouseover = () => { item.style.transform='translateY(-2px)'; item.style.borderColor = '#3b82f6'; item.style.boxShadow = '0 12px 26px rgba(59,130,246,0.24)'; };
-                item.onmouseout = () => { item.style.transform='translateY(0)'; item.style.borderColor = '#dbeafe'; item.style.boxShadow = '0 2px 8px rgba(37,99,235,.06)'; };
-                const dateStr = new Date(quizSet.timestamp).toLocaleDateString('ko-KR', {month:'long', day:'numeric'});
-                item.innerHTML = `
-                    <div onclick="quizMgr.useSavedQuizSet('${key}')" style="flex:1; min-width:0; cursor:pointer; display:flex; align-items:center; gap:13px;">
-                        <div style="width:52px; height:52px; flex-shrink:0; border-radius:15px; background:linear-gradient(135deg,#2563eb,#60a5fa); display:flex; align-items:center; justify-content:center; color:#fff; font-size:23px; box-shadow:0 6px 16px rgba(37,99,235,.36);"><i class="fa-solid fa-clipboard-question"></i></div>
-                        <div style="flex:1; min-width:0;">
-                            <div style="font-weight:900; font-size:16.5px; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${quizSet.title}</div>
-                            <div style="font-size:12px; color:#64748b; margin-top:5px; display:flex; align-items:center; gap:7px;"><span style="background:linear-gradient(135deg,#dbeafe,#eff6ff); color:#1d4ed8; font-weight:900; padding:2px 10px; border-radius:999px;">📝 ${quizSet.data.length}문항</span><span style="color:#94a3b8; font-weight:700;">🗓 ${dateStr}</span></div>
-                        </div>
-                    </div>
-                    <button onclick="quizMgr.useSavedQuizSet('${key}')" style="flex-shrink:0; border:none; background:linear-gradient(135deg,#2563eb,#3b82f6); color:#fff; font-weight:900; font-size:13.5px; padding:10px 19px; border-radius:999px; cursor:pointer; display:inline-flex; align-items:center; gap:7px; box-shadow:0 6px 16px rgba(37,99,235,.32);"><i class="fa-solid fa-play"></i> 시작</button>
-                    <button onclick="quizMgr.deleteQuizSet('${key}', '${quizSet.title}')" title="삭제" style="flex-shrink:0; background:none; border:none; color:#cbd5e1; cursor:pointer; font-size:16px; padding:6px; transition:color .15s;" onmouseover="this.style.color='#ef4444'" onmouseout="this.style.color='#cbd5e1'"><i class="fa-solid fa-trash-can"></i></button>`;
+                item.className = 'saved-quiz-item quiz-select-row';
+                item.innerHTML = '<button class="quiz-select-open" type="button">'
+                    + '<span class="entry-choice-icon"><i class="fa-solid fa-clipboard-question" aria-hidden="true"></i></span>'
+                    + '<span class="quiz-select-details"><strong></strong><small></small></span>'
+                    + '<span class="quiz-select-start"><i class="fa-solid fa-play" aria-hidden="true"></i> 시작</span></button>'
+                    + '<button class="quiz-select-delete" type="button" aria-label="퀴즈 삭제" title="퀴즈 삭제"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>';
+                const title = quizSet.title || '제목 없는 퀴즈';
+                const date = new Date(quizSet.timestamp).toLocaleDateString('ko-KR', {month:'long', day:'numeric'});
+                item.querySelector('strong').textContent = title;
+                item.querySelector('small').textContent = quizSet.data.length + '문항 · ' + date;
+                item.querySelector('.quiz-select-open').onclick = () => this.useSavedQuizSet(key);
+                item.querySelector('.quiz-select-delete').onclick = () => this.deleteQuizSet(key, title);
                 container.appendChild(item);
             });
         });
@@ -18333,7 +18359,7 @@ ui.openLeaderRoulette = async function(){
 
   // ── 원형 휠 SVG 생성 ──
   var N=students.length, seg=360/N, cx=300, cy=300, r=292;
-  var colors=['#174c7e','#2563eb','#0f766e','#16a34a','#d97706','#ea580c','#db2777','#7c3aed','#0891b2','#475569'];
+  var colors=['#184976','#2858aa','#13756e','#17764e','#995622','#a63f3f','#984674','#634aa0','#1f6786','#475569'];
   function polar(R,deg){ var a=deg*Math.PI/180; return [cx+R*Math.cos(a), cy+R*Math.sin(a)]; }
   function arcPath(R,a0,a1){ var p0=polar(R,a0), p1=polar(R,a1); var large=((a1-a0)%360)>180?1:0; return 'M'+cx+' '+cy+' L'+p0[0].toFixed(2)+' '+p0[1].toFixed(2)+' A'+R+' '+R+' 0 '+large+' 1 '+p1[0].toFixed(2)+' '+p1[1].toFixed(2)+' Z'; }
   var fs=Math.max(14, Math.min(46, Math.round(520/N)));
@@ -18359,15 +18385,15 @@ ui.openLeaderRoulette = async function(){
   modal.addEventListener('click', function(e){ e.stopPropagation(); });
   modal.addEventListener('contextmenu', function(e){ e.stopPropagation(); });
   modal.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
-  var wheelPx='min(70vh, 80vw)';
+  var wheelPx='min(62dvh, calc(100vw - 120px), 600px)';
   modal.innerHTML =
-    '<div style="background:#fff;border-radius:26px;width:auto;max-width:97vw;max-height:98vh;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45);">'
+    '<div style="background:#fff;border-radius:24px;width:auto;max-width:96vw;max-height:94vh;overflow:auto;box-shadow:0 24px 70px rgba(0,0,0,.28);">'
       + '<style>@keyframes rlPop{0%{transform:scale(.55);opacity:0}60%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}</style>'
-      + '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 24px;background:linear-gradient(135deg,#0f3d68,#2563eb);color:#fff;">'
+      + '<div class="leader-modal-head">'
         + '<div style="font-size:19px;font-weight:900;"><i class="fa-solid fa-trophy" style="margin-right:8px;"></i>학생장 룰렛</div>'
-        + '<button onclick="ui.closeLeaderRoulette()" style="background:rgba(255,255,255,.2);border:none;color:#fff;width:36px;height:36px;border-radius:50%;font-size:19px;cursor:pointer;">&times;</button>'
+        + '<button class="entry-choice-close" type="button" onclick="ui.closeLeaderRoulette()" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>'
       + '</div>'
-      + '<div style="padding:22px 28px 38px;text-align:center;">'
+      + '<div style="padding:20px 28px 12px;text-align:center;">'
         /* [K57] 대상 선택 칩 — 어떤 명단으로 추첨하는지 명확히 보여주고 즉시 전환 */
         + (function(){
             var aN=(ui._rouletteArrived||[]).length, rN=(ui._rouletteRoster||[]).length, cur=ui._rouletteSrc||'arrived';
@@ -18391,14 +18417,14 @@ ui.openLeaderRoulette = async function(){
                  + '<div style="font-size:13.5px;color:#64748b;font-weight:800;margin-bottom:18px;">'
                  + (cur==='roster' ? '예정명단' : '입교등록') + ' <b style="color:#0f6cbd;">'+N+'명</b> 대상'
                  + (xN>0 ? ' <span style="color:#b45309;">(제외 '+xN+'명)</span>' : '')
-                 + ' · 가운데 <b style="color:#0f6cbd;">시작</b>을 누르면 3시 방향 마커에 걸린 학생이 당첨됩니다</div>';
+                 + ' · 가운데 <b style="color:#0f6cbd;">시작</b>을 눌러 추첨하세요.</div>';
           })()
         + '<div style="position:relative;width:'+wheelPx+';height:'+wheelPx+';margin:0 auto 20px;">'
           + svg
           // 3시 방향 마커
           + '<div style="position:absolute;top:50%;right:-14px;transform:translateY(-50%);width:0;height:0;border-top:18px solid transparent;border-bottom:18px solid transparent;border-right:30px solid #dc2626;filter:drop-shadow(-2px 2px 3px rgba(0,0,0,.3));z-index:3;"></div>'
           // 가운데 시작 버튼
-          + '<button id="rlStart" onclick="ui._spinWheel()" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:23%;height:23%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff,#dbeafe 70%,#60a5fa);border:5px solid #fff;box-shadow:0 8px 22px rgba(15,76,129,.38);color:#0f3d68;font-weight:900;font-size:clamp(24px,6.5vh,58px);cursor:pointer;z-index:4;letter-spacing:0;">시작</button>'
+          + '<button class="leader-start" id="rlStart" onclick="ui._spinWheel()" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:23%;height:23%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff,#dbeafe 70%,#60a5fa);border:5px solid #fff;box-shadow:0 8px 22px rgba(15,76,129,.38);color:#0f3d68;font-weight:900;font-size:clamp(24px,6.5vh,58px);cursor:pointer;z-index:4;letter-spacing:0;">시작</button>'
         + '<div id="rlWinPop" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:20;padding:14px;">'
           + '<div style="background:rgba(255,255,255,.98);border:3px solid #3b82f6;border-radius:28px;padding:clamp(18px,4vh,46px) clamp(22px,5vw,66px);box-shadow:0 24px 70px rgba(15,23,42,.42);text-align:center;max-width:96%;animation:rlPop .45s cubic-bezier(.17,.89,.32,1.28);">'
             + '<div style="font-size:clamp(15px,2.3vh,26px);font-weight:900;color:#0f6cbd;letter-spacing:0;margin-bottom:12px;">축하합니다</div>'
@@ -18475,13 +18501,8 @@ ui.openLeaderExclude = function(){
   var rows = all.map(function(st){
     var nm = String(st.name||'').trim();
     var on = !!excl[ui._lxNorm(nm)];
-    return '<label style="display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:11px;cursor:pointer;margin-bottom:7px;'
-      + 'background:' + (on?'#fffbeb':'#f8fafc') + ';border:1.5px solid ' + (on?'#fcd34d':'#e8edf3') + ';">'
-      + '<input type="checkbox" data-nm="' + esc(nm) + '" ' + (on?'checked':'')
-      + ' style="width:19px;height:19px;accent-color:#f59e0b;cursor:pointer;flex-shrink:0;">'
-      + '<span style="font-size:15px;font-weight:800;color:' + (on?'#b45309':'#1e293b') + ';">' + esc(nm) + '</span>'
-      + (on ? '<span style="margin-left:auto;font-size:12px;font-weight:900;color:#b45309;">제외됨</span>' : '')
-      + '</label>';
+    return '<label class="leader-exclude-row"><input type="checkbox" data-nm="' + esc(nm) + '" ' + (on ? 'checked' : '') + '>'
+      + '<strong>' + esc(nm) + '</strong><span class="leader-excluded-mark">제외</span></label>';
   }).join('');
   var old=document.getElementById('leaderExclModal'); if(old) old.remove();
   var ov=document.createElement('div'); ov.id='leaderExclModal';
@@ -18490,12 +18511,12 @@ ui.openLeaderExclude = function(){
   ov.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
   ov.innerHTML =
     '<div onclick="event.stopPropagation()" style="background:#fff;border-radius:22px;width:100%;max-width:460px;max-height:86vh;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.45);overflow:hidden;">'
-    + '<div style="display:flex;align-items:center;justify-content:space-between;padding:17px 22px;background:linear-gradient(135deg,#b45309,#f59e0b);color:#fff;">'
+    + '<div class="leader-modal-head">'
       + '<div style="font-size:17px;font-weight:900;"><i class="fa-solid fa-user-slash" style="margin-right:8px;"></i>학생장 제외자 선택</div>'
-      + '<button onclick="document.getElementById(\'leaderExclModal\').remove()" style="background:rgba(255,255,255,.22);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:17px;cursor:pointer;">&times;</button>'
+      + '<button type="button" class="entry-choice-close" onclick="document.getElementById(\'leaderExclModal\').remove()" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>'
     + '</div>'
     + '<div style="padding:14px 20px 6px;font-size:12.5px;color:#64748b;font-weight:700;line-height:1.6;">'
-      + '체크한 교육생은 <b style="color:#b45309;">룰렛 대상에서 제외</b>됩니다. 명단에는 그대로 남습니다.<br>'
+      + '이번 명단에서 룰렛에 참여하지 않을 교육생을 선택하세요. 교육생 명단은 그대로 유지됩니다.<br>'
       + '(' + (cur==='arrived'?'입교등록':'예정명단') + ' 기준 · 총 ' + all.length + '명)</div>'
     + '<div id="lxList" style="flex:1;overflow:auto;padding:8px 20px 4px;">' + rows + '</div>'
     + '<div style="display:flex;gap:9px;padding:14px 20px 18px;border-top:1px solid #eef2f7;">'
@@ -18693,11 +18714,17 @@ ui.confirmRouletteLeader = function(){
   setTimeout(function(){ try{ noteWatch(); }catch(e){} try{ kakaoCardSync(noteSelected()); }catch(e){} }, 2500);
   /* [K368] 오늘의 운영(ops) ↔ 바로가기(note) 같은 메뉴 짝 — 한쪽에 켜져 있으면 다른 쪽은 비활성 */
   window.KAC_OPS_NOTE_MAP = { otp:'attendance', action:'admin-action', dinner:'dinner-skip', shuttle:'shuttle', qa:'qa', students:'students', quiz:'quiz' };
-  function opsOnModes(){
-    try{
-      var cur = (typeof opsCfg!=='undefined' && opsCfg.cur) ? opsCfg.cur() : [];
-      return cur.map(function(k){ return window.KAC_OPS_NOTE_MAP[k]; }).filter(Boolean);
-    }catch(e){ return []; }
+  function shortcutConflicts(){
+    var cur = (typeof opsCfg !== 'undefined' && opsCfg.cur) ? opsCfg.cur() : [];
+    var conflicts = new Map();
+    cur.forEach(function(key){
+      var mode = window.KAC_OPS_NOTE_MAP[key];
+      if(mode) conflicts.set(mode, '오늘의 운영');
+    });
+    document.querySelectorAll('#view-dashboard .card-notice-hub [data-shortcut-mode]').forEach(function(row){
+      if(getComputedStyle(row).display !== 'none') conflicts.set(row.dataset.shortcutMode, '공지 · 안내');
+    });
+    return conflicts;
   }
   function noteSelected(){
     try{
@@ -18711,19 +18738,19 @@ ui.confirmRouletteLeader = function(){
     return ['attendance','qa','quiz','schedule','materials'];
   }
   function visibleNotes(picked){
-    var ops = opsOnModes();
+    var conflicts = shortcutConflicts();
     return Array.from(new Set(picked || [])).filter(function(mode){
-      return mode !== 'guide' && mode !== 'kakaoch' && !ops.includes(mode);
+      return mode !== 'kakaoch' && !conflicts.has(mode);
     }).slice(0, NOTE_LIMIT);
   }
   function openNoteSettings(){
     var old = document.getElementById('dashNoteSettings'); if(old) old.remove();
-    var picked = noteSelected(), cur = visibleNotes(picked), ops = opsOnModes();
+    var picked = noteSelected(), cur = visibleNotes(picked), conflicts = shortcutConflicts();
     var ov = document.createElement('div'); ov.id = 'dashNoteSettings'; ov.className = 'hex-settings-overlay';
-    ov.innerHTML = '<div class="hex-settings-card"><div class="hex-settings-head"><div><b>바로가기 설정</b><small>메뉴를 최대 '+NOTE_LIMIT+'개까지 선택할 수 있습니다. 모든 과정에 공통으로 적용됩니다.</small></div><button type="button" data-close aria-label="닫기">&times;</button></div>'
-      + '<div class="hex-settings-list">' + choices.filter(function(item){ return item.mode !== 'guide'; }).map(function(item){
-          var _blk = ops.includes(item.mode);
-          if(_blk) return '<label class="k368-off" title="오늘의 운영에 이미 있어 선택할 수 없습니다"><input type="checkbox" value="'+esc(item.mode)+'" disabled><i class="fa-solid '+esc(item.icon)+'"></i><span>'+esc(item.label)+'<small>오늘의 운영에 있음</small></span></label>';
+    ov.innerHTML = '<div class="hex-settings-card"><div class="hex-settings-head"><div><b>바로가기 설정</b> <span class="shortcut-common-badge">공통</span><small>메뉴를 최대 '+NOTE_LIMIT+'개까지 선택할 수 있습니다. 모든 과정에 공통으로 적용됩니다.</small></div><button type="button" data-close aria-label="닫기">&times;</button></div>'
+      + '<div class="hex-settings-list">' + choices.map(function(item){
+          var area = conflicts.get(item.mode);
+          if(area) return '<label class="k368-off"><input type="checkbox" value="'+esc(item.mode)+'" disabled><i class="fa-solid '+esc(item.icon)+'"></i><span>'+esc(item.label)+'<small>'+esc(area)+'에 표시 중</small></span></label>';
           return '<label><input type="checkbox" data-shortcut value="'+esc(item.mode)+'" '+(cur.includes(item.mode)?'checked':'')+'><i class="fa-solid '+esc(item.icon)+'"></i><span>'+esc(item.label)+'</span></label>';
         }).join('') + '<label><input type="checkbox" value="kakaoch" '+(picked.includes('kakaoch')?'checked':'')+'><i class="fa-solid fa-qrcode"></i><span>사이드바에 채널 QR 표시</span></label>'
         + '</div><div class="hex-settings-foot"><span data-cnt></span><button type="button" data-save>적용</button></div></div>';
