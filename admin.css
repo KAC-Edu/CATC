@@ -9965,3 +9965,7 @@ html body #profProfileModal .bio-year-in{ width:72px !important; flex:0 0 72px !
 html body #profProfileModal .prof-editor-message input, html body #profProfileModal .prof-editor-message input:focus,
 html body #profProfileModal .prof-editor-contacts input:focus, html body #profProfileModal .prof-editor-kakao input:focus{ outline:0 !important; box-shadow:none !important; }
 html body #profProfileModal .prof-editor-message input{ border:0 !important; background:transparent !important; }
+
+/* [K514] 과정명 남색 블록 높이 약 1cm 줄임 — 글자 크기는 그대로, 위·아래 여백과 줄 간격만 줄임 */
+html body #view-dashboard .course-hero-refined{ padding:56px 60px 34px !important; gap:32px 24px !important; }
+#view-dashboard .k455-stats{ padding-top:24px; }
