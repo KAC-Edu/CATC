@@ -24416,4 +24416,60 @@ window.dashboardLayout = (function(){
 /* [K484] 상단 검색창 → 통합 검색 팝업을 열고 검색어를 넣어 바로 결과 표시 */
 try{ ui.k484Search=function(q){ try{ ui.k479Open(); }catch(e){ return; }
   setTimeout(function(){ var i=document.getElementById('k479In'); if(!i) return; i.value=(q||'').trim(); i.dispatchEvent(new Event('input',{bubbles:true})); i.focus(); try{ i.setSelectionRange(i.value.length,i.value.length); }catch(e){} },80); }; }catch(e){}
+/* [K487] 과정운영현황 '바로가기' 메뉴 순서 바꾸기 — 메뉴를 3초 길게 누르면 들어 올려지고, 누른 채 좌우로 끌어 원하는 자리에 놓으면 저장(전 과정 공통 dashMenuLayoutV2.shortcut 순서) */
+(function(){
+  var HOLD=3000, timer=null, drag=null, eatClick=false, sx=0, sy=0;
+  function list(){ var b=document.getElementById('dashQuickNotes'); return b && b.querySelector('.dqn-list'); }
+  function tiles(){ var l=list(); return l?[].slice.call(l.querySelectorAll('.dqn')):[]; }
+  function toast(msg){ try{ var t=document.getElementById('k487Toast'); if(!t){ t=document.createElement('div'); t.id='k487Toast'; document.body.appendChild(t);} t.textContent=msg; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(function(){ t.classList.remove('on'); },2200);}catch(e){} }
+  function cancel(){ clearTimeout(timer); timer=null; var l=list(); if(l) l.classList.remove('k487-arm'); document.querySelectorAll('.dqn.k487-hold').forEach(function(x){ x.classList.remove('k487-hold'); }); }
+  async function save(){
+    var order=tiles().map(function(b){ return b.getAttribute('data-mode'); });
+    try{
+      var cur=(window.dashboardLayout&&window.dashboardLayout.saved()&&window.dashboardLayout.saved().shortcut)||[];
+      var rest=cur.filter(function(m){ return order.indexOf(m)<0; });
+      var next=order.concat(rest).slice(0,4);
+      var same=next.join()===cur.slice(0,next.length).join(); if(same) return;
+      var rev=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now());
+      await firebase.database().ref('system/coord/dashMenuLayoutV2').transaction(function(v){ var o=Object.assign({},v||{}); o.shortcut=next; o.revision=rev; return o; });
+      toast('바로가기 순서를 저장했습니다.');
+    }catch(e){ toast('순서를 저장하지 못했습니다.'); try{ window._kacNotesRefresh&&window._kacNotesRefresh(); }catch(e2){} }
+  }
+  document.addEventListener('pointerdown', function(e){
+    var b=e.target.closest && e.target.closest('#dashQuickNotes .dqn'); if(!b || e.button>0) return;
+    if(window.state && state.isObserver) return;
+    sx=e.clientX; sy=e.clientY; cancel();
+    var l=list(); if(l) l.classList.add('k487-arm'); b.classList.add('k487-hold');
+    timer=setTimeout(function(){
+      timer=null; b.classList.remove('k487-hold');
+      drag={el:b, id:e.pointerId}; eatClick=true;
+      l.classList.remove('k487-arm'); l.classList.add('k487-edit'); b.classList.add('k487-lift');
+      try{ b.setPointerCapture(e.pointerId); }catch(err){}
+      try{ navigator.vibrate&&navigator.vibrate(30); }catch(err){}
+      toast('좌우로 끌어 원하는 자리에 놓으세요');
+    }, HOLD);
+  }, true);
+  document.addEventListener('pointermove', function(e){
+    if(timer && (Math.abs(e.clientX-sx)>10 || Math.abs(e.clientY-sy)>10)){ cancel(); return; }
+    if(!drag) return;
+    e.preventDefault();
+    var others=tiles().filter(function(x){ return x!==drag.el; });
+    var l=list();
+    for(var k=0;k<others.length;k++){ var r=others[k].getBoundingClientRect();
+      if(e.clientX>=r.left && e.clientX<=r.right){
+        var before = e.clientX < r.left+r.width/2;
+        l.insertBefore(drag.el, before?others[k]:others[k].nextSibling); break; } }
+  }, true);
+  function end(){
+    if(timer) cancel();
+    if(!drag) return;
+    var l=list(); drag.el.classList.remove('k487-lift'); if(l) l.classList.remove('k487-edit');
+    drag=null; save();
+    setTimeout(function(){ eatClick=false; }, 400);
+  }
+  document.addEventListener('pointerup', end, true);
+  document.addEventListener('pointercancel', end, true);
+  document.addEventListener('click', function(e){ if(eatClick && e.target.closest && e.target.closest('#dashQuickNotes')){ e.preventDefault(); e.stopPropagation(); eatClick=false; } }, true);
+  document.addEventListener('contextmenu', function(e){ if(e.target.closest && e.target.closest('#dashQuickNotes .dqn')) e.preventDefault(); }, true);
+})();
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
