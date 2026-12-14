@@ -4483,24 +4483,16 @@ const tableBody = document.getElementById('statusTableBody');
                 // 현황판 좌물쇠(잠금 토글) 제거 — '차주 유지'는 교육과정 환경설정 체크박스로 제어
                 const lockBtn = '';
 
+                /* [K468] 현황판 행 — 운영 과정 현황 팝업과 같은 모양: 연번 · 과정명(Room) · 교수명 · 입교생 · 강의실 · 입장하기 */
+                const _e468 = x => String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+                row.className = 'k468-row';
                 row.innerHTML = `
-                    <td>
-                        <div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
-                            <div>${rowNumCell}</div>
-                            ${lockBtn}
-                        </div>
-                    </td>
-                    <td style="font-weight:900; color:#3b82f6;">
-                        Room #${c}
-                    </td>
-                    <td><div class="td-course-name" title="${courseName}">${courseName}</div></td>
-                    <td style="font-weight:600;">${profName}</td>
-                    <td>${statusBadge}</td>
-                    <td style="font-weight:700;">${userCount}명</td>
-                    <td>${roomCell}</td>
-                    <td>
-                        <button class="btn-table-action" onclick="event.stopPropagation(); dataMgr.switchRoomAttempt('${c}')">입장하기</button>
-                    </td>
+                    <td class="k468-no">${rowNumCell}</td>
+                    <td class="k468-course"><span class="k468-room">Room #${c}</span><b title="${_e468(courseName)}">${_e468(courseName)}</b>${_ended?'<span class="k468-end">종료</span>':''}</td>
+                    <td class="k468-prof"><span><i class="fa-solid fa-user-tie"></i> ${_e468(profName)}${profName!=='-'?' 교수':''}</span></td>
+                    <td class="k468-cnt"><b>${userCount}</b>명</td>
+                    <td class="k468-place">${roomDetail?_e468(roomDetail):'<span style="color:#cbd5e1;">-</span>'}</td>
+                    <td class="k468-go"><button class="k468-btn" onclick="event.stopPropagation(); dataMgr.switchRoomAttempt('${c}')">입장하기 <i class="fa-solid fa-chevron-right"></i></button></td>
                 `;
 
                 if (_ended) { row.style.opacity = '0.5'; }   // [J51] 종료 과정 흐리게(현황판 유지, 토요일 리셋 시 일괄 정리)
@@ -6470,7 +6462,8 @@ loadShuttleData: function() {
             window._shuttleAdminDepTime2 = dep.time2 || '';
             ui.updateShuttleETA(dep.time, window._shuttleAdminCounts || { osong:0, terminal:0, airport:0 });
         } else {
-            el.innerHTML = `<div style="font-size:18px; opacity:0.7;">퇴교 공지 대기 중</div>`;
+            /* [K464] 공지 전에도 '00:00' 자리 + 연필 표시 — 눌러서 시간을 넣는 칸임을 알 수 있게 */
+            el.innerHTML = `<div style="font-size:46px; font-weight:900; line-height:1.05; opacity:.55; letter-spacing:1px;">00:00 <i class="fa-solid fa-pen" style="font-size:20px; vertical-align:middle; margin-left:6px; opacity:.9;"></i></div>`;
             el.style.color = "white";
             window._shuttleAdminDepTime = null;
             window._shuttleAdminDepTime2 = '';
@@ -7073,6 +7066,9 @@ resetShuttleRequests: function() {
             box.title = ui._isSubMenu()
                 ? '뒤로 — 과정 운영 현황으로'
                 : '뒤로 — 항공기술훈련원 통합 교육 현황판으로';
+            /* [K463] 상단바 뒤로가기 아이콘은 과정 운영 현황에서만 — 소메뉴에서는 숨기고(과정명 누르면 뒤로는 그대로) */
+            document.body.classList.toggle('k463-sub', ui._isSubMenu());
+            document.querySelectorAll('.submenu-back i.fa-arrow-left').forEach(function(i){ i.className = 'fa-solid fa-reply'; });
         } catch(e) {}
     },
 
@@ -7879,9 +7875,9 @@ resetShuttleRequests: function() {
         }
         modal.innerHTML =
             '<div class="prof-swap-box" onclick="event.stopPropagation();">'
-          + '<div class="prof-swap-head"><h3><i class="fa-solid fa-user-gear"></i> 과정담당 교체</h3>'
+          + '<div class="prof-swap-head"><h3><i class="fa-solid fa-user-pen"></i> 과정운영 배정</h3>'
           + '<button class="prof-swap-close" onclick="document.getElementById(\'coordSwapModal\').remove();" aria-label="닫기"><i class="fa-solid fa-xmark"></i></button></div>'
-          + '<p class="prof-swap-desc">과정 운영 담당자(행정)를 선택하세요.</p>'
+          + '<p class="prof-swap-desc">이 과정의 <b>과정운영 담당자</b>를 고르세요. 누르면 바로 저장됩니다.</p>'
           + '<div class="prof-swap-list">'+rows+'</div>'
           + '</div>';
         modal.addEventListener('click', function(ev2){ if(ev2.target===modal) modal.remove(); });
@@ -24225,6 +24221,11 @@ window.dashboardLayout = (function(){
     {k:'board', label:'전면 현황판 노출', sub:'총괄표', get:function(s){ return !s.hideFromBoard; }, path:'settings/hideFromBoard', val:function(on){ return on ? false : true; }},
     {k:'keep', label:'차주 자동삭제 안 함', sub:'과정 유지', get:function(s){ return !!s.autoAssignLocked; }, path:'settings/autoAssignLocked', val:function(on){ return on ? true : null; }}
   ];
+  function far(period){
+    var m=String(period||'').match(/(\d{4})-(\d{1,2})-(\d{1,2})/); if(!m) return false;
+    var st=new Date(+m[1],+m[2]-1,+m[3]), lim=new Date(); lim.setHours(0,0,0,0); lim.setDate(lim.getDate()+14);
+    return st>lim;
+  }
   function loadRooms(){
     var host=document.getElementById('k461Rooms'); if(!host) return;
     try{
@@ -24241,7 +24242,9 @@ window.dashboardLayout = (function(){
           + COLS.map(function(c){ return '<th>'+c.label+'<small>'+c.sub+'</small></th>'; }).join('')+'</tr></thead><tbody>'
           + rows.map(function(r){
               return '<tr><td class="l"><b class="k461-room">'+esc(r.room)+'</b></td><td class="l"><b>'+esc(r.s.courseName)+'</b><small>'+esc(r.s.period||'')+'</small></td>'
-                + COLS.map(function(c){ return '<td><label class="k461-sw"><input type="checkbox" data-room="'+esc(r.room)+'" data-col="'+c.k+'"'+(c.get(r.s)?' checked':'')+(ro?' disabled':'')+'><span></span></label></td>'; }).join('')+'</tr>';
+                + COLS.map(function(c){
+                    if(c.k==='keep' && far(r.s.period)) return '<td><span class="k461-na" title="시작이 2주 이상 남은 과정 — 차주 자동삭제와 관계없음">해당 없음</span></td>';   /* [K465] */
+                    return '<td><label class="k461-sw"><input type="checkbox" data-room="'+esc(r.room)+'" data-col="'+c.k+'"'+(c.get(r.s)?' checked':'')+(ro?' disabled':'')+'><span></span></label></td>'; }).join('')+'</tr>';
             }).join('')+'</tbody></table>';
       }).catch(function(){ host.innerHTML='<p class="k461-empty">불러오지 못했습니다. 새로고침해 주세요.</p>'; });
     }catch(e){ host.innerHTML='<p class="k461-empty">불러오지 못했습니다.</p>'; }
@@ -24255,6 +24258,56 @@ window.dashboardLayout = (function(){
       box.disabled=false; var td=box.closest('td'); if(td){ td.classList.add('k461-saved'); setTimeout(function(){ td.classList.remove('k461-saved'); }, 900); }
     }).catch(function(){ box.disabled=false; box.checked=!box.checked; ui.showAlert('저장하지 못했습니다. 다시 시도해 주세요.'); });
   });
+})();
+
+/* [K466] 담임교수·과정운영 배정 창 — 같은 모양으로, 창 안에서 바로 명단 추가·삭제 */
+(function(){
+  function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  var RANKS=['부장','차장','과장','대리','주임','사원'];
+  function editor(kind){
+    var isProf = kind==='prof';
+    var list = isProf ? ((typeof profMgr!=='undefined'&&profMgr.list)||[]) : ((typeof coordMgr!=='undefined'&&coordMgr.list)||[]);
+    var rows = list.map(function(x){
+      var label = isProf ? x.name : ((x.title?x.title+' ':'')+x.name);
+      return '<li><span>'+esc(label)+'</span><button type="button" class="k466-del" data-k466-del="'+esc(x.key)+'" title="명단에서 삭제"><i class="fa-solid fa-trash-can"></i></button></li>';
+    }).join('') || '<li class="k466-none">등록된 명단이 없습니다.</li>';
+    var add = isProf
+      ? '<input type="text" class="k466-in" placeholder="교수 성함" maxlength="20">'
+      : '<select class="k466-rank">'+RANKS.map(function(r){ return '<option'+(r==='과장'?' selected':'')+'>'+r+'</option>'; }).join('')+'</select><input type="text" class="k466-in" placeholder="담당자 성함" maxlength="20">';
+    return '<details class="k466-ed" data-k466="'+kind+'"><summary><i class="fa-solid fa-user-plus"></i> 명단 추가·삭제</summary>'
+      + '<ul class="k466-list">'+rows+'</ul>'
+      + '<div class="k466-add">'+add+'<button type="button" class="k466-addbtn"><i class="fa-solid fa-plus"></i> 추가</button></div></details>';
+  }
+  function mount(modalId, kind, reopen){
+    var m=document.getElementById(modalId); if(!m) return;
+    var box=m.querySelector('.prof-swap-box'); if(!box || box.querySelector('.k466-ed')) return;
+    box.insertAdjacentHTML('beforeend', editor(kind));
+    var ed=box.querySelector('.k466-ed');
+    if(window._k466Open) ed.open=true;
+    ed.addEventListener('toggle', function(){ window._k466Open = ed.open; });
+    ed.addEventListener('click', async function(ev){
+      if(state.isObserver){ ui.showAlert('옵저버 모드에서는 명단을 바꿀 수 없습니다.'); return; }
+      var del=ev.target.closest('[data-k466-del]');
+      try{
+        if(del){
+          if(!confirm('명단에서 삭제할까요? (이미 배정된 과정의 이름은 그대로 남습니다)')) return;
+          await firebase.database().ref((kind==='prof'?'system/professors/':'system/coordinators/')+del.getAttribute('data-k466-del')).remove();
+          setTimeout(reopen, 350); return;
+        }
+        if(ev.target.closest('.k466-addbtn')){
+          var nm=(ed.querySelector('.k466-in').value||'').trim(); if(!nm){ ed.querySelector('.k466-in').focus(); return; }
+          if(kind==='prof') await firebase.database().ref('system/professors').push(nm);
+          else await firebase.database().ref('system/coordinators').push({ name:nm, title:ed.querySelector('.k466-rank').value, sign:null });
+          setTimeout(reopen, 350);
+        }
+      }catch(e){ ui.showAlert('저장하지 못했습니다. 다시 시도해 주세요.'); }
+    });
+    ed.addEventListener('keydown', function(ev){ if(ev.key==='Enter' && ev.target.classList.contains('k466-in')){ ev.preventDefault(); ed.querySelector('.k466-addbtn').click(); } });
+  }
+  function poll(id,kind,again){ var n=0, t=setInterval(function(){ n++; var m=document.getElementById(id); if(m && m.querySelector('.prof-swap-box')){ clearInterval(t); mount(id,kind,again); } else if(n>40) clearInterval(t); }, 100); }
+  var oP=ui._openProfSwap, oC=ui._openCoordSwap;
+  ui._openProfSwap=function(room,cur,ev){ var a=arguments, r=oP.apply(this,a); var again=function(){ ui._openProfSwap(room,cur); }; poll('profSwapModal','prof',again); return r; };
+  ui._openCoordSwap=function(room,cur,ev){ var a=arguments, r=oC.apply(this,a); var again=function(){ var n=document.getElementById('coordSwapModal'); if(n) n.remove(); ui._openCoordSwap(room,cur); }; poll('coordSwapModal','coord',again); return r; };
 })();
 
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
