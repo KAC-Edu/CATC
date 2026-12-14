@@ -24439,7 +24439,8 @@ window.dashboardLayout = (function(){
     o.classList.add('k490-page');
     /* [K496] 본문(.content-area)의 둥근 모서리 틀 안에 정확히 맞춰 덮음 — 상단바·양옆·아래 띠는 그대로 보이게 */
     (window.k496Fit=function(){ try{
-      var ca=document.querySelector('.main-stage > .content-area'); if(!ca || o.style.display==='none') return;
+      if(o.style.display==='none') return;
+      var ca=document.querySelector('.main-stage > .content-area'); if(!ca){ ['left','top'].forEach(function(p){ o.style.setProperty(p,'0','important'); }); o.style.setProperty('width','100vw','important'); o.style.setProperty('height','100vh','important'); return; }
       var S=function(p,v){ o.style.setProperty(p,v,'important'); };
       S('left','100px'); var k=(o.getBoundingClientRect().left/100)||1;   /* 화면 배율(zoom) 보정 */
       var r=ca.getBoundingClientRect();
@@ -24453,9 +24454,6 @@ window.dashboardLayout = (function(){
   };
 })();
 
-/* [K484] 상단 검색창 → 통합 검색 팝업을 열고 검색어를 넣어 바로 결과 표시 */
-try{ ui.k484Search=function(q){ try{ ui.k479Open(); }catch(e){ return; }
-  setTimeout(function(){ var i=document.getElementById('k479In'); if(!i) return; i.value=(q||'').trim(); i.dispatchEvent(new Event('input',{bubbles:true})); i.focus(); try{ i.setSelectionRange(i.value.length,i.value.length); }catch(e){} },80); }; }catch(e){}
 /* [K487] 과정운영현황 '바로가기' 메뉴 순서 바꾸기 — 메뉴를 3초 길게 누르면 들어 올려지고, 누른 채 좌우로 끌어 원하는 자리에 놓으면 저장(전 과정 공통 dashMenuLayoutV2.shortcut 순서) */
 (function(){
   var HOLD=3000, timer=null, drag=null, eatClick=false, sx=0, sy=0;
@@ -24482,6 +24480,7 @@ try{ ui.k484Search=function(q){ try{ ui.k479Open(); }catch(e){ return; }
     var l=list(); if(l) l.classList.add('k487-arm'); b.classList.add('k487-hold');
     timer=setTimeout(function(){
       timer=null; b.classList.remove('k487-hold');
+      l=list(); if(!l || !l.contains(b)) return;   /* 그 사이 목록이 다시 그려졌으면 취소 */
       drag={el:b, id:e.pointerId}; eatClick=true;
       l.classList.remove('k487-arm'); l.classList.add('k487-edit'); b.classList.add('k487-lift');
       try{ b.setPointerCapture(e.pointerId); }catch(err){}
@@ -24493,8 +24492,8 @@ try{ ui.k484Search=function(q){ try{ ui.k479Open(); }catch(e){ return; }
     if(timer && (Math.abs(e.clientX-sx)>10 || Math.abs(e.clientY-sy)>10)){ cancel(); return; }
     if(!drag) return;
     e.preventDefault();
+    var l=list(); if(!l || !l.contains(drag.el)){ drag=null; if(l) l.classList.remove('k487-edit'); return; }
     var others=tiles().filter(function(x){ return x!==drag.el; });
-    var l=list();
     for(var k=0;k<others.length;k++){ var r=others[k].getBoundingClientRect();
       if(e.clientX>=r.left && e.clientX<=r.right){
         var before = e.clientX < r.left+r.width/2;
@@ -24523,7 +24522,8 @@ document.addEventListener('toggle', function(e){
   document.addEventListener('click', function(e){
     var t=e.target; if(!t||!t.closest) return;
     if(t.closest('#profSwapModal .prof-swap-edit, #profSwapModal .prof-swap-profile')){
-      try{ var s=ui._profSwap||{}; window._k495Back={ room:s.room, names:(s.names||[]).slice(), main:s.main, undecided:s.undecided }; }catch(err){}
+      try{ var s=ui._profSwap||{}; window._k495Back={ room:s.room, names:(s.names||[]).slice(), main:s.main, undecided:s.undecided };
+        setTimeout(function(){ var pm=document.getElementById('profProfileModal'); if(!pm || getComputedStyle(pm).display==='none') window._k495Back=null; },2500); }catch(err){}
       return;
     }
     var b=t.closest('#profProfileModal button'); if(b && /showProfPresentation/.test(b.getAttribute('onclick')||'')) window._k495Back=null;   /* '저장된 프로필 보기'는 그 화면으로 */
