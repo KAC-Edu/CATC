@@ -9691,3 +9691,5 @@ html body .prof-swap-box:has(.k466-ed[open]) .prof-swap-name{ font-size:18px !im
 html body .prof-swap-box:has(.k466-ed[open]) .prof-swap-item > .prof-swap-star, html body .prof-swap-box:has(.k466-ed[open]) .prof-swap-item > .prof-swap-edit{ margin:0; padding:5px 9px !important; font-size:12.5px !important; }
 html body .prof-swap-box:has(.k466-ed[open]) .prof-swap-foot{ position:static; padding:12px 30px !important; }
 html body .prof-swap-box .k466-ed[open]{ padding-bottom:4px; }
+/* [K496] 검색 페이지 — 본문 둥근 틀 안에만 (위치·크기는 JS가 본문에 맞춤) */
+html body .k479m.k490-page{ right:auto !important; bottom:auto !important; overflow:hidden; box-sizing:border-box; padding:28px 32px 32px !important; }
