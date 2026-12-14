@@ -18526,7 +18526,7 @@ ui.confirmRouletteLeader = function(){
     {mode:'students', label:'수강생현황', icon:'fa-users-viewfinder'},
     {mode:'admin-action', label:'외출외박', icon:'fa-person-walking-arrow-right'},
     {mode:'attendance', label:'OTP출결', icon:'fa-keyboard'},
-    {mode:'shuttle', label:'차량수요조사', icon:'fa-bus'},
+    {mode:'shuttle', label:'퇴교차량 신청', icon:'fa-bus'},
     {mode:'dormitory', label:'생활관배치', icon:'fa-bed'},
     {mode:'dinner-skip', label:'석식제외', icon:'fa-utensils'},
     {mode:'qa', label:'Q&A', icon:'fa-comments'},
@@ -18631,7 +18631,7 @@ ui.confirmRouletteLeader = function(){
   var NC = choices;
   setTimeout(function(){ try{ noteWatch(); }catch(e){} }, 2500);
   /* [K368] 오늘의 운영(ops) ↔ 바로가기(note) 같은 메뉴 짝 — 한쪽에 켜져 있으면 다른 쪽은 비활성 */
-  window.KAC_OPS_NOTE_MAP = { otp:'attendance', action:'admin-action', dinner:'dinner-skip', shuttle:'shuttle', qa:'qa', students:'students', quiz:'quiz', tablet:'tablet-loan' };
+  window.KAC_OPS_NOTE_MAP = { otp:'attendance', action:'admin-action', dinner:'dinner-skip', qa:'qa', students:'students', quiz:'quiz', tablet:'tablet-loan' };
   function shortcutConflicts(){
     var cur = (typeof opsCfg !== 'undefined' && opsCfg.cur) ? opsCfg.cur() : [];
     var conflicts = new Map();
