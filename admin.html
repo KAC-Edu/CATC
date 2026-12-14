@@ -55,7 +55,7 @@
     <style id="kacWkndCss">.flatpickr-day.kac-wknd:not(.selected):not(.inRange):not(.startRange):not(.endRange):not(.flatpickr-disabled){background:#eef2f7 !important;}.flatpickr-day.kac-wknd:not(.selected):not(.inRange){color:#64748b;}</style>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
-    <link rel="stylesheet" href="admin.css?v=261214S168-course-layout">
+    <link rel="stylesheet" href="admin.css?v=261214S169-staff-notice">
     <link rel="stylesheet" href="kac-tokens.css?v=20260622">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=b260620c">
     <script>
@@ -1160,21 +1160,21 @@ body.in-course #moreToggleTab{ display:flex !important; }
                 <!-- 입교안내 전체화면 버튼 (교수 블록과 동일 글래스 톤) -->
                 <button id="dashGuideFsBtn" class="guide-fs-glass" type="button" onclick="ui.openGuideFullscreen()" title="입교안내를 전체화면으로 엽니다 (홈 현황판에서 입교안내 누른 것과 동일)"><i class="fa-solid fa-file-pdf gfg-main"></i><span class="gfg-label">입교안내</span><span class="gfg-sub"><i class="fa-solid fa-expand"></i> 전체화면</span></button>
                 <div class="prof-glass-card">
-                    <button class="prof-avatar-edit" type="button" onclick="ui.openDashboardProfProfile()" aria-label="과정담임 프로필 수정" title="과정담임 프로필 수정">
-                        <span class="prof-avatar"><i class="fa-solid fa-user-tie" aria-hidden="true"></i></span>
-                        <i class="fa-solid fa-pen prof-edit-mark" aria-hidden="true"></i>
-                    </button>
-                    <div class="prof-details">
-                        <button class="prof-name-row staff-role-button" type="button" onclick="ui._openProfSwap(state.room, document.getElementById('dashProfNameOnly').textContent, event)" title="과정담임 배정">
-                            <span class="prof-label">과정담임</span>
+                    <div class="staff-entry">
+                        <button class="staff-role-button" type="button" onclick="ui._openProfSwap(state.room, document.getElementById('dashProfNameOnly').textContent, event)" title="과정담임 배정">
+                            <i class="fa-solid fa-user-tie staff-icon" aria-hidden="true"></i>
+                            <span class="staff-label">과정담임</span>
                             <span class="staff-person"><small class="staff-rank">교수</small> <strong id="dashProfNameOnly">-</strong></span>
                         </button>
                         <div id="dashProfMore" class="prof-more-row" style="display:none;"></div>
                     </div>
-                    <button class="hero-coord-row staff-role-button" type="button" onclick="ui._openCoordSwap(state.room, document.getElementById('dashCoordName').textContent, event)" title="과정운영 담당자 배정">
-                        <span class="prof-label">과정운영</span>
-                        <span class="staff-person" id="dashCoordName">-</span>
-                    </button>
+                    <div class="staff-entry">
+                        <button class="staff-role-button" type="button" onclick="ui._openCoordSwap(state.room, document.getElementById('dashCoordName').textContent, event)" title="과정운영 담당자 배정">
+                            <i class="fa-solid fa-user staff-icon" aria-hidden="true"></i>
+                            <span class="staff-label">과정운영</span>
+                            <span class="staff-person" id="dashCoordName">-</span>
+                        </button>
+                    </div>
                 </div>
                 </div><!-- hero-right-row 끝 -->
             </div>
@@ -1490,17 +1490,17 @@ body.in-course #moreToggleTab{ display:flex !important; }
     <div style="width:100%; max-width:1200px; display:flex; flex-direction:column; gap:16px; padding:0 0 50px 0;">
         <!-- 강의 안내 보드 (리치 텍스트 에디터) -->
         <!-- ══════════════════════════════════════════════════════ -->
-        <div class="notice-board-panel" style="background:#fff; border-radius:16px; border:2px solid #7c3aed; overflow:hidden; box-shadow:0 4px 20px rgba(124,58,237,0.10);">
-            <!-- 헤더 -->
-            <div style="background:linear-gradient(135deg,#7c3aed,#a855f7); padding:14px 20px; display:flex; align-items:center; gap:10px;">
-                <i class="fa-solid fa-chalkboard" style="color:#fff; font-size:16px;"></i>
-                <span style="color:#fff; font-weight:800; font-size:15px;">강의 안내 보드</span>
-                <span style="color:rgba(255,255,255,0.75); font-size:12px; margin-left:auto;">글자 크기·색상 자유 조합 | 저장 후 교육생 앱에 표시</span>
-            </div>
+        <section class="notice-board-panel" aria-labelledby="noticeBoardTitle">
+            <header class="notice-panel-head">
+                <span class="notice-panel-icon"><i class="fa-solid fa-chalkboard" aria-hidden="true"></i></span>
+                <h2 id="noticeBoardTitle">강의 안내 보드</h2>
+                <button type="button" class="notice-publish" onclick="dataMgr.saveBoardNotice()">
+                    <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> 저장 및 게시
+                </button>
+            </header>
 
-            <!-- 툴바: 항상 표시 고정 -->
-            <div id="boardToolbar" style="padding:10px 14px; background:#f8f5ff; border-bottom:1px solid #ede9fe; display:flex; flex-wrap:nowrap; gap:5px; align-items:center;">
-
+            <div id="boardToolbar" class="notice-toolbar">
+                <div class="notice-format-tools" role="group" aria-label="글자 및 목록 서식">
                 <!-- 크기 선택 -->
                 <select onchange="boardSetSize(this.value); this.value=''; document.getElementById('boardEditor').focus();"
                     title="글자 크기(px) — 목록 번호도 함께 커집니다"
@@ -1538,11 +1538,11 @@ body.in-course #moreToggleTab{ display:flex !important; }
                 </div>
 
                 <div style="width:1px; height:24px; background:#ddd; margin:0 2px; flex-shrink:0;"></div>
-                <button onclick="document.execCommand('bold'); document.getElementById('boardEditor').focus();"
+                <button type="button" title="굵게" aria-label="굵게" onclick="document.execCommand('bold'); document.getElementById('boardEditor').focus();"
                     style="width:30px; height:30px; border:1.5px solid #ddd; border-radius:7px; background:#fff; cursor:pointer; font-weight:900; font-size:13px; flex-shrink:0;">B</button>
-                <button onclick="document.execCommand('italic'); document.getElementById('boardEditor').focus();"
+                <button type="button" title="기울임" aria-label="기울임" onclick="document.execCommand('italic'); document.getElementById('boardEditor').focus();"
                     style="width:30px; height:30px; border:1.5px solid #ddd; border-radius:7px; background:#fff; cursor:pointer; font-style:italic; font-size:13px; flex-shrink:0;">I</button>
-                <button onclick="document.execCommand('underline'); document.getElementById('boardEditor').focus();"
+                <button type="button" title="밑줄" aria-label="밑줄" onclick="document.execCommand('underline'); document.getElementById('boardEditor').focus();"
                     style="width:30px; height:30px; border:1.5px solid #ddd; border-radius:7px; background:#fff; cursor:pointer; text-decoration:underline; font-size:13px; flex-shrink:0;">U</button>
                 <div style="width:1px; height:24px; background:#ddd; margin:0 2px; flex-shrink:0;"></div>
                 <button onclick="boardList('insertUnorderedList')"
@@ -1550,40 +1550,31 @@ body.in-course #moreToggleTab{ display:flex !important; }
                 <button onclick="boardList('insertOrderedList')"
                     title="번호 목록 (1. 2. 3.)" style="width:30px; height:30px; border:1.5px solid #ddd; border-radius:7px; background:#fff; cursor:pointer; font-size:13px; flex-shrink:0;"><i class="fa-solid fa-list-ol"></i></button>
                 <div style="width:1px; height:24px; background:#ddd; margin:0 2px; flex-shrink:0;"></div>
-                <button onclick="if(confirm('보드 내용을 모두 지울까요?')) { document.getElementById('boardEditor').innerHTML=''; }"
+                <button type="button" title="내용 비우기" aria-label="내용 비우기" onclick="if(confirm('보드 내용을 모두 지울까요?')) { document.getElementById('boardEditor').innerHTML=''; }"
                     style="height:30px; padding:0 10px; border:1.5px solid #ddd; border-radius:7px; background:#fff; cursor:pointer; font-size:12px; color:#ef4444; font-weight:700; flex-shrink:0;">
                     <i class="fa-solid fa-trash"></i>
                 </button>
 
-                <!-- 우측 고정: 즉석 설문 + 타이머 + 설문 안내 + 저장&게시 -->
-                <div style="display:flex; gap:6px; align-items:center; margin-left:auto; flex-shrink:0;">
-                    <button onclick="ui.setMode('instant-survey')"
-                        style="height:30px; padding:0 14px; background:#fff; color:#0ea5e9; border:1.5px solid #0ea5e9; border-radius:7px; cursor:pointer; font-size:13px; font-weight:800; white-space:nowrap;">
-                        <i class="fa-solid fa-square-poll-horizontal"></i> 즉석 설문
+                </div>
+                <div class="notice-extra-tools" role="group" aria-label="강의 도구">
+                    <button type="button" onclick="ui.setMode('instant-survey')">
+                        <i class="fa-solid fa-square-poll-horizontal" aria-hidden="true"></i> 즉석 설문
                     </button>
-                    <button onclick="ui.setMode('exam-timer')"
-                        style="height:30px; padding:0 14px; background:#fff; color:#ef4444; border:1.5px solid #ef4444; border-radius:7px; cursor:pointer; font-size:13px; font-weight:800; white-space:nowrap;">
-                        <i class="fa-regular fa-clock"></i> 시험 타이머
+                    <button type="button" onclick="ui.setMode('exam-timer')">
+                        <i class="fa-regular fa-clock" aria-hidden="true"></i> 시험 타이머
                     </button>
-                    <button onclick="ui.setMode('survey-guide')"
-                        style="height:30px; padding:0 14px; background:#fff; color:#7c3aed; border:1.5px solid #7c3aed; border-radius:7px; cursor:pointer; font-size:13px; font-weight:800; white-space:nowrap;">
-                        <i class="fa-solid fa-square-poll-vertical"></i> 설문 안내
-                    </button>
-                    <button onclick="dataMgr.saveBoardNotice()"
-                        style="height:30px; padding:0 14px; background:#7c3aed; color:#fff; border:none; border-radius:7px; cursor:pointer; font-size:13px; font-weight:800; white-space:nowrap;">
-                        <i class="fa-solid fa-floppy-disk"></i> 저장 & 게시
+                    <button type="button" onclick="ui.setMode('survey-guide')">
+                        <i class="fa-solid fa-square-poll-vertical" aria-hidden="true"></i> 설문 안내
                     </button>
                 </div>
             </div>
 
-            <!-- 에디터 본문 -->
-            <div id="boardEditor" contenteditable="true"
-                style="min-height:320px; padding:20px 24px; font-size:16px; line-height:1.8; color:#1e293b; outline:none; font-family:inherit;"
-                data-placeholder="강의 시작 전 교육생에게 안내할 내용을 자유롭게 작성하세요.&#10;&#10;예) 오늘 일정, 준비물, 좌석 배치, 서명란 안내 등...">
-            </div>
-            <div style="padding:8px 20px 12px; font-size:11px; color:#94a3b8; text-align:right;">
-                마지막 저장: <span id="boardLastSaved">없음</span>
-            </div>
+            <div id="boardEditor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="강의 안내 내용"
+                data-placeholder="오늘 일정, 준비물 등 교육생에게 안내할 내용을 작성하세요."></div>
+            <footer class="notice-board-meta">
+                <span>게시하면 교육생 앱에 표시됩니다.</span>
+                <span>마지막 저장 <span id="boardLastSaved">없음</span></span>
+            </footer>
             <script>
             // [강의 안내 보드] px 크기 적용 — 선택한 줄/목록 항목(블록)에 글자크기를 줘서 목록 번호(1.2.3.)도 함께 커지게
             function boardSetSize(px){
@@ -1713,22 +1704,20 @@ body.in-course #moreToggleTab{ display:flex !important; }
                     <button onclick="document.getElementById('surveyResultPopup').style.display='none'" style="width:100%; padding:14px; background:#0ea5e9; color:#fff; border:none; border-radius:12px; font-size:15px; font-weight:900; cursor:pointer;">확인</button>
                 </div>
             </div>
-        </div>
+        </section>
 
-
-        <div class="notice-global-panel" style="background:#fff; border-radius:16px; border:1.5px solid #e2e8f0; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,0.04);">
-            <div onclick="var c=document.getElementById('globalNoticeDisplay'),ic=document.getElementById('globalNoticeChevron');var open=(c.style.display!=='none');c.style.display=open?'none':'block';if(ic)ic.style.transform=open?'rotate(0deg)':'rotate(180deg)';" style="background:#10b981; padding:14px 20px; display:flex; align-items:center; gap:10px; cursor:pointer;" title="클릭하면 운영부/입교안내 공지를 펼치거나 접습니다">
-                <i class="fa-solid fa-circle-info" style="color:#fff; font-size:16px;"></i>
-                <span style="color:#fff; font-weight:800; font-size:15px;">운영부 / 입교안내 공지</span>
-                <span style="color:rgba(255,255,255,0.85); font-size:11px; margin-left:auto; display:flex; align-items:center; gap:10px;">
-                    <span><i class="fa-solid fa-sync fa-spin" style="margin-right:4px;"></i>실시간</span>
-                    <i id="globalNoticeChevron" class="fa-solid fa-chevron-down" style="transition:transform .2s; font-size:13px;"></i>
-                </span>
-            </div>
+        <section class="notice-global-panel" aria-labelledby="globalNoticeTitle">
+            <button type="button" id="globalNoticeToggle" class="notice-panel-head notice-panel-toggle"
+                aria-expanded="false" aria-controls="globalNoticeDisplay"
+                onclick="ui.setGlobalNoticeExpanded(this.getAttribute('aria-expanded') !== 'true')">
+                <span class="notice-panel-icon"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i></span>
+                <span id="globalNoticeTitle">운영부 · 입교안내 공지</span>
+                <i id="globalNoticeChevron" class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+            </button>
             <div id="globalNoticeDisplay" style="padding:16px; font-size:14px; line-height:1.7; color:#334155; min-height:80px; display:none;">
                 정보를 불러오는 중...
             </div>
-        </div>
+        </section>
 
         <!-- ══════════════════════════════════════════════════════ -->
 
@@ -3439,7 +3428,7 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
 
 
 
-    <script src="admin.js?v=261214S168-course-layout"></script>
+    <script src="admin.js?v=261214S169-staff-notice"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <script>
 /* 전체화면 버튼 ↔ 사이드바 연동: 전체화면이면 사이드바 자동 접힘, 해제(ESC 포함) 시 복원 */
