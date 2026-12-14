@@ -55,7 +55,7 @@
     <style id="kacWkndCss">.flatpickr-day.kac-wknd:not(.selected):not(.inRange):not(.startRange):not(.endRange):not(.flatpickr-disabled){background:#eef2f7 !important;}.flatpickr-day.kac-wknd:not(.selected):not(.inRange){color:#64748b;}</style>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
-    <link rel="stylesheet" href="admin.css?v=261215K462">
+    <link rel="stylesheet" href="admin.css?v=261215K468">
     <link rel="stylesheet" href="kac-tokens.css?v=20260622">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=b260620c">
     <script>
@@ -2162,18 +2162,14 @@ setTimeout(function(){ try{ if(window._homeStatsReady) return; var b=document.ge
                 </button>
                 <div class="k380-l"><h1>강의실 실시간 현황판</h1></div>
             </div>
-            <div class="k380-r">
-                <button type="button" class="k380-tool" onclick="annualPlanMgr.openEditorModal()">
-                    <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> 연간계획 관리
-                </button>
-            </div>
+
         </div>
     </div>
     <div class="waiting-table" tabindex="0" role="region" aria-label="강의실 운영 목록">
         <table class="modern-table">
             <thead>
                 <tr>
-                    <th>연번</th><th>Room</th><th>과정명</th><th>교수명</th><th>상태</th><th>교육생</th><th>강의실</th><th>관리</th>
+                    <th class="k468-no">연번</th><th class="k468-course">과정명</th><th>교수명</th><th>입교생</th><th>강의실</th><th></th>
                 </tr>
             </thead>
             <tbody id="statusTableBody">
@@ -3422,7 +3418,7 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
 
 
     <script src="cheongju-food.js?v=261214"></script>
-    <script src="admin.js?v=261215K462"></script>
+    <script src="admin.js?v=261215K468"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <script>
 /* 전체화면 버튼의 아이콘을 현재 상태에 맞춘다. */
