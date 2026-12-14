@@ -24408,6 +24408,10 @@ window.dashboardLayout = (function(){
       var t=null; o.querySelector('#k479In').addEventListener('input', function(){ clearTimeout(t); t=setTimeout(paint,150); });
       document.addEventListener('keydown', function(ev){ if(ev.key==='Escape' && o.style.display!=='none') o.style.display='none'; });
     }
+    /* [K490] 팝업 대신 '검색 페이지'로 — 상단바 아래 화면 전체를 덮어 메인처럼 크게 */
+    o.classList.add('k490-page');
+    try{ var hd=document.querySelector('header.header'); o.style.top=(hd?Math.round(hd.getBoundingClientRect().bottom):0)+'px'; }catch(e){}
+    var xb=o.querySelector('.k479-x'); if(xb && !xb._k490){ xb._k490=1; xb.innerHTML='<i class="fa-solid fa-reply"></i> 돌아가기'; xb.setAttribute('aria-label','검색 닫고 돌아가기'); }
     o.style.display='flex'; paint();
     setTimeout(function(){ var i=document.getElementById('k479In'); if(i){ i.focus(); i.select(); } },50);
   };
