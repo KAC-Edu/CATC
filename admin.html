@@ -55,7 +55,7 @@
     <style id="kacWkndCss">.flatpickr-day.kac-wknd:not(.selected):not(.inRange):not(.startRange):not(.endRange):not(.flatpickr-disabled){background:#eef2f7 !important;}.flatpickr-day.kac-wknd:not(.selected):not(.inRange){color:#64748b;}</style>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
-    <link rel="stylesheet" href="admin.css?v=261215K477">
+    <link rel="stylesheet" href="admin.css?v=261215K480">
     <link rel="stylesheet" href="kac-tokens.css?v=20260622">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=b260620c">
     <script>
@@ -535,6 +535,10 @@ setInterval(function(){ try{ var t=(document.getElementById('dashCourseTitle')||
             <!-- 강의실 실시간 현황판 바로가기 버튼 -->
             <div class="control-icon-btn" onclick="ui.setMode('annual')" title="연간 교육운영계획">
                 <i class="fa-solid fa-desktop"></i>
+            </div>
+            <!-- [K479] 통합 검색 — 담임교수·교육생 이름으로 과정·입교·생활관 찾기 -->
+            <div class="control-icon-btn" onclick="ui.k479Open()" title="통합 검색 (교수·교육생)">
+                <i class="fa-solid fa-magnifying-glass"></i>
             </div>
             <button type="button" id="observerToggleButton" class="control-icon-btn" onclick="dataMgr.handleModeToggle()"
                 aria-label="옵저버 모드로 전환" title="옵저버 모드로 전환">
@@ -3418,7 +3422,7 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
 
 
     <script src="cheongju-food.js?v=261214"></script>
-    <script src="admin.js?v=261215K477"></script>
+    <script src="admin.js?v=261215K480"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <script>
 /* 전체화면 버튼의 아이콘을 현재 상태에 맞춘다. */
