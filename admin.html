@@ -55,7 +55,7 @@
     <style id="kacWkndCss">.flatpickr-day.kac-wknd:not(.selected):not(.inRange):not(.startRange):not(.endRange):not(.flatpickr-disabled){background:#eef2f7 !important;}.flatpickr-day.kac-wknd:not(.selected):not(.inRange){color:#64748b;}</style>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
-    <link rel="stylesheet" href="admin.css?v=261214S173-dashboard-width">
+    <link rel="stylesheet" href="admin.css?v=261214S174-menu-layout">
     <link rel="stylesheet" href="kac-tokens.css?v=20260622">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=b260620c">
     <script>
@@ -1048,8 +1048,11 @@ setInterval(function(){ try{ var t=(document.getElementById('dashCourseTitle')||
             <div class="stat-premium-card ops-card card-blue">
                 <div class="ops-head">
                     <span class="ops-title"><i class="fa-solid fa-calendar-day"></i> 오늘의 운영
-                        <button id="opsCfgBtn" class="ops-cfg" onclick="opsCfg.open()" title="표시할 메뉴 선택 · 행을 5초 길게 누르면 순서 변경"><i class="fa-solid fa-gear"></i></button>
+                        <button id="opsCfgBtn" class="ops-cfg" onclick="dashboardLayout.open()" aria-label="메뉴 배치 설정" title="메뉴 배치 설정"><i class="fa-solid fa-gear"></i></button>
                     </span>
+                    <button type="button" id="studentAppMenuButton" class="student-app-menu-button" onclick="dashboardLayout.openStudentApp()">
+                        <i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i> 교육생 앱 설정
+                    </button>
                     <!-- [I27] 헤더 요약(수강생·Q&A·전자기기) 제거 — 위 '오늘 한눈에' 칩과 중복. 갱신 ID는 참조 오류 방지 위해 숨김 보존 -->
                     <span class="ops-sub" style="display:none;">
                         <span id="dashTotalCount">0</span><span id="dashArrivedCount">0</span>
@@ -1125,7 +1128,7 @@ setInterval(function(){ try{ var t=(document.getElementById('dashCourseTitle')||
             <div class="stat-premium-card ops-card card-notice-hub k391">
                 <div class="ops-head">
                     <span class="ops-title"><i class="fa-solid fa-bullhorn"></i> 공지 · 안내
-                        <button type="button" id="noticeCfgButton" class="ops-cfg" onclick="noticeCfg.open()" aria-label="공지·안내 설정" title="공지·안내 설정"><i class="fa-solid fa-gear" aria-hidden="true"></i></button>
+                        <button type="button" id="noticeCfgButton" class="ops-cfg" onclick="dashboardLayout.open()" aria-label="메뉴 배치 설정" title="메뉴 배치 설정"><i class="fa-solid fa-gear" aria-hidden="true"></i></button>
                     </span>
                 </div>
                 <div class="ops-list" id="noticeCfgRows">
@@ -1159,22 +1162,6 @@ setInterval(function(){ try{ var t=(document.getElementById('dashCourseTitle')||
                     </div>
                 </div>
                 <p id="noticeCfgEmpty" hidden>표시할 항목을 설정에서 선택하세요.</p>
-                <dialog id="noticeCfgDialog" class="entry-choice-card" aria-labelledby="noticeCfgTitle">
-                    <form id="noticeCfgForm">
-                        <header class="entry-choice-head">
-                            <span class="entry-choice-icon"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i></span>
-                            <div><h3 id="noticeCfgTitle">공지·안내 설정</h3><span class="shortcut-common-badge">공통</span></div>
-                            <button type="button" class="entry-choice-close" onclick="this.closest('dialog').close()" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-                        </header>
-                        <p class="entry-choice-info">모든 과정의 공지·안내 카드에 표시할 메뉴를 선택하세요.</p>
-                        <div id="noticeCfgItems"></div>
-                        <p id="noticeCfgStatus" role="status"></p>
-                        <div class="entry-choice-actions">
-                            <button type="button" onclick="this.closest('dialog').close()">취소</button>
-                            <button type="submit">적용</button>
-                        </div>
-                    </form>
-                </dialog>
                 <!-- 숨김 칸: 실시간 값 보관용(화면에는 안 보임) -->
                 <div id="k391Store" style="display:none;" aria-hidden="true">
                     <b id="dashShuttleTotal">0명</b>
@@ -1188,12 +1175,46 @@ setInterval(function(){ try{ var t=(document.getElementById('dashCourseTitle')||
             </div>
 
         </div> <!-- dash-premium-grid 끝 -->
+        <dialog id="dashboardLayoutDialog" class="entry-choice-card dashboard-choice" aria-labelledby="dashboardLayoutTitle">
+            <form id="dashboardLayoutForm">
+                <header class="entry-choice-head">
+                    <span class="entry-choice-icon"><i class="fa-solid fa-gear" aria-hidden="true"></i></span>
+                    <div><h3 id="dashboardLayoutTitle">메뉴 배치 설정</h3><span class="shortcut-common-badge">모든 과정 공통</span></div>
+                    <button type="button" data-close class="entry-choice-close" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                </header>
+                <p class="entry-choice-info">메뉴는 한 곳에만 배치할 수 있습니다. 옮기려면 현재 선택을 해제한 뒤 새 위치를 선택하세요.</p>
+                <div class="layout-table-scroll">
+                    <table class="layout-table">
+                        <thead><tr><th scope="col">메뉴</th><th scope="col">오늘의 운영</th><th scope="col">공지·안내</th><th scope="col">바로가기</th></tr></thead>
+                        <tbody id="dashboardLayoutItems"></tbody>
+                    </table>
+                </div>
+                <p class="dashboard-choice-status" role="status"></p>
+                <div class="entry-choice-actions"><button type="button" data-close>취소</button><button type="submit">적용</button></div>
+            </form>
+        </dialog>
+        <dialog id="studentAppMenuDialog" class="entry-choice-card dashboard-choice" aria-labelledby="studentAppMenuTitle">
+            <form id="studentAppMenuForm">
+                <header class="entry-choice-head">
+                    <span class="entry-choice-icon"><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i></span>
+                    <div><h3 id="studentAppMenuTitle">교육생 앱 설정</h3><span class="shortcut-common-badge">이 과정만</span></div>
+                    <button type="button" data-close class="entry-choice-close" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                </header>
+                <p class="entry-choice-info">교육생 앱에서 신청을 받을 메뉴를 선택하세요.</p>
+                <div class="student-app-choices">
+                    <label><input type="checkbox" name="adminAction"> 외출·외박 신청</label>
+                    <label><input type="checkbox" name="shuttle"> 퇴교차량 신청</label>
+                </div>
+                <p class="dashboard-choice-status" role="status"></p>
+                <div class="entry-choice-actions"><button type="button" data-close>취소</button><button type="submit">적용</button></div>
+            </form>
+        </dialog>
 
         <div class="kh2-bottom dash-shortcuts">
             <section id="dashQuickNotes" aria-label="바로가기">
                 <div class="dqn-head">
                     <span><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> 바로가기</span>
-                    <button type="button" data-dqn-gear aria-label="바로가기 설정" title="바로가기 설정">
+                    <button type="button" data-dqn-gear onclick="dashboardLayout.open()" aria-label="메뉴 배치 설정" title="메뉴 배치 설정">
                         <i class="fa-solid fa-gear" aria-hidden="true"></i>
                     </button>
                     <button type="button" class="course-catalog-open" onclick="ui.openCourseCatalog()">
@@ -3361,7 +3382,7 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
 
 
     <script src="cheongju-food.js?v=261214"></script>
-    <script src="admin.js?v=261214S173-dashboard-width"></script>
+    <script src="admin.js?v=261214S174-menu-layout"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <script>
 /* 전체화면 버튼의 아이콘을 현재 상태에 맞춘다. */
@@ -3460,9 +3481,9 @@ var opsCfg = (function(){
   function rows(){ return Array.prototype.slice.call(document.querySelectorAll('.ops-list .ops-row[data-key]')); }
   function keyOf(row){ return row ? row.getAttribute('data-key') : null; }
   function rowOf(key){ return document.querySelector('.ops-list .ops-row[data-key="'+key+'"]'); }
-  function apply(items){
-    var valid = Array.isArray(items) ? items.filter(function(k){ return CATALOG.some(function(c){ return c.k === k; }); }) : [];
-    cur = (valid.length ? valid : DEFAULT).slice(0,MAXN);   /* [K399] 오늘의 운영은 최대 4개 — 오른쪽 공지·안내 4줄과 높이를 맞춤 */
+  function apply(items, explicit){
+    var valid = Array.isArray(items) ? items.filter(function(k){ return CATALOG.some(function(c){ return c.k === k; }) || (explicit && !!rowOf(k)); }) : [];
+    cur = (explicit || valid.length ? valid : DEFAULT).slice(0,MAXN);   /* [K399] 오늘의 운영은 최대 4개 — 오른쪽 공지·안내 4줄과 높이를 맞춤 */
     rows().forEach(function(r){
       var k=r.getAttribute('data-key'), idx=cur.indexOf(k);
       r.style.display=(idx>=0)?'flex':'none';
@@ -3477,66 +3498,9 @@ var opsCfg = (function(){
     try{
       firebase.database().ref(PATH).on('value', function(s){
         var v=s.val();
-        if(!reorder) apply(v && v.items);
+        if(!reorder && !window.dashboardLayout?.saved()) apply(v && v.items);
       });
     }catch(e){ setTimeout(subscribe, 1500); }
-  }
-
-  /* ── 설정 팝업 ── */
-  function open(){
-    if(reorder) return;
-    var old=document.getElementById('opsCfgPop'); if(old) old.remove();
-    var ordered=cur.slice();
-    CATALOG.forEach(function(c){ if(ordered.indexOf(c.k)<0) ordered.push(c.k); });
-    var ov=document.createElement('div');
-    ov.id='opsCfgPop';
-    ov.style.cssText='position:fixed;inset:0;z-index:99980;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:20px;';
-    var _noteSel=[]; try{ _noteSel = window._kacNoteSelected ? window._kacNoteSelected() : []; }catch(e){}
-    var _map = window.KAC_OPS_NOTE_MAP || {};
-    var items=ordered.map(function(k){
-      var c=CATALOG.filter(function(x){return x.k===k;})[0];
-      /* [K368] 바로가기에 켜져 있는 메뉴는 여기서 비활성 */
-      if(_map[k] && _noteSel.indexOf(_map[k])>=0){
-        return '<label title="바로가기에 이미 있어 선택할 수 없습니다" style="display:flex;align-items:center;gap:11px;padding:11px 13px;border:1.5px dashed #e2e8f0;border-radius:12px;background:#f8fafc;cursor:not-allowed;font-weight:800;font-size:14px;color:#94a3b8;">'
-          +'<input type="checkbox" data-k="'+k+'" disabled style="width:17px;height:17px;">'+c.n+'<span style="margin-left:auto;font-size:11.5px;font-weight:800;color:#94a3b8;">바로가기에 있음</span></label>';
-      }
-      var on=cur.indexOf(k)>=0;
-      return '<label style="display:flex;align-items:center;gap:11px;padding:11px 13px;border:1.5px solid '+(on?'#bfdbfe':'#e2e8f0')+';border-radius:12px;background:'+(on?'#eff6ff':'#f8fafc')+';cursor:pointer;font-weight:800;font-size:14px;color:#0f172a;">'
-        +'<input type="checkbox" data-k="'+k+'" '+(on?'checked':'')+' style="width:17px;height:17px;accent-color:#2563eb;">'+c.n+'</label>';
-    }).join('');
-    ov.innerHTML='<div style="background:#fff;border-radius:20px;padding:24px;max-width:400px;width:100%;box-shadow:0 24px 60px rgba(15,23,42,.35);">'
-      +'<h3 style="margin:0 0 4px;font-size:17px;font-weight:900;color:#0f172a;"><i class="fa-solid fa-gear" style="color:#2563eb;margin-right:7px;"></i>오늘의 운영 — 표시 메뉴 선택<span style="display:inline-block;margin-left:7px;padding:2px 9px;border-radius:999px;background:#dcfce7;color:#15803d;font-size:11.5px;font-weight:900;vertical-align:middle;">🌐 전체 공통</span></h3>'
-      +'<p style="margin:0 0 14px;font-size:12.5px;font-weight:700;color:#64748b;line-height:1.6;">체크한 메뉴만 카드에 표시됩니다(<b>최대 4개</b>). 순서는 카드에서 행을 <b>5초 길게 누른 뒤 드래그</b>로 바꿀 수 있습니다.<br>설정은 <b>모든 과정의 과정현황에 공통</b> 적용됩니다.</p>'
-      +'<div style="display:flex;flex-direction:column;gap:8px;">'+items+'</div>'
-      +'<div style="display:flex;gap:9px;margin-top:16px;">'
-      +'<button id="opsCfgSave" style="flex:1;padding:12px;border:none;border-radius:12px;background:#2563eb;color:#fff;font-weight:900;font-size:14px;cursor:pointer;">저장</button>'
-      +'<button onclick="document.getElementById(\'opsCfgPop\').remove()" style="flex:1;padding:12px;border:none;border-radius:12px;background:#f1f5f9;color:#475569;font-weight:900;font-size:14px;cursor:pointer;">취소</button>'
-      +'</div></div>';
-    ov.addEventListener('click',function(e){ if(e.target===ov) ov.remove(); });
-    document.body.appendChild(ov);
-    /* [K399] 4개를 고르면 나머지는 잠금 */
-    (function(){
-      var cbs=Array.prototype.slice.call(ov.querySelectorAll('input[type=checkbox][data-k]')).filter(function(x){ return !x.hasAttribute('disabled'); });
-      var hint=document.createElement('div'); hint.style.cssText='margin-top:10px;font-size:12.5px;font-weight:800;color:#2563eb;text-align:right;';
-      var list=ov.querySelector('input[data-k]'); if(list && list.closest('div')) list.closest('label').parentNode.after(hint);
-      function sync(){
-        var n=cbs.filter(function(x){ return x.checked; }).length;
-        hint.textContent='선택 '+n+' / '+MAXN+'개';
-        cbs.forEach(function(x){ var lock=(!x.checked && n>=MAXN); x.disabled=lock; var lb=x.closest('label'); if(lb){ lb.style.opacity=lock?'.45':''; lb.style.cursor=lock?'not-allowed':'pointer'; } });
-      }
-      cbs.forEach(function(x){ x.addEventListener('change', sync); });
-      sync();
-    })();
-    document.getElementById('opsCfgSave').onclick=function(){
-      var picked=[];
-      ordered.forEach(function(k){
-        var cb=ov.querySelector('input[data-k="'+k+'"]');
-        if(cb && cb.checked) picked.push(k);
-      });
-      if(!picked.length){ alert('최소 1개 이상 선택하세요.'); return; }
-      if(picked.length>MAXN){ alert('최대 '+MAXN+'개까지 선택할 수 있습니다.'); return; }
-      apply(picked); save(picked); ov.remove();
-    };
   }
 
   /* ── 5초 롱프레스 → 드래그 순서 변경 ── */
@@ -3573,9 +3537,10 @@ var opsCfg = (function(){
       var vis=rows().filter(function(r){ return r.style.display!=='none'; });
       vis.sort(function(a,b){ return (parseInt(a.style.order)||0)-(parseInt(b.style.order)||0); });
       var items=vis.map(function(row){ return row.getAttribute('data-key'); });
-      apply(items); save(items);
+      if (window.dashboardLayout?.saved()) window.dashboardLayout.saveOpsOrder(items);
+      else { apply(items); save(items); }
     } else {
-      apply(cur);
+      apply(cur, Boolean(window.dashboardLayout?.saved()));
     }
   }
   function bind(){
@@ -3629,7 +3594,7 @@ var opsCfg = (function(){
       else if(++tries<20){ setTimeout(trySub, 700); }
     })();
   });
-  return { open:open, _done:_done, cur:function(){ return cur.slice(); } };   /* [K368] 바로가기 쪽에서 현재 선택을 읽음 */
+  return { apply:apply, _done:_done, cur:function(){ return cur.slice(); } };   /* [K368] 바로가기 쪽에서 현재 선택을 읽음 */
 })();
 </script>
 
