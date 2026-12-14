@@ -18668,14 +18668,13 @@ ui.confirmRouletteLeader = function(){
     }
     bindDrag(host);
     restorePos(host);
-    renderNotes(noteSelected());   // [K141] 포스트잇은 리모컨과 따로 — 필요한 것만, 모든 과정 공통
+    renderNotes(noteSelected());
   }
 
-  /* [K122] 과정현황 화면 오른쪽 바깥에 '포스트잇' 바로가기 — 육각 리모컨에 고른 6개 메뉴를 그대로 보여준다.
-     (OTP출결 등을 리모컨·사이드바를 열지 않고 한 번에 누르기 위함) */
-  /* [K141] 포스트잇 선택 — 개수 제한 없음(1개 이상), 모든 과정 공통(이 PC 에 저장) */
+  /* 과정현황 하단 바로가기 — 모든 과정에 공통으로 저장한다. */
   var NOTE_KEY = 'kac_dash_notes_v1';
-  /* [K143→K144] 서버 저장(system/coord/dashNotes/_common) — 모든 교수님·모든 PC 공통 포스트잇. 서버값이 없으면 이 PC 값 */
+  var NOTE_LIMIT = 4;
+  /* 서버에 저장된 공통 바로가기를 우선 사용한다. */
   var _noteSrv = {}, _noteRef = null, _noteWho = '';
   function noteWho(){ return '_common'; }   // [K144] 교수님 개인별이 아니라 플랫폼 전체 공통 하나로 관리
   function noteKey(n){ return String(n || '').replace(/[.#$\[\]\/]/g, '_') || '_'; }
@@ -18685,10 +18684,10 @@ ui.confirmRouletteLeader = function(){
     try{ if(_noteRef) _noteRef.off(); }catch(e){}
     try{
       _noteRef = firebase.database().ref('system/coord/dashNotes/' + noteKey(w));
-      _noteRef.on('value', function(s){ var v = s.val(); _noteSrv[w] = Array.isArray(v) ? v : null; try{ kakaoCardSync(noteSelected()); if(document.getElementById('dashQuickNotes')) renderNotes(noteSelected()); }catch(e){} });
+      _noteRef.on('value', function(s){ var v = s.val(); _noteSrv[w] = Array.isArray(v) ? v : null; try{ renderNotes(noteSelected()); }catch(e){} });
     }catch(e){}
   }
-  /* [K275] 포스트잇 전용 항목 — '카카오채널 QR'. 체크하면 포스트잇에 생기고 사이드바 QR 카드도 보임, 빼면 둘 다 숨김 */
+  /* 이전 설정의 카카오채널 항목은 사이드바 QR 표시 여부에 사용한다. */
   var NC = choices.concat([{ mode:'kakaoch', label:'카카오채널 QR', icon:'fa-qrcode' }]);
   function kakaoCardSync(picked){ try{ var c = document.getElementById('kakaoChCard'); if(c) c.style.display = (picked || []).indexOf('kakaoch') >= 0 ? 'flex' : 'none'; }catch(e){} }
   setTimeout(function(){ try{ noteWatch(); }catch(e){} try{ kakaoCardSync(noteSelected()); }catch(e){} }, 2500);
@@ -18711,73 +18710,60 @@ ui.confirmRouletteLeader = function(){
     }catch(e){}
     return ['attendance','qa','quiz','schedule','materials'];
   }
-  var _opsOn = [];
+  function visibleNotes(picked){
+    var ops = opsOnModes();
+    return Array.from(new Set(picked || [])).filter(function(mode){
+      return mode !== 'guide' && mode !== 'kakaoch' && !ops.includes(mode);
+    }).slice(0, NOTE_LIMIT);
+  }
   function openNoteSettings(){
     var old = document.getElementById('dashNoteSettings'); if(old) old.remove();
-    var cur = noteSelected();
+    var picked = noteSelected(), cur = visibleNotes(picked), ops = opsOnModes();
     var ov = document.createElement('div'); ov.id = 'dashNoteSettings'; ov.className = 'hex-settings-overlay';
-    ov.innerHTML = '<div class="hex-settings-card"><div class="hex-settings-head"><div><b>바로가기 포스트잇 설정 <span style="display:inline-block; margin-left:6px; padding:2px 9px; border-radius:999px; background:#dcfce7; color:#15803d; font-size:11.5px; font-weight:900; vertical-align:middle;">🌐 전체 공통</span></b><small>필요한 메뉴만 골라 주세요(개수 제한 없음). 모든 교수님·모든 PC·모든 과정에 똑같이 적용됩니다.</small></div><button type="button" data-close>&times;</button></div>'
-      + '<div class="hex-settings-list">' + (function(){ _opsOn = opsOnModes(); return ''; })() + NC.filter(function(item){ return item.mode !== 'guide'; }).map(function(item){   /* [K361] 입교안내는 항상 고정이라 목록에서 뺌 */
-          var _blk = _opsOn.indexOf(item.mode) >= 0;   /* [K368] 오늘의 운영에 있으면 비활성 */
+    ov.innerHTML = '<div class="hex-settings-card"><div class="hex-settings-head"><div><b>바로가기 설정</b><small>메뉴를 최대 '+NOTE_LIMIT+'개까지 선택할 수 있습니다. 모든 과정에 공통으로 적용됩니다.</small></div><button type="button" data-close aria-label="닫기">&times;</button></div>'
+      + '<div class="hex-settings-list">' + choices.filter(function(item){ return item.mode !== 'guide'; }).map(function(item){
+          var _blk = ops.includes(item.mode);
           if(_blk) return '<label class="k368-off" title="오늘의 운영에 이미 있어 선택할 수 없습니다"><input type="checkbox" value="'+esc(item.mode)+'" disabled><i class="fa-solid '+esc(item.icon)+'"></i><span>'+esc(item.label)+'<small>오늘의 운영에 있음</small></span></label>';
-          return '<label><input type="checkbox" value="'+esc(item.mode)+'" '+(cur.indexOf(item.mode)>=0?'checked':'')+'><i class="fa-solid '+esc(item.icon)+'"></i><span>'+esc(item.label)+'</span></label>';
-        }).join('') + '</div><div class="hex-settings-foot"><span data-cnt></span><button type="button" data-save>적용</button></div></div>';
+          return '<label><input type="checkbox" data-shortcut value="'+esc(item.mode)+'" '+(cur.includes(item.mode)?'checked':'')+'><i class="fa-solid '+esc(item.icon)+'"></i><span>'+esc(item.label)+'</span></label>';
+        }).join('') + '<label><input type="checkbox" value="kakaoch" '+(picked.includes('kakaoch')?'checked':'')+'><i class="fa-solid fa-qrcode"></i><span>사이드바에 채널 QR 표시</span></label>'
+        + '</div><div class="hex-settings-foot"><span data-cnt></span><button type="button" data-save>적용</button></div></div>';
     document.body.appendChild(ov);
-    var sync = function(){ var n = ov.querySelectorAll('input:checked').length; ov.querySelector('[data-cnt]').textContent = n + '개 선택'; ov.querySelector('[data-save]').disabled = (n < 1); };
+    var sync = function(){
+      var n = ov.querySelectorAll('[data-shortcut]:checked').length;
+      ov.querySelector('[data-cnt]').textContent = n + ' / ' + NOTE_LIMIT + '개 선택';
+      ov.querySelectorAll('[data-shortcut]').forEach(function(input){ input.disabled = n >= NOTE_LIMIT && !input.checked; });
+      ov.querySelector('[data-save]').disabled = n < 1;
+    };
     ov.querySelectorAll('input').forEach(function(i){ i.addEventListener('change', sync); });
     ov.querySelector('[data-close]').onclick = function(){ ov.remove(); };
     ov.onclick = function(e){ if(e.target === ov) ov.remove(); };
     ov.querySelector('[data-save]').onclick = function(){
       var vals = Array.from(ov.querySelectorAll('input:checked')).map(function(i){ return i.value; });
-      if(!vals.length) return;
+      var count = ov.querySelectorAll('[data-shortcut]:checked').length;
+      if(count < 1 || count > NOTE_LIMIT) return;
       try{ localStorage.setItem(NOTE_KEY, JSON.stringify(vals)); }catch(e){}
       var w = noteWho();
       if(w){ _noteSrv[w] = vals; try{ firebase.database().ref('system/coord/dashNotes/' + noteKey(w)).set(vals); }catch(e){} }
-      ov.remove(); renderNotes(vals); kakaoCardSync(vals);
+      ov.remove(); renderNotes(vals);
     };
     sync();
   }
-  var NOTE_COLORS = [['#fef9c3','#ca8a04'],['#dcfce7','#16a34a'],['#dbeafe','#2563eb'],['#fce7f3','#db2777'],['#ede9fe','#7c3aed'],['#ffedd5','#ea580c']];
-  window._kacNoteSelected = function(){ var on = opsOnModes(); return noteSelected().filter(function(m){ return on.indexOf(m) < 0; }); };   /* 오늘의 운영이 우선 — 겹치면 바로가기 쪽을 뺀 실제 표시분 */   /* [K368] 오늘의 운영 설정창이 바로가기 선택을 읽음 */
+  window._kacNoteSelected = function(){ return visibleNotes(noteSelected()); };
   window._kacNotesRefresh = function(){ try{ if(document.getElementById('dashQuickNotes')) renderNotes(noteSelected()); }catch(e){} };
   function renderNotes(picked){
-    /* [K361] 입교안내는 바로가기 맨 위에 항상 고정(과정명 칸의 노란 입교안내 버튼은 없앰) */
-    picked = (picked||[]).filter(function(m){ return m !== 'guide'; });   /* [K398] 입교안내는 공지사항 카드 맨 위로 옮겨서 바로가기에서는 뺌 */
-    /* [K368] 오늘의 운영에 이미 있는 메뉴는 바로가기에서 뺀다(중복 표시 방지) */
-    (function(){ var on = opsOnModes(); picked = picked.filter(function(m){ return on.indexOf(m) < 0; }); })();
     try{ noteWatch(); }catch(e){}
     kakaoCardSync(picked);
     try{
-      var view = document.getElementById('view-dashboard'); if(!view) return;
-      if(!document.getElementById('dashNotesCss')){
-        var st = document.createElement('style'); st.id = 'dashNotesCss';
-        st.textContent = '.dash-hero-container{position:relative;} #dashQuickNotes{position:absolute; left:calc(100% + 18px); top:24px; z-index:880; display:flex; flex-direction:column; gap:12px; width:118px;}'
-          + '#dashQuickNotes .dqn-head{display:flex; align-items:center; justify-content:space-between; font-size:11.5px; font-weight:900; color:#64748b; padding:0 2px;}'
-          + '#dashQuickNotes .dqn-head button{border:none; background:none; color:#94a3b8; cursor:pointer; font-size:13px; padding:2px;}'
-          + '#dashQuickNotes .dqn-head button:hover{color:#2563eb;}'
-          + '#dashQuickNotes .dqn{position:relative; display:flex; flex-direction:column; align-items:center; gap:6px; padding:14px 8px 12px; border:none; border-radius:4px 4px 14px 4px; cursor:pointer; font-family:inherit; box-shadow:0 6px 14px rgba(15,23,42,.12), 0 1px 0 rgba(15,23,42,.05); transition:transform .15s, box-shadow .15s;}'
-          + '#dashQuickNotes .dqn::before{content:""; position:absolute; top:-6px; left:50%; transform:translateX(-50%) rotate(-2deg); width:42px; height:12px; background:rgba(255,255,255,.65); border-radius:2px; box-shadow:0 1px 2px rgba(15,23,42,.10);}'
-          + '#dashQuickNotes .dqn:nth-child(odd){transform:rotate(-1.6deg);} #dashQuickNotes .dqn:nth-child(even){transform:rotate(1.4deg);}'
-          + '#dashQuickNotes .dqn:hover{transform:rotate(0) translateX(-4px) scale(1.04); box-shadow:0 12px 24px rgba(15,23,42,.18);}'
-          + '#dashQuickNotes .dqn i{font-size:21px;} #dashQuickNotes .dqn span{font-size:13px; font-weight:900; color:#1e293b; line-height:1.25; text-align:center; word-break:keep-all;}'
-          + '@media (max-width:1380px){ #dashQuickNotes{width:96px;} #dashQuickNotes .dqn span{font-size:12px;} }';
-        document.head.appendChild(st);
-      }
-      var box = document.getElementById('dashQuickNotes');
-      var host2 = view.querySelector('.dash-hero-container') || view;   // [K122] 가운데 카드 바로 오른쪽에 붙인다
-      if(!box){ box = document.createElement('div'); box.id = 'dashQuickNotes'; }
-      if(box.parentNode !== host2) host2.appendChild(box);
-      box.innerHTML = '<div class="dqn-head"><span>바로가기 <span title="전체 공통 — 모든 교수님·모든 PC·모든 과정" style="padding:1px 6px; border-radius:999px; background:#dcfce7; color:#15803d; font-size:10px; font-weight:900;">공통</span></span><button type="button" title="바로가기 고르기(모든 과정 공통)" data-dqn-gear><i class="fa-solid fa-gear"></i></button></div>'
-        + picked.map(function(mode, i){
-            var it = NC.filter(function(c){ return c.mode === mode; })[0]; if(!it) return '';
-            var c = NOTE_COLORS[i % NOTE_COLORS.length];
-            return '<button type="button" class="dqn" data-mode="'+esc(it.mode)+'" style="background:'+c[0]+';"><i class="fa-solid '+esc(it.icon)+'" style="color:'+c[1]+';"></i><span>'+esc(it.label)+'</span></button>';
-          }).join('');
+      var box = document.getElementById('dashQuickNotes'); if(!box) return;
+      var list = box.querySelector('.dqn-list');
+      list.innerHTML = visibleNotes(picked).map(function(mode){
+        var it = choices.find(function(c){ return c.mode === mode; }); if(!it) return '';
+        return '<button type="button" class="dqn" data-mode="'+esc(it.mode)+'"><i class="fa-solid '+esc(it.icon)+'" aria-hidden="true"></i><span>'+esc(it.label)+'</span></button>';
+      }).join('') || '<p>설정에서 바로가기를 선택할 수 있습니다.</p>';
       box.onclick = function(e){
         if(e.target.closest('[data-dqn-gear]')) return openNoteSettings();
         var b = e.target.closest('.dqn'); if(!b) return;
         var m = b.getAttribute('data-mode');
-        if(m === 'kakaoch'){ try{ ui.kakaoChOpen(); }catch(err){} return; }   // [K275] 카카오 채널 QR 크게
         try{ if(typeof ui !== 'undefined' && ui.setMode) ui.setMode(m); }catch(err){}
       };
     }catch(e){}
@@ -23212,15 +23198,21 @@ ui.openScheduleView = function(){
   })();
 };
 
-/* [K302] 홈(통합 교육 현황판) 카카오톡 채널 QR 카드 — 기존 채널 QR 그리기에 함께 그림 */
+/* 홈과 과정 운영 현황에 같은 카카오톡 채널 QR을 그린다. */
 (function(){
   var _o = ui._kakaoChDraw;
   ui._kakaoChDraw = function(){
     try{ if(_o) _o.apply(this, arguments); }catch(e){}
     try{
-      var b = document.getElementById('homeKakaoQr'); if(!b || typeof QRCode === 'undefined') return;
-      var u = ui._kakaoChUrl(); if(b._u === u) return; b._u = u; b.innerHTML = '';
-      if(u) new QRCode(b, { text: u, width: 160, height: 160, correctLevel: QRCode.CorrectLevel.M }); else b.textContent = '등록';
+      if(typeof QRCode === 'undefined') return;
+      var u = ui._kakaoChUrl();
+      document.querySelectorAll('#homeKakaoQr, #dashKakaoQr').forEach(function(b){
+        if(b._u === u) return;
+        b.innerHTML = '';
+        if(u) new QRCode(b, { text: u, width: 160, height: 160, correctLevel: QRCode.CorrectLevel.M });
+        else b.textContent = '등록';
+        b._u = u;
+      });
     }catch(e){}
   };
   setTimeout(function(){ try{ ui._kakaoChDraw(); }catch(e){} }, 1700);
