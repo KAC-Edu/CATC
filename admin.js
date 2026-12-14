@@ -189,7 +189,12 @@ const authMgr = {
         if(!inputPw) { alert("비밀번호를 입력해주세요."); return; }
 
         try {
-            await firebase.auth().signInWithEmailAndPassword(this.ADMIN_EMAIL, inputPw);
+            if(msgDiv){ msgDiv.innerText = "확인 중입니다..."; msgDiv.style.color = "#64748b"; }
+            /* [K454] 서버가 응답하지 않으면 15초 뒤 안내 (무응답으로 멈춘 것처럼 보이던 문제) */
+            await Promise.race([
+                firebase.auth().signInWithEmailAndPassword(this.ADMIN_EMAIL, inputPw),
+                new Promise(function(_, rej){ setTimeout(function(){ rej({code:'k454/timeout'}); }, 15000); })
+            ]);
             if(msgDiv) {
                 msgDiv.innerText = "로그인 되었습니다. 잠시만 기다려주세요...";
                 msgDiv.style.color = "#10b981";
@@ -206,8 +211,14 @@ const authMgr = {
                 msg = "⛔ 네트워크 오류 - 인터넷 연결을 확인해주세요.";
             } else if(error.code === 'auth/too-many-requests') {
                 msg = "⛔ 로그인 시도 초과 - 잠시 후 다시 시도해주세요.";
+            } else if(['auth/wrong-password','auth/invalid-credential','auth/invalid-login-credentials','auth/invalid-password','auth/user-not-found'].indexOf(error.code) >= 0) {
+                msg = "⛔ 비밀번호가 틀렸습니다. 다시 입력해 주세요.";   /* [K454] */
+            } else if(error.code === 'k454/timeout') {
+                msg = "⛔ 서버가 응답하지 않습니다. 인터넷 연결을 확인하고 잠시 뒤 다시 시도해 주세요.";
+            } else if(error.code === 'auth/internal-error' || error.code === 'auth/operation-not-allowed') {
+                msg = "⛔ 로그인 서버(Firebase)에 일시적인 문제가 있습니다. 잠시 뒤 다시 시도해 주세요.";
             } else {
-                msg = "⛔ 오류: " + (error.code || error.message);
+                msg = "⛔ 로그인하지 못했습니다. 잠시 뒤 다시 시도해 주세요. (오류 코드: " + (error.code || '알 수 없음') + ")";
             }
             if(msgDiv) {
                 msgDiv.innerText = msg;
@@ -2359,7 +2370,10 @@ const coordMgr = {
             return;
         }
 
-        div.innerHTML = coordMgr.list.map(c => `
+        /* [K462] 직책 순서(부장→차장→과장→대리→주임→사원), 같은 직책은 이름순 — 차장이 맨 위 */
+        const _rk = t => { const o = ['부장','차장','과장','대리','주임','사원']; const i = o.indexOf(String(t||'').trim()); return i < 0 ? 99 : i; };
+        const _sorted = coordMgr.list.slice().sort((a,b) => _rk(a.title) - _rk(b.title) || String(a.name||'').localeCompare(String(b.name||''), 'ko'));
+        div.innerHTML = _sorted.map(c => `
             <div style="display:flex; justify-content:space-between; padding:12px; border-bottom:1px solid #f1f5f9; align-items:center; background:#fff; margin-bottom:5px; border-radius:10px; cursor:pointer; transition:0.2s; border:${coordMgr.editingKey === c.key ? '2px solid #3b82f6' : '1px solid #eee'}" 
                  onclick="coordMgr.startEdit('${c.key}')">
                 <div style="display:flex; align-items:center; gap:10px; flex:1;">
@@ -5630,10 +5644,14 @@ renderQaList: function(f) {
             const attendedKeys = new Set(Object.keys(attendees));
             const seen = new Set();
             const expected = [];
+            /* [K458] 명단 외 입교자(‘명단 포함’ 미체크)는 출결 대상이 아니므로 미완료자 목록에서 뺀다 (출석률과 같은 기준) */
+            let _rset = null;
+            try { _rset = ui._rosterNameSet(state._dashExpectedCache || [], students); } catch(e) { _rset = null; }
 
             Object.entries(students).forEach(([token, s]) => {
                 if (!s || !s.name || s.name === 'undefined') return;
                 const name = String(s.name || '').trim();
+                if (_rset && !_rset[name.replace(/\s+/g,'').toLowerCase()]) return;
                 const tokenId = String(token || '').includes('_') ? String(token).split('_').slice(1).join('_') : '';
                 const phoneDigits = String(s.phone || '').replace(/\D/g, '');
                 const phoneLooksMobile = /^010\d{7,8}$/.test(phoneDigits);
@@ -18634,6 +18652,8 @@ ui.confirmRouletteLeader = function(){
   /* [K368] 오늘의 운영(ops) ↔ 바로가기(note) 같은 메뉴 짝 — 한쪽에 켜져 있으면 다른 쪽은 비활성 */
   window.KAC_OPS_NOTE_MAP = { otp:'attendance', action:'admin-action', dinner:'dinner-skip', qa:'qa', students:'students', quiz:'quiz', tablet:'tablet-loan' };
   function shortcutConflicts(){
+    /* [K455] 큰 버튼 4개에 있는 메뉴만 바로가기에서 제외 */
+    return new Map([['guide','큰 버튼'],['students','큰 버튼'],['qa','큰 버튼'],['attendance','큰 버튼']]);
     var cur = (typeof opsCfg !== 'undefined' && opsCfg.cur) ? opsCfg.cur() : [];
     var conflicts = new Map();
     cur.forEach(function(key){
@@ -23796,17 +23816,16 @@ ui._planInfo = function(r, dormList){
   }, 300);
 })();
 
-/* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
 
 
 
 /* 과정 현황의 공통 메뉴 배치와 과정별 교육생 앱 설정 */
 window.dashboardLayout = (function(){
+    /* [K455] 과정운영현황 개편 — 큰 버튼 4개(입교안내·수강생현황·질문사항·OTP출결)는 고정, 설정은 '바로가기'만 */
     const groups = [
-        ['ops', '오늘의 운영'],
-        ['notice', '공지·안내'],
         ['shortcut', '바로가기']
     ];
+    const K455_DEFAULT = ['notice','shuttle','schedule','edu-location'];
     const catalog = window.dashboardMenuCatalog;
     const modes = new Set(catalog.map(item => item.mode));
     const opsModes = window.KAC_OPS_NOTE_MAP;
@@ -23818,7 +23837,7 @@ window.dashboardLayout = (function(){
     const noticeRows = new Map([...noticeList.querySelectorAll('[data-notice-option]')].map(row => [row.dataset.shortcutMode, row]));
     const defaultNotice = [...noticeRows.keys()];
     const limit = 4;
-    const dbRef = () => firebase.database().ref('system/coord/dashMenuLayout');
+    const dbRef = () => firebase.database().ref('system/coord/dashMenuLayoutV2');   /* [K455] 새 배치 저장 위치 (없으면 기본 4개) */
     let live = null;
     let legacyNotice = defaultNotice;
     let draft;
@@ -23875,9 +23894,8 @@ window.dashboardLayout = (function(){
     }
 
     function activate(value){
-        if (!value?.revision) return;
-        live = { ...normalize(value), revision:value.revision };
-        opsCfg.apply(live.ops.map(mode => opsKeys[mode] || mode), true);
+        if (!value?.revision) value = { shortcut: K455_DEFAULT, revision: null };   /* [K455] */
+        live = { ...normalize(value), ops: [], notice: [], revision:value.revision };
         paintNotice(live.notice);
         window._kacNotesRefresh?.();
     }
@@ -23888,6 +23906,7 @@ window.dashboardLayout = (function(){
             return;
         }
         try {
+            activate(null);
             dbRef().on('value', snap => activate(snap.val()));
             firebase.database().ref('system/coord/dashNoticeConfig').on('value', snap => {
                 const config = snap.val();
@@ -23953,12 +23972,14 @@ window.dashboardLayout = (function(){
             const full = draft[group].length >= limit;
             box.checked = group === placed;
             box.disabled = state.isObserver || (placed ? group !== placed : full);
+            if (['guide','students','qa','attendance'].includes(mode)) { box.checked = false; box.disabled = true; box.title = '위쪽 큰 버튼에 고정된 메뉴'; return; }   /* [K455] */
             box.title = group === placed ? '현재 배치 · 선택 해제' :
                 (placed ? groups.find(([key]) => key === placed)[1] + '에 배치됨' : (full ? '최대 4개' : ''));
         });
         groups.forEach(([key,label], index) => {
             layoutDialog.form.querySelectorAll('thead th')[index+1].textContent = label + ' ' + draft[key].length + '/' + limit;
         });
+        layoutDialog.form.querySelectorAll('thead th').forEach((th, i) => { if (i > groups.length) th.hidden = true; });   /* [K455] */
     }
 
     items.addEventListener('change', event => {
@@ -23995,9 +24016,7 @@ window.dashboardLayout = (function(){
             if (layoutDialog.dialog.open) return;
             initialRevision = live?.revision || null;
             draft = normalize(live || {
-                ops:opsCfg.cur().map(opsMode),
-                notice:legacyNotice,
-                shortcut:window._kacNoteSelected?.() || []
+                shortcut:K455_DEFAULT
             });
             items.replaceChildren(...catalog.map(item => {
                 const row = document.createElement('tr');
@@ -24063,3 +24082,179 @@ window.dashboardLayout = (function(){
         }
     };
 })();
+
+/* [K455] 과정운영현황 — 큰 현황 띠 + 큰 버튼 4개 (값은 기존 화면 칸에서 읽어 옴: 계산 기준을 둘로 나누지 않기 위해) */
+(function(){
+  function txt(id){ var e=document.getElementById(id); return e ? (e.textContent||'').trim() : ''; }
+  function num(t){ var m=String(t||'').match(/-?\d+/); return m ? parseInt(m[0],10) : null; }
+  function firstText(sel){ var e=document.querySelector(sel); return e ? (e.textContent||'').trim() : ''; }
+  function go(mode){
+    try{
+      if(mode==='attendance'){ ui.setMode('attendance'); setTimeout(function(){ ui.toggleAttendanceMode('internal'); }, 80); }
+      else ui.setMode(mode);
+    }catch(e){}
+  }
+  function todayQa(){
+    try{
+      var d=new Date(); d.setHours(0,0,0,0); var t0=d.getTime(), n=0, data=state.qaData||{};
+      Object.keys(data).forEach(function(id){ var q=data[id]; if(q && q.status!=='delete' && Number(q.timestamp)>=t0) n++; });
+      return n;
+    }catch(e){ return 0; }
+  }
+  function cell(mode, icon, label, val, unit, extra){
+    return '<button type="button" class="k455-s" data-k455="'+mode+'"><span class="k455-sl"><i class="fa-solid '+icon+'"></i>'+label+'</span><span class="k455-sv">'+val+'<small>'+unit+'</small></span>'+(extra||'')+'</button>';
+  }
+  function paint(){
+    var v=document.getElementById('view-dashboard');
+    if(!v || v.offsetParent===null && getComputedStyle(v).display==='none') return;
+    // 현황 띠
+    var stu=num(firstText('.opsStuMirror'));
+    var qaAll=0; try{ qaAll = ui._qaActiveIds ? ui._qaActiveIds().length : num(txt('dashQaCount'))||0; }catch(e){}
+    var qaToday=todayQa(), qaNew=0; try{ qaNew = ui.qaRecentCount ? ui.qaRecentCount() : 0; }catch(e){}
+    var sh=num(txt('k391ShCnt')); var act=num(txt('dashActionCount'));
+    var html = cell('students','fa-user-graduate','수강생(명단)', stu==null?'-':stu,'명')
+      + cell('qa','fa-comment-dots','오늘 질문', qaToday,'건', qaNew? '<span class="k455-new">NEW</span>':'')
+      + cell('shuttle','fa-bus','퇴교차량 신청', sh==null?0:sh,'명')
+      + cell('admin-action','fa-person-walking-arrow-right','외출·외박', act==null?0:act,'명');
+    var box=document.getElementById('k455Stats');
+    if(box && box._h!==html){ box._h=html; box.innerHTML=html; }
+    // 큰 버튼
+    var ss=firstText('.opsStuSub'), m=ss.match(/(\d+)\s*\/\s*(\d+)\s*명\s*·\s*(\d+)%/);
+    set('k455vStu', m ? m[3]+'%' : '-'); set('k455sStu', m ? '입교율 · '+m[1]+' / '+m[2]+'명' : (ss||'입교율'));
+    set('k455vQa', qaAll+'건'); set('k455sQa', '오늘 '+qaToday+'건'+(qaNew?' · 새 질문 '+qaNew+'건':''));
+    var os=firstText('.opsOtpSub'), o=os.match(/(\d+)%\s*\((\d+)\/(\d+)\)/);
+    set('k455vOtp', o ? o[1]+'%' : '-'); set('k455sOtp', o ? '출석 완료율 · '+o[2]+' / '+o[3]+'명' : (os||'출석 완료율'));
+  }
+  function set(id,t){ var e=document.getElementById(id); if(e && e.textContent!==t) e.textContent=t; }
+  document.addEventListener('click', function(ev){
+    var b=ev.target.closest && ev.target.closest('#view-dashboard [data-k455]');
+    if(b) go(b.getAttribute('data-k455'));
+  });
+  setInterval(paint, 1000);
+  document.addEventListener('DOMContentLoaded', function(){ setTimeout(paint, 300); });
+})();
+
+/* [K457] 홈 '퇴교차량 신청' — 전 과정 합계(자차 제외) + 과정별 신청 현황 팝업 */
+(function(){
+  var NAME={osong:'오송역', terminal:'청주 터미널', airport:'청주국제공항'};
+  function rooms(){
+    var d=window._homeStatsData||{}, out=[];
+    Object.keys(d).forEach(function(room){
+      var r=d[room]; if(!r) return;
+      var s=r.settings||{}, st=r.status||{};
+      if(s.hideFromBoard) return;
+      var has=!!(s.courseName && String(s.courseName).trim());
+      try{ if(ui._isEnded(s.period||'')) return; }catch(e){}
+      var inc=false; try{ inc=(st.roomStatus==='active' && has) || ui._isThisWeek(s.period||''); }catch(e){}
+      if(!inc || !has) return;
+      var req=((r.shuttle||{}).requests)||{}, c={osong:0,terminal:0,airport:0}, seen={};
+      Object.keys(req).forEach(function(k){
+        var q=req[k]; if(!q) return; var t=q.type;
+        if(t!=='osong' && t!=='terminal' && t!=='airport') return;
+        var key=String(q.name||k).replace(/\s+/g,''); if(seen[key]) return; seen[key]=1;
+        c[t]++;
+      });
+      out.push({room:room, name:String(s.courseName).trim(), place:s.roomDetail||'', c:c, total:c.osong+c.terminal+c.airport});
+    });
+    out.sort(function(a,b){ return b.total-a.total || String(a.room).localeCompare(String(b.room)); });
+    return out;
+  }
+  function paint(){
+    if(!window._homeStatsData) return;
+    var n=rooms().reduce(function(a,r){ return a+r.total; },0);
+    var el=document.getElementById('stat-shuttle-count'); if(el && el.textContent!==String(n)) el.textContent=String(n);
+  }
+  setInterval(paint, 2000);
+  function esc(v){ return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  ui.k457OpenShuttle = function(){
+    if(state.room) return;
+    var modal=document.getElementById('homeStatModal'), title=document.getElementById('homeStatModalTitle'), body=document.getElementById('homeStatModalBody');
+    if(!modal||!title||!body) return;
+    ui._hsmType='k457';
+    var list=rooms(), sum={osong:0,terminal:0,airport:0,total:0};
+    list.forEach(function(r){ sum.osong+=r.c.osong; sum.terminal+=r.c.terminal; sum.airport+=r.c.airport; sum.total+=r.total; });
+    title.innerHTML='<div class="hsm-head"><div class="hsm-title">퇴교차량 신청 현황</div><div class="hsm-date"><i class="fa-solid fa-bus"></i> 자차 제외 · 진행 중인 과정</div></div>';
+    var th='<tr><th style="text-align:left">과정</th><th>오송역</th><th>청주 터미널</th><th>청주국제공항</th><th>합계</th></tr>';
+    var rows=list.map(function(r){
+      return '<tr class="k457-r" data-room="'+esc(r.room)+'"><td style="text-align:left"><b>'+esc(r.name)+'</b>'+(r.place?'<small>'+esc(r.place)+'</small>':'')+'</td><td>'+r.c.osong+'</td><td>'+r.c.terminal+'</td><td>'+r.c.airport+'</td><td class="k457-t">'+r.total+'명</td></tr>';
+    }).join('') || '<tr><td colspan="5" style="padding:40px;color:#94a3b8">진행 중인 과정이 없습니다.</td></tr>';
+    var foot='<tr class="k457-sum"><td style="text-align:left">합계</td><td>'+sum.osong+'</td><td>'+sum.terminal+'</td><td>'+sum.airport+'</td><td class="k457-t">'+sum.total+'명</td></tr>';
+    body.innerHTML='<div class="k457-wrap"><table class="k457-tb"><thead>'+th+'</thead><tbody>'+rows+'</tbody><tfoot>'+foot+'</tfoot></table>'
+      +'<p class="k457-note">과정 이름을 누르면 그 과정의 퇴교차량 화면으로 이동합니다.</p></div>';
+    body.onclick=function(ev){
+      var tr=ev.target.closest('.k457-r'); if(!tr) return;
+      modal.style.display='none';
+      try{ ui.k457Go(tr.getAttribute('data-room')); }catch(e){}
+    };
+    modal.style.display='flex';
+  };
+  ui.k457Go = function(room){
+    /* 과정 화면을 연 뒤 퇴교차량 메뉴로 이동 */
+    try{
+      ui.enterHomeCourse(room);
+    }catch(e){}
+    var tries=0, t=setInterval(function(){ tries++; if(state.room===room){ clearInterval(t); try{ ui.setMode('shuttle'); }catch(e){} } else if(tries>30) clearInterval(t); }, 200);
+  };
+})();
+
+/* [K461] 연간 교육운영계획 페이지 — 편집기(팝업)를 페이지 안으로 옮기고, 과정별 설정(앱 메뉴·노출·자동삭제)을 체크박스로 */
+(function(){
+  if(typeof annualPlanMgr==='undefined') return;
+  var origOpen = annualPlanMgr.openEditorModal;
+  function moveBox(){
+    var box=document.querySelector('#annualPlanModal .annual-editor'), slot=document.getElementById('k461PlanSlot');
+    if(box && slot && box.parentNode!==slot) slot.appendChild(box);
+    var m=document.getElementById('annualPlanModal'); if(m) m.style.display='none';
+  }
+  /* 다른 곳(현황판의 '연간계획 관리' 등)에서 팝업을 열어도 이 페이지로 온다 */
+  annualPlanMgr.openEditorModal = function(){ ui.setMode('annual'); };
+  var origSet = ui.setMode;
+  ui.setMode = function(mode){
+    var r = origSet.apply(this, arguments);
+    if(mode==='annual'){
+      Promise.resolve(origOpen.call(annualPlanMgr)).then(moveBox, moveBox);
+      moveBox();
+      loadRooms();
+    }
+    return r;
+  };
+  function esc(v){ return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  var COLS=[
+    {k:'adminAction', label:'외출·외박 신청', sub:'교육생 앱', get:function(s){ return (s.menuFeatures||{}).adminAction!==false; }, path:'settings/menuFeatures/adminAction', val:function(on){ return on; }},
+    {k:'shuttle', label:'퇴교차량 신청', sub:'교육생 앱', get:function(s){ return (s.menuFeatures||{}).shuttle!==false; }, path:'settings/menuFeatures/shuttle', val:function(on){ return on; }},
+    {k:'board', label:'전면 현황판 노출', sub:'총괄표', get:function(s){ return !s.hideFromBoard; }, path:'settings/hideFromBoard', val:function(on){ return on ? false : true; }},
+    {k:'keep', label:'차주 자동삭제 안 함', sub:'과정 유지', get:function(s){ return !!s.autoAssignLocked; }, path:'settings/autoAssignLocked', val:function(on){ return on ? true : null; }}
+  ];
+  function loadRooms(){
+    var host=document.getElementById('k461Rooms'); if(!host) return;
+    try{
+      firebase.database().ref('courses').once('value').then(function(snap){
+        var all=snap.val()||{}, rows=[];
+        Object.keys(all).sort().forEach(function(room){
+          var s=(all[room]||{}).settings||{};
+          if(!(s.courseName && String(s.courseName).trim())) return;
+          rows.push({room:room, s:s});
+        });
+        if(!rows.length){ host.innerHTML='<p class="k461-empty">운영 중인 과정이 없습니다.</p>'; return; }
+        var ro = !!(typeof state!=='undefined' && state.isObserver);
+        host.innerHTML='<table class="k461-tb"><thead><tr><th class="l">Room</th><th class="l">과정명</th>'
+          + COLS.map(function(c){ return '<th>'+c.label+'<small>'+c.sub+'</small></th>'; }).join('')+'</tr></thead><tbody>'
+          + rows.map(function(r){
+              return '<tr><td class="l"><b class="k461-room">'+esc(r.room)+'</b></td><td class="l"><b>'+esc(r.s.courseName)+'</b><small>'+esc(r.s.period||'')+'</small></td>'
+                + COLS.map(function(c){ return '<td><label class="k461-sw"><input type="checkbox" data-room="'+esc(r.room)+'" data-col="'+c.k+'"'+(c.get(r.s)?' checked':'')+(ro?' disabled':'')+'><span></span></label></td>'; }).join('')+'</tr>';
+            }).join('')+'</tbody></table>';
+      }).catch(function(){ host.innerHTML='<p class="k461-empty">불러오지 못했습니다. 새로고침해 주세요.</p>'; });
+    }catch(e){ host.innerHTML='<p class="k461-empty">불러오지 못했습니다.</p>'; }
+  }
+  document.addEventListener('change', function(ev){
+    var box=ev.target; if(!box.matches || !box.matches('#k461Rooms input[data-col]')) return;
+    var col=COLS.filter(function(c){ return c.k===box.dataset.col; })[0], room=box.dataset.room; if(!col||!room) return;
+    if(col.k==='board' && !box.checked && !confirm('이 과정을 전면 현황판 총괄표에서 숨길까요?\n(테스트·내부 운용 과정일 때만 숨기세요)')){ box.checked=true; return; }
+    box.disabled=true;
+    firebase.database().ref('courses/'+room+'/'+col.path).set(col.val(box.checked)).then(function(){
+      box.disabled=false; var td=box.closest('td'); if(td){ td.classList.add('k461-saved'); setTimeout(function(){ td.classList.remove('k461-saved'); }, 900); }
+    }).catch(function(){ box.disabled=false; box.checked=!box.checked; ui.showAlert('저장하지 못했습니다. 다시 시도해 주세요.'); });
+  });
+})();
+
+/* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
