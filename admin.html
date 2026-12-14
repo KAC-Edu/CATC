@@ -55,7 +55,7 @@
     <style id="kacWkndCss">.flatpickr-day.kac-wknd:not(.selected):not(.inRange):not(.startRange):not(.endRange):not(.flatpickr-disabled){background:#eef2f7 !important;}.flatpickr-day.kac-wknd:not(.selected):not(.inRange){color:#64748b;}</style>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
-    <link rel="stylesheet" href="admin.css?v=261215K480">
+    <link rel="stylesheet" href="admin.css?v=261215K486">
     <link rel="stylesheet" href="kac-tokens.css?v=20260622">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=b260620c">
     <script>
@@ -531,14 +531,16 @@ setInterval(function(){ try{ var t=(document.getElementById('dashCourseTitle')||
     </div>
     <div id="headerDateTime" class="header-clock-large"></div>
     <div class="header-controls">
+        <!-- [K484] 상단 통합 검색창 (돋보기 아이콘 대신) — 입력 후 검색/Enter → 통합 검색 팝업 -->
+        <form id="k484Search" class="k484-search" onsubmit="event.preventDefault(); ui.k484Search(this.q.value);" autocomplete="off">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <input name="q" type="text" placeholder="교수·교육생 이름을 입력하세요" aria-label="통합 검색">
+            <button type="submit">검색</button>
+        </form>
         <div class="icon-btn-group">
             <!-- 강의실 실시간 현황판 바로가기 버튼 -->
             <div class="control-icon-btn" onclick="ui.setMode('annual')" title="연간 교육운영계획">
                 <i class="fa-solid fa-desktop"></i>
-            </div>
-            <!-- [K479] 통합 검색 — 담임교수·교육생 이름으로 과정·입교·생활관 찾기 -->
-            <div class="control-icon-btn" onclick="ui.k479Open()" title="통합 검색 (교수·교육생)">
-                <i class="fa-solid fa-magnifying-glass"></i>
             </div>
             <button type="button" id="observerToggleButton" class="control-icon-btn" onclick="dataMgr.handleModeToggle()"
                 aria-label="옵저버 모드로 전환" title="옵저버 모드로 전환">
@@ -2108,7 +2110,7 @@ setTimeout(function(){ try{ if(window._homeStatsReady) return; var b=document.ge
         </div>
         <div id="homeWxBody" style="display:none; margin-top:12px;">
             <div style="display:flex; align-items:stretch;">
-                <div id="homeWxLabels" style="width:40px; flex:0 0 40px;"></div>
+                <div id="homeWxLabels" style="width:46px; flex:0 0 46px;"></div>
                 <div id="homeWxStrip" style="overflow-x:auto; flex:1;"></div>
             </div>
         </div>
@@ -3422,7 +3424,7 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
 
 
     <script src="cheongju-food.js?v=261214"></script>
-    <script src="admin.js?v=261215K480"></script>
+    <script src="admin.js?v=261215K486"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <script>
 /* 전체화면 버튼의 아이콘을 현재 상태에 맞춘다. */
@@ -4341,9 +4343,9 @@ var opsCfg = (function(){
 (function(){
   var LAT=36.505, LON=127.508;             // 청주시 상당구 문의면
   var STEP=3, MAXCOLS=40, TTL=30*60*1000;  // [I26] 3시간 간격, 최대 40칸(5일), 캐시 30분
-  var CW=50;                               // 칸 너비(px)
+  var CW=56;                               // 칸 너비(px) [K483] 50→56
   var DOW=['일','월','화','수','목','금','토'];
-  var RH={hdr:22, hour:19, ic:25, temp:23, rain:19};   // 행 높이(라벨 열과 정렬 맞춤)
+  var RH={hdr:28, hour:24, ic:32, temp:46, rain:30};   /* [K483] 기온 곡선·강수 막대용으로 높이 조정 */   // 행 높이(라벨 열과 정렬 맞춤)
 
   function icon(c, day, rain){
     if(c===null || c===undefined || isNaN(c)){   // [I28] ECMWF 등 일부 모델은 코드 미제공 → 강수량 기반 폴백
@@ -4364,7 +4366,7 @@ var opsCfg = (function(){
     return '🌡️';
   }
   function cell(h, inner, extra){ return '<div style="width:'+CW+'px; flex:0 0 '+CW+'px; height:'+h+'px; line-height:'+h+'px; text-align:center; '+(extra||'')+'">'+inner+'</div>'; }
-  function lbl(h, txt){ return '<div style="height:'+h+'px; line-height:'+h+'px; font-size:10.5px; font-weight:800; color:#94a3b8; text-align:right; padding-right:7px;">'+txt+'</div>'; }
+  function lbl(h, txt){ return '<div style="height:'+h+'px; line-height:'+h+'px; font-size:11px; font-weight:800; color:#94a3b8; text-align:right; padding-right:7px;">'+txt+'</div>'; }
 
   /* [K303] 토·일·공휴일 표시 — 공휴일은 config.js 의 kacComputeHolidays(대체공휴일 포함)로 계산 (Firebase 조회 없음) */
   var _holY={};
@@ -4417,20 +4419,46 @@ var opsCfg = (function(){
 
     var html='<div style="min-width:'+(cols.length*CW)+'px; position:relative;">';
     // [I26] '지금' 위치 마커 — 현재 시각이 속한 첫 칸(항상 index 0)에 파란 점선 박스, 시각 행은 '지금'으로 표기
-    html+='<div style="position:absolute; left:1px; top:'+(RH.hdr-1)+'px; width:'+(CW-2)+'px; bottom:0; border:1.5px dashed #3b82f6; border-radius:9px; background:rgba(59,130,246,.07); pointer-events:none; box-sizing:border-box;"></div>';
+    html+='<div style="position:absolute; left:2px; top:'+(RH.hdr+1)+'px; width:'+(CW-4)+'px; bottom:2px; border:1.5px solid #bfdbfe; border-radius:14px; background:linear-gradient(180deg,#eff6ff,#f8fbff); pointer-events:none; box-sizing:border-box;"></div>';   /* [K483] 지금 칸: 점선 → 연파랑 카드 */
     // [K303] 휴일(토·일·공휴일) 칸 전체에 옅은 붉은 바탕
     (function(){ var x=0; groups.forEach(function(g){ if(g.off) html+='<div style="position:absolute; left:'+x+'px; top:0; bottom:0; width:'+(g.n*CW)+'px; background:rgba(239,68,68,.06); border-radius:8px; pointer-events:none;"></div>'; x+=g.n*CW; }); })();
     html+='<div style="display:flex; position:relative;">'+groups.map(function(g){
         var off=!!g.off, tag=off?' <span style="display:inline-block; margin-left:4px; padding:0 7px; line-height:17px; border-radius:999px; background:#fee2e2; color:#dc2626; font-size:10.5px; font-weight:900; vertical-align:1px;">'+g.off+'</span>':'';
-        return '<div title="'+(off?g.off:'')+'" style="width:'+(g.n*CW)+'px; flex:0 0 '+(g.n*CW)+'px; height:'+RH.hdr+'px; line-height:'+RH.hdr+'px; font-size:12px; font-weight:800; color:'+(off?'#dc2626':'#475569')+'; padding-left:6px; border-left:2px solid '+(off?'#fecaca':'#e2e8f0')+'; box-sizing:border-box; white-space:nowrap; overflow:hidden;">'+g.dow+'요일 <span style="color:'+(off?'#f87171':'#94a3b8')+';">'+g.key+'</span>'+tag+'</div>';
+        return '<div title="'+(off?g.off:'')+'" style="width:'+(g.n*CW)+'px; flex:0 0 '+(g.n*CW)+'px; height:'+RH.hdr+'px; line-height:'+RH.hdr+'px; font-size:13px; font-weight:900; color:'+(off?'#dc2626':'#1e3a6e')+'; padding-left:9px; border-left:2px solid '+(off?'#fecaca':'#cbd5e1')+'; box-sizing:border-box; white-space:nowrap; overflow:hidden;">'+g.dow+'요일 <span style="color:'+(off?'#f87171':'#94a3b8')+';">'+g.key+'</span>'+tag+'</div>';
       }).join('')+'</div>';
-    html+='<div style="display:flex;">'+cols.map(function(c,ix){ return cell(RH.hour, ix===0 ? '<span style="color:#2563eb; font-size:11px; font-weight:900;">지금</span>' : '<span style="color:#94a3b8; font-size:11px; font-weight:700;">'+c.h+'시</span>'); }).join('')+'</div>';
-    html+='<div style="display:flex;">'+cols.map(function(c){ return cell(RH.ic, '<span style="font-size:16px;">'+c.ic+'</span>'); }).join('')+'</div>';
-    html+='<div style="display:flex;">'+cols.map(function(c){ return cell(RH.temp, '<span style="font-size:13.5px; font-weight:900; color:#0f172a;">'+c.t+'°</span>'); }).join('')+'</div>';
-    html+='<div style="display:flex;">'+cols.map(function(c){ return cell(RH.rain, c.r>0 ? '<span style="font-size:11px; font-weight:800; color:#2563eb;">'+c.r+'</span>' : '<span style="color:#e2e8f0;">·</span>'); }).join('')+'</div>';
+    /* [K483] 시각 — 지금은 파란 알약 */
+    html+='<div style="display:flex; position:relative;">'+cols.map(function(c,ix){ return cell(RH.hour, ix===0 ? '<span style="display:inline-block; padding:0 9px; line-height:19px; border-radius:999px; background:#2459c9; color:#fff; font-size:11px; font-weight:900;">지금</span>' : '<span style="color:'+(c.h===0?'#475569':'#94a3b8')+'; font-size:11.5px; font-weight:'+(c.h===0?'900':'700')+';">'+c.h+'시</span>'); }).join('')+'</div>';
+    html+='<div style="display:flex; position:relative;">'+cols.map(function(c){ return cell(RH.ic, '<span style="font-size:21px; line-height:'+RH.ic+'px; filter:saturate(1.25) drop-shadow(0 1px 1px rgba(15,23,42,.12));">'+c.ic+'</span>'); }).join('')+'</div>';
+    /* [K483] 기온 — 숫자만 나열하던 것을 곡선 그래프 + 점 위 숫자로 */
+    (function(){
+      var W=cols.length*CW, Hh=RH.temp, top=19, bot=Hh-7;
+      var mn=Math.min.apply(null,cols.map(function(c){return c.t;})), mx=Math.max.apply(null,cols.map(function(c){return c.t;}));
+      var rng=Math.max(mx-mn,4);
+      var pts=cols.map(function(c,ix){ return [ix*CW+CW/2, bot-(c.t-mn)/rng*(bot-top)]; });
+      var line=pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ');
+      var area='M'+pts[0][0]+','+Hh+' L'+pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' L')+' L'+pts[pts.length-1][0]+','+Hh+' Z';
+      var svg='<svg width="'+W+'" height="'+Hh+'" style="display:block; position:relative; overflow:visible;">'
+        +'<defs><linearGradient id="k483g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f59e0b" stop-opacity=".22"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></linearGradient></defs>'
+        +'<path d="'+area+'" fill="url(#k483g)"/>'
+        +'<polyline points="'+line+'" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>';
+      pts.forEach(function(p,ix){
+        var t=cols[ix].t, hi=(t===mx), lo=(t===mn);
+        svg+='<circle cx="'+p[0]+'" cy="'+p[1].toFixed(1)+'" r="'+(ix===0?4:3)+'" fill="#fff" stroke="'+(ix===0?'#2459c9':'#f59e0b')+'" stroke-width="2"/>'
+           +'<text x="'+p[0]+'" y="'+(p[1]-7).toFixed(1)+'" text-anchor="middle" style="font-size:13px; font-weight:900; fill:'+(hi?'#c2410c':(lo?'#1d4ed8':'#0f172a'))+';">'+t+'°</text>';
+      });
+      html+=svg+'</svg>';
+    })();
+    /* [K483] 강수 — 숫자만 있던 것을 막대(양에 비례) + 숫자로. 비 없으면 비움 */
+    html+='<div style="display:flex; position:relative;">'+cols.map(function(c){
+      if(!(c.r>0)) return cell(RH.rain, '<span style="color:#e2e8f0; font-size:12px;">·</span>');
+      var bh=Math.max(3,Math.min(14,Math.round(c.r/3*14))), col=c.r>=3?'#1d4ed8':(c.r>=1?'#3b82f6':'#93c5fd');
+      return '<div style="width:'+CW+'px; flex:0 0 '+CW+'px; height:'+RH.rain+'px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:2px;">'
+        +'<span style="width:16px; height:'+bh+'px; border-radius:4px 4px 2px 2px; background:'+col+';"></span>'
+        +'<span style="font-size:11px; line-height:12px; font-weight:900; color:'+(c.r>=1?'#1d4ed8':'#3b82f6')+';">'+c.r+'</span></div>';
+    }).join('')+'</div>';
     html+='</div>';
     strip.innerHTML=html;
-    labels.innerHTML = lbl(RH.hdr,'') + lbl(RH.hour,'시각') + lbl(RH.ic,'') + lbl(RH.temp,'°C') + lbl(RH.rain,'비㎜');
+    labels.innerHTML = lbl(RH.hdr,'') + lbl(RH.hour,'시각') + lbl(RH.ic,'날씨') + lbl(RH.temp,'기온') + lbl(RH.rain,'비㎜');
     installDrag();
     return true;
   }
