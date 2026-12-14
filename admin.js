@@ -397,25 +397,6 @@ loadInitialData: function() {
     state.isExternalFileLoaded = false;
     quizMgr.renderMiniList();
 
-    // 4. 강의실 선택 드롭다운 이벤트 바인딩 (보안 검증 로직 연결)
-    const roomSel = document.getElementById('roomSelect');
-    if(roomSel) {
-        roomSel.onchange = (e) => { 
-            if(e.target.value) {
-                // 사용자가 방을 클릭할 때마다 보안 검증(switchRoomAttempt) 실행
-                this.switchRoomAttempt(e.target.value.toUpperCase()); 
-            }
-        };
-    }
-
-    // 5. 사이드바 작은 QR 코드를 클릭하면 크게 띄우기
-    const qrEl = document.getElementById('qrcode'); 
-    if(qrEl) {
-        qrEl.style.cursor = "pointer";
-        qrEl.onclick = function() { 
-            ui.openQrModal(); 
-        };
-    }
 },
 
 
@@ -459,10 +440,6 @@ switchRoomAttempt: async function(newRoom, silent = false) {
     if (dtEl) dtEl.innerText = '';
     const drEl = document.getElementById('displayRoomName');
     if (drEl) drEl.innerText = `Room #${newRoom}`;
-    // select room 드롭다운 즉시 동기화
-    const selEl = document.getElementById('roomSelect');
-    if(selEl) selEl.value = newRoom;
-
     localStorage.setItem('kac_last_mode', 'dashboard');
     
     // 해당 방에 대한 옵저버 모드 여부 확인
@@ -550,8 +527,6 @@ switchRoomAttempt: async function(newRoom, silent = false) {
         if (silent) {
             localStorage.removeItem('kac_last_room');
             ui.showWaitingRoom();
-            const sel = document.getElementById('roomSelect');
-            if(sel) sel.value = '';
             return;
         }
 
@@ -573,8 +548,6 @@ switchRoomAttempt: async function(newRoom, silent = false) {
     // silent(새로고침)일 때는 자동 입장 안 하고 현황판 유지
     if (silent) {
         ui.showWaitingRoom();
-        const sel = document.getElementById('roomSelect');
-        if(sel) sel.value = '';
         localStorage.removeItem('kac_last_room');
         return;
     }
@@ -3073,7 +3046,6 @@ loadDashboardStats: function() {
         if (state.room !== room) return;
         const s = snap.val() || {};
         // 더보기 '도움이 되는 소식(맛집)' — 항상 노출 (요청에 따라 기본 ON)
-        try { var _fsSec=document.getElementById('moreFoodSection'); if(_fsSec) _fsSec.style.display = ''; } catch(e){}
         if (document.getElementById('dashCourseTitle')) document.getElementById('dashCourseTitle').innerText = s.courseName || "과정명을 설정해주세요.";
         try { if (window.mergeMgr) mergeMgr.onSettings(room, s); } catch (e) {}   // [K-합반 20261211]
         var _topT = document.getElementById('displayCourseTitle'); if (_topT) _topT.innerText = s.courseName || "";
@@ -4400,8 +4372,7 @@ showAlert: function(msg, onConfirm) {
 
 // [강사 플랫폼: 룸 선택 메뉴 렌더링 및 선택 초기화 보강 버전]
     initRoomSelect: function() {
-        const sel = document.getElementById('roomSelect');
-        const tableBody = document.getElementById('statusTableBody');
+const tableBody = document.getElementById('statusTableBody');
         
         // 1. Firebase 실시간 리스너 (한 번만 등록)
         if (!window.isRoomListenerSet) {
@@ -4416,8 +4387,6 @@ showAlert: function(msg, onConfirm) {
         const d = window.latestCoursesData || {};
         // state.room을 변수로 캡처하지 않음 - 루프 안에서 직접 참조 (캡처 시점 불일치 방지)
 
-        // [수정] placeholder에서 disabled를 제거하여 자바스크립트로 선택(리셋)이 가능하게 함
-        if(sel) sel.innerHTML = '<option value="">Select Room ▾</option>';
         if(tableBody) tableBody.innerHTML = "";
 
         let count = 1;
@@ -4454,28 +4423,6 @@ showAlert: function(msg, onConfirm) {
             const profName = kacProfLabel(st) || "-";   // [J89] "장두석 외 2명"
             // isRealMyRoom: 오직 현재 세션ID 기준 (last_owned_room 제거 - 방 혼동 원인)
             const isRealMyRoom = isRoomActive && st.ownerSessionId === state.sessionId;
-
-            // 사이드바 드롭다운 갱신
-            if(sel) {
-                const opt = document.createElement('option');
-                opt.value = c;
-                // 파란 LED: 현재 선택한 방이면서 내가 비번 치고 들어간 방(verifyTakeover 성공)만
-                const isVerifiedMyRoom = (c === state.room) && dataMgr.isMyOwnedRoom(c);
-                if(isVerifiedMyRoom) {
-                    opt.innerText = `Room #${c} (🔵 내 강의실 - ${profName})`;
-                    opt.selected = true;
-                } else if(c === state.room) {
-                    // 선택한 방이지만 비번 미인증 (미개설 진입 등)
-                    opt.innerText = `Room #${c} (⚪ 설정 중)`;
-                    opt.selected = true;
-                } else if(isRoomActive) {
-                    opt.innerText = `Room #${c} (🟠 사용중 - ${profName})`;
-                } else {
-                    opt.innerText = `Room #${c}  (미개설)`;
-                    opt.style.color = '#94a3b8';
-                }
-                sel.appendChild(opt);
-            }
 
             // 우측 현황판 테이블 갱신
             if(tableBody) {
@@ -4663,22 +4610,14 @@ updateHeaderRoom: function(r) {
 
 
 
-// [수정] 옵저버 버튼 아이콘 보정
 updateObserverButton: function() {
-    const btn = document.getElementById('observerToggleButton');
-    if(!btn) return;
-
-    if (state.isObserver) {
-        // 옵저버 상태일 때 -> 강사로 돌아가기
-        btn.innerHTML = '<i class="fa-solid fa-user-tie"></i> 강사 모드 전환';
-        btn.style.background = "#3b82f6"; 
-        btn.style.color = "#ffffff";
-    } else {
-        // 강사 상태일 때 -> 옵저버로 가기
-        btn.innerHTML = '<i class="fa-solid fa-binoculars"></i> 옵저버 모드';
-        btn.style.background = "#e2e8f0"; 
-        btn.style.color = "#475569";
-    }
+    const button = document.getElementById('observerToggleButton');
+    if (!button) return;
+    const label = state.isObserver ? '강사 모드로 전환' : '옵저버 모드로 전환';
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    button.classList.toggle('observer-active', state.isObserver);
+    button.querySelector('i').className = state.isObserver ? 'fa-solid fa-user-tie' : 'fa-solid fa-binoculars';
 },
 
 
@@ -4728,47 +4667,12 @@ updateObserverButton: function() {
     },
     
 renderRoomStatus: function(st) { 
-        const sel = document.getElementById('roomStatusSelect');
-        const isActive = (st === 'active');
-
-        if(sel) {
-            sel.value = st || 'idle'; 
-            sel.disabled = true;
-            sel.style.pointerEvents = 'none';
-            sel.style.cursor = 'default';
-            sel.style.opacity = '0.85';
-            sel.style.color = isActive ? '#10b981' : '#ef4444'; // 활성=초록, 비활성=빨강
-        }
-
-        // 강의실 미활성화 시 하단 버튼들 비활성화
-        const btnIds = ['btnReset'];
-        const btnsToDisable = [
-            document.querySelector('.btn-action.btn-print'),           // Report
-            document.getElementById('observerToggleButton'),            // 옵저버 모드
-            document.querySelector('[onclick*="allIdleWithMasterKey"]'), // All Idle
-            document.getElementById('btnReset'),                        // Reset
-        ];
-
-        btnsToDisable.forEach(btn => {
-            if (!btn) return;
-            if (isActive) {
-                btn.disabled = false;
-                btn.style.opacity = '1';
-                btn.style.pointerEvents = 'auto';
-            } else {
-                btn.disabled = true;
-                btn.style.opacity = '0.35';
-                btn.style.pointerEvents = 'none';
-            }
+        const status = document.getElementById('roomStatusSelect');
+        if (status) status.value = st || 'idle';
+        ['qaPrintButton','observerToggleButton','btnReset'].forEach(id => {
+            const button = document.getElementById(id);
+            if (button) button.disabled = st !== 'active';
         });
-
-        // All Idle은 항상 활성 (전체 강의실 관리용)
-        const allIdleBtn = document.querySelector('[onclick*="allIdleWithMasterKey"]');
-        if (allIdleBtn) {
-            allIdleBtn.disabled = false;
-            allIdleBtn.style.opacity = '1';
-            allIdleBtn.style.pointerEvents = 'auto';
-        }
     },
     
     renderQr: function(url) {
@@ -5856,9 +5760,6 @@ renderQaList: function(f) {
         try { document.body.setAttribute('data-mode', 'home'); } catch(e){}
         if (ui.focusHomeSearch) ui.focusHomeSearch();
 
-        // 6. 왼쪽 룸 선택 메뉴 "Select Room"으로 강제 고정
-        const sel = document.getElementById('roomSelect');
-        if(sel) sel.value = "";
     },
 
 
@@ -6848,17 +6749,16 @@ resetShuttleRequests: function() {
 
 // [가족 사이트 토글 함수]
     toggleFamilySites: function() {
-        const menu    = document.getElementById('familySiteMenu');
-        const chevron = document.getElementById('familyChevron');
-        if (!menu) return;
-        const isOpen = menu.style.display === 'flex';
-        if (isOpen) {
-            menu.style.display = 'none';
-            if (chevron) chevron.style.transform = 'rotate(0deg)';
-        } else {
-            menu.style.display = 'flex';
-            if (chevron) chevron.style.transform = 'rotate(180deg)';
-        }
+        const menu = document.getElementById('familySiteMenu');
+        if (menu) this.setFamilySitesOpen(menu.hidden);
+    },
+
+    setFamilySitesOpen: function(open) {
+        const menu = document.getElementById('familySiteMenu');
+        const button = document.getElementById('familySiteButton');
+        if (!menu || !button) return;
+        menu.hidden = !open;
+        button.setAttribute('aria-expanded', String(open));
     },
 
 // [플랫폼 개발 이력] GitHub README를 읽어와 팝업으로 표시
@@ -7100,36 +7000,6 @@ resetShuttleRequests: function() {
     },
 
 // [강사 플랫폼: 로고 클릭 시 모든 정보를 초기화하고 현황판으로 이동]
-    // 사이드바 책갈피 토글
-    toggleSidebar: function() {
-        const body = document.body;
-        const icon = document.getElementById('sidebarToggleIcon');
-        body.classList.toggle('sidebar-hidden');
-        const isHidden = body.classList.contains('sidebar-hidden');
-        // [자동 접힘] 펼친 뒤 10초 비활성 시 접힘. 단, 사이드바를 쓰는 중(마우스 올려둠)에는 대기.
-        var self = this;
-        if (this._sidebarAutoTimer) { clearTimeout(this._sidebarAutoTimer); this._sidebarAutoTimer = null; }
-        if (!isHidden) {
-            var collapseSb = function() {
-                document.body.classList.add('sidebar-hidden');
-            };
-            self._sidebarStart = function() { if (self._sidebarAutoTimer) clearTimeout(self._sidebarAutoTimer); self._sidebarAutoTimer = setTimeout(collapseSb, 10000); };
-            self._sidebarStop  = function() { if (self._sidebarAutoTimer) { clearTimeout(self._sidebarAutoTimer); self._sidebarAutoTimer = null; } };
-            var sb = document.getElementById('mainSidebar');
-            if (sb && !sb._autoHideBound) {
-                sb._autoHideBound = true;
-                // 마우스를 올려 쓰는 중엔 타이머 정지, 벗어나면 10초 재시작
-                sb.addEventListener('mouseenter', function(){ self._sidebarStop(); });
-                sb.addEventListener('mouseleave', function(){ self._sidebarStart(); });
-                sb.addEventListener('mousemove',  function(){ self._sidebarStop(); });
-                sb.addEventListener('focusin',    function(){ self._sidebarStop(); });
-                sb.addEventListener('focusout',   function(){ self._sidebarStart(); });
-            }
-            // 펼친 직후: 마우스가 사이드바 위에 없으면 10초 후 접힘(위에 있으면 mouseenter/move가 정지)
-            self._sidebarStart();
-        }
-    },
-
     // 전역 로딩 스피너
     showLoading: function(msg = '로딩 중...') {
         const el = document.getElementById('globalLoadingOverlay');
@@ -8410,7 +8280,7 @@ resetShuttleRequests: function() {
         window.open(url, '_blank');
 
         // 3. [핵심 추가] 클릭 후 펼쳐진 메뉴를 자동으로 다시 접기
-        this.toggleFamilySites();
+        this.setFamilySitesOpen(false);
     }
 
 
@@ -13806,23 +13676,7 @@ window.onclick = function(event) {
         }
     }
 
-    // 2. [추가된 로직] 유관 시스템 바로가기 메뉴 외 클릭 시 접기
-    const familyMenu = document.getElementById('familySiteMenu');
-    const familyChevron = document.getElementById('familyChevron');
-    
-    // 메뉴가 열려있는 상태인지 확인
-    if (familyMenu && familyMenu.style.display === 'flex') {
-        // 클릭한 대상이 '메뉴 버튼'도 아니고 '메뉴 내부'도 아니라면 닫기 실행
-        const isClickInsideButton = event.target.closest('button[onclick*="toggleFamilySites"]');
-        const isClickInsideMenu = familyMenu.contains(event.target);
-
-        if (!isClickInsideButton && !isClickInsideMenu) {
-            familyMenu.style.display = 'none';
-            if (familyChevron) {
-                familyChevron.classList.replace('fa-chevron-down', 'fa-chevron-up');
-            }
-        }
-    }
+    if (!event.target.closest('#familySiteContainer')) ui.setFamilySitesOpen(false);
 
     // 3. 알림창 배경 클릭 시 닫기
     const alertModal = document.getElementById('customAlertModal');
@@ -17034,7 +16888,67 @@ ui._foodNewsCache = [];
 ui._FOOD_CATS = ['식당','카페','분식','술집','기타'];
 ui._HANGIWON = '충북 청주시 상당구 문의면 남계길 22-55';
 ui._foodCatColor = function(c){ return ({'식당':'#f59e0b','카페':'#10b981','분식':'#ef4444','술집':'#8b5cf6','기타':'#64748b'})[c]||'#64748b'; };
+ui.loadOfficialFood = function(){
+    const region = document.getElementById('officialFoodRegion');
+    const list = document.getElementById('officialFoodList');
+    if (!region || !list) return;
+    ui._officialFood = ui._officialFood || window.CATC_CHEONGJU_FOOD;
+    if (ui._officialFood) ui.renderOfficialFood();
+    if (ui._officialFoodLoading) return;
+    ui._officialFoodLoading = true;
+    const read = async url => {
+        const response = await fetch(url, { cache: 'no-cache', signal: AbortSignal.timeout(6000) });
+        if (!response.ok) throw new Error('Food data unavailable');
+        const data = await response.json();
+        if (!Array.isArray(data.restaurants) || !data.restaurants.length || typeof data.date !== 'string') {
+            throw new Error('Invalid food data');
+        }
+        if (!ui._officialFood || data.date >= ui._officialFood.date) {
+            ui._officialFood = data;
+            ui.renderOfficialFood();
+        }
+    };
+    const requests = [];
+    if (location.hostname === 'kac-edu.github.io') {
+        requests.push(read('https://raw.githubusercontent.com/kac-edu/CATC/main/cheongju-food-live.json'));
+    }
+    Promise.allSettled(requests).then(() => {
+        ui._officialFoodLoading = false;
+        if (!ui._officialFood) list.textContent = '공식 목록을 불러오지 못했습니다. 위 공식 자료 링크에서 확인할 수 있습니다.';
+    });
+};
+ui.renderOfficialFood = function(){
+    const data = ui._officialFood, list = document.getElementById('officialFoodList');
+    const region = document.getElementById('officialFoodRegion');
+    if (!data || !list || !region) return;
+    document.getElementById('officialFoodDate').textContent = data.date + ' 기준';
+    const rows = data.restaurants.filter(row =>
+        region.value === '문의면' ? row.nearby : (!region.value || row.district === region.value)
+    );
+    const fragment = document.createDocumentFragment();
+    for (const row of rows) {
+        const card = document.createElement('article');
+        card.className = 'official-food-card';
+        const name = document.createElement('strong');
+        name.textContent = row.name;
+        const menu = document.createElement('div');
+        const won = /^\d+$/.test(row.price) ? Number(row.price).toLocaleString('ko-KR') + '원' : row.price;
+        menu.textContent = [row.type, [row.item, won].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
+        const addr = document.createElement('small');
+        addr.textContent = row.address;
+        const link = document.createElement('a');
+        link.href = 'https://map.kakao.com/link/search/' + encodeURIComponent(row.name + ' ' + row.address);
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = '지도';
+        card.append(name, link, menu, addr);
+        fragment.append(card);
+    }
+    list.replaceChildren(fragment);
+    if (!rows.length) list.textContent = '이 지역에 등록된 음식점이 없습니다.';
+};
 ui.loadFoodNews = function(){
+    ui.loadOfficialFood();
     ui._fnInitKakao();
     ui._renderFoodNewsFilters();
     ui._renderFoodNewsSort();
@@ -18618,8 +18532,10 @@ ui.confirmRouletteLeader = function(){
     {mode:'quiz', label:'퀴즈모드', icon:'fa-clipboard-question'},
     {mode:'schedule', label:'교육시간표', icon:'fa-calendar-days'},
     {mode:'materials', label:'교재자료실', icon:'fa-book-open'},   // [K72] 교재 자료실
-    {mode:'presurvey', label:'강사사전조사', icon:'fa-user-clock'},   // [K166] 강사 사전조사
-    {mode:'survey', label:'교육생의견', icon:'fa-chart-line'}   // [K185] 교육생 의견 · 추이
+    {mode:'survey', label:'교육생의견', icon:'fa-chart-line'},
+    {mode:'tablet-loan', label:'전자기기 대여', icon:'fa-tablet-screen-button'},
+    {mode:'waiting', label:'강의실 실시간 현황판', icon:'fa-desktop'},
+    {mode:'foodnews', label:'항기원 맛집', icon:'fa-utensils'}
   ];
   var defaults = ['qa','guide','notice','students','admin-action','attendance'];   // 중앙=과정현황 고정, 상단 슬롯 기본 Q&A
 
@@ -18629,7 +18545,7 @@ ui.confirmRouletteLeader = function(){
         var valid = currentRoomMenu.filter(function(key){
           return choices.some(function(item){ return item.mode === key; });
         });
-        if(valid.length === 6) return valid.slice(0, 6);
+        if(valid.length) return Array.from(new Set(valid.concat(defaults))).slice(0, 6);
       }
     } catch(e){}
     return defaults.slice();
@@ -18711,12 +18627,10 @@ ui.confirmRouletteLeader = function(){
       _noteRef.on('value', function(s){ var v = s.val(); _noteSrv[w] = Array.isArray(v) ? v : null; try{ renderNotes(noteSelected()); }catch(e){} });
     }catch(e){}
   }
-  /* 이전 설정의 카카오채널 항목은 사이드바 QR 표시 여부에 사용한다. */
-  var NC = choices.concat([{ mode:'kakaoch', label:'카카오채널 QR', icon:'fa-qrcode' }]);
-  function kakaoCardSync(picked){ try{ var c = document.getElementById('kakaoChCard'); if(c) c.style.display = (picked || []).indexOf('kakaoch') >= 0 ? 'flex' : 'none'; }catch(e){} }
-  setTimeout(function(){ try{ noteWatch(); }catch(e){} try{ kakaoCardSync(noteSelected()); }catch(e){} }, 2500);
+  var NC = choices;
+  setTimeout(function(){ try{ noteWatch(); }catch(e){} }, 2500);
   /* [K368] 오늘의 운영(ops) ↔ 바로가기(note) 같은 메뉴 짝 — 한쪽에 켜져 있으면 다른 쪽은 비활성 */
-  window.KAC_OPS_NOTE_MAP = { otp:'attendance', action:'admin-action', dinner:'dinner-skip', shuttle:'shuttle', qa:'qa', students:'students', quiz:'quiz' };
+  window.KAC_OPS_NOTE_MAP = { otp:'attendance', action:'admin-action', dinner:'dinner-skip', shuttle:'shuttle', qa:'qa', students:'students', quiz:'quiz', tablet:'tablet-loan' };
   function shortcutConflicts(){
     var cur = (typeof opsCfg !== 'undefined' && opsCfg.cur) ? opsCfg.cur() : [];
     var conflicts = new Map();
@@ -18746,6 +18660,40 @@ ui.confirmRouletteLeader = function(){
       return mode !== 'kakaoch' && !conflicts.has(mode);
     }).slice(0, NOTE_LIMIT);
   }
+  function openCourseMenuMode(mode){
+    ui.setMode(mode);
+    if (mode === 'attendance') setTimeout(function(){ ui.toggleAttendanceMode('internal'); }, 80);
+  }
+  ui.openCourseCatalog = function(){
+    var dialog = document.getElementById('courseCatalog');
+    var list = document.getElementById('courseCatalogList');
+    if (!dialog || !list || dialog.open) return;
+    var groups = [
+      ['교육 운영', ['students','attendance','admin-action','tablet-loan']],
+      ['교육 지원', ['shuttle','dormitory','dinner-skip','guide','notice']],
+      ['과정 진행', ['qa','quiz','waiting','schedule','survey','materials']],
+      ['정보 · 소식', ['foodnews']]
+    ];
+    list.innerHTML = groups.map(function(group){
+      var entries = group[1].map(function(mode){
+        var item = choices.find(function(choice){ return choice.mode === mode; });
+        return item ? '<button type="button" data-course-mode="'+esc(mode)+'"><i class="fa-solid '+esc(item.icon)+'" aria-hidden="true"></i>'+esc(item.label)+'</button>' : '';
+      }).join('');
+      if(group[0] === '교육 운영' && document.body.classList.contains('zoom-room-online')){
+        entries += '<button type="button" data-course-mode="zoom-monitor"><i class="fa-solid fa-video" aria-hidden="true"></i>ZOOM 모니터링</button>';
+      }
+      return '<section><h4>'+esc(group[0])+'</h4><div class="course-catalog-grid">'+entries+'</div></section>';
+    }).join('');
+    list.onclick = function(event){
+      var button = event.target.closest('[data-course-mode]');
+      if(!button) return;
+      var mode = button.dataset.courseMode;
+      dialog.close();
+      if(mode === 'zoom-monitor') ui.openZoomMonitor();
+      else openCourseMenuMode(mode);
+    };
+    dialog.showModal();
+  };
   function openNoteSettings(){
     var old = document.getElementById('dashNoteSettings'); if(old) old.remove();
     var picked = noteSelected(), cur = visibleNotes(picked), conflicts = shortcutConflicts();
@@ -18755,7 +18703,7 @@ ui.confirmRouletteLeader = function(){
           var area = conflicts.get(item.mode);
           if(area) return '<label class="k368-off"><input type="checkbox" value="'+esc(item.mode)+'" disabled><i class="fa-solid '+esc(item.icon)+'"></i><span>'+esc(item.label)+'<small>'+esc(area)+'에 표시 중</small></span></label>';
           return '<label><input type="checkbox" data-shortcut value="'+esc(item.mode)+'" '+(cur.includes(item.mode)?'checked':'')+'><i class="fa-solid '+esc(item.icon)+'"></i><span>'+esc(item.label)+'</span></label>';
-        }).join('') + '<label><input type="checkbox" value="kakaoch" '+(picked.includes('kakaoch')?'checked':'')+'><i class="fa-solid fa-qrcode"></i><span>사이드바에 채널 QR 표시</span></label>'
+        }).join('')
         + '</div><div class="hex-settings-foot"><span data-cnt></span><button type="button" data-save>적용</button></div></div>';
     document.body.appendChild(ov);
     var sync = function(){
@@ -18782,7 +18730,6 @@ ui.confirmRouletteLeader = function(){
   window._kacNotesRefresh = function(){ try{ if(document.getElementById('dashQuickNotes')) renderNotes(noteSelected()); }catch(e){} };
   function renderNotes(picked){
     try{ noteWatch(); }catch(e){}
-    kakaoCardSync(picked);
     try{
       var box = document.getElementById('dashQuickNotes'); if(!box) return;
       var list = box.querySelector('.dqn-list');
@@ -18794,7 +18741,7 @@ ui.confirmRouletteLeader = function(){
         if(e.target.closest('[data-dqn-gear]')) return openNoteSettings();
         var b = e.target.closest('.dqn'); if(!b) return;
         var m = b.getAttribute('data-mode');
-        try{ if(typeof ui !== 'undefined' && ui.setMode) ui.setMode(m); }catch(err){}
+        openCourseMenuMode(m);
       };
     }catch(e){}
   }
@@ -18994,32 +18941,12 @@ ui.confirmRouletteLeader = function(){
     }
   }
 
-  function cleanQrAndGroupSettings(){
-    var qr = document.getElementById('qrcode');
-    if(qr){
-      var settingGroup = qr.closest('.setting-group');
-      if(settingGroup) settingGroup.remove();
-    }
+  function cleanLegacyQr(){
     ['floatingQR','qrModal','studentManualModal'].forEach(function(id){
       var node = document.getElementById(id);
       if(node) node.remove();
     });
     document.querySelectorAll('[onclick*="toggleMiniQR"]').forEach(function(node){ node.remove(); });
-
-    var box = document.querySelector('.sidebar-bottom .action-buttons');
-    if(box && !document.getElementById('sidebarSettingsFold')){
-      var observer = document.getElementById('observerToggleButton');
-      var fold = document.createElement('details');
-      fold.id = 'sidebarSettingsFold';
-      fold.className = 'sidebar-settings-fold';
-      fold.innerHTML = '<summary><i class="fa-solid fa-gear"></i><span>Settings</span><i class="fa-solid fa-chevron-down"></i></summary><div class="sidebar-settings-actions"></div>';
-      var inner = fold.querySelector('.sidebar-settings-actions');
-      Array.from(box.children).forEach(function(button){
-        if(button !== observer) inner.appendChild(button);
-      });
-      if(observer) box.insertBefore(observer, box.firstChild);
-      box.appendChild(fold);
-    }
   }
 
   // [과정별 리모컨] 방 settings 변경 시 호출 → 해당 과정의 메뉴 적용 후 재렌더
@@ -19035,7 +18962,7 @@ ui.confirmRouletteLeader = function(){
   };
 
   function boot(){
-    cleanQrAndGroupSettings();
+    cleanLegacyQr();
     render();
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
@@ -19061,45 +18988,6 @@ ui.confirmRouletteLeader = function(){
     if(open && event.detail===0) host.querySelector('.hex-key')?.focus({preventScroll:true});
   });
 })();
-
-
-// ===== [우측 더보기 사이드바] 슬라이드 패널 토글 (HTML 버튼에서 호출하나 정의가 없었음) =====
-ui._fitMorePanelToViewport = function(){
-  var p=document.getElementById('moreMenuPanel');
-  if(!p) return;
-  var zoom=parseFloat(getComputedStyle(document.documentElement).zoom)||1;
-  p.style.setProperty('width',(240/zoom)+'px','important');          // 콘텐츠에 맞춘 폭 (글자가 짧아 슬림하게)
-  p.style.setProperty('top','0','important');                         // 전체 높이 (좌측과 통일)
-  p.style.setProperty('right','0','important');                       // 우측 끝 밀착
-  p.style.setProperty('height',(window.innerHeight/zoom)+'px','important');
-  p.style.setProperty('min-height','0','important');
-  p.style.setProperty('border-radius','20px 0 0 20px','important');    // 안쪽(좌측) 모서리만 20px 라운드 — 좌측 사이드바(0 20px 20px 0)의 거울 대칭
-};
-ui.openMorePanel = function(){
-  var p=document.getElementById('moreMenuPanel'), t=document.getElementById('moreToggleTab'), b=document.getElementById('moreMenuBackdrop'), ic=document.getElementById('moreToggleIcon');
-  if(!p) return;
-  ui._fitMorePanelToViewport();
-  p.classList.add('more-open'); p.style.transform='translateX(0)';
-  if(b) b.style.display='block';
-  if(t) t.style.right=((p.offsetWidth||300))+'px';
-  if(ic) ic.className='fa-solid fa-chevron-right';
-};
-ui.closeMorePanel = function(){
-  var p=document.getElementById('moreMenuPanel'), t=document.getElementById('moreToggleTab'), b=document.getElementById('moreMenuBackdrop'), ic=document.getElementById('moreToggleIcon');
-  if(p){ p.classList.remove('more-open'); p.style.transform='translateX(calc(100% + 24px))'; }
-  if(b) b.style.display='none';
-  if(t) t.style.right='0';
-  if(ic) ic.className='fa-solid fa-chevron-left';
-};
-ui.toggleMorePanel = function(){
-  var p=document.getElementById('moreMenuPanel');
-  if(!p) return;
-  if(p.classList.contains('more-open')) ui.closeMorePanel(); else ui.openMorePanel();
-};
-window.addEventListener('resize', function(){
-  var p=document.getElementById('moreMenuPanel');
-  if(p && p.classList.contains('more-open')) ui._fitMorePanelToViewport();
-});
 
 
 // [J8] ZOOM 진입 요소(버튼·메뉴) 표시 제어 — CSS !important 규칙으로 원천 차단.
@@ -22878,19 +22766,16 @@ window.mergeMgr = {
         } catch (e) { console.warn('[합반] 설정 반영 실패', e); }
     },
     _renderRow: function () {
-        var row = document.getElementById('opsMergeRow');
-        if (!row) return;
-        row.style.display = (this._flag || this._cfg) ? 'flex' : 'none';   // data-key 없음 → '오늘의 운영' 표시 메뉴 설정과 무관하게 합반 과정에만 보임
-        var val = document.getElementById('opsMergeVal'), sub = document.getElementById('opsMergeSub');
-        if (this._cfg) {
-            row.classList.add('merge-on');
-            if (val) { val.textContent = '합반 중'; val.style.color = '#7c3aed'; }
-            if (sub) sub.textContent = String(this._cfg.instructor) + ' · 누르면 비합반';
-        } else {
-            row.classList.remove('merge-on');
-            if (val) { val.textContent = '비합반'; val.style.color = '#64748b'; }
-            if (sub) sub.textContent = '누르면 합반 (진행 강사 선택)';
-        }
+        const config = this._cfg;
+        const label = config ? '합반 중' : '비합반';
+        const title = config ? String(config.instructor) + ' · 비합반으로 전환' : '합반할 진행 강사 선택';
+        document.querySelectorAll('.qa-merge-button').forEach(button => {
+            button.hidden = !(this._flag || config);
+            button.classList.toggle('merge-on', Boolean(config));
+            button.title = title;
+            button.setAttribute('aria-label', label + ' · ' + title);
+            button.querySelector('span').textContent = label;
+        });
     },
     _detach: function () { this._offs.forEach(function (f) { try { f(); } catch (e) {} }); this._offs = []; },
     _attach: function () {
