@@ -15009,6 +15009,7 @@ annualPlanMgr.openEditorModal = async function() {
 };
 
 annualPlanMgr.renderEditor = function(keepIdx) {
+    this._k472PrevYear = '';
     const area = document.getElementById('annualPlanEditorArea');
     if (!area) return;
     /* [K228] 올해 과정 수·폐강 수·진행 상황 요약(상단) */
@@ -15103,6 +15104,13 @@ annualPlanMgr.renderEditor = function(keepIdx) {
         const cancelStyle = cancelled ? 'opacity:.58; text-decoration:line-through;' : '';
         const wk = c.startDate ? this._getMondayOf(c.startDate) : (c.endDate ? this._getMondayOf(c.endDate) : '');
         if (wk !== _prevWeekKey) {
+            /* [K472] 해가 바뀌는 곳에 사선 띠 + 'OOOO년' 표시 — 26년·27년 경계가 한눈에 */
+            const _yr = String(wk || '').slice(0, 4);
+            if (_yr && this._k472PrevYear && _yr !== this._k472PrevYear) {
+                html += `
+            <tr class="k472-year"><td colspan="10"><span>${_yr}년</span></td></tr>`;
+            }
+            if (_yr) this._k472PrevYear = _yr;
             _prevWeekKey = wk;
             html += `
             <tr class="annual-week-sep">
@@ -23978,6 +23986,12 @@ window.dashboardLayout = (function(){
         layoutDialog.form.querySelectorAll('thead th').forEach((th, i) => { if (i > groups.length) th.hidden = true; });   /* [K455] */
     }
 
+    /* [K471] 타일 어디를 눌러도 체크 */
+    items.addEventListener('click', event => {
+        if (event.target.closest('input')) return;
+        const box = event.target.closest('tr')?.querySelector('input');
+        if (box && !box.disabled) { box.checked = !box.checked; box.dispatchEvent(new Event('change', { bubbles:true })); }
+    });
     items.addEventListener('change', event => {
         const box = event.target;
         const group = box.dataset.group;
@@ -24117,9 +24131,29 @@ window.dashboardLayout = (function(){
     // 큰 버튼
     var ss=firstText('.opsStuSub'), m=ss.match(/(\d+)\s*\/\s*(\d+)\s*명\s*·\s*(\d+)%/);
     set('k455vStu', m ? m[3]+'%' : '-'); set('k455sStu', m ? '입교율 · '+m[1]+' / '+m[2]+'명' : (ss||'입교율'));
+    set('k455vGuide', k469Version());
     set('k455vQa', qaAll+'건'); set('k455sQa', '오늘 '+qaToday+'건'+(qaNew?' · 새 질문 '+qaNew+'건':''));
     var os=firstText('.opsOtpSub'), o=os.match(/(\d+)%\s*\((\d+)\/(\d+)\)/);
     set('k455vOtp', o ? o[1]+'%' : '-'); set('k455sOtp', o ? '출석 완료율 · '+o[2]+' / '+o[3]+'명' : (os||'출석 완료율'));
+  }
+  /* ===================== [K469] 입교안내 자료 버전 =====================
+     입교안내 PPT는 3종이며 종류마다 버전을 따로 매긴다.
+       ① 신입사원  — '(입교안내) 신입사원.pptx'  (과정명에 '신입'이 들어간 과정)
+       ② 비대면    — '(입교안내) 비대면.pptx'    (온라인(Zoom) 과정)
+       ③ 일반      — '(입교안내) 일반.pptx'      (그 밖의 과정)
+     버전 표기 = 연도 2자리 + 'V' + 그해 고친 차수.  예) 27V1 → 같은 해에 내용을 고치면 27V2, 27V3 …
+       · 해가 바뀌어 새 연도판을 만들면 차수를 1부터 다시 — 28V1
+       · 한 종류만 고쳤으면 그 종류 숫자만 올린다(나머지는 그대로)
+     버전을 올릴 때 할 일(2곳을 같은 값으로):
+       1) 아래 K469_GUIDE_VER 값
+       2) 해당 PPT 표지 오른쪽 아래 'Ver. 27V1' 상자(이름: K469 Version) 글자
+     파일 이름은 바꾸지 않는다 — 교보재 목록·강사플랫폼 PDF 연결이 파일 이름으로 묶여 있다. */
+  var K469_GUIDE_VER = { newhire:'27V1', online:'27V1', general:'27V1' };
+  function k469Version(){
+    var name=(document.getElementById('dashCourseTitle')||{}).textContent||'';
+    if(/신입/.test(name)) return K469_GUIDE_VER.newhire;
+    if(document.body.classList.contains('zoom-room-online')) return K469_GUIDE_VER.online;
+    return K469_GUIDE_VER.general;
   }
   function set(id,t){ var e=document.getElementById(id); if(e && e.textContent!==t) e.textContent=t; }
   document.addEventListener('click', function(ev){
