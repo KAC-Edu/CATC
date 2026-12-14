@@ -24576,4 +24576,59 @@ window.k497PlanSync = async function(room){
   }
   if(!wrap()){ var k=0, iv=setInterval(function(){ if(wrap()||++k>50) clearInterval(iv); },200); }
 })();
+/* [K500] 교수 연락처 저장 QR(vCard) — 프로필 편집에서 연락처·이메일을 넣으면 바로 QR이 만들어지고,
+   교수 프로필 화면에도 표시됨. 교육생이 휴대폰 카메라로 찍으면 '연락처 추가' 화면이 뜬다. (QR은 이 화면에서만 그려지고 어디에도 저장·전송하지 않음) */
+(function(){
+  function clean(v){ v=String(v||'').trim(); return /미등록/.test(v)?'':v; }
+  function vcard(name, phone, email){
+    name=clean(name); phone=clean(phone); email=clean(email);
+    if(!phone && !email) return '';
+    /* 연락처 이름: 'KAC 항공기술훈련원 장두석 교수' (아이폰·안드로이드 모두 이 이름 그대로 보이도록 이름 칸에 통째로 넣음) */
+    var disp='KAC 항공기술훈련원 '+(name||'')+' 교수';
+    var esc=function(x){ return String(x).replace(/([,;\\])/g,'\\$1'); };
+    var L=['BEGIN:VCARD','VERSION:3.0','N:;'+esc(disp)+';;;','FN:'+esc(disp),'ORG:KAC','TITLE:Professor'];   /* QR이 너무 촘촘해지지 않게 짧게 */
+    if(phone) L.push('TEL;TYPE=CELL:'+phone.replace(/[^0-9+]/g,''));
+    if(email) L.push('EMAIL;TYPE=INTERNET:'+email);
+    L.push('END:VCARD'); return L.join('\r\n');
+  }
+  /* 한글이 들어간 QR은 qrcodejs(기존 라이브러리)가 길이 계산 오류·BOM 문제로 실패하므로, UTF-8을 정확히 지원하는 qrcode-generator 를 필요할 때만 불러 쓴다 */
+  var LIB='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js', loading=null;
+  function lib(){ if(window.qrcode && qrcode.stringToBytesFuncs) return Promise.resolve(); if(loading) return loading;
+    loading=new Promise(function(ok,no){ var sc=document.createElement('script'); sc.src=LIB; sc.onload=ok; sc.onerror=function(){ loading=null; no(); }; document.head.appendChild(sc); }); return loading; }
+  function draw(el, text, size){
+    if(!el) return Promise.resolve(false); el.innerHTML='';
+    if(!text) return Promise.resolve(false);
+    return lib().then(function(){
+      qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];
+      var q=qrcode(0,'L'); q.addData(text,'Byte'); q.make();
+      var n=q.getModuleCount(), cell=Math.max(1, Math.floor(size/(n+4)));
+      el.innerHTML=q.createSvgTag({ cellSize:cell, margin:cell*2, scalable:true, alt:'연락처 저장 QR' });
+      var sv=el.querySelector('svg'); if(sv){ sv.setAttribute('shape-rendering','crispEdges'); sv.style.width=size+'px'; sv.style.height=size+'px'; sv.style.display='block'; }
+      return true;
+    }).catch(function(){ el.innerHTML='<span style="font-size:11px;color:#94a3b8">QR을 만들 수 없습니다</span>'; return false; });
+  }
+  window.k500Editor=function(){
+    var n=(document.getElementById('pp-name')||{}).value, ph=(document.getElementById('pp-phone')||{}).value, em=(document.getElementById('pp-email')||{}).value;
+    var box=document.getElementById('pp-vqr-box');
+    draw(document.getElementById('pp-vqr'), vcard(n,ph,em), 150).then(function(ok){ if(box) box.classList.toggle('empty', !ok); });
+  };
+  window.k500Pres=function(name){
+    var ph=(document.getElementById('pres-phone')||{}).innerText, em=(document.getElementById('pres-email')||{}).innerText;
+    var box=document.getElementById('pres-vqr-box');
+    draw(document.getElementById('pres-vqr'), vcard(name,ph,em), 170).then(function(ok){ if(box) box.style.display=ok?'':'none'; });
+  };
+  var t=null;
+  document.addEventListener('input', function(e){ if(e.target && (e.target.id==='pp-phone'||e.target.id==='pp-email')){ clearTimeout(t); t=setTimeout(window.k500Editor,250); } }, true);
+  function hook(){
+    var ok=true;
+    if(typeof profMgr!=='undefined' && profMgr.openProfileEditor && !profMgr.openProfileEditor._k500){
+      var a=profMgr.openProfileEditor; profMgr.openProfileEditor=function(){ var r=a.apply(this,arguments); [300,900,1800,3200].forEach(function(ms){ setTimeout(window.k500Editor,ms); }); return r; }; profMgr.openProfileEditor._k500=1;
+    } else if(typeof profMgr==='undefined' || !profMgr.openProfileEditor) ok=false;
+    if(window.ui && ui.showProfPresentation && !ui.showProfPresentation._k500){
+      var b=ui.showProfPresentation; ui.showProfPresentation=function(name){ var r=b.apply(this,arguments); [300,900,1800,3200].forEach(function(ms){ setTimeout(function(){ window.k500Pres(name); },ms); }); return r; }; ui.showProfPresentation._k500=1;
+    } else if(!window.ui || !ui.showProfPresentation) ok=false;
+    return ok;
+  }
+  if(!hook()){ var k=0, iv=setInterval(function(){ if(hook()||++k>50) clearInterval(iv); },200); }
+})();
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
