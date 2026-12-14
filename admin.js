@@ -6254,10 +6254,10 @@ cancelIndividualShuttle: function(waveId, locId, token, name) {
                     if (isArrived) {
                         if (isExpected) {
                             // 명단 등록: 노트 아이콘 (fa-book-open)
-                            arrivalBadge = '<i class="fa-solid fa-book-open" title="명단 등록 입교" style="font-size:13px; color:#059669; margin-left:5px;"></i>';
+                            arrivalBadge = '<i class="fa-solid fa-book-open" title="명단 등록 입교"></i>';
                         } else {
                             // QR 신규: QR 아이콘 (fa-qrcode)
-                            arrivalBadge = '<i class="fa-solid fa-qrcode" title="QR 신규 입교" style="font-size:13px; color:#059669; margin-left:5px;"></i>';
+                            arrivalBadge = '<i class="fa-solid fa-qrcode" title="QR 신규 입교"></i>';
                         }
                     }
 
@@ -6275,11 +6275,11 @@ cancelIndividualShuttle: function(waveId, locId, token, name) {
                                     ${(isArrived && !isExpected) ? `<label title="이 사람은 예정 명단에 없습니다. 켜면 명단(총원)에 합산되고, 끄면 구경꾼으로 제외됩니다." style="position:relative;display:inline-flex;white-space:nowrap;flex:none;align-items:center;gap:7px;padding:4px 10px 4px 5px;border-radius:999px;background:${isIncluded?'#ecfdf5':'#f8fafc'};border:1px solid ${isIncluded?'#86efac':'#e2e8f0'};font-size:11.5px;font-weight:800;color:${isIncluded?'#15803d':'#64748b'};cursor:pointer;user-select:none;"><input type="checkbox" ${isIncluded?'checked':''} onclick="event.stopPropagation(); dataMgr.toggleRosterInclude('${encodeURIComponent(name)}', this.checked)" style="position:absolute;opacity:0;width:0;height:0;"><span style="position:relative;width:28px;height:16px;border-radius:999px;background:${isIncluded?'#22c55e':'#cbd5e1'};flex:none;transition:background .15s;"><span style="position:absolute;top:2px;left:${isIncluded?'14px':'2px'};width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s;"></span></span>${isIncluded?'명단 포함':'명단 미포함'}</label>` : ''}
                                 </div>
                             </td>
-                            <td>
-                                <div style="display:inline-flex; align-items:center; gap:6px;">
+                            <td class="roster-status-cell">
+                                <span class="roster-status">
                                     <span class="status-badge ${isArrived ? 'status-arrived' : 'status-wait'}">${isArrived ? '입교 완료' : '미입교'}</span>
                                     ${arrivalBadge}
-                                </div>
+                                </span>
                             </td>
                             <td style="color:#94a3b8; font-size:13px;">${isArrived ? (isOnline ? '접속 중' : '오프라인') : '-'}</td>
                             <td>
@@ -8185,14 +8185,8 @@ resetShuttleRequests: function() {
                 /* [K334] 예정·입교·명단 표 모두 공통 계산(ui._planInfo) — 과정현황 '명단 인원/입교 완료'와 같은 기준 */
                 const _pi=ui._planInfo(r, list);
                 const cnt=_pi.count;
-                const uid='hsR_'+room;
-                const _pnorm=function(n){ return String(n==null?'':n).replace(/\s+/g,'').toLowerCase(); };
                 const stuCnt=_pi.arrivedOnPlan;
-                // 명단에 포함되지 않은 입교자는 소속 칸에 표시한다(인원에는 불포함).
-                const _qrSeen={};
-                const _qrOnly=Object.keys(r.students||{}).map(k=>Object.assign({_k:k},(r.students||{})[k])).filter(s=>{ if(!kacIsRealStudent(s,s._k)) return false; const nk=_pnorm(s.name); if(!nk||_pi.set[nk]||_qrSeen[nk]) return false; _qrSeen[nk]=1; return true; }).map(s=>({name:s.name,empNo:(s.empNo||s.employeeNo||''),dept:(s.dept||''),_qr:true}));
-                const byName = (a,b) => kacCompareNames(a.name,b.name);
-                const _disp=_pi.list.slice().sort(byName).concat(_qrOnly.sort(byName));
+                const _disp=_pi.list.slice().sort((a,b) => kacCompareNames(a.name,b.name));
                 _sumIn+=stuCnt; _sumPlan+=cnt;
                 _sd.push({room:room, course:course, cnt:cnt, stuCnt:stuCnt, disp:_disp, arr:_arrivedSet});
                 return '';
@@ -8205,14 +8199,11 @@ resetShuttleRequests: function() {
                 document.querySelectorAll('#hsmStuList .hsm-crow').forEach(function(el){ el.classList.toggle('on', d && el.getAttribute('data-room')===String(d.room)); });
                 if(!d){ mid.innerHTML='<div class="hsm-empty"><i class="fa-regular fa-folder-open"></i>표시할 과정이 없습니다.</div>'; return; }
                 ui._hsmStuSel=d.room;
-                var rowsH=d.disp.length ? d.disp.map(function(st, i){
+                var rowsH=d.disp.length ? d.disp.map(function(st){
                     var nm=String(st.name||'').trim(), ok=d.arr.has(nm);
-                    /* [K423] 명단은 이름 · 입교 상태만 */
-                    const divider = st._qr && (i===0 || !d.disp[i-1]._qr)
-                        ? '<tr class="roster-divider"><td colspan="3">명단 외 입교자 (QR·자체 입장)</td></tr>' : '';
-                    return divider+'<tr><td class="hsm-strong">'+esc(nm||'-')+'</td><td class="hsm-muted">'+(st._qr?'<span class="hsm-tag hsm-tag-cy">명단 외 입교</span>':esc(st.dept||'—'))+'</td>'
+                    return '<tr><td class="hsm-strong">'+esc(nm||'-')+'</td><td class="hsm-muted">'+esc(st.dept||'—')+'</td>'
                         +'<td class="c">'+(ok?'<span class="hsm-tag hsm-tag-gr"><i class="fa-solid fa-check"></i>&nbsp;입교 완료</span>':'<span class="hsm-wait">미입교</span>')+'</td></tr>';
-                }).join('') : '<tr><td colspan="3" class="c hsm-muted" style="padding:28px 12px;">운영부 명단도, 입교한 교육생도 아직 없습니다.</td></tr>';
+                }).join('') : '<tr><td colspan="3" class="c hsm-muted" style="padding:28px 12px;">등록된 교육생 명단이 없습니다.</td></tr>';
                 mid.innerHTML='<div class="hsm-sec"><div class="hsm-sec-t">교육생 명단</div></div>'   /* [K434] 과정명 표시 대신 왼쪽 선택 과정에서 화살표로 연결 */
                     +'<div class="hsm-tbox"><table class="hsm-dtable hsm-stu"><colgroup><col style="width:28%"><col style="width:42%"><col style="width:30%"></colgroup>'
                     +'<thead><tr><th>이름</th><th>소속</th><th class="c">입교 상태</th></tr></thead><tbody>'+rowsH+'</tbody></table></div>';
