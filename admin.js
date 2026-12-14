@@ -2086,6 +2086,7 @@ profMgr.addBioRow = function(year, text){
         +   '<label style="display:flex;align-items:center;gap:3px;font-size:12.5px;font-weight:700;color:#475569;white-space:nowrap;cursor:pointer">'
         +     '<input type="checkbox" class="bio-now"'+(now?' checked':'')+' style="width:15px;height:15px;margin:0;cursor:pointer"'
         +     ' onchange="var e=this.closest(\'.bio-row\').querySelector(\'.bio-y2\'); e.disabled=this.checked; e.style.opacity=this.checked?\'.45\':\'\'; if(this.checked) e.value=\'\';"> 현재</label>'
+        +   '<button type="button" class="k510-sub'+(/^\s*[└ㄴ↳]/.test(text||'')?' on':'')+'" title="켜면 윗줄의 세부 항목으로 표시됩니다 (입교안내에서 윗줄 아래에 들여쓰기 + 작은 연도)" onclick="profMgr.k510Toggle(this)">└ 세부</button>'   /* [K510] */
         + '</div>'
         + '<input class="bio-text-in" placeholder="경력사항을 입력하세요" aria-label="경력사항" value="'+esc(text)+'">'
         + '<button type="button" title="이 줄 삭제" aria-label="이 줄 삭제" onclick="this.closest(\'.bio-row\').remove()"><i class="fa-solid fa-xmark"></i></button>';
@@ -11424,7 +11425,7 @@ init: function() {
                 ${p.phone ? `<div class="k508-ph"><i class="fa-solid fa-phone"></i>${esc(p.phone)}</div>` : ''}
                 ${p.email ? `<div class="k508-em"><i class="fa-solid fa-envelope"></i>${esc(p.email)}</div>` : ''}
               </div>
-              <div class="k508-hint"><i class="fa-solid fa-mobile-screen-button"></i><span>휴대폰 카메라로 QR을 찍으면<br><b>연락처에 바로 저장</b>됩니다</span></div>
+              <div class="k508-hint"><i class="fa-solid fa-mobile-screen-button"></i><span>휴대폰 카메라로 QR을 찍으면 <b>연락처에 바로 저장</b>됩니다</span></div>
             </div>` : '';   /* [K508] 연락처+QR을 맨 아래 한 장의 카드로 */
         const quote = p.msg ? `<div class="guide-profile-quote">${esc(p.msg)}</div>` : '';   /* [K506] 따옴표 없이 */
         let bio = (Array.isArray(p.bioList) ? p.bioList : []).filter(r => r && (r.year || r.text));
@@ -11435,10 +11436,18 @@ init: function() {
                 return m ? { year: m[1], text: m[2] } : { year: '', text: line };
             }).filter(Boolean);
         }
-        const bioRows = bio.map(r => `<div class="guide-profile-bio-row">
+        /* [K509] '└'(또는 ㄴ·↳)로 시작하는 줄은 윗줄의 세부 항목 — 연도 칸을 따로 두지 않고, 글 앞에 작은 연도로 붙여 들여쓴다 */
+        const bioRows = bio.map(r => {
+            const sub = /^\s*[└ㄴ↳]\s*/.test(r.text || '');
+            if (sub) {
+                const y = r.year ? profMgr.fmtYear(r.year) : '';
+                return `<div class="guide-profile-bio-row k509-sub"><span></span>
+                    <span class="guide-profile-bio-text"><i class="k509-arrow">└</i>${y ? `<em class="k509-y">${esc(y)}</em>` : ''}${esc(String(r.text).replace(/^\s*[└ㄴ↳]\s*/, ''))}</span></div>`;
+            }
+            return `<div class="guide-profile-bio-row">
             <span class="guide-profile-year">${esc(r.year ? profMgr.fmtYear(r.year) : '·')}</span>
             <span class="guide-profile-bio-text">${esc(r.text || '')}</span>
-        </div>`).join('');
+        </div>`; }).join('');
         const bioHtml = bio.length ? `<div class="guide-profile-bio">
             <div class="guide-profile-bio-title"><i class="fa-solid fa-user-graduate"></i> 주요 약력 및 경력사항</div>
             <div class="guide-profile-bio-list">${bioRows}</div>
@@ -24661,4 +24670,9 @@ window.k508Fit=function(){ try{
 }catch(e){} };
 window.addEventListener('resize', function(){ setTimeout(window.k508Fit,150); });
 document.addEventListener('fullscreenchange', function(){ setTimeout(window.k508Fit,250); });
+/* [K510] 경력 줄의 '└ 세부' 버튼 — 누르면 그 줄이 윗줄의 세부 항목이 됨(내용 앞에 └ 를 붙이고 떼는 방식이라 기존 저장 형식 그대로) */
+try{ profMgr.k510Toggle=function(btn){ var row=btn.closest('.bio-row'), t=row&&row.querySelector('.bio-text-in'); if(!t) return;
+  var on=/^\s*[└ㄴ↳]\s*/.test(t.value); t.value = on ? t.value.replace(/^\s*[└ㄴ↳]\s*/,'') : '└ '+t.value.replace(/^\s+/,''); btn.classList.toggle('on', !on); row.classList.toggle('k510-row-sub', !on); t.focus(); };
+  document.addEventListener('input', function(e){ var t=e.target; if(!t||!t.classList||!t.classList.contains('bio-text-in')) return; var row=t.closest('.bio-row'), b=row&&row.querySelector('.k510-sub'); var on=/^\s*[└ㄴ↳]/.test(t.value); if(b) b.classList.toggle('on',on); if(row) row.classList.toggle('k510-row-sub',on); }, true);
+}catch(e){}
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
