@@ -10023,3 +10023,38 @@ html body .k515-multi[data-n="3"] .k502-gqr-box, html body #pdfWrapper .k515-mul
 .k515-multi[data-n="3"] .k515-ph{ font-size:2.7cqh; }
 .k515-multi[data-n="3"] .k515-em{ font-size:1.95cqh; }
 .k515-multi[data-n="3"] .k515-hint{ font-size:1.7cqh; }
+
+/* [K518] 교육생 현황 창 다듬기 — 세 칸을 같은 높이 카드로(제목 줄 높이 통일), 고른 과정은 명단 제목 아래 띠, 과정별 입교율 막대, 미입교는 회색 알약 */
+html body #homeStatModal .hsm-stu3{ align-items:stretch !important; gap:22px !important; min-height:calc(min(860px,90vh) - 250px); }
+html body #homeStatModal .hsm-stu3 > div{ display:flex; flex-direction:column; min-width:0; background:#fff; border:1px solid #dfe7f2; border-radius:20px; overflow:hidden; box-shadow:0 6px 20px rgba(15,29,58,.05); }
+html body #homeStatModal .hsm-stu3 .hsm-sec{ flex:0 0 auto; display:flex !important; flex-wrap:nowrap !important; align-items:center !important; justify-content:space-between !important; gap:12px; margin:0 !important; padding:16px 22px !important; min-height:68px; box-sizing:border-box; border-bottom:1px solid #e8eef6; }
+html body #homeStatModal .hsm-stu3 .hsm-sec-t{ font-size:20px !important; white-space:nowrap; }
+html body #homeStatModal .hsm-stu3 .hsm-count{ padding:6px 14px !important; border-radius:999px !important; font-size:14.5px !important; white-space:nowrap; background:#eef4ff !important; border:1px solid #cfdcf7 !important; color:#1d4ed8 !important; }
+html body #homeStatModal .hsm-stu3 .hsm-count.k518-soft{ background:#f1f5f9 !important; border-color:#e2e8f0 !important; color:#64748b !important; font-weight:800 !important; }
+html body #homeStatModal .hsm-stu3 .hsm-tbox{ border:0 !important; border-radius:0 !important; box-shadow:none !important; flex:1 1 auto; display:flex; flex-direction:column; min-height:0 !important; }
+html body #homeStatModal #hsmStuList .hsm-chead{ background:#f6f9fd !important; border-bottom:1px solid #e8eef6 !important; padding-top:10px !important; padding-bottom:10px !important; }
+html body #homeStatModal #hsmStuList .hsm-chead > div{ color:#64748b !important; font-size:13px; }
+html body #homeStatModal #hsmStuList .hsm-crow{ min-height:100px; padding-top:16px !important; padding-bottom:16px !important; }
+html body #homeStatModal #hsmStuList .hsm-cfoot{ margin-top:auto !important; background:#f6f9fd !important; border-top:1px solid #e8eef6; border-radius:0 !important; padding-top:16px !important; padding-bottom:16px !important; font-size:16px; }
+html body #homeStatModal .k518-rate{ display:flex; align-items:center; gap:10px; margin-top:4px; }
+html body #homeStatModal .k518-rate i{ flex:0 0 120px; height:6px; border-radius:9px; background:#e5ecf6; overflow:hidden; display:block; }
+html body #homeStatModal .k518-rate u{ display:block; height:100%; background:#10b981; border-radius:9px; text-decoration:none; }
+html body #homeStatModal .k518-rate small{ font-size:12.5px; font-weight:800; color:#64748b; }
+html body #homeStatModal .k518-rate.none small{ color:#94a3b8; font-weight:700; }
+html body #homeStatModal .k518-selbar{ flex:0 0 auto; display:flex; align-items:center; gap:10px; padding:12px 22px; background:#eef4ff; border-bottom:1px solid #dbe6fb; min-width:0; }
+html body #homeStatModal .k518-selbar em{ flex:0 0 auto; font-style:normal; font-size:13.5px; font-weight:900; color:#fff; background:#2459c9; border-radius:8px; padding:4px 10px; white-space:nowrap; }
+html body #homeStatModal .k518-selbar b{ min-width:0; font-size:17px; font-weight:900; color:#0f1d3a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html body #homeStatModal #hsmStuMid .hsm-dtable thead tr{ background:#f6f9fd !important; }
+html body #homeStatModal #hsmStuMid .hsm-dtable thead th{ color:#64748b !important; font-size:13px !important; padding:10px 22px !important; border-bottom:1px solid #e8eef6 !important; }
+html body #homeStatModal #hsmStuMid .hsm-dtable td{ padding:15px 22px !important; font-size:16px !important; }
+html body #homeStatModal #hsmStuMid .hsm-dtable td:not(.c){ text-align:left !important; }
+html body #homeStatModal #hsmStuMid .hsm-dtable th{ text-align:left !important; }
+html body #homeStatModal #hsmStuMid .hsm-dtable th.c, html body #homeStatModal #hsmStuMid .hsm-dtable td.c{ text-align:center !important; }
+html body #homeStatModal #hsmStuMid .hsm-dtable td.hsm-strong{ font-size:17px !important; font-weight:900; color:#0f172a; }
+html body #homeStatModal #hsmStuMid .hsm-wait{ display:inline-flex; align-items:center; padding:4px 12px; border-radius:999px; background:#f1f5f9; border:1px solid #e2e8f0; color:#64748b; font-size:13.5px; font-weight:800; }
+html body #homeStatModal #hsmStuMid .hsm-tag-gr{ border-radius:999px; padding:4px 12px; font-size:13.5px; }
+html body #homeStatModal #hsmStuMid .hsm-dtable tr.k518-empty td[colspan]{ padding:80px 12px !important; text-align:center !important; color:#94a3b8; font-size:16px !important; font-weight:700; background:transparent !important; }
+html body #homeStatModal #hsmStuMid .k518-empty i{ display:block; font-size:40px; margin-bottom:14px; color:#cbd5e1; }
+html body #homeStatModal .hsm-stu3 .hsm-mapcard{ flex:1 1 auto; display:flex; flex-direction:column; border:0 !important; border-radius:0 !important; background:transparent !important; padding:0 !important; box-shadow:none !important; }
+html body #homeStatModal .hsm-stu3 #homeStatMapKakao{ flex:1 1 auto; width:auto !important; height:auto !important; min-height:380px; margin:16px 16px 0; border-radius:14px !important; }
+html body #homeStatModal .hsm-stu3 .hsm-mapnote{ padding:12px 20px 16px; margin:0; }
