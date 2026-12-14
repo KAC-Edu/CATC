@@ -11418,7 +11418,7 @@ init: function() {
         const contactHtml = contacts.length ? `<div class="guide-profile-contact-lines">${contacts.join('')}</div>` : '';
         /* [K502] 연락처 저장 QR — 교육생이 휴대폰으로 찍으면 담임교수 연락처가 바로 저장됨 */
         const vqrHtml = (p.phone || p.email) ? `<div class="k502-gqr"><div class="k502-gqr-box" data-k502-name="${name}" data-k502-phone="${esc(p.phone||'')}" data-k502-email="${esc(p.email||'')}"></div><div class="k502-gqr-txt"><b>담임교수 연락처 저장</b><span>휴대폰 카메라로 찍으세요</span></div></div>` : '';
-        const quote = p.msg ? `<div class="guide-profile-quote">"${esc(p.msg)}"</div>` : '';
+        const quote = p.msg ? `<div class="guide-profile-quote">${esc(p.msg)}</div>` : '';   /* [K506] 따옴표 없이 */
         let bio = (Array.isArray(p.bioList) ? p.bioList : []).filter(r => r && (r.year || r.text));
         if (!bio.length && p.bio) {
             bio = String(p.bio).split(/\r?\n/).map(line => {
@@ -11439,15 +11439,15 @@ init: function() {
             <div class="guide-profile-photo" style="${photoCss}">${photoInner}</div>
             <div class="guide-profile-panel">
               <div class="guide-profile-copy">
-                <div><span class="guide-profile-role">과정 담임</span></div>
+                <div class="k506-eyebrow">과정 담임교수</div>
                 <div class="guide-profile-namerow">
                   <div class="guide-profile-name">교수 <strong>${name}</strong>${eng}</div>
                   ${contactHtml}
-                  ${vqrHtml}
                 </div>
                 <div class="guide-profile-rule"></div>
                 ${quote}
                 ${bioHtml}
+                ${vqrHtml}
               </div>
             </div>
         </div>`;
