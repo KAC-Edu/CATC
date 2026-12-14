@@ -9292,7 +9292,7 @@ body.in-course #observerToggleButton { display: flex; }
 
 /* 과정 현황 공지 설정 및 강당 화면 가독성 */
 #view-dashboard .dash-hero-container,
-#view-dashboard .dash-hero-header { width: min(1500px, calc(100% - 64px)) !important; }
+#view-dashboard .dash-hero-header { width: min(1430px, calc(100% - 64px)) !important; }
 #view-dashboard .course-hero-refined #dashCourseTitle { font-size: 43px !important; }
 #view-dashboard .course-hero-refined :is(#dashPeriod, #dashRoomDetail) { font-size: 17px; }
 #view-dashboard .ops-card .ops-title { font-size: 19px !important; }
