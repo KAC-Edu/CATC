@@ -9343,3 +9343,94 @@ body.in-course #observerToggleButton { display: flex; }
 .dashboard-choice button:disabled { opacity:.55; }
 .student-app-choices { display:grid; gap:7px; }
 .student-app-choices label { background:#f4f8fd; border-radius:8px; padding:10px; font-weight:750; }
+
+/* [K455] 과정운영현황 개편 — 위아래 시원하게, 현황 띠 크게, 큰 버튼 4개 */
+html body #view-dashboard .course-hero-refined{ padding:58px 56px 34px !important; gap:28px 24px !important; }
+html body #view-dashboard .course-hero-refined #dashCourseTitle{ font-size:52px !important; line-height:1.15 !important; }
+html body #view-dashboard .course-hero-refined .hero-title-plane{ font-size:36px !important; }
+html body #view-dashboard .course-hero-refined > .dash-today-summary{ display:none !important; }
+#view-dashboard .k455-stats{ flex:1 1 100%; width:100%; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-top:1px solid rgba(255,255,255,.25); padding-top:22px; margin-top:6px; }
+#view-dashboard .k455-s{ all:unset; box-sizing:border-box; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:16px; padding:10px 8px; border-radius:14px; color:#fff; position:relative; transition:background .15s; }
+#view-dashboard .k455-s + .k455-s{ border-left:1px solid rgba(255,255,255,.22); border-radius:0; }
+#view-dashboard .k455-s:hover{ background:rgba(255,255,255,.08); }
+#view-dashboard .k455-sl{ display:inline-flex; align-items:center; gap:10px; font-size:21px; font-weight:800; color:#d6e6ff; white-space:nowrap; }
+#view-dashboard .k455-sl i{ font-size:20px; color:#a8d0ff; }
+#view-dashboard .k455-sv{ font-size:50px; font-weight:900; line-height:1; letter-spacing:-1px; color:#fff; white-space:nowrap; font-family:Pretendard, sans-serif; }
+#view-dashboard .k455-sv small{ font-size:22px; font-weight:800; margin-left:4px; color:#e2ecfb; }
+#view-dashboard .k455-new{ font-size:13px; font-weight:900; color:#fff; background:#ef4444; border-radius:999px; padding:4px 9px; letter-spacing:.5px; align-self:flex-start; animation:k455blink 1.2s ease-in-out infinite; }
+@keyframes k455blink{ 50%{ opacity:.45; } }
+html body #view-dashboard .dash-premium-grid{ display:none !important; }   /* 오늘의 운영·공지 카드는 큰 버튼과 바로가기로 대체 (값 계산용으로 화면 밖에 남김) */
+#view-dashboard .k455-big{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); background:#fff; border:1px solid #dfe7f2; border-radius:28px; box-shadow:0 10px 30px rgba(15,29,58,.06); overflow:hidden; margin:20px 0 0; }
+#view-dashboard .k455-b{ all:unset; box-sizing:border-box; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:34px 12px 30px; text-align:center; transition:background .15s; }
+#view-dashboard .k455-b + .k455-b{ border-left:1px solid #e6edf6; }
+#view-dashboard .k455-b:hover{ background:#f7faff; }
+#view-dashboard .k455-bh{ display:inline-flex; align-items:center; gap:14px; font-size:clamp(20px,1.5vw,26px); font-weight:800; color:#1e293b; }
+#view-dashboard .k455-bi{ width:58px; height:58px; border-radius:16px; display:inline-flex; align-items:center; justify-content:center; font-size:25px; }
+#view-dashboard .k455-bv{ font-size:clamp(48px,4.2vw,70px); font-weight:900; line-height:1; color:#0f1d3a; letter-spacing:-1.5px; font-family:Pretendard, sans-serif; }
+#view-dashboard .k455-bs{ font-size:17px; font-weight:700; color:#64748b; }
+@media(max-width:900px){ #view-dashboard .k455-stats, #view-dashboard .k455-big{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+html body #view-dashboard .course-hero-refined{ padding:80px 60px 46px !important; gap:40px 24px !important; }
+#view-dashboard .k455-stats{ padding-top:30px; }
+#view-dashboard .k455-s{ padding:16px 8px; }
+/* [K456] 과정담임 '외 N명'을 이름 옆 같은 줄에 */
+#view-dashboard .prof-glass-card .staff-entry:first-child{ display:flex; align-items:center; gap:6px; }
+#view-dashboard .prof-glass-card .staff-entry:first-child > .staff-role-button{ flex:1 1 auto; width:auto; }
+#view-dashboard .staff-entry #dashProfMore{ margin:0 4px 0 0 !important; flex:0 0 auto; white-space:nowrap; }
+/* [K457] 퇴교차량 신청 현황 팝업 */
+.k457-wrap{ padding:6px 2px; }
+.k457-tb{ width:100%; border-collapse:separate; border-spacing:0; border:1px solid #e2e8f0; border-radius:16px; overflow:hidden; font-size:17px; }
+.k457-tb th{ background:#e6edf7; color:#1e3a6e; font-weight:900; padding:14px 12px; text-align:center; font-size:16px; }
+.k457-tb td{ padding:16px 12px; text-align:center; border-top:1px solid #eef2f7; font-weight:800; color:#334155; }
+.k457-tb td small{ display:block; margin-top:3px; font-size:13px; font-weight:700; color:#94a3b8; }
+.k457-r{ cursor:pointer; } .k457-r:hover td{ background:#f5f9ff; }
+.k457-t{ color:#4f46e5 !important; font-size:19px; }
+.k457-sum td{ background:#f8fafc; font-weight:900; color:#0f172a; border-top:2px solid #cbd5e1; }
+.k457-note{ margin:12px 4px 0; color:#64748b; font-size:14px; font-weight:700; }
+/* [K459] 팝업 아래쪽 중복 닫기(X) 숨김 — 머리띠의 닫기만 사용 */
+.k391m .k391-foot .k391-b1, #missingAttendanceModal .k386-foot{ display:none !important; }
+.k391m .k391-foot:empty{ display:none !important; }
+/* [K459] 청렴·노조 교육장 팝업 크게 */
+.k391m .k391-edus{ gap:20px !important; }
+.k391m .k391-edu{ padding:34px 34px 30px !important; gap:16px !important; min-height:220px; justify-content:center; border-radius:20px !important; }
+.k391m .k391-edu-n{ font-size:22px !important; }
+.k391m .k391-edu-n em{ font-size:15px !important; padding:2px 10px !important; }
+.k391m .k391-edu b{ font-size:40px !important; line-height:1.25 !important; }
+.k391m .k391-edu-s{ font-size:18px !important; }
+.k391m .k391-foot:not(:has(.k391-b2)){ display:none !important; }
+/* [K460] 유관 시스템 바로가기 — 버튼 바로 위에 붙어서 열리고, 정돈된 목록 */
+html body #view-home #familySiteMenu:not([hidden]){ position:absolute; right:0; left:auto; bottom:calc(100% + 10px); top:auto; width:300px; flex-direction:column; gap:2px; padding:8px; border-radius:16px; border:1px solid #dbe5f2; box-shadow:0 18px 40px rgba(15,40,80,.18); z-index:50; }
+html body #view-home #familySiteMenu:not([hidden])::after{ content:''; position:absolute; right:40px; bottom:-7px; width:12px; height:12px; background:#fff; border-right:1px solid #dbe5f2; border-bottom:1px solid #dbe5f2; transform:rotate(45deg); }
+html body #view-home #familySiteMenu a{ display:flex !important; align-items:center; gap:12px; padding:11px 12px !important; border-radius:10px; font-size:15px !important; font-weight:800 !important; color:#1e3a6e !important; text-decoration:none; }
+html body #view-home #familySiteMenu a i{ width:32px; height:32px; flex:0 0 32px; display:inline-flex; align-items:center; justify-content:center; border-radius:9px; background:#eef2f8; color:#1e3a6e !important; font-size:14px; margin:0 !important; }
+html body #view-home #familySiteMenu a:hover{ background:#f1f6fd !important; }
+html body #view-home #familySiteMenu a:hover i{ background:#1e3a6e; color:#fff !important; }
+/* [K461] 연간 교육운영계획 페이지 */
+#view-annual{ flex-direction:column; align-items:center; }
+#view-annual .k461-card{ width:92%; max-width:1200px; background:#fff; border:1px solid #dfe7f2; border-radius:24px; box-shadow:0 10px 30px rgba(15,29,58,.06); padding:24px 28px; margin:0 auto 22px; box-sizing:border-box; }
+#view-annual .k461-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; flex-wrap:wrap; }
+#view-annual .k461-head h2{ margin:0; font-size:21px; font-weight:900; color:#0f1d3a; display:flex; align-items:center; gap:10px; }
+#view-annual .k461-head h2 i{ color:#1e3a6e; }
+#view-annual .k461-hint{ font-size:14px; font-weight:700; color:#64748b; }
+#view-annual .k461-tb{ width:100%; border-collapse:separate; border-spacing:0; border:1px solid #e2e8f0; border-radius:16px; overflow:hidden; }
+#view-annual .k461-tb th{ background:#e6edf7; color:#1e3a6e; font-size:15px; font-weight:900; padding:12px 10px; text-align:center; }
+#view-annual .k461-tb th small{ display:block; font-size:12px; font-weight:700; color:#64748b; margin-top:2px; }
+#view-annual .k461-tb td{ padding:13px 10px; border-top:1px solid #eef2f7; text-align:center; font-size:16px; color:#1e293b; transition:background .3s; }
+#view-annual .k461-tb .l{ text-align:left; }
+#view-annual .k461-tb td small{ display:block; font-size:13px; color:#94a3b8; font-weight:700; margin-top:2px; }
+#view-annual .k461-room{ display:inline-block; padding:4px 10px; border-radius:8px; background:#eef2f8; color:#1e3a6e; font-size:14px; }
+#view-annual td.k461-saved{ background:#ecfdf5; }
+#view-annual .k461-sw{ position:relative; display:inline-block; width:48px; height:28px; cursor:pointer; }
+#view-annual .k461-sw input{ opacity:0; width:0; height:0; position:absolute; }
+#view-annual .k461-sw span{ position:absolute; inset:0; background:#cbd5e1; border-radius:999px; transition:background .2s; }
+#view-annual .k461-sw span::after{ content:''; position:absolute; left:3px; top:3px; width:22px; height:22px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:transform .2s; }
+#view-annual .k461-sw input:checked + span{ background:#2459c9; }
+#view-annual .k461-sw input:checked + span::after{ transform:translateX(20px); }
+#view-annual .k461-sw input:disabled + span{ opacity:.5; cursor:not-allowed; }
+#view-annual .k461-empty{ padding:26px; text-align:center; color:#94a3b8; font-weight:800; margin:0; }
+#view-annual .k461-plan{ padding:0; overflow:hidden; }
+#view-annual .k461-plan .annual-editor{ width:100% !important; max-width:none !important; max-height:none !important; margin:0 !important; box-shadow:none !important; border-radius:0 !important; position:static !important; transform:none !important; }
+#view-annual .k461-plan .annual-close{ display:none !important; }
+#view-annual .k461-plan #annualPlanEditorArea{ max-height:none !important; }
+#view-annual > .view-header{ width:92% !important; max-width:1200px !important; box-sizing:border-box; }
+#view-annual > .view-header .k380-banner{ width:100%; }
+#view-annual .k461-plan .annual-editor-heading{ display:none !important; }
