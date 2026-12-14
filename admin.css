@@ -9902,3 +9902,62 @@ html body .guide-profile-slide .k508-ph i, html body .guide-profile-slide .k508-
 html body .guide-profile-slide .k508-hint{ margin-left:auto; display:flex; align-items:center; gap:1.6cqh; padding-left:3cqh; border-left:2px solid #dbe4ef; color:#475569; font-size:2.3cqh; font-weight:700; line-height:1.45; white-space:nowrap; }
 html body .guide-profile-slide .k508-hint i{ font-size:4.4cqh; color:#2459c9; }
 html body .guide-profile-slide .k508-hint b{ color:#1d4ed8; }
+/* [K509] 연락처 카드 겹침 방지 + 경력 세부 항목(└) 표기 */
+html body .guide-profile-slide .k508-contact{ gap:2.4cqh; }
+html body .guide-profile-slide .k508-ci{ flex:0 0 auto; }
+html body .guide-profile-slide .k508-ph{ font-size:3.5cqh; }
+html body .guide-profile-slide .k508-em{ font-size:2.6cqh; }
+html body .guide-profile-slide .k508-hint{ flex:1 1 0; min-width:0; margin-left:0; padding-left:2.4cqh; white-space:normal; word-break:keep-all; font-size:2.2cqh; }
+html body .guide-profile-slide .k508-hint br{ display:none; }
+html body .guide-profile-slide .k508-hint i{ flex:0 0 auto; }
+html body .guide-profile-slide .guide-profile-bio-row.k509-sub{ margin-top:-.5cqh; }
+html body .guide-profile-slide .k509-sub .guide-profile-bio-text{ font-size:2.6cqh !important; font-weight:600 !important; color:#334155 !important; }
+html body .guide-profile-slide .k509-arrow{ font-style:normal; color:#94a3b8; margin-right:1cqh; }
+html body .guide-profile-slide .k509-y{ font-style:normal; display:inline-block; margin-right:1.2cqh; padding:.2cqh 1.2cqh; border-radius:99px; background:#f1f5f9; color:#475569; font-size:2.1cqh; font-weight:800; font-variant-numeric:tabular-nums; vertical-align:.1cqh; }
+/* [K510] 경력 줄 '└ 세부' 버튼 */
+html body #profProfileModal .bio-row{ grid-template-columns:24px 340px minmax(0,1fr) 40px !important; }
+html body #profProfileModal .bio-row button.k510-sub{ width:auto !important; height:30px !important; padding:0 10px !important; margin-left:4px; border:1.5px solid #dbe3ef !important; border-radius:999px !important; background:#fff !important; color:#94a3b8 !important; font:inherit; font-size:13px !important; font-weight:800; white-space:nowrap; cursor:pointer; }
+html body #profProfileModal .bio-row button.k510-sub:hover{ border-color:#93c5fd !important; color:#2459c9 !important; }
+html body #profProfileModal .bio-row button.k510-sub.on{ background:#2459c9 !important; border-color:#2459c9 !important; color:#fff !important; }
+html body #profProfileModal .bio-row:has(.k510-sub.on) .bio-text-in{ color:#475569 !important; }
+html body #profProfileModal .prof-editor-section-title small b{ color:#2459c9; }
+/* 세부 항목 줄은 편집 창에서도 한눈에 구분 — 연한 바탕 + 연도 칸 흐리게 */
+html body #profProfileModal .bio-row:has(.k510-sub.on){ background:#f4f7fb; border-radius:10px; }
+html body #profProfileModal .bio-row:has(.k510-sub.on) .bio-year-in{ background:#fff !important; color:#64748b !important; border-color:#e2e8f0 !important; font-size:15px !important; }
+/* [K511] 담임교수·과정운영 배정 창 다듬기 — 카드를 한 줄형(체크·이름 왼쪽 / 대표로·프로필 오른쪽)으로, 빈 공간과 바깥 스크롤바 제거 */
+html body .prof-swap-box{ scrollbar-width:none; } html body .prof-swap-box::-webkit-scrollbar{ display:none; }
+html body .prof-swap-list{ grid-template-columns:repeat(auto-fill,minmax(250px,1fr)) !important; gap:12px !important; padding-top:16px !important; }
+html body .prof-swap-item{ flex-wrap:nowrap !important; align-items:center !important; padding:6px 10px 6px 6px !important; min-height:68px; box-sizing:border-box; }
+html body .prof-swap-pick{ flex:1 1 auto !important; min-width:0; min-height:54px !important; }
+html body .prof-swap-name{ overflow:hidden; text-overflow:ellipsis; }
+html body .prof-swap-item > .prof-swap-star, html body .prof-swap-item > .prof-swap-edit{ margin:0 !important; flex:0 0 auto; padding:7px 11px !important; border-radius:999px !important; font-size:13px !important; }
+html body .prof-swap-item > .prof-swap-edit{ background:#f8fafc !important; }
+html body .prof-swap-item > .prof-swap-edit:hover{ background:#eff6ff !important; border-color:#93c5fd !important; color:#1d4ed8 !important; }
+html body .prof-swap-item .prof-swap-badge{ margin-left:8px !important; flex:0 0 auto; }
+html body .prof-swap-foot{ background:#f8fafc !important; }
+html body .prof-swap-box .k466-ed{ margin-top:16px !important; }
+/* [K512] 교수 프로필 편집 창 배치 정리 — 1줄: 이름 ······ 연락처 QR 표시 / 2줄: 연락처·이메일 나란히(같은 폭) / 이후 한 줄 소개·경력·오픈톡
+   (입교안내에서 뺀 '과정 담임' 검정 알약은 여기서도 뺌) */
+html body #profProfileModal .prof-editor-content > .prof-editor-role{ display:none !important; }
+html body #profProfileModal .prof-editor-name-row{ flex-wrap:wrap !important; gap:12px 16px !important; margin-top:0 !important; }
+html body #profProfileModal .prof-editor-name{ order:1; flex:1 1 auto !important; }
+html body #profProfileModal .prof-editor-name-row > .k502-qrtag{ order:2; position:static !important; }
+html body #profProfileModal .prof-editor-contacts{ order:3; flex:1 1 100% !important; display:grid !important; grid-template-columns:1fr 1fr; gap:12px !important; }
+html body #profProfileModal .prof-editor-contacts label{ width:auto !important; padding:9px 14px !important; background:#fff !important; }
+html body #profProfileModal .prof-editor-rule{ display:none !important; }
+html body #profProfileModal .prof-editor-message{ margin-top:12px !important; background:#fff !important; }
+html body #profProfileModal .prof-editor-bio{ margin-top:16px !important; padding-top:14px; border-top:1px solid #e9eef5; }
+html body #profProfileModal .bio-text-in{ border-bottom:1.5px solid #e9eef5 !important; }
+html body #profProfileModal .bio-text-in:focus{ border-bottom-color:#2459c9 !important; }
+html body #profProfileModal .bio-row button:not(.k510-sub){ background:transparent !important; color:#cbd5e1 !important; }
+html body #profProfileModal .bio-row button:not(.k510-sub):hover{ background:#fef2f2 !important; color:#dc2626 !important; }
+html body #profProfileModal .prof-bio-add{ background:#f8fafc !important; border:1.5px dashed #cbd5e1 !important; color:#2459c9 !important; }
+html body #profProfileModal .prof-editor-kakao{ background:#fffdf0 !important; border:1.5px solid #f3e7a6 !important; display:flex; align-items:center; gap:14px; }
+html body #profProfileModal .prof-editor-kakao label{ margin:0 !important; flex:0 0 auto; display:flex; flex-direction:column; gap:2px; }
+html body #profProfileModal .prof-editor-kakao label span{ margin-left:0 !important; }
+html body #profProfileModal .prof-editor-kakao input{ flex:1; min-width:0; background:#fff !important; border:1.5px solid #ecd96a !important; color:#0f172a !important; font-weight:700; }
+html body #profProfileModal .prof-editor-photo{ border-radius:18px 0 0 18px; }
+html body .prof-swap-list{ grid-template-columns:repeat(auto-fill,minmax(310px,1fr)) !important; }
+html body .prof-swap-name{ overflow:visible !important; text-overflow:clip !important; }
+html body #profProfileModal .bio-row{ grid-template-columns:22px 318px minmax(0,1fr) 34px !important; gap:8px !important; }
+html body #profProfileModal .bio-year-in{ width:72px !important; flex:0 0 72px !important; }
