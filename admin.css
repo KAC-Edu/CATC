@@ -8776,61 +8776,69 @@ html body #view-home.kh2 > .home-stat-row.kh2-stats{ margin-top:28px !important;
 #view-dashboard .course-hero-refined .prof-glass-card {
     position: relative;
     z-index: 5;
-    display: grid;
-    grid-template-columns: 43px minmax(0, 1fr);
-    align-items: center;
-    gap: 8px 12px;
-    min-width: 218px;
-    padding: 12px 14px;
+    display: block;
+    min-width: 220px;
+    padding: 5px 12px;
     border-radius: 14px;
     background: rgba(255,255,255,.09);
     cursor: default;
+    transform: none;
 }
-#view-dashboard .course-hero-refined .prof-glass-card:hover { transform: none; }
-#view-dashboard .prof-details { min-width: 0; gap: 3px; }
-.staff-role-button, .prof-avatar-edit {
+#view-dashboard .course-hero-refined .prof-glass-card:hover {
+    transform: none;
+    background: rgba(255,255,255,.09);
+}
+#view-dashboard .staff-entry + .staff-entry { border-top: 1px solid #ffffff33; }
+#view-dashboard .staff-role-button {
+    display: grid;
+    grid-template-columns: 28px max-content minmax(0,1fr);
+    width: 100%;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 3px;
     border: 0;
-    padding: 0;
+    border-radius: 7px;
     background: none;
-    color: inherit;
+    color: #f5f9ff;
     font: inherit;
+    text-align: left;
     cursor: pointer;
 }
-#view-dashboard .staff-role-button {
-    display: flex;
-    align-items: baseline;
-    gap: 9px;
-    text-align: left;
-    line-height: 1.35;
+#view-dashboard .staff-role-button:hover { background: #ffffff13; }
+#view-dashboard .staff-role-button:focus-visible { outline: 2px solid #d4e8ff; outline-offset: 1px; }
+#view-dashboard .staff-icon {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: #ffffff17;
+    font-size: 14px;
 }
-#view-dashboard .staff-role-button:hover strong { text-decoration: underline; text-underline-offset: 3px; }
-#view-dashboard .staff-role-button:focus-visible,
-#view-dashboard .prof-avatar-edit:focus-visible { outline: 2px solid #d4e8ff; outline-offset: 3px; }
-#view-dashboard .staff-role-button .prof-label {
-    color: #c9ddf5;
-    font-size: 12px !important;
-    font-weight: 700 !important;
-    white-space: nowrap;
+#view-dashboard .staff-label { font-size: 13px; font-weight: 700; white-space: nowrap; }
+#view-dashboard .staff-person { color: inherit; overflow-wrap: anywhere; }
+#view-dashboard .staff-person .staff-rank {
+    color: inherit;
+    font-size: 12px;
+    font-weight: 650;
 }
-#view-dashboard .staff-person { color: #fff; }
-#view-dashboard .staff-person strong { font-size: 17px !important; font-weight: 850; overflow-wrap: anywhere; }
-#view-dashboard .staff-person .staff-rank { color: #e1edfb; font-size: 12px; font-weight: 700; }
-#view-dashboard .staff-person:has(#dashProfNameOnly:is(:empty)) .staff-rank { display: none; }
-#view-dashboard .hero-coord-row { grid-column: 1 / -1; border-top: 1px solid #ffffff40; padding-top: 8px; }
-.prof-avatar-edit { position: relative; align-self: start; border-radius: 50%; }
-#view-dashboard .prof-avatar-edit .prof-avatar { display: grid; place-items: center; width: 43px; height: 43px; }
-.prof-edit-mark {
-    position: absolute;
-    right: -3px;
-    bottom: -3px;
-    border: 1px solid #91bae4;
-    border-radius: 50%;
-    padding: 4px;
-    color: #fff;
-    background: #174a7f;
-    font-size: 9px;
+#view-dashboard .staff-role-button .staff-person strong {
+    color: inherit !important;
+    font-size: 17px !important;
+    font-weight: 800;
 }
-.prof-avatar-edit:hover .prof-edit-mark { background: #2462bb; }
+#view-dashboard .staff-entry #dashProfMore { margin: 0 0 7px 40px; }
+.prof-swap-profile {
+    border: 1px solid #dbe5f2;
+    border-radius: 8px;
+    padding: 8px 11px;
+    background: #f5f8fc;
+    color: #244c83;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+.prof-swap-profile:hover { background: #e9f1fc; }
 
 #view-dashboard .course-hero-refined > .dash-today-summary{
     background:transparent !important;
@@ -9024,3 +9032,108 @@ html body #view-home.kh2 > .home-stat-row.kh2-stats{ margin-top:28px !important;
     cursor: pointer;
 }
 .quiz-select-tools button:hover { background: #e7f0ff; }
+
+/* 통합 공지사항 관리 */
+#view-notice .notice-board-panel,
+#view-notice .notice-global-panel {
+    background: #fff;
+    border: 1px solid #dce5f0;
+    border-radius: 16px;
+    box-shadow: 0 3px 12px #1233590b;
+}
+#view-notice .notice-board-panel > .notice-panel-head { border-bottom: 1px solid #e6edf6; }
+#view-notice .notice-panel-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    min-height: 60px;
+    color: #142f50;
+}
+#view-notice .notice-panel-head h2,
+#view-notice #globalNoticeTitle { margin: 0; font-size: 16px; font-weight: 800; }
+#view-notice .notice-panel-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: #eaf2fe;
+    color: #2458a8;
+}
+#view-notice .notice-publish {
+    margin-left: auto;
+    padding: 8px 12px;
+    min-height: 36px;
+    border: 0;
+    border-radius: 8px;
+    background: #1d54b0;
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+}
+#view-notice .notice-publish:hover { background: #17468f; }
+#view-notice .notice-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 9px 14px;
+    padding: 9px 16px;
+    background: #f6f8fc;
+    border-bottom: 1px solid #e6edf6;
+}
+#view-notice .notice-format-tools,
+#view-notice .notice-extra-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+#view-notice .notice-format-tools > :is(button,select),
+#view-notice #colorDropdownWrap > button {
+    border: 1px solid #dce5f0 !important;
+    background: #fff;
+    min-height: 32px;
+}
+#view-notice .notice-extra-tools button {
+    min-height: 32px;
+    padding: 0 9px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    color: #345a84;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+#view-notice .notice-extra-tools button:hover,
+#view-notice .notice-format-tools > button:hover { background: #e9f1fc; }
+#view-notice #boardEditor {
+    min-height: 260px;
+    padding: 19px 21px;
+    font-size: 16px;
+    line-height: 1.75;
+    color: #1e293b;
+}
+#view-notice #boardEditor:focus-visible { box-shadow: inset 0 0 0 2px #b3cbed; }
+#view-notice .notice-board-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 16px;
+    border-top: 1px solid #e6edf6;
+    color: #516681;
+    font-size: 12px;
+}
+#view-notice .notice-panel-toggle {
+    width: 100%;
+    border: 0;
+    border-radius: 16px;
+    background: #fff;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+#view-notice .notice-panel-toggle:hover { background: #f6f9fe; }
+#view-notice #globalNoticeChevron { margin-left: auto; color: #536e8f; transition: transform .2s; }
+#view-notice [aria-expanded="true"] #globalNoticeChevron { transform: rotate(180deg); }
+#view-notice #globalNoticeDisplay { border-top: 1px solid #e6edf6; }
