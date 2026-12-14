@@ -24130,7 +24130,7 @@ window.dashboardLayout = (function(){
     if(box && box._h!==html){ box._h=html; box.innerHTML=html; }
     // 큰 버튼
     var ss=firstText('.opsStuSub'), m=ss.match(/(\d+)\s*\/\s*(\d+)\s*명\s*·\s*(\d+)%/);
-    set('k455vStu', m ? m[3]+'%' : '-'); set('k455sStu', m ? '입교율 · '+m[1]+' / '+m[2]+'명' : (ss||'입교율'));
+    set('k455vStu', m ? m[3]+'%' : '-'); set('k455sStu', m ? m[1]+'명(입교) / '+m[2]+'명(예정)' : (ss||'입교 / 예정'));   /* [K475] */
     set('k455vGuide', k469Version());
     set('k455vQa', qaAll+'건'); set('k455sQa', '오늘 '+qaToday+'건'+(qaNew?' · 새 질문 '+qaNew+'건':''));
     var os=firstText('.opsOtpSub'), o=os.match(/(\d+)%\s*\((\d+)\/(\d+)\)/);
