@@ -55,7 +55,7 @@
     <style id="kacWkndCss">.flatpickr-day.kac-wknd:not(.selected):not(.inRange):not(.startRange):not(.endRange):not(.flatpickr-disabled){background:#eef2f7 !important;}.flatpickr-day.kac-wknd:not(.selected):not(.inRange){color:#64748b;}</style>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
-    <link rel="stylesheet" href="admin.css?v=261214S172-notice-layout">
+    <link rel="stylesheet" href="admin.css?v=261214S173-dashboard-width">
     <link rel="stylesheet" href="kac-tokens.css?v=20260622">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=b260620c">
     <script>
@@ -3361,7 +3361,7 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
 
 
     <script src="cheongju-food.js?v=261214"></script>
-    <script src="admin.js?v=261214S172-notice-layout"></script>
+    <script src="admin.js?v=261214S173-dashboard-width"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <script>
 /* 전체화면 버튼의 아이콘을 현재 상태에 맞춘다. */
@@ -3404,7 +3404,7 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
     var html='<span class="dts-label">오늘 한눈에</span>';
     html+=chip('fa-user-graduate','#2563eb','수강생(명단)',(students==null?'-':students)+'명',false,'students');
     html+=chip('fa-comment-dots','#3b82f6','Q&A',(qa==null?'-':qa)+'건',qa>0,'qa');
-    html+=chip('fa-bus','#0ea5e9','퇴교 교통',(shuttle==null?'-':shuttle)+'명',shuttle>0,'shuttle');
+    html+=chip('fa-bus','#0ea5e9','퇴교차량 신청',(shuttle==null?'-':shuttle)+'명',shuttle>0,'shuttle');
     if(action>0) html+=chip('fa-person-walking-arrow-right','#f43f5e','외출·외박',action+'명',true,'admin-action');
     /* [K73] 교재 — 이번 과정에 연결된 교재 수. 클릭하면 교재 자료실로 이동.
              0건이어도 올리러 갈 수 있게 항상 표시한다. */
@@ -3448,13 +3448,12 @@ var opsCfg = (function(){
     {k:'otp',      n:'OTP 출결'},
     {k:'action',   n:'외출·외박'},
     {k:'dinner',   n:'석식 제외'},
-    {k:'shuttle',  n:'셔틀'},
     {k:'qa',       n:'질문사항 (Q&A)'},
     {k:'students', n:'수강생 현황'},          // [J81] 추가
     {k:'tablet',   n:'전자기기 대여'},
     {k:'quiz',     n:'퀴즈모드'}
   ];
-  var DEFAULT=['otp','action','dinner','shuttle'];
+  var DEFAULT=['otp','action','dinner'];
   var MAXN=4;   /* [K399] 최대 선택 개수 */
   var cur=DEFAULT.slice(), reorder=false, lpT=null;
 
@@ -3462,8 +3461,8 @@ var opsCfg = (function(){
   function keyOf(row){ return row ? row.getAttribute('data-key') : null; }
   function rowOf(key){ return document.querySelector('.ops-list .ops-row[data-key="'+key+'"]'); }
   function apply(items){
-    cur=(Array.isArray(items)&&items.length)?items.filter(function(k){return CATALOG.some(function(c){return c.k===k;});}):DEFAULT.slice();
-    cur=cur.slice(0,MAXN);   /* [K399] 오늘의 운영은 최대 4개 — 오른쪽 공지·안내 4줄과 높이를 맞춤 */
+    var valid = Array.isArray(items) ? items.filter(function(k){ return CATALOG.some(function(c){ return c.k === k; }); }) : [];
+    cur = (valid.length ? valid : DEFAULT).slice(0,MAXN);   /* [K399] 오늘의 운영은 최대 4개 — 오른쪽 공지·안내 4줄과 높이를 맞춤 */
     rows().forEach(function(r){
       var k=r.getAttribute('data-key'), idx=cur.indexOf(k);
       r.style.display=(idx>=0)?'flex':'none';
