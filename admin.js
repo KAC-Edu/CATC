@@ -24152,7 +24152,7 @@ window.dashboardLayout = (function(){
     var qaAll=0; try{ qaAll = ui._qaActiveIds ? ui._qaActiveIds().length : num(txt('dashQaCount'))||0; }catch(e){}
     var qaToday=todayQa(), qaNew=0; try{ qaNew = ui.qaRecentCount ? ui.qaRecentCount() : 0; }catch(e){}
     var sh=num(txt('k391ShCnt')); var act=num(txt('dashActionCount'));
-    var html = cell('students','fa-user-graduate','수강생(명단)', stu==null?'-':stu,'명')
+    var html = cell('students','fa-circle-check','입교 완료', stu==null?'-':stu,'명')   /* [K507] '수강생(명단)' → '입교 완료' (명단 중 입교 등록을 마친 사람 수) */
       + cell('qa','fa-comment-dots','오늘 질문', qaToday,'건', qaNew? '<span class="k455-new">NEW</span>':'')
       + cell('shuttle','fa-bus','퇴교차량 신청', sh==null?0:sh,'명')
       + cell('admin-action','fa-person-walking-arrow-right','외출·외박', act==null?0:act,'명');
