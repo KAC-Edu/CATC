@@ -4449,17 +4449,20 @@ window._kacFeatureBlockedCard=function(label){
   try{ document.body.classList.remove('kac-target-pending'); document.body.classList.remove('kac-cover'); }catch(e){}
   if(document.getElementById('kacFeatBlock')) return;
   var _close=function(){ var o=document.getElementById('kacFeatBlock'); try{ if(o) o.remove(); }catch(e){} try{ document.body.classList.remove('kac-target-pending'); document.body.classList.remove('kac-locked'); document.body.classList.remove('kac-cover'); }catch(e){} try{ if(typeof window.showKakaoHome==='function') window.showKakaoHome(); }catch(e){} };
+  /* [K473] 기능 차단 안내 — 다른 메뉴와 같은 모양(남색 머리띠 + 흰 카드). 닫기 버튼 없음(카카오 채널에서 닫으면 엉뚱한 곳으로 가서) */
   var ov=document.createElement('div'); ov.id='kacFeatBlock';
-  ov.style.cssText='position:fixed;inset:0;z-index:99999;background:linear-gradient(160deg,#fff7ed,#ffedd5);display:flex;align-items:center;justify-content:center;padding:24px;';
-  ov.innerHTML='<button id="kacFeatBlockX" style="position:fixed;top:calc(14px + env(safe-area-inset-top));right:16px;z-index:2;border:1.5px solid #f0d9b5;background:#fff;color:#92400e;border-radius:12px;padding:10px 16px;font-size:15px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;gap:7px;box-shadow:0 6px 16px rgba(180,83,9,.15);">✕ 닫기</button>'
-    +'<div style="max-width:360px;width:100%;background:#fff;border-radius:22px;box-shadow:0 20px 60px rgba(180,83,9,.2);padding:34px 26px;text-align:center;box-sizing:border-box;">'
-    +'<div style="width:74px;height:74px;margin:0 auto 18px;border-radius:20px;background:linear-gradient(135deg,#f59e0b,#fbbf24);display:flex;align-items:center;justify-content:center;font-size:34px;">🚫</div>'
-    +'<div style="font-size:19px;font-weight:900;color:#7c2d12;margin-bottom:8px;">이용할 수 없는 기능이에요</div>'
-    +'<div style="font-size:14px;color:#78350f;line-height:1.6;margin-bottom:14px;word-break:keep-all;"><b style="color:#b45309;">'+label+'</b>'+(window.kacEun?window.kacEun(label):'은(는)')+' 본 과정에서 <b>제공되지 않습니다.</b></div>'
-    +'<div style="font-size:12.5px;color:#a16207;font-weight:800;">오른쪽 위 <b>✕ 닫기</b>를 눌러 나가 주세요.</div>'
-    +'</div>';
+  ov.style.cssText='position:fixed;inset:0;z-index:99999;background:#f1f5f9;display:flex;flex-direction:column;';
+  ov.innerHTML='<div style="flex:0 0 auto;background:#14274d;padding:calc(12px + env(safe-area-inset-top)) 18px 12px;display:flex;align-items:center;gap:12px;">'
+    +'<img src="logo.webp" alt="한국공항공사" style="height:22px;" onerror="this.style.display=\'none\'">'
+    +'<span style="width:1px;height:18px;background:rgba(255,255,255,.35);"></span>'
+    +'<span style="color:#fff;font-size:17px;font-weight:800;">'+label+'</span></div>'
+    +'<div style="flex:1;display:flex;align-items:flex-start;justify-content:center;padding:28px 18px;">'
+    +'<div style="width:100%;max-width:420px;background:#fff;border:1px solid #e2e8f0;border-radius:22px;box-shadow:0 10px 30px rgba(15,29,58,.08);padding:34px 24px 30px;text-align:center;box-sizing:border-box;">'
+    +'<div style="width:72px;height:72px;margin:0 auto 18px;border-radius:50%;background:#eef2f8;color:#1e3a6e;display:flex;align-items:center;justify-content:center;font-size:30px;"><i class="fa-solid fa-lock"></i></div>'
+    +'<div style="font-size:20px;font-weight:900;color:#0f1d3a;margin-bottom:10px;">이 과정에서는 신청할 수 없어요</div>'
+    +'<div style="font-size:15px;color:#475569;line-height:1.65;word-break:keep-all;"><b style="color:#1e3a6e;">'+label+'</b>'+(window.kacEun?window.kacEun(label):'은(는)')+' 본 과정에서 제공되지 않습니다.<br>필요하면 담임교수님께 문의해 주세요.</div>'
+    +'</div></div>';
   document.body.appendChild(ov);
-  var x=document.getElementById('kacFeatBlockX'); if(x) x.onclick=_close;
 };
 /* [K338] 내 외출·외박 신청이 저장된 날짜 찾기 — 오늘 기록이 없으면 '어제 신청한 미복귀(외박·자정 넘긴 외출)' 기록을 쓴다.
    (예전엔 오늘 날짜만 찾아서, 외박자가 다음 날 앱에서 자기 신청을 못 보고 복귀 보고도 엉뚱한 날짜에 기록됐다) */
@@ -11947,6 +11950,10 @@ html body #shuttleModal #shuttleCancelArea{ padding:0 !important; border:0 !impo
   background:#fff !important; color:#b91c1c !important; font:inherit; font-size:14px; font-weight:800; cursor:pointer;
 }
 #shuttleModal #shuttleCancelArea > .shuttle-cancel-button:hover{ background:#fff1f2 !important; }
+
+/* [K474] 질문 정렬 칩(최신순·공감순) — 선택된 칩은 남색 채움·흰 글씨, 안 고른 칩은 흰 바탕 회색 글씨로 확실히 구분 */
+html body .sort-chip{ background:#fff !important; color:#64748b !important; border:1.5px solid #dbe3ef !important; font-weight:700 !important; opacity:1 !important; }
+html body .sort-chip.active{ background:#1e3a6e !important; color:#fff !important; border-color:#1e3a6e !important; font-weight:900 !important; box-shadow:0 4px 10px rgba(30,58,110,.25) !important; }
 </style>
 
 </body>
