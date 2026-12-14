@@ -18521,6 +18521,7 @@ ui.confirmRouletteLeader = function(){
   // 중앙(과정현황)은 고정이므로 ring 선택지에서 dashboard 제외
   var choices = [
     {mode:'guide', label:'입교안내', icon:'fa-file-pdf'},
+    {mode:'edu-location', label:'청렴·노조 교육장', icon:'fa-scale-balanced'},
     {mode:'notice', label:'공지관리', icon:'fa-bullhorn'},
     {mode:'students', label:'수강생현황', icon:'fa-users-viewfinder'},
     {mode:'admin-action', label:'외출외박', icon:'fa-person-walking-arrow-right'},
@@ -18661,6 +18662,7 @@ ui.confirmRouletteLeader = function(){
     }).slice(0, NOTE_LIMIT);
   }
   function openCourseMenuMode(mode){
+    if (mode === 'edu-location') return ui.k391Pop('edu');
     ui.setMode(mode);
     if (mode === 'attendance') setTimeout(function(){ ui.toggleAttendanceMode('internal'); }, 80);
   }
@@ -18670,7 +18672,7 @@ ui.confirmRouletteLeader = function(){
     if (!dialog || !list || dialog.open) return;
     var groups = [
       ['교육 운영', ['students','attendance','admin-action','tablet-loan']],
-      ['교육 지원', ['shuttle','dormitory','dinner-skip','guide','notice']],
+      ['교육 지원', ['shuttle','dormitory','dinner-skip','guide','notice','edu-location']],
       ['과정 진행', ['qa','quiz','waiting','schedule','survey','materials']],
       ['정보 · 소식', ['foodnews']]
     ];
@@ -23824,3 +23826,77 @@ ui._planInfo = function(r, dormList){
 })();
 
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
+
+
+/* 과정 현황 공지·안내 항목 설정 */
+const noticeCfg = (function(){
+    const rows = [...document.querySelectorAll('#view-dashboard [data-notice-option]')];
+    const dialog = document.getElementById('noticeCfgDialog');
+    const form = document.getElementById('noticeCfgForm');
+    const status = document.getElementById('noticeCfgStatus');
+    const save = form.querySelector('[type="submit"]');
+    const keys = rows.map(row => row.dataset.shortcutMode);
+    let visible = keys;
+    let ref;
+    let saving = false;
+
+    function apply(config) {
+        visible = config?.showNone ? [] : (Array.isArray(config?.items) ? config.items : keys);
+        rows.forEach(row => { row.hidden = !visible.includes(row.dataset.shortcutMode); });
+        document.getElementById('noticeCfgEmpty').hidden = rows.some(row => !row.hidden);
+        document.getElementById('noticeCfgRows').hidden = rows.every(row => row.hidden);
+        if (window._kacNotesRefresh) window._kacNotesRefresh();
+    }
+
+    function connect() {
+        if (ref) return ref;
+        ref = firebase.database().ref('system/coord/dashNoticeConfig');
+        ref.on('value', snapshot => apply(snapshot.val()));
+        return ref;
+    }
+
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (saving || state.isObserver) return;
+        const items = [...new FormData(form).getAll('notice')];
+        const config = { items, showNone: !items.length, updatedAt: Date.now() };
+        saving = save.disabled = true;
+        status.textContent = '저장 중…';
+        try {
+            await connect().set(config);
+            apply(config);
+            dialog.close();
+        } catch (error) {
+            status.textContent = '설정을 저장하지 못했습니다. 다시 시도해 주세요.';
+        } finally {
+            saving = save.disabled = false;
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+        try { connect(); } catch (error) { console.warn('[공지·안내] 설정 연결 실패', error); }
+    });
+
+    return {
+        open() {
+            if (dialog.open || saving) return;
+            const items = rows.map(row => {
+                const label = document.createElement('label');
+                const box = document.createElement('input');
+                box.type = 'checkbox';
+                box.name = 'notice';
+                box.value = row.dataset.shortcutMode;
+                box.checked = visible.includes(box.value);
+                box.disabled = state.isObserver;
+                const name = row.querySelector('.ops-name').cloneNode(true);
+                name.querySelector('.ops-subline')?.remove();
+                label.append(box, name.textContent.trim());
+                return label;
+            });
+            document.getElementById('noticeCfgItems').replaceChildren(...items);
+            save.disabled = state.isObserver;
+            status.textContent = state.isObserver ? '옵저버 모드에서는 표시 설정을 열람할 수 있습니다.' : '';
+            dialog.showModal();
+        }
+    };
+})();
