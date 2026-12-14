@@ -8138,8 +8138,9 @@ resetShuttleRequests: function() {
                     var nm=String(st.name||'').trim(), ok=d.arr.has(nm);
                     return '<tr><td class="hsm-strong">'+esc(nm||'-')+'</td><td class="hsm-muted">'+esc(st.dept||'—')+'</td>'
                         +'<td class="c">'+(ok?'<span class="hsm-tag hsm-tag-gr"><i class="fa-solid fa-check"></i>&nbsp;입교 완료</span>':'<span class="hsm-wait">미입교</span>')+'</td></tr>';
-                }).join('') : '<tr><td colspan="3" class="c hsm-muted" style="padding:28px 12px;">등록된 교육생 명단이 없습니다.</td></tr>';
-                mid.innerHTML='<div class="hsm-sec"><div class="hsm-sec-t">교육생 명단</div><span class="k481-sel"><em>Room #'+esc(d.room)+'</em>'+esc(d.course)+'<b>입교 '+d.stuCnt+' / 예정 '+d.cnt+'</b></span></div>'   /* [K481] 화살표 대신 고른 과정을 명단 제목 옆에 표시 */   /* [K434] 과정명 표시 대신 왼쪽 선택 과정에서 화살표로 연결 */
+                }).join('') : '<tr class="k518-empty"><td colspan="3"><i class="fa-regular fa-folder-open"></i><span>등록된 교육생 명단이 없습니다</span></td></tr>';
+                mid.innerHTML='<div class="hsm-sec"><div class="hsm-sec-t">교육생 명단</div><span class="hsm-count">입교 '+d.stuCnt+' / 예정 '+d.cnt+'</span></div>'
+                    +'<div class="k518-selbar"><em>Room #'+esc(d.room)+'</em><b>'+esc(d.course)+'</b></div>'   /* [K518] 고른 과정은 제목 아래 띠로(줄바꿈으로 제목 줄이 흔들리지 않게) */   /* [K481] 화살표 대신 고른 과정을 명단 제목 옆에 표시 */   /* [K434] 과정명 표시 대신 왼쪽 선택 과정에서 화살표로 연결 */
                     +'<div class="hsm-tbox"><table class="hsm-dtable hsm-stu"><colgroup><col style="width:28%"><col style="width:42%"><col style="width:30%"></colgroup>'
                     +'<thead><tr><th>이름</th><th>소속</th><th class="c">입교 상태</th></tr></thead><tbody>'+rowsH+'</tbody></table></div>';
             };
@@ -8148,13 +8149,14 @@ resetShuttleRequests: function() {
                 ? '<div class="hsm-sec"><div class="hsm-sec-t">과정 목록</div><span class="hsm-count">'+_nRooms+'개 과정</span></div>'
                   +'<div class="hsm-tbox" id="hsmStuList"><div class="hsm-chead"><div>과정</div><div class="c">입교</div><div class="c">예정</div></div>'
                   +_sd.map(function(d){ return '<div class="hsm-crow" data-room="'+esc(d.room)+'" role="button" tabindex="0" onclick="ui._hsmStuPick(\''+esc(d.room)+'\')" onkeydown="if(event.key===\'Enter\'){ui._hsmStuPick(\''+esc(d.room)+'\')}">'
-                      +'<div class="hsm-cname"><span>Room #'+esc(d.room)+'</span><b>'+esc(d.course)+'</b></div>'
+                      +'<div class="hsm-cname"><span>Room #'+esc(d.room)+'</span><b>'+esc(d.course)+'</b>'
+                      +(d.cnt ? '<div class="k518-rate"><i><u style="width:'+Math.round(d.stuCnt/d.cnt*100)+'%"></u></i><small>입교율 '+Math.round(d.stuCnt/d.cnt*100)+'%</small></div>' : '<div class="k518-rate none"><small>예정 명단 미등록</small></div>')+'</div>'   /* [K518] 과정별 입교율 막대 */
                       +'<div class="hsm-cnum in'+(d.stuCnt?'':' z')+'">'+d.stuCnt+'</div><div class="hsm-cnum'+(d.cnt?'':' z')+'">'+d.cnt+'</div></div>'; }).join('')
                   +'<div class="hsm-cfoot"><div>전체</div><div class="c">'+_sumIn+'명</div><div class="c">'+_sumPlan+'명</div></div></div>'
                 : '<p style="color:#94a3b8;text-align:center;padding:30px;font-size:16px;">이번 주 교육생 정보가 없습니다.</p>';
             const _unknownNote = _aggUnknown ? `<div class="hsm-mapnote">· 소속 구분 불가 ${_aggUnknown}명은 지도에서 제외</div>` : '';
             const _mapPanel = `<div class="hsm-card hsm-mapcard">`
-                + `<div class="hsm-sec-t">교육생 소속 분포</div><div class="hsm-card-sub">전체 과정 · 예정 명단 기준</div>`
+                + `<div class="hsm-sec"><div class="hsm-sec-t">교육생 소속 분포</div><span class="hsm-count k518-soft">전체 과정 · 예정 명단</span></div>`
                 + ''   /* [K350] 지도 위 예정 명단·소속 집계 블록 제거 */
                 + `<div id="homeStatMapKakao" style="width:100%;height:clamp(360px,calc(90vh - 360px),640px);border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;background:#eaf2fb;"></div>`
                 + `<div class="hsm-mapnote">소속이 등록된 예정 인원만 지도에 표시돼요.</div>`
