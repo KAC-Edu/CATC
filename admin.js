@@ -8119,7 +8119,7 @@ resetShuttleRequests: function() {
                     return '<tr><td class="hsm-strong">'+esc(nm||'-')+'</td><td class="hsm-muted">'+esc(st.dept||'—')+'</td>'
                         +'<td class="c">'+(ok?'<span class="hsm-tag hsm-tag-gr"><i class="fa-solid fa-check"></i>&nbsp;입교 완료</span>':'<span class="hsm-wait">미입교</span>')+'</td></tr>';
                 }).join('') : '<tr><td colspan="3" class="c hsm-muted" style="padding:28px 12px;">등록된 교육생 명단이 없습니다.</td></tr>';
-                mid.innerHTML='<div class="hsm-sec"><div class="hsm-sec-t">교육생 명단</div></div>'   /* [K434] 과정명 표시 대신 왼쪽 선택 과정에서 화살표로 연결 */
+                mid.innerHTML='<div class="hsm-sec"><div class="hsm-sec-t">교육생 명단</div><span class="k481-sel"><em>Room #'+esc(d.room)+'</em>'+esc(d.course)+'<b>입교 '+d.stuCnt+' / 예정 '+d.cnt+'</b></span></div>'   /* [K481] 화살표 대신 고른 과정을 명단 제목 옆에 표시 */   /* [K434] 과정명 표시 대신 왼쪽 선택 과정에서 화살표로 연결 */
                     +'<div class="hsm-tbox"><table class="hsm-dtable hsm-stu"><colgroup><col style="width:28%"><col style="width:42%"><col style="width:30%"></colgroup>'
                     +'<thead><tr><th>이름</th><th>소속</th><th class="c">입교 상태</th></tr></thead><tbody>'+rowsH+'</tbody></table></div>';
             };
@@ -24413,4 +24413,7 @@ window.dashboardLayout = (function(){
   };
 })();
 
+/* [K484] 상단 검색창 → 통합 검색 팝업을 열고 검색어를 넣어 바로 결과 표시 */
+try{ ui.k484Search=function(q){ try{ ui.k479Open(); }catch(e){ return; }
+  setTimeout(function(){ var i=document.getElementById('k479In'); if(!i) return; i.value=(q||'').trim(); i.dispatchEvent(new Event('input',{bubbles:true})); i.focus(); try{ i.setSelectionRange(i.value.length,i.value.length); }catch(e){} },80); }; }catch(e){}
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
