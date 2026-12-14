@@ -55,7 +55,7 @@
     <style id="kacWkndCss">.flatpickr-day.kac-wknd:not(.selected):not(.inRange):not(.startRange):not(.endRange):not(.flatpickr-disabled){background:#eef2f7 !important;}.flatpickr-day.kac-wknd:not(.selected):not(.inRange){color:#64748b;}</style>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
-    <link rel="stylesheet" href="admin.css?v=261214S174-menu-layout">
+    <link rel="stylesheet" href="admin.css?v=261215K462">
     <link rel="stylesheet" href="kac-tokens.css?v=20260622">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=b260620c">
     <script>
@@ -228,7 +228,7 @@ setInterval(function(){ try{ var t=(document.getElementById('dashCourseTitle')||
                     <button type="button" class="lg2-eye" aria-label="비밀번호 보기" onclick="var i=document.getElementById('loginPwInput'); var on=i.type==='password'; i.type=on?'text':'password'; this.firstElementChild.className=on?'fa-regular fa-eye-slash':'fa-regular fa-eye';"><i class="fa-regular fa-eye"></i></button>
                 </div>
                 <button class="login-btn" onclick="authMgr.tryLogin()">로그인 <i class="fa-solid fa-arrow-right"></i></button>
-<div id="loginMsg" style="margin-top:10px; height:20px; font-weight:bold; color:#10b981; font-size:14px;"></div>
+<div id="loginMsg" style="margin-top:10px; min-height:20px; line-height:1.5; word-break:keep-all; font-weight:bold; color:#10b981; font-size:14px;"></div>
             </div>
         </div>
     </div>
@@ -533,7 +533,7 @@ setInterval(function(){ try{ var t=(document.getElementById('dashCourseTitle')||
     <div class="header-controls">
         <div class="icon-btn-group">
             <!-- 강의실 실시간 현황판 바로가기 버튼 -->
-            <div class="control-icon-btn" onclick="ui.setMode('waiting')" title="강의실 실시간 현황판">
+            <div class="control-icon-btn" onclick="ui.setMode('annual')" title="연간 교육운영계획">
                 <i class="fa-solid fa-desktop"></i>
             </div>
             <button type="button" id="observerToggleButton" class="control-icon-btn" onclick="dataMgr.handleModeToggle()"
@@ -1039,9 +1039,18 @@ setInterval(function(){ try{ var t=(document.getElementById('dashCourseTitle')||
             </div>
             <!-- 과정 운영 요약 -->
             <div id="dashTodaySummary" class="dash-today-summary" style="display:none;"></div>
+            <!-- [K455] 현황 띠 (크게) -->
+            <div id="k455Stats" class="k455-stats"></div>
         </div> 
 
         <!-- 하단 프리미엄 그리드 (통계 + 공지 + 셔틀) -->
+        <!-- [K455] 가장 많이 쓰는 메뉴 4개 — 통합 교육 현황판처럼 크게 -->
+        <div id="k455Big" class="k455-big" role="group" aria-label="주요 메뉴">
+            <button type="button" class="k455-b" data-k455="guide"><span class="k455-bh"><span class="k455-bi" style="color:#dc2626;background:#fef2f2"><i class="fa-solid fa-file-pdf"></i></span>입교안내</span><span class="k455-bv" id="k455vGuide">27V1</span><span class="k455-bs">자료 버전</span></button>
+            <button type="button" class="k455-b" data-k455="students"><span class="k455-bh"><span class="k455-bi" style="color:#0284c7;background:#f0f9ff"><i class="fa-solid fa-user-graduate"></i></span>수강생 현황</span><span class="k455-bv" id="k455vStu">-</span><span class="k455-bs" id="k455sStu">입교율</span></button>
+            <button type="button" class="k455-b" data-k455="qa"><span class="k455-bh"><span class="k455-bi" style="color:#7c3aed;background:#f5f3ff"><i class="fa-solid fa-comments"></i></span>질문사항</span><span class="k455-bv" id="k455vQa">-</span><span class="k455-bs" id="k455sQa">전체 질문</span></button>
+            <button type="button" class="k455-b" data-k455="attendance"><span class="k455-bh"><span class="k455-bi" style="color:#2563eb;background:#eff6ff"><i class="fa-solid fa-keyboard"></i></span>OTP 출결</span><span class="k455-bv" id="k455vOtp">-</span><span class="k455-bs" id="k455sOtp">출석 완료율</span></button>
+        </div>
         <div class="dash-premium-grid">
 
             <!-- [I12] (1) 오늘의 운영 — 리스트형 (행 클릭 시 해당 메뉴 이동) -->
@@ -1234,7 +1243,6 @@ setInterval(function(){ try{ var t=(document.getElementById('dashCourseTitle')||
                 <div id="courseCatalogList"></div>
                 <details class="course-catalog-admin">
                     <summary>과정 관리</summary>
-                    <button type="button" onclick="this.closest('dialog').close(); setupMgr.openSetupModal();">교육과정 환경 설정</button>
                     <button type="button" id="btnReset" onclick="this.closest('dialog').close(); dataMgr.resetCourse();">과정 초기화</button>
                     <button type="button" onclick="this.closest('dialog').close(); dataMgr.allIdleWithMasterKey();">전체 강의실 비활성화</button>
                 </details>
@@ -2056,9 +2064,12 @@ setTimeout(function(){ try{ if(window._homeStatsReady) return; var b=document.ge
             <div class="stat-value-row"><span class="stat-number" id="stat-outing-count">-</span><span class="stat-unit">건</span></div>
             <div class="kh2-ssub">접수 · 09시 기준</div>
         </div>
-        <div onclick="ui.setMode('survey')" class="home-stat-card">
-            <div class="stat-card-inner"><div class="stat-icon-box pink" style="background:#fdf2f8; color:#db2777;"><i class="fa-solid fa-comments"></i></div><span class="stat-label">교육생 만족도</span></div>
-            <div class="stat-value-row"><span class="stat-number" id="stat-survey-count">-</span><span class="stat-unit">점</span></div>
+        <!-- [K457] 만족도 대신 퇴교차량 신청(자차 제외, 전 과정 합계) -->
+        <div onclick="ui.k457OpenShuttle()" class="home-stat-card">
+            <div class="stat-card-inner"><div class="stat-icon-box" style="background:#eef2ff; color:#4f46e5;"><i class="fa-solid fa-bus"></i></div><span class="stat-label">퇴교차량 신청</span></div>
+            <div class="stat-value-row"><span class="stat-number" id="stat-shuttle-count">-</span><span class="stat-unit">명</span></div>
+            <div class="kh2-ssub">자차 제외 · 전 과정</div>
+            <span id="stat-survey-count" style="display:none;"></span>
         </div>
     </div>
 
@@ -2111,6 +2122,35 @@ setTimeout(function(){ try{ if(window._homeStatsReady) return; var b=document.ge
 
 
 
+
+<!-- ══ [K461] 연간 교육운영계획 (#view-annual) — 상단 모니터 아이콘으로 여는 페이지 ══ -->
+<div id="view-annual" class="full-dashboard k380v k461v" style="display:none;">
+    <div class="view-header k380h">
+        <div class="k380-banner">
+            <div class="submenu-heading">
+                <button type="button" class="submenu-back" onclick="ui.goHomeSmart()" aria-label="뒤로가기" title="뒤로가기">
+                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                </button>
+                <div class="k380-l"><h1>연간 교육운영계획</h1></div>
+            </div>
+            <div class="k380-r">
+                <button type="button" class="k380-tool" onclick="profMgr.openManageModal()"><i class="fa-solid fa-user-tie" aria-hidden="true"></i> 교수 명단</button>
+                <button type="button" class="k380-tool" onclick="coordMgr.openManage()"><i class="fa-solid fa-id-card-clip" aria-hidden="true"></i> 과정 담당자·서명</button>
+                <button type="button" class="k380-tool" onclick="ui.setMode('waiting')"><i class="fa-solid fa-table-list" aria-hidden="true"></i> 강의실 현황판</button>
+            </div>
+        </div>
+    </div>
+    <section class="k461-card" aria-labelledby="k461RoomTitle">
+        <div class="k461-head">
+            <h2 id="k461RoomTitle"><i class="fa-solid fa-sliders" aria-hidden="true"></i> 운영 중인 과정 설정</h2>
+            <span class="k461-hint">체크하면 바로 저장됩니다 · 과정별로 따로 적용</span>
+        </div>
+        <div id="k461Rooms" class="k461-rooms"><p class="k461-empty">불러오는 중…</p></div>
+    </section>
+    <section class="k461-card k461-plan" aria-label="연간 교육운영계획 편집">
+        <div id="k461PlanSlot"></div>
+    </section>
+</div>
 
 <!-- ══ 강의실 실시간 현황판 (#view-waiting) ══ -->
 <div id="view-waiting" class="full-dashboard k380v" style="display:none;">
@@ -3382,7 +3422,7 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
 
 
     <script src="cheongju-food.js?v=261214"></script>
-    <script src="admin.js?v=261214S174-menu-layout"></script>
+    <script src="admin.js?v=261215K462"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <script>
 /* 전체화면 버튼의 아이콘을 현재 상태에 맞춘다. */
