@@ -9486,3 +9486,31 @@ html body #view-waiting tr.k468-row.is-my-room td{ background:#eff6ff !important
 #view-waiting .k468-place{ font-size:15px !important; font-weight:700; color:#475569 !important; }
 #view-waiting .k468-btn{ display:inline-flex; align-items:center; gap:8px; padding:11px 20px; border-radius:12px; border:1px solid #c7d7fe; background:#eff6ff; color:#1d4ed8; font:inherit; font-size:16px; font-weight:900; cursor:pointer; white-space:nowrap; }
 #view-waiting .k468-btn:hover{ background:#2459c9; color:#fff; border-color:#2459c9; }
+/* [K470] 바로가기의 '전체 메뉴' 버튼 숨김 */
+html body #view-dashboard .course-catalog-open{ display:none !important; }
+/* [K471] 메뉴 배치 설정 — 한 화면에 다 보이는 큰 타일 */
+html body #dashboardLayoutDialog{ width:min(1040px, calc(100vw - 36px)) !important; }
+html body #dashboardLayoutDialog .layout-table-scroll{ max-height:none !important; overflow:visible !important; border:0 !important; }
+html body #dashboardLayoutDialog .layout-table{ display:block; }
+html body #dashboardLayoutDialog .layout-table thead{ display:block; margin-bottom:12px; }
+html body #dashboardLayoutDialog .layout-table thead tr{ display:flex; justify-content:flex-end; }
+html body #dashboardLayoutDialog .layout-table thead th{ position:static !important; background:#eef4fb; border:0 !important; border-radius:999px; padding:8px 18px !important; font-size:16px; font-weight:900; color:#1e3a6e; }
+html body #dashboardLayoutDialog .layout-table thead th:first-child{ display:none; }
+html body #dashboardLayoutDialog .layout-table tbody{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+html body #dashboardLayoutDialog .layout-table tbody tr{ display:flex; align-items:center; gap:12px; padding:14px 16px; border:1.5px solid #e2e8f0; border-radius:14px; background:#fff !important; cursor:pointer; transition:border-color .15s, background .15s; }
+html body #dashboardLayoutDialog .layout-table tbody tr:hover{ border-color:#93c5fd; }
+html body #dashboardLayoutDialog .layout-table tbody tr:has(input:checked){ border-color:#2459c9; background:#eff6ff !important; box-shadow:0 0 0 2px rgba(36,89,201,.15); }
+html body #dashboardLayoutDialog .layout-table tbody tr:has(input:disabled:not(:checked)){ opacity:.42; cursor:not-allowed; }
+html body #dashboardLayoutDialog .layout-table tbody th, html body #dashboardLayoutDialog .layout-table tbody td{ border:0 !important; padding:0 !important; }
+html body #dashboardLayoutDialog .layout-table tbody th{ order:2; flex:1; font-size:18px; font-weight:800; color:#0f1d3a; display:flex; align-items:center; gap:10px; }
+html body #dashboardLayoutDialog .layout-table tbody th i{ width:26px; font-size:19px; text-align:center; color:#1e3a6e; }
+html body #dashboardLayoutDialog .layout-table tbody td{ order:1; }
+html body #dashboardLayoutDialog .layout-table tbody td[hidden], html body #dashboardLayoutDialog .layout-table tbody td:nth-child(n+3){ display:none; }
+html body #dashboardLayoutDialog .layout-table input{ width:24px !important; height:24px !important; }
+html body #dashboardLayoutDialog .entry-choice-info{ font-size:15px; }
+@media(max-width:760px){ html body #dashboardLayoutDialog .layout-table tbody{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+/* [K472] 연간계획 — 해 바뀌는 경계 사선 띠 */
+#annualPlanEditorArea tr.k472-year td{ padding:0 !important; height:38px; border-top:3px solid #1e3a6e !important; background:repeating-linear-gradient(135deg, #1e3a6e 0 14px, #2c4f8f 14px 28px) !important; text-align:center; }
+#annualPlanEditorArea tr.k472-year td span{ display:inline-block; padding:5px 22px; border-radius:999px; background:#fde047; color:#1e3a6e; font-size:15px; font-weight:900; letter-spacing:1px; box-shadow:0 2px 6px rgba(0,0,0,.25); }
+/* [K471] 머리 칸의 다른 배치 이름 숨김 */
+html body #dashboardLayoutDialog .layout-table thead th:nth-child(n+3){ display:none !important; }
