@@ -55,7 +55,7 @@
     <style id="kacWkndCss">.flatpickr-day.kac-wknd:not(.selected):not(.inRange):not(.startRange):not(.endRange):not(.flatpickr-disabled){background:#eef2f7 !important;}.flatpickr-day.kac-wknd:not(.selected):not(.inRange){color:#64748b;}</style>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
-    <link rel="stylesheet" href="admin.css?v=261215K498">
+    <link rel="stylesheet" href="admin.css?v=261215K499">
     <link rel="stylesheet" href="kac-tokens.css?v=20260622">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=b260620c">
     <script>
@@ -3422,7 +3422,7 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
 
 
     <script src="cheongju-food.js?v=261214"></script>
-    <script src="admin.js?v=261215K498"></script>
+    <script src="admin.js?v=261215K499"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <script>
 /* 전체화면 버튼의 아이콘을 현재 상태에 맞춘다. */
@@ -4342,8 +4342,17 @@ window.k491WxScroll=function(opened){
   if(!sc || sc===document.body) sc=document.scrollingElement||document.documentElement;
   if(opened){
     window._k491Prev={el:sc, top:sc.scrollTop};
-    requestAnimationFrame(function(){ setTimeout(function(){ try{ card.scrollIntoView({behavior:'smooth', block:'end'}); }catch(e){} },30); });
+    /* [K499] 카드 아래에 흰 여백(약 48px)이 보이도록 내림 — 여백이 모자라면 본문 아래에 여백을 붙여 줌 */
+    var GAP=64, vh=document.getElementById('view-home'); if(vh) vh.style.paddingBottom=GAP+'px';
+    requestAnimationFrame(function(){ setTimeout(function(){ try{
+      var isDoc=(sc===document.scrollingElement||sc===document.documentElement);
+      var cb=card.getBoundingClientRect().bottom, vb=isDoc?window.innerHeight:sc.getBoundingClientRect().bottom;
+      var k=1; try{ k=parseFloat(getComputedStyle(document.documentElement).zoom)||1; }catch(e){}
+      var need=(cb-vb)/ (isDoc?1:1) + GAP*k;
+      if(need>0) sc.scrollTo({top:sc.scrollTop+need, behavior:'smooth'});
+    }catch(e){} },30); });
   }else{
+    var vh2=document.getElementById('view-home'); if(vh2) vh2.style.paddingBottom='';
     var p=window._k491Prev; if(p&&p.el){ try{ p.el.scrollTo({top:p.top, behavior:'smooth'}); }catch(e){ p.el.scrollTop=p.top; } }
     window._k491Prev=null;
   }
