@@ -9628,3 +9628,46 @@ html body #view-waiting tr.k468-row.is-my-room td.k468-course b{ color:#0b2a5b; 
 html body #view-waiting tr.k468-row.is-my-room .k468-room{ background:#2459c9; color:#fff; }
 html body #view-waiting tr.k468-row.is-my-room td.k468-course::after{ content:"현재 과정"; display:inline-block; margin-left:12px; padding:4px 12px; border-radius:999px; background:#0b2a5b; color:#fff; font-size:13px; font-weight:900; vertical-align:middle; }
 html body #view-waiting tr.k468-row.is-my-room .k468-btn{ background:#2459c9; color:#fff; border-color:#2459c9; }
+/* [K487] 바로가기 순서 바꾸기 — 3초 길게 누르기 */
+#dashQuickNotes .dqn{ position:relative; user-select:none; -webkit-user-select:none; touch-action:none; -webkit-touch-callout:none; }
+#dashQuickNotes .dqn.k487-hold::after{ content:""; position:absolute; left:12%; right:12%; bottom:8px; height:4px; border-radius:4px; background:#2459c9; transform-origin:left; animation:k487fill 3s linear forwards; }
+@keyframes k487fill{ from{ transform:scaleX(0); } to{ transform:scaleX(1); } }
+#dashQuickNotes .dqn-list.k487-edit .dqn{ outline:2px dashed #93c5fd; outline-offset:-6px; border-radius:14px; transition:transform .15s; }
+#dashQuickNotes .dqn-list.k487-edit .dqn.k487-lift{ background:#2459c9 !important; color:#fff !important; outline:0; transform:scale(1.04); box-shadow:0 14px 30px rgba(36,89,201,.35); z-index:2; cursor:grabbing; }
+#dashQuickNotes .dqn-list.k487-edit .dqn.k487-lift > i{ color:#fff !important; }
+#k487Toast{ position:fixed; left:50%; bottom:40px; transform:translateX(-50%) translateY(20px); opacity:0; pointer-events:none; z-index:30000; padding:14px 26px; border-radius:999px; background:#0b2a5b; color:#fff; font-size:17px; font-weight:800; box-shadow:0 12px 30px rgba(0,0,0,.3); transition:.25s; }
+#k487Toast.on{ opacity:1; transform:translateX(-50%) translateY(0); }
+/* [K488] 담임교수·과정운영 배정 창 새 디자인 — 남색 머리띠(통합 검색과 같은 양식), 명단은 스크롤 없이 바둑판으로 한눈에 */
+html body .prof-swap-overlay{ background:rgba(10,20,40,.55); backdrop-filter:blur(4px); padding:24px; }
+html body .prof-swap-box{ width:min(1120px, calc(100vw - 48px)) !important; max-width:none !important; max-height:92vh !important; padding:0 !important; border-radius:26px !important; overflow:auto !important; box-shadow:0 30px 80px rgba(0,0,0,.45) !important; }
+html body .prof-swap-head{ position:sticky; top:0; z-index:2; margin:0 !important; padding:22px 30px !important; background:linear-gradient(120deg,#0b2a5b,#0b57b0) !important; }
+html body .prof-swap-head h3{ color:#fff !important; font-size:27px !important; display:flex; align-items:center; gap:12px; }
+html body .prof-swap-head h3 i{ color:#fcd34d !important; margin:0 !important; }
+html body .prof-swap-close{ width:50px !important; height:50px !important; background:rgba(255,255,255,.18) !important; color:#fff !important; font-size:21px !important; }
+html body .prof-swap-close:hover{ background:rgba(255,255,255,.3) !important; }
+html body .prof-swap-desc{ margin:20px 30px 4px !important; font-size:16px !important; line-height:1.6 !important; color:#475569 !important; }
+html body .prof-swap-list{ display:grid !important; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)) !important; gap:12px !important; padding:14px 30px 8px !important; overflow:visible !important; max-height:none !important; }
+html body .prof-swap-empty{ grid-column:1/-1; font-size:16px; }
+html body .prof-swap-item{ flex-wrap:wrap; gap:6px !important; padding:6px; border:1.5px solid #e2e8f0; border-radius:16px; background:#fff; transition:border-color .12s, background .12s, box-shadow .12s; }
+html body .prof-swap-item:hover{ border-color:#93c5fd; box-shadow:0 6px 16px rgba(36,89,201,.10); }
+html body .prof-swap-pick{ flex:1 1 100% !important; min-height:58px; padding:8px 12px !important; border:0 !important; background:transparent !important; gap:12px !important; }
+html body .prof-swap-pick i{ font-size:22px !important; }
+html body .prof-swap-name{ font-size:22px !important; font-weight:900 !important; }
+html body .prof-swap-badge{ font-size:13px !important; padding:4px 11px !important; }
+html body .prof-swap-item.is-current{ border:2px solid #2459c9; background:#eff6ff; }
+html body .prof-swap-item.is-current .prof-swap-pick i{ color:#2459c9 !important; }
+html body .prof-swap-item.is-main{ border:2px solid #f59e0b; background:#fffbeb; }
+html body .prof-swap-item.is-main .prof-swap-pick i{ color:#f59e0b !important; }
+html body .prof-swap-item > .prof-swap-star, html body .prof-swap-item > .prof-swap-edit{ padding:6px 12px !important; font-size:13.5px !important; border-radius:9px !important; margin:0 0 4px; }
+html body .prof-swap-item > .prof-swap-pick + button{ margin-left:auto; }
+html body .prof-swap-item > .prof-swap-edit{ border:1px solid #dbe3ef !important; color:#64748b !important; background:#fff !important; }
+html body .prof-swap-foot{ position:sticky; bottom:0; z-index:2; background:#fff; margin:12px 0 0 !important; padding:18px 30px !important; border-top:1px solid #e2e8f0 !important; }
+html body .prof-swap-sum{ font-size:17px !important; }
+html body .prof-swap-save{ padding:14px 36px !important; font-size:18px !important; border-radius:13px !important; background:#2459c9 !important; }
+html body .prof-swap-profile{ font-size:17px !important; padding:12px 20px !important; }
+html body .prof-swap-box .k466-ed{ margin:0 30px 24px !important; padding-top:16px !important; }
+html body .prof-swap-box .k466-ed summary{ font-size:17px !important; }
+html body .prof-swap-box .k466-list{ max-height:none !important; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)) !important; gap:8px !important; }
+html body .prof-swap-box .k466-list li{ font-size:15px !important; padding:9px 12px !important; }
+/* [K489] 상단바 검색창은 과정에 들어갔을 때(과정운영현황·소메뉴)만 보이고, 통합 교육 현황판(홈)에서는 숨김 */
+html body:not(.in-course) .k484-search{ display:none !important; }
