@@ -2078,7 +2078,7 @@ profMgr.addBioRow = function(year, text){
     const yin = (cls, ph, v, dis) => '<input class="bio-year-in '+cls+'" inputmode="numeric" maxlength="4" placeholder="'+ph+'" value="'+esc(v)+'"'+(dis?' disabled':'')
         + ' style="width:66px;flex:0 0 66px;'+(dis?'opacity:.45;':'')+'" oninput="this.value=this.value.replace(/[^0-9]/g,\'\')"'
         + ' onblur="if(/^\\d{2}$/.test(this.value)) this.value=(+this.value>50?\'19\':\'20\')+this.value">';
-    row.innerHTML = '<span class="bio-grip" title="끌어서 순서 바꾸기" style="cursor:grab;color:#94a3b8;text-align:center;touch-action:none;user-select:none"><i class="fa-solid fa-grip-vertical"></i></span>'
+    row.innerHTML = '<span class="bio-grip" title="└ 세부 줄을 해당 경력 아래로 옮길 때 끌어 주세요 (화면 순서는 연도순 자동)" style="cursor:grab;color:#94a3b8;text-align:center;touch-action:none;user-select:none"><i class="fa-solid fa-grip-vertical"></i></span>'
         + '<div class="bio-year-box" style="display:flex;align-items:center;gap:5px;min-width:0" title="시작 연도만 넣으면 한 해(예: 2011) · 끝 연도까지 넣으면 기간 · 지금도 계속이면 [현재] 체크">'
         +   yin('bio-y1', '시작', y1, false)
         +   '<span style="color:#94a3b8;font-weight:800">~</span>'
