@@ -18538,6 +18538,7 @@ ui.confirmRouletteLeader = function(){
     {mode:'waiting', label:'강의실 실시간 현황판', icon:'fa-desktop'},
     {mode:'foodnews', label:'항기원 맛집', icon:'fa-utensils'}
   ];
+  window.dashboardMenuCatalog = choices;
   var defaults = ['qa','guide','notice','students','admin-action','attendance'];   // 중앙=과정현황 고정, 상단 슬롯 기본 Q&A
 
   function selected(){
@@ -18636,7 +18637,7 @@ ui.confirmRouletteLeader = function(){
     var cur = (typeof opsCfg !== 'undefined' && opsCfg.cur) ? opsCfg.cur() : [];
     var conflicts = new Map();
     cur.forEach(function(key){
-      var mode = window.KAC_OPS_NOTE_MAP[key];
+      var mode = window.KAC_OPS_NOTE_MAP[key] || key;
       if(mode) conflicts.set(mode, '오늘의 운영');
     });
     document.querySelectorAll('#view-dashboard .card-notice-hub [data-shortcut-mode]').forEach(function(row){
@@ -18645,6 +18646,8 @@ ui.confirmRouletteLeader = function(){
     return conflicts;
   }
   function noteSelected(){
+    const layout = window.dashboardLayout?.saved();
+    if (layout) return layout.shortcut;
     try{
       var w = noteWho(), sv = _noteSrv[w];
       if(Array.isArray(sv)){ var s2 = sv.filter(function(k){ return NC.some(function(c){ return c.mode === k; }); }); if(s2.length) return s2; }
@@ -18666,6 +18669,7 @@ ui.confirmRouletteLeader = function(){
     ui.setMode(mode);
     if (mode === 'attendance') setTimeout(function(){ ui.toggleAttendanceMode('internal'); }, 80);
   }
+  ui.openDashboardMenu = openCourseMenuMode;
   ui.openCourseCatalog = function(){
     var dialog = document.getElementById('courseCatalog');
     var list = document.getElementById('courseCatalogList');
@@ -18696,38 +18700,6 @@ ui.confirmRouletteLeader = function(){
     };
     dialog.showModal();
   };
-  function openNoteSettings(){
-    var old = document.getElementById('dashNoteSettings'); if(old) old.remove();
-    var picked = noteSelected(), cur = visibleNotes(picked), conflicts = shortcutConflicts();
-    var ov = document.createElement('div'); ov.id = 'dashNoteSettings'; ov.className = 'hex-settings-overlay';
-    ov.innerHTML = '<div class="hex-settings-card"><div class="hex-settings-head"><div><b>바로가기 설정</b> <span class="shortcut-common-badge">공통</span><small>메뉴를 최대 '+NOTE_LIMIT+'개까지 선택할 수 있습니다. 모든 과정에 공통으로 적용됩니다.</small></div><button type="button" data-close aria-label="닫기">&times;</button></div>'
-      + '<div class="hex-settings-list">' + choices.map(function(item){
-          var area = conflicts.get(item.mode);
-          if(area) return '<label class="k368-off"><input type="checkbox" value="'+esc(item.mode)+'" disabled><i class="fa-solid '+esc(item.icon)+'"></i><span>'+esc(item.label)+'<small>'+esc(area)+'에 표시 중</small></span></label>';
-          return '<label><input type="checkbox" data-shortcut value="'+esc(item.mode)+'" '+(cur.includes(item.mode)?'checked':'')+'><i class="fa-solid '+esc(item.icon)+'"></i><span>'+esc(item.label)+'</span></label>';
-        }).join('')
-        + '</div><div class="hex-settings-foot"><span data-cnt></span><button type="button" data-save>적용</button></div></div>';
-    document.body.appendChild(ov);
-    var sync = function(){
-      var n = ov.querySelectorAll('[data-shortcut]:checked').length;
-      ov.querySelector('[data-cnt]').textContent = n + ' / ' + NOTE_LIMIT + '개 선택';
-      ov.querySelectorAll('[data-shortcut]').forEach(function(input){ input.disabled = n >= NOTE_LIMIT && !input.checked; });
-      ov.querySelector('[data-save]').disabled = n < 1;
-    };
-    ov.querySelectorAll('input').forEach(function(i){ i.addEventListener('change', sync); });
-    ov.querySelector('[data-close]').onclick = function(){ ov.remove(); };
-    ov.onclick = function(e){ if(e.target === ov) ov.remove(); };
-    ov.querySelector('[data-save]').onclick = function(){
-      var vals = Array.from(ov.querySelectorAll('input:checked')).map(function(i){ return i.value; });
-      var count = ov.querySelectorAll('[data-shortcut]:checked').length;
-      if(count < 1 || count > NOTE_LIMIT) return;
-      try{ localStorage.setItem(NOTE_KEY, JSON.stringify(vals)); }catch(e){}
-      var w = noteWho();
-      if(w){ _noteSrv[w] = vals; try{ firebase.database().ref('system/coord/dashNotes/' + noteKey(w)).set(vals); }catch(e){} }
-      ov.remove(); renderNotes(vals);
-    };
-    sync();
-  }
   window._kacNoteSelected = function(){ return visibleNotes(noteSelected()); };
   window._kacNotesRefresh = function(){ try{ if(document.getElementById('dashQuickNotes')) renderNotes(noteSelected()); }catch(e){} };
   function renderNotes(picked){
@@ -18740,7 +18712,6 @@ ui.confirmRouletteLeader = function(){
         return '<button type="button" class="dqn" data-mode="'+esc(it.mode)+'"><i class="fa-solid '+esc(it.icon)+'" aria-hidden="true"></i><span>'+esc(it.label)+'</span></button>';
       }).join('') || '<p>설정에서 바로가기를 선택할 수 있습니다.</p>';
       box.onclick = function(e){
-        if(e.target.closest('[data-dqn-gear]')) return openNoteSettings();
         var b = e.target.closest('.dqn'); if(!b) return;
         var m = b.getAttribute('data-mode');
         openCourseMenuMode(m);
@@ -23828,75 +23799,267 @@ ui._planInfo = function(r, dormList){
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
 
 
-/* 과정 현황 공지·안내 항목 설정 */
-const noticeCfg = (function(){
-    const rows = [...document.querySelectorAll('#view-dashboard [data-notice-option]')];
-    const dialog = document.getElementById('noticeCfgDialog');
-    const form = document.getElementById('noticeCfgForm');
-    const status = document.getElementById('noticeCfgStatus');
-    const save = form.querySelector('[type="submit"]');
-    const keys = rows.map(row => row.dataset.shortcutMode);
-    let visible = keys;
-    let ref;
-    let saving = false;
 
-    function apply(config) {
-        visible = config?.showNone ? [] : (Array.isArray(config?.items) ? config.items : keys);
-        rows.forEach(row => { row.hidden = !visible.includes(row.dataset.shortcutMode); });
-        document.getElementById('noticeCfgEmpty').hidden = rows.some(row => !row.hidden);
-        document.getElementById('noticeCfgRows').hidden = rows.every(row => row.hidden);
-        if (window._kacNotesRefresh) window._kacNotesRefresh();
+/* 과정 현황의 공통 메뉴 배치와 과정별 교육생 앱 설정 */
+window.dashboardLayout = (function(){
+    const groups = [
+        ['ops', '오늘의 운영'],
+        ['notice', '공지·안내'],
+        ['shortcut', '바로가기']
+    ];
+    const catalog = window.dashboardMenuCatalog;
+    const modes = new Set(catalog.map(item => item.mode));
+    const opsModes = window.KAC_OPS_NOTE_MAP;
+    const opsKeys = Object.fromEntries(Object.entries(opsModes).map(([key, mode]) => [mode, key]));
+    const opsMode = key => opsModes[key] || key;
+    const noticeList = document.getElementById('noticeCfgRows');
+    const noticeEmpty = document.getElementById('noticeCfgEmpty');
+    const dashboardOps = document.querySelector('#view-dashboard .card-blue .ops-list');
+    const noticeRows = new Map([...noticeList.querySelectorAll('[data-notice-option]')].map(row => [row.dataset.shortcutMode, row]));
+    const defaultNotice = [...noticeRows.keys()];
+    const limit = 4;
+    const dbRef = () => firebase.database().ref('system/coord/dashMenuLayout');
+    let live = null;
+    let legacyNotice = defaultNotice;
+    let draft;
+    let initialRevision;
+
+    function menuRow(item){
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'ops-row dashboard-menu-row';
+        row.innerHTML = '<span class="ops-ic"><i aria-hidden="true"></i></span><span class="ops-name"></span><i class="fa-solid fa-arrow-right ops-go" aria-hidden="true"></i>';
+        row.querySelector('.ops-ic i').className = 'fa-solid ' + item.icon;
+        row.querySelector('.ops-name').textContent = item.label;
+        row.onclick = () => ui.openDashboardMenu(item.mode);
+        return row;
     }
 
-    function connect() {
-        if (ref) return ref;
-        ref = firebase.database().ref('system/coord/dashNoticeConfig');
-        ref.on('value', snapshot => apply(snapshot.val()));
-        return ref;
-    }
-
-    form.addEventListener('submit', async event => {
-        event.preventDefault();
-        if (saving || state.isObserver) return;
-        const items = [...new FormData(form).getAll('notice')];
-        const config = { items, showNone: !items.length, updatedAt: Date.now() };
-        saving = save.disabled = true;
-        status.textContent = '저장 중…';
-        try {
-            await connect().set(config);
-            apply(config);
-            dialog.close();
-        } catch (error) {
-            status.textContent = '설정을 저장하지 못했습니다. 다시 시도해 주세요.';
-        } finally {
-            saving = save.disabled = false;
+    catalog.forEach(item => {
+        if (!opsKeys[item.mode]) {
+            const row = menuRow(item);
+            row.dataset.key = item.mode;
+            row.style.display = 'none';
+            dashboardOps.append(row);
+        }
+        if (!noticeRows.has(item.mode)) {
+            const row = menuRow(item);
+            row.dataset.noticeOption = '';
+            row.dataset.shortcutMode = item.mode;
+            row.hidden = true;
+            noticeRows.set(item.mode, row);
+            noticeList.append(row);
         }
     });
 
-    document.addEventListener('DOMContentLoaded', () => {
-        try { connect(); } catch (error) { console.warn('[공지·안내] 설정 연결 실패', error); }
+    function normalize(config){
+        const seen = new Set(), result = {};
+        groups.forEach(([key]) => {
+            result[key] = [];
+            for (const mode of Object.values(config[key] || {})) {
+                if (!modes.has(mode) || seen.has(mode) || result[key].length >= limit) continue;
+                seen.add(mode);
+                result[key].push(mode);
+            }
+        });
+        return result;
+    }
+
+    function paintNotice(selected){
+        noticeRows.forEach((row, mode) => {
+            row.hidden = !selected.includes(mode);
+            row.style.order = selected.indexOf(mode);
+        });
+        noticeEmpty.hidden = selected.length > 0;
+        noticeList.hidden = !noticeEmpty.hidden;
+    }
+
+    function activate(value){
+        if (!value?.revision) return;
+        live = { ...normalize(value), revision:value.revision };
+        opsCfg.apply(live.ops.map(mode => opsKeys[mode] || mode), true);
+        paintNotice(live.notice);
+        window._kacNotesRefresh?.();
+    }
+
+    function init(){
+        if (!window.firebase?.apps?.length) {
+            setTimeout(init, 700);
+            return;
+        }
+        try {
+            dbRef().on('value', snap => activate(snap.val()));
+            firebase.database().ref('system/coord/dashNoticeConfig').on('value', snap => {
+                const config = snap.val();
+                legacyNotice = config?.showNone ? [] : (Array.isArray(config?.items) ? config.items : defaultNotice);
+                if (live) return;
+                paintNotice(legacyNotice);
+                window._kacNotesRefresh?.();
+            });
+        } catch (error) {
+            console.warn('[메뉴 배치] 설정 연결 실패', error);
+        }
+    }
+
+    function mountDialog(dialogId, submit){
+        const dialog = document.getElementById(dialogId);
+        const form = dialog.querySelector('form');
+        const status = dialog.querySelector('.dashboard-choice-status');
+        const apply = form.querySelector('[type="submit"]');
+        const closeButtons = [...form.querySelectorAll('[data-close]')];
+        let saving = false;
+        closeButtons.forEach(button => { button.onclick = () => dialog.close(); });
+        dialog.addEventListener('cancel', event => { if (saving) event.preventDefault(); });
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+            if (saving || state.isObserver) return;
+            saving = true;
+            const prior = [...form.querySelectorAll('button,input')].map(el => [el,el.disabled]);
+            prior.forEach(([el]) => { el.disabled = true; });
+            status.textContent = '저장 중…';
+            try {
+                await submit(form);
+                dialog.close();
+            } catch (error) {
+                status.textContent = error.message || '저장하지 못했습니다. 다시 시도해 주세요.';
+            } finally {
+                saving = false;
+                prior.forEach(([el, disabled]) => { el.disabled = disabled; });
+            }
+        });
+        return { dialog, form, show(){
+            status.textContent = state.isObserver ? '옵저버 모드에서는 설정을 열람할 수 있습니다.' : '';
+            apply.disabled = Boolean(state.isObserver);
+            dialog.showModal();
+        }};
+    }
+
+    const layoutDialog = mountDialog('dashboardLayoutDialog', async () => {
+        const revision = crypto.randomUUID();
+        const next = normalize(draft);
+        const result = await dbRef().transaction(value =>
+            (value?.revision || null) === initialRevision ? {...next, revision} : undefined
+        );
+        if (!result.committed) throw new Error('다른 곳에서 배치를 수정했습니다. 창을 다시 열어 최신 배치를 확인해 주세요.');
+        activate(result.snapshot.val());
     });
 
+    const items = document.getElementById('dashboardLayoutItems');
+    function syncChoices(){
+        items.querySelectorAll('input').forEach(box => {
+            const group = box.dataset.group;
+            const mode = box.value;
+            const placed = groups.find(([key]) => draft[key].includes(mode))?.[0];
+            const full = draft[group].length >= limit;
+            box.checked = group === placed;
+            box.disabled = state.isObserver || (placed ? group !== placed : full);
+            box.title = group === placed ? '현재 배치 · 선택 해제' :
+                (placed ? groups.find(([key]) => key === placed)[1] + '에 배치됨' : (full ? '최대 4개' : ''));
+        });
+        groups.forEach(([key,label], index) => {
+            layoutDialog.form.querySelectorAll('thead th')[index+1].textContent = label + ' ' + draft[key].length + '/' + limit;
+        });
+    }
+
+    items.addEventListener('change', event => {
+        const box = event.target;
+        const group = box.dataset.group;
+        const mode = box.value;
+        if (!group || !modes.has(mode)) return;
+        if (box.checked && draft[group].length < limit && !groups.some(([key]) => draft[key].includes(mode))) {
+            draft[group].push(mode);
+        } else if (!box.checked) {
+            draft[group] = draft[group].filter(value => value !== mode);
+        }
+        syncChoices();
+    });
+
+    let featureRoom;
+    let originalFeatures;
+    const appDialog = mountDialog('studentAppMenuDialog', async form => {
+        if (state.room !== featureRoom) throw new Error('과정이 바뀌었습니다. 설정을 다시 열어 주세요.');
+        const changes = {};
+        ['adminAction','shuttle'].forEach(key => {
+            const current = form.elements[key].checked;
+            if (current !== originalFeatures[key]) changes[key] = current;
+        });
+        if (Object.keys(changes).length) {
+            await firebase.database().ref('courses/'+featureRoom+'/settings/menuFeatures').update(changes);
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', init);
     return {
-        open() {
-            if (dialog.open || saving) return;
-            const items = rows.map(row => {
-                const label = document.createElement('label');
-                const box = document.createElement('input');
-                box.type = 'checkbox';
-                box.name = 'notice';
-                box.value = row.dataset.shortcutMode;
-                box.checked = visible.includes(box.value);
-                box.disabled = state.isObserver;
-                const name = row.querySelector('.ops-name').cloneNode(true);
-                name.querySelector('.ops-subline')?.remove();
-                label.append(box, name.textContent.trim());
-                return label;
+        saved: () => live,
+        open(){
+            if (layoutDialog.dialog.open) return;
+            initialRevision = live?.revision || null;
+            draft = normalize(live || {
+                ops:opsCfg.cur().map(opsMode),
+                notice:legacyNotice,
+                shortcut:window._kacNoteSelected?.() || []
             });
-            document.getElementById('noticeCfgItems').replaceChildren(...items);
-            save.disabled = state.isObserver;
-            status.textContent = state.isObserver ? '옵저버 모드에서는 표시 설정을 열람할 수 있습니다.' : '';
-            dialog.showModal();
+            items.replaceChildren(...catalog.map(item => {
+                const row = document.createElement('tr');
+                const name = document.createElement('th');
+                name.scope = 'row';
+                const icon = document.createElement('i');
+                icon.className = 'fa-solid ' + item.icon;
+                icon.setAttribute('aria-hidden','true');
+                name.append(icon, item.label);
+                row.append(name);
+                groups.forEach(([group, label]) => {
+                    const cell = document.createElement('td');
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.dataset.group = group;
+                    checkbox.value = item.mode;
+                    checkbox.setAttribute('aria-label', item.label + ' · ' + label);
+                    cell.append(checkbox);
+                    row.append(cell);
+                });
+                return row;
+            }));
+            syncChoices();
+            layoutDialog.show();
+        },
+        async saveOpsOrder(keys){
+            if (state.isObserver) return;
+            try {
+                const changed = await dbRef().transaction(value => {
+                    const order = keys.map(opsMode);
+                    if (!value?.revision || order.length !== live.ops.length ||
+                        order.some(mode => !normalize(value).ops.includes(mode))) return;
+                    return {...value, ops:order, revision:crypto.randomUUID()};
+                });
+                if (!changed.committed) throw new Error();
+                activate(changed.snapshot.val());
+            } catch (error) {
+                ui.showAlert('순서를 저장하지 못했습니다. 다시 시도해 주세요.');
+            }
+        },
+        async openStudentApp(){
+            if (!state.room || appDialog.dialog.open) return;
+            const button = document.getElementById('studentAppMenuButton');
+            const room = state.room;
+            button.disabled = true;
+            try {
+                const snap = await firebase.database().ref('courses/'+room+'/settings/menuFeatures').once('value');
+                if (state.room !== room) return;
+                featureRoom = room;
+                const features = snap.val() || {};
+                originalFeatures = {adminAction:features.adminAction !== false, shuttle:features.shuttle !== false};
+                Object.keys(originalFeatures).forEach(key => {
+                    const checkbox = appDialog.form.elements[key];
+                    checkbox.checked = originalFeatures[key];
+                    checkbox.disabled = Boolean(state.isObserver);
+                });
+                appDialog.show();
+            } catch (error) {
+                ui.showAlert('교육생 앱 설정을 불러오지 못했습니다.');
+            } finally {
+                button.disabled = false;
+            }
         }
     };
 })();
