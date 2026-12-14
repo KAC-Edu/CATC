@@ -9876,3 +9876,29 @@ html body .guide-profile-slide .guide-profile-copy > .k502-gqr{ margin-top:3.6cq
 html body .guide-profile-slide .guide-profile-copy > .k502-gqr .k502-gqr-box{ width:14cqh !important; height:14cqh !important; }
 html body .guide-profile-slide .k502-gqr-txt b{ font-size:2.6cqh !important; }
 html body .guide-profile-slide .k502-gqr-txt span{ font-size:2.1cqh !important; }
+/* [K508] 입교안내 교수 프로필 배치 다듬기 — 위: 머리글·이름·한 줄 소개 / 가운데: 경력 / 아래: 연락처+QR 카드(가로 전체) */
+html body .guide-profile-slide .guide-profile-panel{ padding:4.5% 6.5% !important; }
+html body .guide-profile-slide .k506-eyebrow{ font-size:2.7cqh; }
+html body .guide-profile-slide .k508-name{ display:flex; align-items:baseline; gap:1.6cqh; margin-top:.6cqh !important; }
+html body .guide-profile-slide .k508-name strong{ font-size:10cqh !important; margin:0 !important; line-height:1.15; }
+html body .guide-profile-slide .k508-name em{ font-style:normal; font-size:4cqh; font-weight:800; color:#475569; }
+html body .guide-profile-slide .guide-profile-quote{ margin-top:1.6cqh !important; padding:0 !important; background:transparent !important; border-radius:0; color:#2459c9 !important; font-size:3.1cqh !important; }
+html body .guide-profile-slide .guide-profile-rule{ margin-top:2.8cqh !important; height:2px !important; background:#e2e8f0 !important; }
+html body .guide-profile-slide .guide-profile-bio{ margin-top:2.8cqh !important; }
+html body .guide-profile-slide .guide-profile-bio-title{ font-size:3.1cqh !important; margin-bottom:1.8cqh !important; }
+html body .guide-profile-slide .guide-profile-bio-list{ gap:1.2cqh !important; }
+html body .guide-profile-slide .guide-profile-bio-row{ grid-template-columns:19cqh minmax(0,1fr) !important; gap:2.6cqh !important; }
+html body .guide-profile-slide .guide-profile-bio-list::before{ left:9.5cqh !important; }
+html body .guide-profile-slide .guide-profile-year{ font-size:2.5cqh !important; padding:1cqh .6cqh !important; background:#e0ecff !important; border-color:#c7dbfb !important; color:#1e3a8a !important; }
+html body .guide-profile-slide .guide-profile-bio-text{ font-size:3cqh !important; font-weight:700 !important; color:#0f172a !important; }
+html body .guide-profile-slide .k508-contact{ display:flex; align-items:center; gap:3cqh; margin-top:3.4cqh; padding:1.6cqh 3cqh 1.6cqh 1.6cqh; border-radius:2.4cqh; background:#f4f7fb; border:1.5px solid #dbe4ef; }
+html body .guide-profile-slide .k508-contact .k502-gqr-box{ width:15cqh !important; height:15cqh !important; flex:0 0 auto; padding:.8cqh; background:#fff; border-radius:1.4cqh; box-sizing:border-box; }
+html body .guide-profile-slide .k508-contact .k502-gqr-box:empty{ display:none; }
+html body .guide-profile-slide .k508-ci{ display:flex; flex-direction:column; gap:.7cqh; min-width:0; }
+html body .guide-profile-slide .k508-cl{ font-size:2.1cqh; font-weight:900; color:#2459c9; }
+html body .guide-profile-slide .k508-ph{ font-size:3.9cqh; font-weight:900; color:#0b2a5b; white-space:nowrap; font-variant-numeric:tabular-nums; }
+html body .guide-profile-slide .k508-em{ font-size:2.8cqh; font-weight:800; color:#334155; white-space:nowrap; }
+html body .guide-profile-slide .k508-ph i, html body .guide-profile-slide .k508-em i{ color:#2459c9; margin-right:1.2cqh; font-size:.8em; }
+html body .guide-profile-slide .k508-hint{ margin-left:auto; display:flex; align-items:center; gap:1.6cqh; padding-left:3cqh; border-left:2px solid #dbe4ef; color:#475569; font-size:2.3cqh; font-weight:700; line-height:1.45; white-space:nowrap; }
+html body .guide-profile-slide .k508-hint i{ font-size:4.4cqh; color:#2459c9; }
+html body .guide-profile-slide .k508-hint b{ color:#1d4ed8; }
