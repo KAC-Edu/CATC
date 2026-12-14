@@ -55,7 +55,7 @@
     <style id="kacWkndCss">.flatpickr-day.kac-wknd:not(.selected):not(.inRange):not(.startRange):not(.endRange):not(.flatpickr-disabled){background:#eef2f7 !important;}.flatpickr-day.kac-wknd:not(.selected):not(.inRange){color:#64748b;}</style>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
-    <link rel="stylesheet" href="admin.css?v=261215K489">
+    <link rel="stylesheet" href="admin.css?v=261215K492">
     <link rel="stylesheet" href="kac-tokens.css?v=20260622">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=b260620c">
     <script>
@@ -531,13 +531,11 @@ setInterval(function(){ try{ var t=(document.getElementById('dashCourseTitle')||
     </div>
     <div id="headerDateTime" class="header-clock-large"></div>
     <div class="header-controls">
-        <!-- [K484] 상단 통합 검색창 (돋보기 아이콘 대신) — 입력 후 검색/Enter → 통합 검색 팝업 -->
-        <form id="k484Search" class="k484-search" onsubmit="event.preventDefault(); ui.k484Search(this.q.value);" autocomplete="off">
-            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-            <input name="q" type="text" placeholder="교수·교육생 이름을 입력하세요" aria-label="통합 검색">
-            <button type="submit">검색</button>
-        </form>
         <div class="icon-btn-group">
+            <!-- [K490] 통합 검색 — 돋보기(과정 안에서만 보임). 누르면 현재 화면 위에 검색 페이지가 크게 열림 -->
+            <div class="control-icon-btn k490-btn" onclick="ui.k479Open()" title="통합 검색 (교수·교육생)">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </div>
             <!-- 강의실 실시간 현황판 바로가기 버튼 -->
             <div class="control-icon-btn" onclick="ui.setMode('annual')" title="연간 교육운영계획">
                 <i class="fa-solid fa-desktop"></i>
@@ -2086,7 +2084,7 @@ setTimeout(function(){ try{ if(window._homeStatsReady) return; var b=document.ge
     <div id="homeWxCard" class="kh2-wx">
         <div class="home-weather-row">
             <button class="home-weather-toggle" id="homeWxToggle" type="button" aria-expanded="false" aria-controls="homeWxBody" disabled
-                onclick="var open=this.getAttribute('aria-expanded')==='true'; this.setAttribute('aria-expanded',String(!open)); document.getElementById('homeWxBody').style.display=open?'none':'block';">
+                onclick="var open=this.getAttribute('aria-expanded')==='true'; this.setAttribute('aria-expanded',String(!open)); document.getElementById('homeWxBody').style.display=open?'none':'block'; try{ window.k491WxScroll&&window.k491WxScroll(!open); }catch(e){}">
                 <span class="kh2-ico"><i class="fa-solid fa-cloud-sun" aria-hidden="true"></i></span>
                 <b>청주 문의면 날씨 예보</b>
                 <span id="homeWxNow" class="k418-now" style="display:none;"></span>
@@ -3424,7 +3422,7 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
 
 
     <script src="cheongju-food.js?v=261214"></script>
-    <script src="admin.js?v=261215K489"></script>
+    <script src="admin.js?v=261215K492"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <script>
 /* 전체화면 버튼의 아이콘을 현재 상태에 맞춘다. */
@@ -4336,6 +4334,21 @@ var opsCfg = (function(){
 })();
 </script>
 
+<script>
+/* [K491] 날씨 상세를 펼치면 펼쳐진 만큼 화면이 아래로 따라 내려가고, 접으면 원래 위치로 다시 올라감 */
+window.k491WxScroll=function(opened){
+  var card=document.getElementById('homeWxCard'); if(!card) return;
+  var sc=card.parentElement; while(sc && sc!==document.body){ var cs=getComputedStyle(sc); if(/(auto|scroll)/.test(cs.overflowY) && sc.scrollHeight>sc.clientHeight+2) break; sc=sc.parentElement; }
+  if(!sc || sc===document.body) sc=document.scrollingElement||document.documentElement;
+  if(opened){
+    window._k491Prev={el:sc, top:sc.scrollTop};
+    requestAnimationFrame(function(){ setTimeout(function(){ try{ card.scrollIntoView({behavior:'smooth', block:'end'}); }catch(e){} },30); });
+  }else{
+    var p=window._k491Prev; if(p&&p.el){ try{ p.el.scrollTo({top:p.top, behavior:'smooth'}); }catch(e){ p.el.scrollTop=p.top; } }
+    window._k491Prev=null;
+  }
+};
+</script>
 <!-- ── [I24] 홈 날씨 예보 스트립 — 청주 문의면 (Open-Meteo: 무료·키 불필요·CORS 허용) ──
      Windy 하단 예보줄과 같은 형태로 '시각·날씨아이콘·기온·강수(mm)'만 3시간 간격 3일치 컴팩트 표시.
      30분 캐시(localStorage)로 새로고침 반복 시에도 API 호출 최소화, 실패 시 카드 자체를 숨겨 화면 오염 없음. -->
