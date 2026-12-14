@@ -9682,3 +9682,6 @@ html body .prof-swap-box:has(.k466-ed[open]) .prof-swap-foot{ position:static; p
 html body .prof-swap-box .k466-ed[open]{ padding-bottom:4px; }
 /* [K496] 검색 페이지 — 본문 둥근 틀 안에만 (위치·크기는 JS가 본문에 맞춤) */
 html body .k479m.k490-page{ right:auto !important; bottom:auto !important; overflow:hidden; box-sizing:border-box; padding:28px 32px 32px !important; }
+/* [K499] 날씨 상세를 펼쳐도 오른쪽 카카오톡 채널 카드는 원래 높이 그대로(위쪽 정렬) */
+html body #view-home .kh2-bottom{ align-items:flex-start !important; }
+html body #view-home .kh2-bottom > .kh2-kakao{ align-self:flex-start !important; }
