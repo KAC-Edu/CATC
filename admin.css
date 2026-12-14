@@ -10058,3 +10058,32 @@ html body #homeStatModal #hsmStuMid .k518-empty i{ display:block; font-size:40px
 html body #homeStatModal .hsm-stu3 .hsm-mapcard{ flex:1 1 auto; display:flex; flex-direction:column; border:0 !important; border-radius:0 !important; background:transparent !important; padding:0 !important; box-shadow:none !important; }
 html body #homeStatModal .hsm-stu3 #homeStatMapKakao{ flex:1 1 auto; width:auto !important; height:auto !important; min-height:380px; margin:16px 16px 0; border-radius:14px !important; }
 html body #homeStatModal .hsm-stu3 .hsm-mapnote{ padding:12px 20px 16px; margin:0; }
+
+/* [K519] 과정 화면 카카오톡 채널 카드 — 글자 크기가 창 너비(vw)에 따라 커져서, 넓은 모니터·축소 화면에서 '카카오톡 / 채널'로 줄이 바뀌던 문제. 고정 크기 + 한 줄 */
+html body #view-dashboard .dash-shortcuts .kh2-ktxt b{ font-size:20px !important; white-space:nowrap; }
+html body #view-dashboard .dash-shortcuts .kh2-ktxt span{ font-size:15px !important; white-space:nowrap; }
+
+/* [K520] 통합 검색 페이지 닫기 — 플랫폼 공통 둥근 X(교육생 현황 창과 같은 크기·회전) */
+html body .k479m.k490-page .k479-x.round-close{ --close-size:48px; width:48px !important; height:48px !important; padding:0 !important; border-radius:50% !important; font-size:20px !important; gap:0 !important; }
+
+/* [K521] 통합 검색 페이지 — 화면 전체를 덮고 뒤 배경(상단바 포함)은 흐리게. 상단바 버튼은 눌리지 않음, 바깥 빈 곳을 누르거나 X·Esc로 닫힘 */
+html body .k479m.k490-page{ background:rgba(15,29,58,.38) !important; -webkit-backdrop-filter:blur(10px) !important; backdrop-filter:blur(10px) !important; padding:5vh 40px !important; z-index:20000 !important; }
+html body .k479m.k490-page .k479-box{ width:min(1400px,100%) !important; box-shadow:0 30px 80px rgba(0,0,0,.35) !important; border:0 !important; }
+
+/* [K522] 입교안내 로딩 카드 */
+#guideLoading .k522-card{ width:min(460px,86vw); display:flex; flex-direction:column; align-items:center; padding:40px 44px 34px; border-radius:28px; background:#fff; border:1px solid #dbe6f7; box-shadow:0 30px 80px rgba(15,48,120,.22); font-family:inherit; }
+#guideLoading .k522-ring{ position:relative; width:200px; height:200px; }
+#guideLoading .k522-ring svg{ width:100%; height:100%; transform:rotate(-90deg); }
+#guideLoading .k522-ring circle{ fill:none; stroke-width:9; }
+#guideLoading .k522-ring .bg{ stroke:#e7eefa; }
+#guideLoading .k522-ring .fg{ stroke:#2459c9; stroke-linecap:round; stroke-dasharray:326.73; stroke-dashoffset:326.73; transition:stroke-dashoffset .12s linear; }
+#guideLoading .k522-ring.wait svg{ animation:guideSpin 1s linear infinite; }
+#guideLoading .k522-ring.wait .fg{ stroke-dashoffset:245 !important; }
+#guideLoading .k522-pct{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#0b2a5b; }
+#guideLoading .k522-pct b{ font-size:72px; font-weight:900; letter-spacing:-2px; line-height:1; font-variant-numeric:tabular-nums; }
+#guideLoading .k522-pct small{ font-size:28px; font-weight:900; color:#2459c9; margin:22px 0 0 4px; }
+#guideLoading .k522-pct i{ font-size:54px; color:#2459c9; }
+#guideLoading .k522-t{ margin-top:22px; font-size:24px; font-weight:900; color:#0f1d3a; letter-spacing:-.01em; }
+#guideLoading .k522-bar{ width:100%; height:8px; margin-top:18px; border-radius:9px; background:#e7eefa; overflow:hidden; }
+#guideLoading .k522-bar u{ display:block; height:100%; width:0; border-radius:9px; background:linear-gradient(90deg,#2459c9,#38bdf8); text-decoration:none; transition:width .12s linear; }
+#guideLoading .k522-s{ margin-top:12px; font-size:16px; font-weight:800; color:#64748b; }
