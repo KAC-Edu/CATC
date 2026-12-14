@@ -11416,6 +11416,8 @@ init: function() {
         if (p.phone) contacts.push(`<span style="display:inline-flex;align-items:center;gap:7px;"><i class="fa-solid fa-phone" style="color:#1e3a8a;"></i> ${esc(p.phone)}</span>`);
         if (p.email) contacts.push(`<span style="display:inline-flex;align-items:center;gap:7px;"><i class="fa-solid fa-envelope" style="color:#1e3a8a;"></i> ${esc(p.email)}</span>`);
         const contactHtml = contacts.length ? `<div class="guide-profile-contact-lines">${contacts.join('')}</div>` : '';
+        /* [K502] 연락처 저장 QR — 교육생이 휴대폰으로 찍으면 담임교수 연락처가 바로 저장됨 */
+        const vqrHtml = (p.phone || p.email) ? `<div class="k502-gqr"><div class="k502-gqr-box" data-k502-name="${name}" data-k502-phone="${esc(p.phone||'')}" data-k502-email="${esc(p.email||'')}"></div><div class="k502-gqr-txt"><b>담임교수 연락처 저장</b><span>휴대폰 카메라로 찍으세요</span></div></div>` : '';
         const quote = p.msg ? `<div class="guide-profile-quote">"${esc(p.msg)}"</div>` : '';
         let bio = (Array.isArray(p.bioList) ? p.bioList : []).filter(r => r && (r.year || r.text));
         if (!bio.length && p.bio) {
@@ -11441,6 +11443,7 @@ init: function() {
                 <div class="guide-profile-namerow">
                   <div class="guide-profile-name">교수 <strong>${name}</strong>${eng}</div>
                   ${contactHtml}
+                  ${vqrHtml}
                 </div>
                 <div class="guide-profile-rule"></div>
                 ${quote}
@@ -11698,7 +11701,7 @@ init: function() {
         if (guideMgr._isProfilePage(num)) {
             guideMgr.isRendering = false;
             _showGuideLayer('virtual');
-            if (_profEl) { _profEl.innerHTML = guideMgr._profileHTML(slot.profile); }
+            if (_profEl) { _profEl.innerHTML = guideMgr._profileHTML(slot.profile); try { _profEl.querySelectorAll('.k502-gqr-box').forEach(function(q){ window.k502Into && window.k502Into(q, q.getAttribute('data-k502-name'), q.getAttribute('data-k502-phone'), q.getAttribute('data-k502-email'), 150); }); } catch (e) {} }
             slot.pageNum = num;
             const _ind = document.getElementById('guidePageInfo');
             if (_ind) _ind.innerText = `${num} / ${_total}`;
@@ -24609,9 +24612,21 @@ window.k497PlanSync = async function(room){
   }
   window.k500Editor=function(){
     var n=(document.getElementById('pp-name')||{}).value, ph=(document.getElementById('pp-phone')||{}).value, em=(document.getElementById('pp-email')||{}).value;
-    var box=document.getElementById('pp-vqr-box');
-    draw(document.getElementById('pp-vqr'), vcard(n,ph,em), 150).then(function(ok){ if(box) box.classList.toggle('empty', !ok); });
+    var box=document.getElementById('pp-vqr-box'); if(box) box.classList.toggle('empty', !vcard(n,ph,em));   /* [K502] 편집 창은 표시만(작은 아이콘) */
   };
+  window.k502Into=function(el,name,phone,email,size){ return draw(el, vcard(name,phone,email), size||150); };
+  /* [K502] 편집 창의 'QR' 표시를 누르면 큰 QR 미리보기 — 휴대폰으로 찍어 바로 테스트 */
+  document.addEventListener('click', function(e){
+    var tag=e.target.closest && e.target.closest('#pp-vqr-box'); if(!tag) return;
+    var n=(document.getElementById('pp-name')||{}).value, ph=(document.getElementById('pp-phone')||{}).value, em=(document.getElementById('pp-email')||{}).value;
+    if(!vcard(n,ph,em)){ try{ ui.showAlert('연락처나 이메일을 먼저 입력하세요.'); }catch(err){} return; }
+    var o=document.getElementById('k502QrPop'); if(o) o.remove();
+    o=document.createElement('div'); o.id='k502QrPop';
+    o.innerHTML='<div class="k502-pop"><div class="k502-pop-h"><b><i class="fa-solid fa-qrcode"></i> 연락처 저장 QR 미리보기</b><button type="button" aria-label="닫기"><i class="fa-solid fa-xmark"></i></button></div><div class="k502-pop-q"></div><p>휴대폰 카메라로 찍어 보세요. <b>KAC 항공기술훈련원 '+String(n||'').replace(/[<>&]/g,'')+' 교수</b> 이름으로 저장됩니다.<br><small>저장 버튼을 누르지 않아도 지금 입력한 값으로 만들어집니다.</small></p></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click', function(ev){ if(ev.target===o || ev.target.closest('.k502-pop-h button')) o.remove(); });
+    draw(o.querySelector('.k502-pop-q'), vcard(n,ph,em), 300);
+  }, true);
   window.k500Pres=function(name){
     var ph=(document.getElementById('pres-phone')||{}).innerText, em=(document.getElementById('pres-email')||{}).innerText;
     var box=document.getElementById('pres-vqr-box');
