@@ -55,7 +55,7 @@
     <style id="kacWkndCss">.flatpickr-day.kac-wknd:not(.selected):not(.inRange):not(.startRange):not(.endRange):not(.flatpickr-disabled){background:#eef2f7 !important;}.flatpickr-day.kac-wknd:not(.selected):not(.inRange){color:#64748b;}</style>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
-    <link rel="stylesheet" href="admin.css?v=261215K499">
+    <link rel="stylesheet" href="admin.css?v=261215K501">
     <link rel="stylesheet" href="kac-tokens.css?v=20260622">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=b260620c">
     <script>
@@ -2632,6 +2632,8 @@ setInterval(function(){ try{ var m=(window.state&&state.currentMode)||''; var on
             <div class="prof-contact-grid">
                 <div class="contact-pill"><i class="fa-solid fa-phone"></i> <span id="pres-phone"></span></div>
                 <div class="contact-pill"><i class="fa-solid fa-envelope"></i> <span id="pres-email"></span></div>
+                <!-- [K500] 연락처 저장 QR -->
+                <div class="contact-pill k500-pres-qr" id="pres-vqr-box" style="display:none"><div id="pres-vqr"></div><span>휴대폰 카메라로 찍으면<br><b>연락처에 바로 저장</b></span></div>
             </div>
 
             <div class="prof-bio-section">
@@ -2859,7 +2861,7 @@ setInterval(function(){ try{ var m=(window.state&&state.currentMode)||''; var on
         <div class="prof-editor-head">
             <div>
                 <h3><i class="fa-solid fa-id-card"></i> 교수 프로필 편집</h3>
-                <p>실제 프로필에 표시될 모습 그대로 내용을 입력하세요.</p>
+                <p>교육생에게 보이는 프로필 모습 그대로 입력하세요.</p>
             </div>
             <button type="button" class="prof-editor-close" onclick="ui.closeProfProfileModal()" aria-label="닫기"><i class="fa-solid fa-xmark"></i></button>
         </div>
@@ -2885,13 +2887,15 @@ setInterval(function(){ try{ var m=(window.state&&state.currentMode)||''; var on
                             <label><i class="fa-solid fa-phone"></i><input type="text" id="pp-phone" placeholder="010-0000-0000" aria-label="연락처"></label>
                             <label><i class="fa-solid fa-envelope"></i><input type="email" id="pp-email" placeholder="kac@airport.co.kr" aria-label="이메일"></label>
                         </div>
+                        <!-- [K500] 연락처 저장 QR — 연락처·이메일을 넣으면 자동으로 만들어짐(교육생이 찍으면 휴대폰 연락처에 바로 저장) -->
+                        <div class="k500-vqr" id="pp-vqr-box" title="휴대폰 카메라로 찍으면 연락처에 바로 저장됩니다"><div id="pp-vqr"></div><small>찍으면 연락처 저장</small></div>
                     </div>
 
                     <div class="prof-editor-rule"></div>
 
                     <label class="prof-editor-message">
-                        <i class="fa-solid fa-quote-left"></i>
-                        <input type="text" id="pp-msg" placeholder="교육생에게 전하는 한 마디">
+                        <span class="k500-msg-lbl">한 줄 소개</span>
+                        <input type="text" id="pp-msg" placeholder="예: 전담분야 — 항공정보통신시설">
                     </label>
 
                     <div class="prof-editor-bio">
@@ -3422,7 +3426,7 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
 
 
     <script src="cheongju-food.js?v=261214"></script>
-    <script src="admin.js?v=261215K499"></script>
+    <script src="admin.js?v=261215K501"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <script>
 /* 전체화면 버튼의 아이콘을 현재 상태에 맞춘다. */
