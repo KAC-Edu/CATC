@@ -9521,3 +9521,48 @@ html body .view-header.k380h .k380-r > button i, html body .view-header.k380h .k
 html body .view-header.k380h .k380-r > button span{ line-height:1 !important; }
 html body .view-header.k380h .k380-r > button:not(:has(span)):not(:has(b)){ padding:0 !important; width:44px; }
 html body .view-header.k380h .k380-r > button[hidden]{ display:none !important; }
+/* [K478] 옵저버 전환·강의실 입장 팝업 — 크게, 글자 크게 */
+html body .entry-choice-card:not(.dashboard-choice){ width:min(640px, calc(100vw - 36px)) !important; padding:34px 36px 30px !important; border-radius:26px !important; }
+html body .entry-choice-card:not(.dashboard-choice) .entry-choice-head h3{ font-size:28px !important; }
+html body .entry-choice-card:not(.dashboard-choice) .entry-choice-icon{ width:64px !important; height:64px !important; font-size:26px !important; border-radius:18px !important; }
+html body .entry-choice-card:not(.dashboard-choice) .entry-choice-close{ width:50px !important; height:50px !important; font-size:20px !important; }
+html body .entry-choice-card:not(.dashboard-choice) .entry-choice-info{ font-size:20px !important; line-height:1.6 !important; margin:20px 0 26px !important; }
+html body .entry-choice-card:not(.dashboard-choice) .entry-choice-actions button{ height:58px !important; padding:0 30px !important; font-size:19px !important; border-radius:14px !important; }
+html body .entry-choice-card:not(.dashboard-choice) .entry-choice-options button{ padding:20px 22px !important; font-size:19px !important; }
+html body .entry-choice-card:not(.dashboard-choice) .entry-choice-options button b{ font-size:21px !important; }
+html body .entry-choice-card:not(.dashboard-choice) .entry-choice-options button small{ font-size:16px !important; }
+html body .entry-choice-card:not(.dashboard-choice) .entry-choice-options button > i:first-child{ font-size:24px !important; }
+#roleChoiceRoomLabel{ font-size:16px !important; }
+/* [K479] 통합 검색 팝업 */
+.k479m{ position:fixed; inset:0; z-index:20000; display:flex; align-items:flex-start; justify-content:center; padding-top:9vh; background:rgba(10,20,40,.55); backdrop-filter:blur(4px); }
+.k479m .k479-box{ width:min(980px, calc(100vw - 40px)); max-height:80vh; display:flex; flex-direction:column; background:#fff; border-radius:22px; overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,.45); }
+.k479m .k479-head{ display:flex; align-items:center; justify-content:space-between; padding:18px 24px; background:linear-gradient(120deg,#0b2a5b,#0b57b0); color:#fff; font-size:21px; font-weight:900; }
+.k479m .k479-head span{ display:flex; align-items:center; gap:10px; }
+.k479m .k479-x{ width:42px; height:42px; border:0; border-radius:50%; background:rgba(255,255,255,.18); color:#fff; font-size:18px; cursor:pointer; }
+.k479m .k479-search{ display:flex; align-items:center; gap:12px; margin:18px 24px 6px; padding:0 18px; height:58px; border:2px solid #2459c9; border-radius:16px; }
+.k479m .k479-search i{ color:#64748b; font-size:20px; }
+.k479m .k479-search input{ flex:1; border:0; outline:0; font:inherit; font-size:20px; font-weight:700; color:#0f172a; background:transparent; }
+.k479m .k479-res{ overflow:auto; padding:6px 24px 24px; }
+.k479m .k479-res h4{ display:flex; align-items:center; gap:8px; margin:16px 2px 8px; font-size:16px; font-weight:900; color:#1e3a6e; }
+.k479m .k479-res h4 b{ background:#e6edf7; border-radius:999px; padding:1px 10px; font-size:14px; }
+.k479m .k479-row{ width:100%; display:flex; align-items:center; gap:14px; text-align:left; padding:14px 16px; margin-bottom:8px; border:1px solid #e2e8f0; border-radius:14px; background:#fff; font:inherit; cursor:pointer; }
+.k479m .k479-row:hover{ border-color:#93c5fd; background:#f7faff; }
+.k479m .k479-row > i{ margin-left:auto; color:#94a3b8; }
+.k479m .k479-room{ padding:5px 12px; border-radius:9px; background:#eef2ff; color:#1e3a8a; font-weight:900; font-size:15px; white-space:nowrap; }
+.k479m .k479-person{ min-width:110px; display:flex; flex-direction:column; }
+.k479m .k479-person b{ font-size:19px; color:#0f172a; } .k479m .k479-person small{ font-size:13px; color:#94a3b8; font-weight:700; }
+.k479m .k479-main{ flex:1; min-width:0; display:flex; flex-direction:column; }
+.k479m .k479-main b{ font-size:17px; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .k479m .k479-main small{ font-size:13px; color:#64748b; font-weight:700; }
+.k479m .k479-tag{ padding:6px 12px; border-radius:999px; background:#f1f5f9; color:#334155; font-size:14px; font-weight:800; white-space:nowrap; }
+.k479m .k479-tag.ok{ background:#dcfce7; color:#15803d; } .k479m .k479-tag.no{ background:#fef3c7; color:#b45309; }
+.k479m .k479-end{ padding:4px 10px; border-radius:999px; background:#e5e7eb; color:#6b7280; font-size:12px; font-weight:800; }
+.k479m .k479-hint{ padding:30px; text-align:center; color:#94a3b8; font-weight:800; font-size:16px; margin:0; }
+/* [K480] 퇴교차량 신청 현황 팝업 — 글자 크게, 줄 넉넉히 */
+html body .k457-tb{ font-size:22px !important; border-radius:20px !important; }
+html body .k457-tb th{ font-size:20px !important; padding:20px 16px !important; }
+html body .k457-tb td{ font-size:24px !important; padding:26px 16px !important; }
+html body .k457-tb td b{ font-size:24px !important; }
+html body .k457-tb td small{ font-size:16px !important; margin-top:6px !important; }
+html body .k457-t{ font-size:28px !important; }
+html body .k457-sum td{ font-size:26px !important; }
+html body .k457-note{ font-size:17px !important; margin-top:16px !important; }
