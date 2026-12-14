@@ -55,7 +55,7 @@
     <style id="kacWkndCss">.flatpickr-day.kac-wknd:not(.selected):not(.inRange):not(.startRange):not(.endRange):not(.flatpickr-disabled){background:#eef2f7 !important;}.flatpickr-day.kac-wknd:not(.selected):not(.inRange){color:#64748b;}</style>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
-    <link rel="stylesheet" href="admin.css?v=261214S169-staff-notice">
+    <link rel="stylesheet" href="admin.css?v=261214S171-course-menu">
     <link rel="stylesheet" href="kac-tokens.css?v=20260622">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=b260620c">
     <script>
@@ -187,21 +187,6 @@ setInterval(function(){ try{ var t=(document.getElementById('dashCourseTitle')||
 <style>@keyframes kac-spin { to { transform: rotate(360deg); } }</style>
 
 <!-- 사이드바 책갈피 탭 (fixed - 항상 보임) -->
-<div id="sidebarToggleTab" onclick="ui.toggleSidebar()" title="사이드바 접기/펼치기" style="
-    position:fixed; left:300px; top:50%; transform:translateY(-50%);
-    width:22px; height:56px;
-    background:#1e293b;
-    border-radius:0 8px 8px 0;
-    display:flex; align-items:center; justify-content:center;
-    cursor:pointer; z-index:200;
-    border:1px solid rgba(255,255,255,0.12);
-    border-left:none;
-    transition:left 0.3s ease;
-    box-shadow:3px 0 8px rgba(0,0,0,0.3);
-">
-    <i id="sidebarToggleIcon" class="fa-solid fa-chevron-left" style="color:#94a3b8; font-size:11px; transition:transform 0.3s;"></i>
-</div>
-
     <!-- 1. 여기에 새로 추가 (모바일 차단 레이어) -->
     <div id="mobileRestrictOverlay">
         <div class="restrict-box">
@@ -373,82 +358,13 @@ setInterval(function(){ try{ var t=(document.getElementById('dashCourseTitle')||
         </div>
     </div>
 
-    <!-- 2. 사라졌던 사이드바 다시 생성 -->
-    <div id="sidebarTopFill"></div>
-    <div class="sidebar" id="mainSidebar">
-        <div class="sidebar-top">
-            <div class="sidebar-header" onclick="location.reload()" style="cursor:pointer;" title="새로고침">KAC Training Platform</div>
-            <div class="setting-container">
-                <div class="setting-group"><label class="setting-label">Select Room</label><select id="roomSelect" class="setting-select"></select></div>
-                <div class="setting-group">
-                    <label class="setting-label">Room Status</label>
-                    <select id="roomStatusSelect" class="setting-select" style="font-weight:bold; color:#ef4444; pointer-events:none; cursor:default;" disabled>
-                        <option value="active">🟢 사용중</option>
-                        <option value="idle">⚪ 비어있음</option>
-                    </select>
-                </div>
-
-                <!-- 통합 설정 마스터 버튼 -->
-                <div class="setting-group" style="margin-top: 10px;">
-                    <label class="setting-label">Admin Control</label>
-<button id="btnSetupModal" class="btn-action btn-primary" onclick="ui.sidebarPrimaryAction()" style="height:50px; font-size:14px;">
-    <i class="fa-solid fa-gears"></i> 교육과정 환경 설정 (통합)
-</button>
-<button class="btn-action" onclick="ui.setMode('presurvey')" style="height:42px; font-size:13.5px; margin-top:8px; background:#fff7ed; color:#c2410c; border:1px solid #fed7aa;">
-    <i class="fa-solid fa-user-clock"></i> 강사 사전조사
-</button>
-<!-- [K271] 입교등록 카카오톡 채널 QR — 누르면 화면 가운데 크게, 다시 누르면 원래대로 -->
-<div id="kakaoChCard" onclick="ui.kakaoChOpen()" title="눌러서 크게 보기 (강당 화면용)" style="margin-top:8px; display:none; align-items:center; gap:10px; padding:8px 10px; border-radius:12px; background:#FEE500; cursor:pointer;">
-    <div id="kakaoChQr" style="width:54px; height:54px; flex-shrink:0; background:#fff; border-radius:8px; padding:3px; box-sizing:border-box; display:flex; align-items:center; justify-content:center; color:#94a3b8; font-size:10px; font-weight:800;">QR</div>
-    <div style="min-width:0; line-height:1.35;"><div style="font-size:13.5px; font-weight:900; color:#191919;"><i class="fa-solid fa-comment"></i> 카카오 채널 QR</div><div id="kakaoChSub" style="font-size:11.5px; font-weight:800; color:#3b3b3b;">눌러서 크게 보기</div></div>
-</div>
-                    <!-- 데이터 연동용 숨김 입력창 -->
-                    <input type="text" id="courseNameInput" style="display:none;">
-                    <input type="password" id="roomPw" style="display:none;">
-                    <select id="profSelect" style="display:none;"></select>
-                </div>
-
-
-                <div class="divider"></div>
-                <div class="setting-group">
-                    <label class="setting-label">Student Link</label>
-                    <div class="qr-box"><div id="qrcode"></div><div class="qr-actions"><button class="btn-action btn-small btn-dark" id="btnCopyLink" onclick="ui.copyLink()"><i class="fa-solid fa-copy"></i> Copy</button><button class="btn-action btn-small btn-dark" id="btnStudentManual" onclick="ui.openStudentManual()"><i class="fa-solid fa-book-open"></i> Manual</button></div><input type="text" id="studentLink" style="opacity:0;position:absolute;z-index:-1;"></div>
-                </div>
-            </div>
-        </div>
-
-        <div class="sidebar-bottom">
-            <div class="action-buttons">
-                <button class="btn-action btn-print" onclick="printMgr.openPreview()"><i class="fa-solid fa-comments"></i> Q&A 출력하기</button>
-                <button id="observerToggleButton" class="btn-action btn-secondary" onclick="dataMgr.handleModeToggle()" style="background:#e2e8f0; color:#475569;"><i class="fa-solid fa-eye"></i> 옵저버 모드</button>
-                <button class="btn-action btn-danger" onclick="dataMgr.allIdleWithMasterKey()" style="background:#b91c1c;"><i class="fa-solid fa-power-off"></i> All Idle</button>
-                <button id="btnReset" class="btn-action btn-danger" onclick="dataMgr.resetCourse()"><i class="fa-solid fa-triangle-exclamation"></i> Reset</button>
-            </div>
-
-            <div class="divider" style="margin:18px 0 12px;"></div>
-                <div class="setting-group" id="familySiteContainer" style="position:relative;">
-                    <button class="btn-action btn-dark" onclick="ui.toggleFamilySites()" style="background:#334155; height:45px; justify-content:space-between;">
-                        <span><i class="fa-solid fa-layer-group"></i> 유관 시스템 바로가기</span>
-                        <i class="fa-solid fa-chevron-down" id="familyChevron" style="font-size:11px; transition:transform 0.2s;"></i>
-                    </button>
-                    <div id="familySiteMenu" class="family-site-menu-inline" style="display:none;">
-                        <a href="https://www.airport.co.kr/kcaa/index.do" target="_blank" rel="noopener"><i class="fa-solid fa-building-columns" style="color:#22c55e;"></i> 항공기술훈련원 (CATC)</a>
-                        <a href="javascript:void(0)" onclick="ui.goFamilySite('coord', 'admin_coord.html')"><i class="fa-solid fa-user-tie" style="color:#22c55e;"></i> 교육운영부 (행정)</a>
-                        <a href="javascript:void(0)" onclick="ui.goFamilySite('support', 'dorm_admin.html')"><i class="fa-solid fa-bed" style="color:#22c55e;"></i> 교육지원부 (생활관 배정)</a>
-                        <a href="javascript:void(0)" onclick="ui.goFamilySite('driver', 'driver.html')"><i class="fa-solid fa-bus" style="color:#22c55e;"></i> 기사 전용 (수송)</a>
-                        <a href="javascript:void(0)" onclick="ui.goFamilySite('meal', 'nutritionist.html')"><i class="fa-solid fa-utensils" style="color:#22c55e;"></i> 영양사 전용 (식단)</a>
-                        <a href="javascript:void(0)" onclick="ui.goFamilySite('facility', 'facility_admin.html')"><i class="fa-solid fa-broom" style="color:#22c55e;"></i> 미화/시설 관리</a>
-                        <a href="javascript:void(0)" onclick="ui.goFamilySite('none', 'plan_converter.html')" style="border-top:1px solid rgba(255,255,255,0.1); margin-top:4px; padding-top:12px;"><i class="fa-solid fa-file-excel" style="color:#22c55e;"></i> 교육운영계획 변환기</a>
-                    </div>
-                </div>
-
-            <button onclick="ui.openContactDev()" style="width:100%; margin-top:8px; padding:9px 0; background:transparent; border:1px solid rgba(255,255,255,0.12); border-radius:8px; color:#64748b; font-size:12px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; transition:background 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'">
-                <i class="fa-solid fa-envelope"></i> 개발자 문의 / 저작권 안내
-            </button>
-        </div>
-    </div> <!-- 사이드바 끝 -->
-
-
+    <div hidden>
+        <input id="roomStatusSelect" type="hidden" value="idle">
+        <input id="courseNameInput" type="hidden">
+        <input id="roomPw" type="password" autocomplete="off">
+        <select id="profSelect"></select>
+        <input id="studentLink" type="hidden">
+    </div>
 
     <!-- Main Content -->
     <div class="main-stage">
@@ -620,6 +536,10 @@ setInterval(function(){ try{ var t=(document.getElementById('dashCourseTitle')||
             <div class="control-icon-btn" onclick="ui.setMode('waiting')" title="강의실 실시간 현황판">
                 <i class="fa-solid fa-desktop"></i>
             </div>
+            <button type="button" id="observerToggleButton" class="control-icon-btn" onclick="dataMgr.handleModeToggle()"
+                aria-label="옵저버 모드로 전환" title="옵저버 모드로 전환">
+                <i class="fa-solid fa-binoculars" aria-hidden="true"></i>
+            </button>
             <!-- 1. QR 토글 버튼 추가 -->
             <div class="control-icon-btn" onclick="ui.toggleMiniQR()" title="Join QR">
                 <i class="fa-solid fa-qrcode"></i>
@@ -676,67 +596,6 @@ setInterval(function(){ try{ var t=(document.getElementById('dashCourseTitle')||
     <button class="mode-tabs-gear" id="quickTabsGear" onclick="ui.openQuickTabsSettings()" title="퀵 메뉴 설정 (3·4번 버튼 변경)"><i class="fa-solid fa-gear"></i></button>
 </div>
 
-<!-- 강의 중 빠른 화면 전환용 스마트 리모컨 -->
-<button id="remoteDockTab" type="button" aria-controls="courseSmartRemote" aria-expanded="false" title="리모컨 펼치기"><img src="forty.png" alt=""><span>리모컨</span></button>
-<nav id="courseSmartRemote" class="kac-docked" aria-label="강의 화면 빠른 이동" inert>
-    <button class="remote-key remote-north" onclick="ui.setMode('guide')" title="입교안내"><i class="fa-solid fa-file-pdf"></i><span>입교</span></button>
-    <button class="remote-key remote-west" onclick="ui.setMode('dashboard')" title="과정 현황"><i class="fa-solid fa-gauge-high"></i><span>현황</span></button>
-    <button class="remote-home" onclick="ui.setMode('dashboard')" title="홈"><i class="fa-solid fa-house"></i><span>홈</span></button>
-    <button class="remote-key remote-east" onclick="ui.setMode('students')" title="수강생 현황"><i class="fa-solid fa-users-viewfinder"></i><span>수강생</span></button>
-    <button class="remote-key remote-south" onclick="ui.setMode('notice')" title="공지 관리"><i class="fa-solid fa-bullhorn"></i><span>공지</span></button>
-</nav>
-
-<!-- 더보기 우측 슬라이드 패널 -->
-<style>
-#moreMenuPanel .more-item{ display:flex; align-items:center; gap:12px; padding:13px 12px; border-radius:12px; font-size:15px; font-weight:700; color:#334155; cursor:pointer; text-decoration:none; transition:background .15s; }
-#moreMenuPanel .more-item:hover{ background:#eef2ff; color:#1e3a8a; }
-#moreMenuPanel .more-item i{ width:20px; text-align:center; }
-/* 더보기 클립: 과정에 들어갔을 때만 노출 (현황판/홈에서는 숨김) */
-#moreToggleTab{ display:none !important; }
-body.in-course #moreToggleTab{ display:flex !important; }
-#moreMenuPanel .more-sec{ font-size:15.5px; font-weight:900; letter-spacing:.2px; padding:15px 12px 7px; }
-#moreMenuPanel .more-div{ height:1px; background:#eef2f7; margin:6px 10px; border:0; }
-</style>
-<!-- 더보기 우측 클립 손잡이 (좌측 사이드바와 동일 스타일) -->
-<div id="moreToggleTab" onclick="ui.toggleMorePanel()" title="더보기 메뉴">
-    <i id="moreToggleIcon" class="fa-solid fa-chevron-left"></i>
-    <span>메뉴</span>
-</div>
-<div id="moreMenuBackdrop" onclick="ui.closeMorePanel()" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,.28); z-index:6000;"></div>
-<div id="moreMenuPanel" style="position:fixed; top:0; right:0; height:var(--app-h,100vh); width:240px; max-width:86vw; background:#fff; border-radius:20px 0 0 20px; box-shadow:-2px 0 12px rgba(0,0,0,0.18); z-index:6001; transform:translateX(105%); transition:transform .34s cubic-bezier(.22,1,.36,1); display:flex; flex-direction:column; padding:20px 20px calc(20px + env(safe-area-inset-bottom)) 20px; overflow-y:auto; box-sizing:border-box;">
-    <div style="display:flex; align-items:center; justify-content:space-between; padding:6px 8px 12px; border-bottom:1px solid #eef2f7; margin-bottom:8px;">
-        <span style="font-size:16px; font-weight:900; color:#0f172a;"><i class="fa-solid fa-ellipsis" style="color:#6366f1; margin-right:6px;"></i> 더보기</span>
-        <button onclick="ui.closeMorePanel()" aria-label="닫기" style="width:34px; height:34px; border:none; border-radius:50%; background:#f1f5f9; color:#475569; font-size:18px; cursor:pointer;">&times;</button>
-    </div>
-    <div class="more-sec" style="color:#2563eb;">교육 운영 관련</div>
-    <a class="more-item" onclick="ui.setMode('admin-action'); ui.closeMorePanel();"><i class="fa-solid fa-person-walking-arrow-right" style="color:#2563eb;"></i> 외출/외박</a>
-    <a class="more-item" onclick="ui.setMode('tablet-loan'); ui.closeMorePanel();"><i class="fa-solid fa-tablet-screen-button" style="color:#2563eb;"></i> 태블릿 대여 관리</a>
-    <a class="more-item" onclick="ui.setMode('attendance'); setTimeout(function(){try{ui.toggleAttendanceMode('internal');}catch(e){}},80); ui.closeMorePanel();"><i class="fa-solid fa-keyboard" style="color:#2563eb;"></i> OTP 출결</a>
-    <a class="more-item" id="more-zoom-monitor" style="display:none;" onclick="ui.openZoomMonitor(); ui.closeMorePanel();"><i class="fa-solid fa-video" style="color:#0ea5e9;"></i> ZOOM 모니터링</a>
-    <hr class="more-div">
-    <div class="more-sec" style="color:#10b981;">교육 지원 관련</div>
-    <a class="more-item" onclick="ui.setMode('shuttle'); ui.closeMorePanel();" style="position:relative;"><i class="fa-solid fa-bus" style="color:#10b981;"></i> 차량 수요조사 <span id="shuttleNewBadge" style="display:none; background:#ef4444; color:white; width:16px; height:16px; border-radius:50%; font-size:10px; font-weight:bold; align-items:center; justify-content:center; margin-left:5px;">N</span></a>
-    <a class="more-item" onclick="ui.setMode('dormitory'); ui.closeMorePanel();"><i class="fa-solid fa-bed" style="color:#10b981;"></i> 생활관 배치현황</a>
-    <a class="more-item" onclick="ui.setMode('dinner-skip'); ui.closeMorePanel();"><i class="fa-solid fa-utensils" style="color:#10b981;"></i> 석식 제외</a>
-    <hr class="more-div">
-    <div class="more-sec" style="color:#6366f1;">과정 진행 관련</div>
-    <a class="more-item" onclick="ui.setMode('qa'); ui.closeMorePanel();"><i class="fa-regular fa-comments" style="color:#6366f1;"></i> Q&A 현황</a>
-    <a class="more-item" onclick="ui.setMode('quiz'); ui.closeMorePanel();"><i class="fa-solid fa-clipboard-question" style="color:#6366f1;"></i> 퀴즈 모드</a>
-    <a class="more-item" onclick="ui.setMode('waiting'); ui.closeMorePanel();"><i class="fa-solid fa-chart-line" style="color:#6366f1;"></i> 과정 총 현황</a>
-    <a class="more-item" onclick="ui.setMode('schedule'); ui.closeMorePanel();"><i class="fa-solid fa-calendar-days" style="color:#6366f1;"></i> 교육 시간표</a>
-    <!-- [K166] 강사 사전조사(강의 가능 일정·숙박·픽업) -->
-    <a class="more-item" onclick="ui.setMode('survey'); ui.closeMorePanel();"><i class="fa-solid fa-comments" style="color:#db2777;"></i> 교육생 의견 · 추이</a>
-    <a class="more-item" onclick="ui.setMode('presurvey'); ui.closeMorePanel();"><i class="fa-solid fa-user-clock" style="color:#ea580c;"></i> 강사 사전조사</a>
-    <!-- [K68] 교재 자료실 — 과정별 교재 올리기/연결 -->
-    <a class="more-item" onclick="ui.setMode('materials'); ui.closeMorePanel();"><i class="fa-solid fa-book-open" style="color:#6366f1;"></i> 교재 자료실</a>
-    <div id="moreFoodSection">
-    <hr class="more-div">
-    <div class="more-sec" style="color:#f59e0b;">정보 · 소식</div>
-    <a class="more-item" onclick="ui.setMode('foodnews'); ui.closeMorePanel();"><i class="fa-solid fa-burger" style="color:#f59e0b;"></i> 도움이 되는 소식 (맛집)</a>
-    </div>
-</div>
-
-        
         <!-- [핵심 수정] Modals inside Main Stage (전체화면 시 보이도록 이동) -->
         <div id="qaModal" class="modal-overlay" onclick="ui.closeQaModal(event)">
             <div class="modal-box">
@@ -1226,6 +1085,9 @@ body.in-course #moreToggleTab{ display:flex !important; }
                     <div id="nhQaBtn" class="ops-row" data-key="qa" style="display:none;" onclick="ui.setMode('qa')">
                         <span class="ops-ic" style="color:#7c3aed; background:#f5f3ff;"><i class="fa-solid fa-comments"></i></span>
                         <span class="ops-name"><span>질문사항 (Q&A)</span><span id="nhQaBadge" class="nh-qa-badge" style="display:none;" role="status"></span></span>
+                        <button type="button" class="qa-merge-button" hidden onclick="event.stopPropagation(); mergeMgr.toggle()">
+                            <i class="fa-solid fa-link" aria-hidden="true"></i> <span>비합반</span>
+                        </button>
                         <span class="ops-val"><span class="qa-total-label">전체</span> <b class="opsQaMirror">0</b>건</span>
                         <i class="fa-solid fa-arrow-right ops-go"></i>
                     </div>
@@ -1241,15 +1103,6 @@ body.in-course #moreToggleTab{ display:flex !important; }
                         <span class="ops-val" style="color:#2563eb; font-weight:900;">퀴즈 열기</span>
                         <i class="fa-solid fa-arrow-right ops-go"></i>
                     </div>
-<!-- [K-합반 20261211] 합반/비합반 스위치 — 연간계획에서 '합반' 체크된 과정 방에만 보임(admin.js mergeMgr) -->
-<div id="opsMergeRow" class="ops-row" style="display:none;" onclick="mergeMgr.toggle()">
-<span class="ops-ic" style="color:#7c3aed; background:#f5f3ff;"><i class="fa-solid fa-link"></i></span>
-<span class="ops-name">합반
-<span class="ops-subline" id="opsMergeSub">누르면 합반 (진행 강사 선택)</span>
-</span>
-<span class="ops-val" id="opsMergeVal" style="font-weight:900; color:#64748b;">비합반</span>
-<i class="fa-solid fa-arrow-right ops-go"></i>
-</div>
                     <!-- [J81] 수강생 현황 — 입교 인원 + 입교율(입교/총원). 인원이 바뀌면 실시간 반영 -->
                     <div class="ops-row" data-key="students" style="display:none;" onclick="ui.setMode('students')">
                         <span class="ops-ic" style="color:#0ea5e9; background:#f0f9ff;"><i class="fa-solid fa-user-graduate"></i></span>
@@ -1324,9 +1177,28 @@ body.in-course #moreToggleTab{ display:flex !important; }
                     <button type="button" data-dqn-gear aria-label="바로가기 설정" title="바로가기 설정">
                         <i class="fa-solid fa-gear" aria-hidden="true"></i>
                     </button>
+                    <button type="button" class="course-catalog-open" onclick="ui.openCourseCatalog()">
+                        <i class="fa-solid fa-grip" aria-hidden="true"></i> 전체 메뉴
+                    </button>
                 </div>
                 <div class="dqn-list"></div>
             </section>
+            <dialog id="courseCatalog" aria-labelledby="courseCatalogTitle">
+                <header class="entry-choice-head">
+                    <span class="entry-choice-icon"><i class="fa-solid fa-grip" aria-hidden="true"></i></span>
+                    <h3 id="courseCatalogTitle">과정 전체 메뉴</h3>
+                    <form method="dialog" class="course-catalog-close">
+                        <button type="submit" class="entry-choice-close" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                    </form>
+                </header>
+                <div id="courseCatalogList"></div>
+                <details class="course-catalog-admin">
+                    <summary>과정 관리</summary>
+                    <button type="button" onclick="this.closest('dialog').close(); setupMgr.openSetupModal();">교육과정 환경 설정</button>
+                    <button type="button" id="btnReset" onclick="this.closest('dialog').close(); dataMgr.resetCourse();">과정 초기화</button>
+                    <button type="button" onclick="this.closest('dialog').close(); dataMgr.allIdleWithMasterKey();">전체 강의실 비활성화</button>
+                </details>
+            </dialog>
             <button type="button" class="kh2-kakao" onclick="ui.kakaoChOpen()" title="카카오톡 채널 QR 크게 보기">
                 <span class="kh2-kqr" id="dashKakaoQr" aria-hidden="true">QR</span>
                 <span class="kh2-ktxt"><b><i class="fa-regular fa-comment" aria-hidden="true"></i>카카오톡 채널</b><span>QR 크게 보기</span></span>
@@ -1421,10 +1293,25 @@ body.in-course #moreToggleTab{ display:flex !important; }
 <!-- 도움이 되는 소식: 항기원 맛집 -->
 <div id="view-foodnews" style="display:none; width:100%; flex-direction:column; align-items:center;">
     <div class="view-header">
-        <h1><i class="fa-solid fa-burger" style="color:#f59e0b;"></i> 도움이 되는 소식 — 항기원 맛집 <span class="header-room-badge room-badge-global"></span></h1>
+        <h1><i class="fa-solid fa-burger" style="color:#f59e0b;"></i> 항기원 주변 음식점 <span class="header-room-badge room-badge-global"></span></h1>
     </div>
     <div class="modern-white-card" style="width:100%; max-width:1080px; padding:26px 30px;">
-        <div style="font-size:13px; color:#64748b; font-weight:700; margin-bottom:14px;">교육생·강사가 함께 보는 공용 자료입니다(과정 종료 후에도 보존) · 추천순 정렬 · 거리는 <b>자가용 기준</b> 길찾기에서 확인 · 강사는 추가/수정/삭제 가능</div>
+        <section class="official-food" aria-labelledby="officialFoodTitle">
+            <h2 id="officialFoodTitle">청주 착한가격 음식점</h2>
+            <p class="official-food-source">충청북도 지정 자료 · <span id="officialFoodDate"></span>
+                <a href="https://www.data.go.kr/data/15083301/fileData.do" target="_blank" rel="noopener">공식 자료 보기 <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+            </p>
+            <label class="official-food-filter">지역
+                <select id="officialFoodRegion" onchange="ui.renderOfficialFood()">
+                    <option value="문의면">문의면</option><option value="">청주시 전체</option>
+                    <option value="상당구">상당구</option><option value="서원구">서원구</option>
+                    <option value="흥덕구">흥덕구</option><option value="청원구">청원구</option>
+                </select>
+            </label>
+            <div id="officialFoodList" aria-live="polite"><p>공식 목록을 불러오는 중입니다.</p></div>
+        </section>
+        <details class="food-community">
+            <summary>교육생·강사가 등록한 맛집</summary>
         <div class="no-print" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
             <button type="button" onclick="ui.openFoodNewsAdd()" style="padding:10px 18px; border:none; border-radius:10px; background:#2563eb; color:#fff; font-weight:800; font-size:14px; cursor:pointer;"><i class="fa-solid fa-plus"></i> 맛집 추가</button>
             <button type="button" onclick="ui.foodNewsSavePdf()" style="padding:10px 18px; border:1px solid #cbd5e1; border-radius:10px; background:#fff; color:#334155; font-weight:800; font-size:14px; cursor:pointer;"><i class="fa-solid fa-file-pdf" style="color:#dc2626;"></i> PDF 저장</button>
@@ -1474,7 +1361,8 @@ body.in-course #moreToggleTab{ display:flex !important; }
         <div id="foodNewsFilters" style="display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap;"></div>
         <div id="foodNewsSortBar" style="display:flex; justify-content:flex-end; gap:8px; margin-bottom:14px;"></div>
         <div id="foodNewsList" style="display:flex; flex-direction:column; gap:12px;"></div>
-    </div>
+            </details>
+</div>
 </div>
 
 
@@ -1900,6 +1788,15 @@ body.in-course #moreToggleTab{ display:flex !important; }
         <p>교육생들의 질문을 실시간으로 확인하고 관리할 수 있습니다.</p>
     </div>
 
+    <div class="side-rail qa-print-rail">
+        <button type="button" class="qa-merge-button" hidden onclick="mergeMgr.toggle()">
+            <i class="fa-solid fa-link" aria-hidden="true"></i> <span>비합반</span>
+        </button>
+        <button type="button" id="qaPrintButton" onclick="printMgr.openPreview()" aria-label="Q&A 출력" title="Q&A 출력">
+            <i class="fa-solid fa-print" aria-hidden="true"></i>
+        </button>
+    </div>
+
     <!-- 2단: 필터 박스 (고정) -->
     <div class="qa-filters">
         <div class="qa-filters-line">
@@ -2129,14 +2026,30 @@ setTimeout(function(){ try{ if(window._homeStatsReady) return; var b=document.ge
     <!-- [I30] 클릭 시 Windy(청주시 문의면) 상세 예보 새 탭으로 열기 -->
     <!-- [I43] 날씨: 평상시 가로바(접힘) → 클릭 시 아래로 펼침(현황판이 밀려 내려감). Windy 링크는 별도 버튼(펼침 토글과 분리) -->
     <div class="kh2-bottom">
-    <div id="homeWxCard" class="kh2-wx" style="display:none;">
-        <div onclick="var b=document.getElementById('homeWxBody'),c=document.getElementById('homeWxChevron');var o=(b.style.display!=='none');b.style.display=o?'none':'block';if(c)c.style.transform=o?'':'rotate(180deg)';" title="클릭하면 날씨 예보가 펼쳐집니다" style="display:flex; align-items:center; gap:8px; cursor:pointer; user-select:none;">
-            <span class="kh2-ico"><i class="fa-solid fa-cloud-sun"></i></span>
-            <b style="font-size:14.5px; color:#0f172a;">청주 문의면 날씨 예보</b>
-            <span id="homeWxNow" class="k418-now" style="display:none;"></span>
-            <span id="homeWxUpdated" style="font-size:11px; color:#94a3b8;"></span>
-            <!-- [I44] Windy 링크를 'Open-Meteo' 표기 바로 우측으로 이동(펼침 화살표와 분리 → 오클릭 방지) + 교육원 위치/축척으로 고정 -->
-            <i id="homeWxChevron" class="fa-solid fa-chevron-down" style="font-size:12px; color:#94a3b8; transition:transform .2s ease; margin-left:auto;"></i>
+    <div id="homeWxCard" class="kh2-wx">
+        <div class="home-weather-row">
+            <button class="home-weather-toggle" id="homeWxToggle" type="button" aria-expanded="false" aria-controls="homeWxBody" disabled
+                onclick="var open=this.getAttribute('aria-expanded')==='true'; this.setAttribute('aria-expanded',String(!open)); document.getElementById('homeWxBody').style.display=open?'none':'block';">
+                <span class="kh2-ico"><i class="fa-solid fa-cloud-sun" aria-hidden="true"></i></span>
+                <b>청주 문의면 날씨 예보</b>
+                <span id="homeWxNow" class="k418-now" style="display:none;"></span>
+                <span id="homeWxUpdated">예보 불러오는 중…</span>
+                <i id="homeWxChevron" class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+            </button>
+            <div id="familySiteContainer">
+                <button type="button" id="familySiteButton" onclick="ui.toggleFamilySites()" aria-expanded="false" aria-controls="familySiteMenu">
+                    <i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>유관 시스템 바로가기</span><i class="fa-solid fa-chevron-down" id="familyChevron" aria-hidden="true"></i>
+                </button>
+                <div id="familySiteMenu" class="family-site-menu-inline" hidden>
+                    <a href="https://www.airport.co.kr/kcaa/index.do" target="_blank" rel="noopener"><i class="fa-solid fa-building-columns" style="color:#22c55e;"></i> 항공기술훈련원 (CATC)</a>
+                    <a href="javascript:void(0)" onclick="ui.goFamilySite('coord', 'admin_coord.html')"><i class="fa-solid fa-user-tie" style="color:#22c55e;"></i> 교육운영부 (행정)</a>
+                    <a href="javascript:void(0)" onclick="ui.goFamilySite('support', 'dorm_admin.html')"><i class="fa-solid fa-bed" style="color:#22c55e;"></i> 교육지원부 (생활관 배정)</a>
+                    <a href="javascript:void(0)" onclick="ui.goFamilySite('driver', 'driver.html')"><i class="fa-solid fa-bus" style="color:#22c55e;"></i> 기사 전용 (수송)</a>
+                    <a href="javascript:void(0)" onclick="ui.goFamilySite('meal', 'nutritionist.html')"><i class="fa-solid fa-utensils" style="color:#22c55e;"></i> 영양사 전용 (식단)</a>
+                    <a href="javascript:void(0)" onclick="ui.goFamilySite('facility', 'facility_admin.html')"><i class="fa-solid fa-broom" style="color:#22c55e;"></i> 미화/시설 관리</a>
+                    <a href="javascript:void(0)" onclick="ui.goFamilySite('none', 'plan_converter.html')"><i class="fa-solid fa-file-excel" style="color:#22c55e;"></i> 교육운영계획 변환기</a>
+                </div>
+            </div>
         </div>
         <div id="homeWxBody" style="display:none; margin-top:12px;">
             <div style="display:flex; align-items:stretch;">
@@ -3428,14 +3341,14 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
 
 
 
-    <script src="admin.js?v=261214S169-staff-notice"></script>
+    <script src="cheongju-food.js?v=261214"></script>
+    <script src="admin.js?v=261214S171-course-menu"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <script>
-/* 전체화면 버튼 ↔ 사이드바 연동: 전체화면이면 사이드바 자동 접힘, 해제(ESC 포함) 시 복원 */
+/* 전체화면 버튼의 아이콘을 현재 상태에 맞춘다. */
 (function(){
   function syncFS(){
     var fs = !!(document.fullscreenElement || document.webkitFullscreenElement);
-    document.body.classList.toggle('sidebar-hidden', fs);
     var fsIcon = document.querySelector('.control-icon-btn i.fa-expand, .control-icon-btn i.fa-compress');
     if (fsIcon){ fsIcon.classList.toggle('fa-expand', !fs); fsIcon.classList.toggle('fa-compress', fs); }
   }
@@ -3524,33 +3437,29 @@ var opsCfg = (function(){
   ];
   var DEFAULT=['otp','action','dinner','shuttle'];
   var MAXN=4;   /* [K399] 최대 선택 개수 */
-  var cur=DEFAULT.slice(), reorder=false, lpT=null, mergeAt=1;
+  var cur=DEFAULT.slice(), reorder=false, lpT=null;
 
   function rows(){ return Array.prototype.slice.call(document.querySelectorAll('.ops-list .ops-row[data-key]')); }
-  /* [K319] 합반 행(#opsMergeRow)도 드래그로 옮길 수 있게 — 보이고 숨는 건 합반 기능(mergeMgr)이 정하고, 여기서는 '자리'만 정한다 */
-  function mergeRow(){ return document.getElementById('opsMergeRow'); }
-  function keyOf(r){ return r ? (r.getAttribute('data-key') || (r.id==='opsMergeRow' ? 'merge' : null)) : null; }
-  function rowOf(k){ return k==='merge' ? mergeRow() : document.querySelector('.ops-list .ops-row[data-key="'+k+'"]'); }
-  function apply(items, mAt){
+  function keyOf(row){ return row ? row.getAttribute('data-key') : null; }
+  function rowOf(key){ return document.querySelector('.ops-list .ops-row[data-key="'+key+'"]'); }
+  function apply(items){
     cur=(Array.isArray(items)&&items.length)?items.filter(function(k){return CATALOG.some(function(c){return c.k===k;});}):DEFAULT.slice();
     cur=cur.slice(0,MAXN);   /* [K399] 오늘의 운영은 최대 4개 — 오른쪽 공지·안내 4줄과 높이를 맞춤 */
-    if(typeof mAt==='number') mergeAt=mAt;
     rows().forEach(function(r){
       var k=r.getAttribute('data-key'), idx=cur.indexOf(k);
       r.style.display=(idx>=0)?'flex':'none';
       r.style.order=(idx>=0)?idx*2:999;
     });
-    var mr=mergeRow(); if(mr) mr.style.order=mergeAt*2-1;   // 합반 행은 mergeAt 번째 자리(기본: OTP 바로 아래)
     try{ if(window._kacNotesRefresh) window._kacNotesRefresh(); }catch(e){}   /* [K368] 바로가기 중복 다시 계산 */
   }
-  function save(items, mAt){
-    try{ var o={ items:items, updatedAt:Date.now() }; if(typeof mAt==='number') o.mergeAt=mAt; firebase.database().ref(PATH).set(o); }catch(e){}
+  function save(items){
+    try{ var o={ items:items, updatedAt:Date.now() }; firebase.database().ref(PATH).set(o); }catch(e){}
   }
   function subscribe(){
     try{
       firebase.database().ref(PATH).on('value', function(s){
         var v=s.val();
-        if(!reorder) apply(v && v.items, v && typeof v.mergeAt==='number' ? v.mergeAt : undefined);
+        if(!reorder) apply(v && v.items);
       });
     }catch(e){ setTimeout(subscribe, 1500); }
   }
@@ -3633,7 +3542,6 @@ var opsCfg = (function(){
     list.classList.add('ops-reorder');
     try{ if(!document.getElementById('opsReorderCss')){ var st=document.createElement('style'); st.id='opsReorderCss'; st.textContent='.ops-reorder .ops-row{ user-select:none; cursor:grab; } .ops-reorder .ops-row.ops-dragging{ opacity:.45; }'; document.head.appendChild(st); } }catch(e){}   /* [K319] 끄는 동안 글자 선택 방지 */
     rows().forEach(function(r){ if(r.style.display!=='none') r.setAttribute('draggable','true'); });
-    var _mr=mergeRow(); if(_mr && _mr.style.display!=='none') _mr.setAttribute('draggable','true');
     banner(true);
   }
   function _done(saveIt){
@@ -3641,16 +3549,13 @@ var opsCfg = (function(){
     var list=document.querySelector('.ops-list');
     if(list) list.classList.remove('ops-reorder');
     rows().forEach(function(r){ r.removeAttribute('draggable'); });
-    var _mr=mergeRow(); if(_mr) _mr.removeAttribute('draggable');
     banner(false);
     if(saveIt){
-      // 화면(order값) 기준 현재 표시 행 순서 수집 (합반 행은 자리만 따로 기억)
+      // 화면에 표시된 행을 순서대로 저장한다.
       var vis=rows().filter(function(r){ return r.style.display!=='none'; });
-      if(_mr && _mr.style.display!=='none') vis.push(_mr);
       vis.sort(function(a,b){ return (parseInt(a.style.order)||0)-(parseInt(b.style.order)||0); });
-      var mi=vis.indexOf(_mr), items=vis.filter(function(r){ return r!==_mr; }).map(function(r){ return r.getAttribute('data-key'); });
-      var mAt=(mi>=0)?mi:mergeAt;
-      apply(items, mAt); save(items, mAt);
+      var items=vis.map(function(row){ return row.getAttribute('data-key'); });
+      apply(items); save(items);
     } else {
       apply(cur);
     }
@@ -4510,7 +4415,11 @@ var opsCfg = (function(){
     var el=document.getElementById('homeWxUpdated');
     if(el){ var d=new Date(ts); el.textContent=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+' 갱신 · ECMWF (Open-Meteo)'; }
   }
-  function show(){ var c=document.getElementById('homeWxCard'); if(c) c.style.display='block'; }
+  function show(){ var button=document.getElementById('homeWxToggle'); if(button) button.disabled=false; }
+  function weatherUnavailable(){
+    var button=document.getElementById('homeWxToggle'), stamp=document.getElementById('homeWxUpdated');
+    if(button && button.disabled && stamp) stamp.textContent='예보를 불러올 수 없습니다.';
+  }
 
   // [I26] 마우스 드래그로 좌우 스크롤 + 세로 휠을 가로 스크롤로 변환 (스크롤바 없이 5일치 탐색)
   function installDrag(){
@@ -4559,7 +4468,7 @@ var opsCfg = (function(){
         return req('');   // ECMWF 빈응답이면 best_match(지역 최적 자동)로 1회 폴백
       })
       .then(function(data){
-        if(!data || !data.hourly || !data.hourly.time || !data.hourly.time.length){ return; }
+        if(!data || !data.hourly || !data.hourly.time || !data.hourly.time.length){ weatherUnavailable(); return; }
         var H=data.hourly;
         if(render(H)){
           try{ localStorage.setItem('kac_home_wx_v3', JSON.stringify({ ts:Date.now(), hourly:H })); }catch(e){}
@@ -4567,7 +4476,7 @@ var opsCfg = (function(){
           show();
         }
       })
-      .catch(function(e){ /* API 실패 시 카드는 숨김 유지 (화면 오염 없음) */ });
+      .catch(weatherUnavailable);
   }
 
   // 최초 1회 로드 + 30분마다 자동 갱신
