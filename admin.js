@@ -2067,7 +2067,6 @@ const profMgr = {
                 bioList: profMgr.collectBioRows()
             };
             firebase.database().ref(`system/professorProfiles/${name}`).set(profileData).then(() => {
-                try { ui.clearProfAvatarCache(name); } catch(e) {}   // [K76] 바뀐 사진 즉시 반영
                 try { if (state.currentMode === 'prof-presentation' && ui._lastProfName === name) ui.showProfPresentation(name); } catch(e) {}   // 프로필 화면에서 [수정]으로 고쳤으면 바로 다시 그림 20261210
                 ui.showAlert("✅ 담임 교수 프로필이 성공적으로 저장되었습니다.", () => ui.closeProfProfileModal());
             });
@@ -3146,7 +3145,6 @@ loadDashboardStats: function() {
            나머지 인원은 바로 아랫줄 '외 N명' 배지로 표시하고, 그 배지를 눌러야 전체 목록이 뜬다. */
         const profOnlyEl = document.getElementById('dashProfNameOnly');
         if (profOnlyEl) profOnlyEl.innerText = kacProfMain(st) || "미지정";
-        try { ui.applyProfAvatar(kacProfMain(st)); } catch(e) {}   // [K76] 담임 사진을 동그라미에
         const moreEl = document.getElementById('dashProfMore');
         if (moreEl) {
             const rest = kacProfAll(st).length - 1;
@@ -3698,9 +3696,7 @@ updateQaCountBadge: function(){
                 } else {
                     display.innerHTML = html;
                 }
-                const _has = !!(coordMsg || globalMsg);
-                if(display){ display.style.display = _has ? 'block' : 'none'; }
-                var _chev = document.getElementById('globalNoticeChevron'); if(_chev){ _chev.style.transform = _has ? 'rotate(180deg)' : 'rotate(0deg)'; }
+                ui.setGlobalNoticeExpanded(Boolean(coordMsg || globalMsg));
             });
         };
 
@@ -7741,14 +7737,6 @@ resetShuttleRequests: function() {
         strong.textContent = name || '미지정';
         target.append(strong);
     },
-    openDashboardProfProfile: function() {
-        const name = document.getElementById('dashProfNameOnly').textContent.trim();
-        if (!name || /^(?:-|미지정|미정|미상)$/.test(name)) {
-            return ui.showAlert('과정담임을 먼저 배정해 주세요.');
-        }
-        if (state.isObserver) return ui.showProfPresentation(name);
-        ui._openProfFromSearch(name);
-    },
     _profSwap: { room:'', names:[], main:'' },
     _openProfSwap: function(room, currentName, ev){
         try{ if(ev){ ev.stopPropagation(); ev.preventDefault(); } }catch(_){}
@@ -7769,11 +7757,21 @@ resetShuttleRequests: function() {
               + '<div class="prof-swap-list" id="profSwapList"></div>'
               + '<div class="prof-swap-foot">'
               + '<span id="profSwapSum" class="prof-swap-sum"></span>'
+              + (ui._profSwap.main ? '<button type="button" class="prof-swap-profile"><i class="fa-solid fa-user-pen" aria-hidden="true"></i> 프로필</button>' : '')
               + '<button class="prof-swap-save" onclick="ui._profSwapSave()"><i class="fa-solid fa-check"></i> 저장</button>'
               + '</div>'
               + '</div>';
             modal.addEventListener('click', function(ev2){ if(ev2.target===modal) modal.remove(); });
             document.body.appendChild(modal);
+            const profileButton = modal.querySelector('.prof-swap-profile');
+            if (profileButton) {
+                const name = ui._profSwap.main;
+                profileButton.onclick = function(){
+                    modal.remove();
+                    if (state.isObserver) return ui.showProfPresentation(name);
+                    ui._openProfFromSearch(name);
+                };
+            }
             ui._profSwapRender();
         }).catch(function(err){ console.error('[담임교수 배정] 상태 조회 실패', err); });
     },
@@ -7950,7 +7948,6 @@ resetShuttleRequests: function() {
                     var _st = _s.val() || {};
                     var _only = document.getElementById('dashProfNameOnly');
                     if(_only) _only.innerText = kacProfMain(_st) || '미지정';
-                    try { ui.applyProfAvatar(kacProfMain(_st)); } catch(e) {}   // [K76] 교체된 교수 사진
                     var _more = document.getElementById('dashProfMore');
                     if(_more){
                         var _rest = kacProfAll(_st).length - 1;
@@ -10931,6 +10928,12 @@ init: function() {
 
     // 공지 탭 진입 시 배지 숨기고 읽음 처리 (coord + global 모두)
     // 공지 카드 하이라이트 (새 공지 flash 효과)
+    setGlobalNoticeExpanded: function(expanded) {
+        const panel = document.getElementById('globalNoticeDisplay');
+        const button = document.getElementById('globalNoticeToggle');
+        if (panel) panel.style.display = expanded ? 'block' : 'none';
+        if (button) button.setAttribute('aria-expanded', String(expanded));
+    },
     _flashNewNotices: function() {
         // 배지가 켜져 있었으면 (새 공지가 있었으면) 카드 flash
         const badge = document.getElementById('coordNoticeBadge');
@@ -20542,64 +20545,6 @@ ui.matShowQr = function(){
         try{ new QRCode(qb, { text:url, width:200, height:200, correctLevel:QRCode.CorrectLevel.H }); }
         catch(e){ qb.textContent = url; }
     } else if(qb){ qb.textContent = url; }
-};
-
-
-/* ══════════════════════════════════════════════════════════════════════════
-   [K76] 과정현황 담임 카드 — 등록된 교수 사진을 동그라미에 넣는다(카톡 프로필 느낌)
-   ──────────────────────────────────────────────────────────────────────────
-   · 사진은 이미 system/professorProfiles/{이름}/photo 에 있다(프로필 모달이 쓰는 것).
-   · 사진이 없거나 못 읽으면 기존 사람 아이콘을 그대로 둔다.
-   · 같은 이름을 다시 그릴 때는 서버를 다시 읽지 않도록 캐시한다(이그레스 절약).
-   ══════════════════════════════════════════════════════════════════════════ */
-ui._profPhotoCache = {};
-ui.applyProfAvatar = function(name){
-    var box = document.querySelector('.prof-glass-card .prof-avatar');
-    if(!box) return;
-    name = String(name||'').trim();
-
-    var paint = function(src){
-        if(box._lastSrc === src) return;          // 같은 사진이면 다시 그리지 않음(깜빡임 방지)
-        box._lastSrc = src;
-        if(src){
-            box.style.padding = '0';
-            box.style.overflow = 'hidden';
-            box.style.background = '#fff';
-            box.innerHTML = '<img alt="" src="' + src + '" '
-                + 'style="width:100%; height:100%; object-fit:cover; display:block;" '
-                + 'onerror="this.parentElement.innerHTML=&quot;<i class=\\&quot;fa-solid fa-user-tie\\&quot;></i>&quot;;">';
-        } else {
-            box.style.padding = '';
-            box.style.overflow = '';
-            box.style.background = '';
-            box.innerHTML = '<i class="fa-solid fa-user-tie"></i>';
-        }
-    };
-
-    if(!name || name === '-' || name === '미지정'){ paint(''); return; }
-    if(Object.prototype.hasOwnProperty.call(ui._profPhotoCache, name)){
-        paint(ui._profPhotoCache[name] || '');
-        return;
-    }
-    firebase.database().ref('system/professorProfiles/' + name + '/photo').once('value')
-        .then(function(s){
-            var v = s.val() || '';
-            ui._profPhotoCache[name] = v;
-            // 늦게 도착한 응답이 다른 교수 사진을 덮어쓰지 않도록 현재 이름을 다시 확인
-            var cur = (document.getElementById('dashProfNameOnly')||{}).innerText || '';
-            if(String(cur).trim() === name) paint(v);
-        })
-        .catch(function(){ ui._profPhotoCache[name] = ''; });
-};
-/* 프로필에서 사진을 새로 저장하면 캐시를 비워 즉시 반영되게 한다 */
-ui.clearProfAvatarCache = function(name){
-    try{
-        if(name) delete ui._profPhotoCache[String(name).trim()];
-        else ui._profPhotoCache = {};
-        var box = document.querySelector('.prof-glass-card .prof-avatar');
-        if(box) box._lastSrc = null;
-        ui.applyProfAvatar((document.getElementById('dashProfNameOnly')||{}).innerText || '');
-    }catch(e){}
 };
 
 
