@@ -55,7 +55,7 @@
     <style id="kacWkndCss">.flatpickr-day.kac-wknd:not(.selected):not(.inRange):not(.startRange):not(.endRange):not(.flatpickr-disabled){background:#eef2f7 !important;}.flatpickr-day.kac-wknd:not(.selected):not(.inRange){color:#64748b;}</style>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
-    <link rel="stylesheet" href="admin.css?v=261214S171-course-menu">
+    <link rel="stylesheet" href="admin.css?v=261214S172-notice-layout">
     <link rel="stylesheet" href="kac-tokens.css?v=20260622">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=b260620c">
     <script>
@@ -1124,17 +1124,19 @@ setInterval(function(){ try{ var t=(document.getElementById('dashCourseTitle')||
                  원래 id(dashNoticeAdmin·dashNoticeGlobal·feedEdu*·total-*)는 아래 숨김 칸에 그대로 두고 JS가 계속 채운다 -->
             <div class="stat-premium-card ops-card card-notice-hub k391">
                 <div class="ops-head">
-                    <span class="ops-title"><i class="fa-solid fa-bullhorn"></i> 공지 · 안내</span>
+                    <span class="ops-title"><i class="fa-solid fa-bullhorn"></i> 공지 · 안내
+                        <button type="button" id="noticeCfgButton" class="ops-cfg" onclick="noticeCfg.open()" aria-label="공지·안내 설정" title="공지·안내 설정"><i class="fa-solid fa-gear" aria-hidden="true"></i></button>
+                    </span>
                 </div>
-                <div class="ops-list">
+                <div class="ops-list" id="noticeCfgRows">
                     <!-- [K398] 입교안내 — 공지사항 맨 위 -->
-                    <div class="ops-row k391-row" id="k391GuideRow" data-shortcut-mode="guide" onclick="ui.setMode('guide')" title="입교안내 화면으로 이동">
+                    <div class="ops-row k391-row" id="k391GuideRow" data-notice-option data-shortcut-mode="guide" onclick="ui.setMode('guide')" title="입교안내 화면으로 이동">
                         <span class="ops-ic" style="color:#dc2626; background:#fef2f2;"><i class="fa-solid fa-file-pdf"></i></span>
                         <span class="ops-name">입교안내</span>
                         <span class="ops-val k391-pill">열기</span>
                         <i class="fa-solid fa-arrow-right ops-go"></i>
                     </div>
-                    <div class="ops-row k391-row" id="k391NoticeRow" data-shortcut-mode="notice" onclick="ui.setMode('notice')" title="눌러서 통합 공지사항 관리로 이동">
+                    <div class="ops-row k391-row" id="k391NoticeRow" data-notice-option data-shortcut-mode="notice" onclick="ui.setMode('notice')" title="눌러서 통합 공지사항 관리로 이동">
                         <span class="ops-ic" style="color:#d97706; background:#fffbeb;"><i class="fa-solid fa-bell"></i></span>
                         <span class="ops-name">공지사항</span>
                         <span class="k391-chips" id="k391Chips"></span>
@@ -1142,13 +1144,13 @@ setInterval(function(){ try{ var t=(document.getElementById('dashCourseTitle')||
                         <button type="button" class="ops-val k391-pill k391-write" onclick="event.stopPropagation(); ui.setMode('notice');" title="통합 공지사항 관리에서 공지 쓰기">글쓰기</button>
                         <i class="fa-solid fa-arrow-right ops-go"></i>
                     </div>
-                    <div class="ops-row k391-row" id="k391EduRow" onclick="ui.k391Pop('edu')" title="눌러서 청렴·노조 교육 장소 보기 · 이 과정 설정">
+                    <div class="ops-row k391-row" id="k391EduRow" data-notice-option data-shortcut-mode="edu-location" onclick="ui.k391Pop('edu')" title="눌러서 청렴·노조 교육 장소 보기 · 이 과정 설정">
                         <span class="ops-ic" style="color:#0d9488; background:#f0fdfa;"><i class="fa-solid fa-scale-balanced"></i></span>
                         <span class="ops-name">청렴 및 노조 교육장<span class="ops-subline k391-sub" id="k391EduSum">장소 미정</span></span>
                         <span class="ops-val k391-v" id="k391EduVal">미정</span>
                         <i class="fa-solid fa-arrow-right ops-go"></i>
                     </div>
-                    <div class="ops-row k391-row nh-shuttle" data-shortcut-mode="shuttle" onclick="ui.setMode('shuttle')" title="클릭하면 퇴교차량 관리로 이동">
+                    <div class="ops-row k391-row nh-shuttle" data-notice-option data-shortcut-mode="shuttle" onclick="ui.setMode('shuttle')" title="클릭하면 퇴교차량 관리로 이동">
                         <span class="ops-ic" style="color:#4f46e5; background:#eef2ff;"><i class="fa-solid fa-bus"></i></span>
                         <span class="ops-name">퇴교차량 신청<span class="ops-subline k391-sub"><span id="k391ShSum">신청 없음</span> <span id="dashShuttleTimeInline" class="nhs-time"></span></span></span>
                         <button type="button" class="k388-copy k391-copy" onclick="event.stopPropagation(); ui.copyShuttleRequest();" title="기사님께 보낼 수송 요청문 복사 (카카오톡에 붙여넣기)"><i class="fa-solid fa-copy"></i></button>
@@ -1156,6 +1158,23 @@ setInterval(function(){ try{ var t=(document.getElementById('dashCourseTitle')||
                         <i class="fa-solid fa-arrow-right ops-go"></i>
                     </div>
                 </div>
+                <p id="noticeCfgEmpty" hidden>표시할 항목을 설정에서 선택하세요.</p>
+                <dialog id="noticeCfgDialog" class="entry-choice-card" aria-labelledby="noticeCfgTitle">
+                    <form id="noticeCfgForm">
+                        <header class="entry-choice-head">
+                            <span class="entry-choice-icon"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i></span>
+                            <div><h3 id="noticeCfgTitle">공지·안내 설정</h3><span class="shortcut-common-badge">공통</span></div>
+                            <button type="button" class="entry-choice-close" onclick="this.closest('dialog').close()" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                        </header>
+                        <p class="entry-choice-info">모든 과정의 공지·안내 카드에 표시할 메뉴를 선택하세요.</p>
+                        <div id="noticeCfgItems"></div>
+                        <p id="noticeCfgStatus" role="status"></p>
+                        <div class="entry-choice-actions">
+                            <button type="button" onclick="this.closest('dialog').close()">취소</button>
+                            <button type="submit">적용</button>
+                        </div>
+                    </form>
+                </dialog>
                 <!-- 숨김 칸: 실시간 값 보관용(화면에는 안 보임) -->
                 <div id="k391Store" style="display:none;" aria-hidden="true">
                     <b id="dashShuttleTotal">0명</b>
@@ -3342,7 +3361,7 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
 
 
     <script src="cheongju-food.js?v=261214"></script>
-    <script src="admin.js?v=261214S171-course-menu"></script>
+    <script src="admin.js?v=261214S172-notice-layout"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <script>
 /* 전체화면 버튼의 아이콘을 현재 상태에 맞춘다. */
