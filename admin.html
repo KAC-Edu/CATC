@@ -55,7 +55,7 @@
     <style id="kacWkndCss">.flatpickr-day.kac-wknd:not(.selected):not(.inRange):not(.startRange):not(.endRange):not(.flatpickr-disabled){background:#eef2f7 !important;}.flatpickr-day.kac-wknd:not(.selected):not(.inRange){color:#64748b;}</style>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
-    <link rel="stylesheet" href="admin.css?v=261214S166-roster-display">
+    <link rel="stylesheet" href="admin.css?v=261214S167-dashboard-shortcuts">
     <link rel="stylesheet" href="kac-tokens.css?v=20260622">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=b260620c">
     <script>
@@ -1316,7 +1316,22 @@ body.in-course #moreToggleTab{ display:flex !important; }
 
         </div> <!-- dash-premium-grid 끝 -->
 
-        <!-- [I27] 과정 운영 현황 사용법 도움말 블록 제거 (요청) -->
+        <div class="kh2-bottom dash-shortcuts">
+            <section id="dashQuickNotes" aria-label="바로가기">
+                <div class="dqn-head">
+                    <span>바로가기</span>
+                    <button type="button" data-dqn-gear aria-label="바로가기 설정" title="바로가기 설정">
+                        <i class="fa-solid fa-gear" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div class="dqn-list"></div>
+            </section>
+            <button type="button" class="kh2-kakao" onclick="ui.kakaoChOpen()" title="카카오톡 채널 QR 크게 보기">
+                <span class="kh2-kqr" id="dashKakaoQr" aria-hidden="true">QR</span>
+                <span class="kh2-ktxt"><b><i class="fa-regular fa-comment" aria-hidden="true"></i>카카오톡 채널</b><span>QR 크게 보기</span></span>
+                <span class="kh2-kgo" aria-hidden="true"><i class="fa-solid fa-up-right-and-down-left-from-center"></i></span>
+            </button>
+        </div>
     </div> <!-- modern-white-card dash-hero-container 끝 -->
 </div> <!-- view-dashboard 끝 -->
 
@@ -3442,7 +3457,7 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
 
 
 
-    <script src="admin.js?v=261214S166-roster-display"></script>
+    <script src="admin.js?v=261214S167-dashboard-shortcuts"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <!-- ── 화면 자동 맞춤(auto-fit): 가로+세로 모두 화면에 맞게 자동 축소 · JDS260613 ──
      원인: Windows 디스플레이 배율(125%/150%)·저해상도 화면에서 유효 뷰포트가 작아져
