@@ -2103,6 +2103,22 @@ profMgr.fmtYear = function(raw, en){
     if(ys.length >= 2) return ys[0] + '~' + ys[1];
     return (/[~\-–]\s*$/.test(s) || /현재|present/i.test(s)) ? ys[0] + '~' + (en ? 'Present' : '현재') : ys[0];
 };
+/* [K516] 약력 순서 통일 — 화면에 보일 때는 항상 최근 경력이 위(시작 연도 내림차순, '현재'가 맨 위).
+   '└' 세부 줄은 바로 윗줄에 붙어서 함께 움직이고, 연도가 없는 줄은 윗줄을 따라간다. 저장된 순서(편집 창)는 건드리지 않는다. */
+window.kacBioSort = function(list){ try{
+    const full = n => n.length === 4 ? +n : +((+n > 50 ? '19' : '20') + n);
+    const key = r => { const y = String((r && r.year) || '').replace(/`/g, "'"); const nums = y.match(/\d{4}|\d{2}/g) || []; if(!nums.length) return null;
+        const a = full(nums[0]); const b = nums[1] ? full(nums[1]) : ((/[~\-–]\s*$/.test(y.trim()) || /현재|present/i.test(y)) ? 9999 : a); return [a, b]; };
+    const groups = []; let last = null;
+    (list || []).forEach(function(r, i){
+        const sub = /^\s*[└ㄴ↳]\s*/.test((r && r.text) || '');
+        if(sub && groups.length){ groups[groups.length - 1].rows.push(r); return; }
+        const k = key(r) || last || [-1, -1]; if(key(r)) last = key(r);
+        groups.push({ k: k, i: i, rows: [r] });
+    });
+    groups.sort(function(x, y){ return (y.k[0] - x.k[0]) || (y.k[1] - x.k[1]) || (x.i - y.i); });
+    return groups.reduce(function(a, g){ return a.concat(g.rows); }, []);
+}catch(e){ return list; } };
 // [약력 순서] 왼쪽 손잡이(⋮⋮)를 끌어 위·아래로 옮김 — 저장 순서 = 화면 순서 20261210
 profMgr._bindBioDrag = function(row){
     const grip = row.querySelector('.bio-grip'); if(!grip) return;
@@ -3001,6 +3017,7 @@ let _entries = [];
                         return { year:'', text:t };
                     });
                 }
+                if (window.kacBioSort) _entries = window.kacBioSort(_entries);   // [K516] 최근 경력이 위
                 if (_entries.length) {
                     bioArea.innerHTML = _entries.map(e => e.year
                         ? '<div class="bio-line"><span class="bio-year" style="flex:0 0 auto;min-width:118px;text-align:center;box-sizing:border-box;font-variant-numeric:tabular-nums;">'+esc(profMgr.fmtYear(e.year,_EN))+'</span><span class="bio-text">'+esc(e.text)+'</span></div>'
@@ -11456,6 +11473,7 @@ init: function() {
                 return m ? { year: m[1], text: m[2] } : { year: '', text: line };
             }).filter(Boolean);
         }
+        bio = window.kacBioSort ? window.kacBioSort(bio) : bio;   // [K516] 최근 경력이 위
         /* [K509] '└'(또는 ㄴ·↳)로 시작하는 줄은 윗줄의 세부 항목 — 연도 칸을 따로 두지 않고, 글 앞에 작은 연도로 붙여 들여쓴다 */
         const bioRows = bio.map(r => {
             const sub = /^\s*[└ㄴ↳]\s*/.test(r.text || '');
@@ -24739,6 +24757,7 @@ guideMgr._k515Multi=function(list){
       bio=String(p.bio).split(/\r?\n/).map(function(line){ line=line.trim(); if(!line) return null;
         var mm=line.match(/^([0-9][0-9.\-~\s]*[0-9]|[0-9]{4})\s+(.*)$/); return mm?{year:mm[1],text:mm[2]}:{year:'',text:line}; }).filter(Boolean);
     }
+    if(window.kacBioSort) bio=window.kacBioSort(bio);   /* [K516] */
     bio=bio.filter(function(r){ return !/^\s*[└ㄴ↳]\s*/.test(r.text||''); });   /* 세부(└) 줄은 요약 카드에서 뺌 */
     var rows=bio.map(function(r){ var y=''; try{ y=r.year?profMgr.fmtYear(r.year):''; }catch(e){ y=r.year||''; }
       return '<div class="k515-row"><span class="k515-y">'+esc(y||'·')+'</span><span class="k515-t">'+esc(r.text||'')+'</span></div>'; }).join('');
