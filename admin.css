@@ -9961,3 +9961,7 @@ html body .prof-swap-list{ grid-template-columns:repeat(auto-fill,minmax(310px,1
 html body .prof-swap-name{ overflow:visible !important; text-overflow:clip !important; }
 html body #profProfileModal .bio-row{ grid-template-columns:22px 318px minmax(0,1fr) 34px !important; gap:8px !important; }
 html body #profProfileModal .bio-year-in{ width:72px !important; flex:0 0 72px !important; }
+/* [K513] 프로필 편집 입력칸 — 포커스 때 안쪽에 생기는 연파랑 사각 테두리 제거(바깥 테두리 강조만 남김) */
+html body #profProfileModal .prof-editor-message input, html body #profProfileModal .prof-editor-message input:focus,
+html body #profProfileModal .prof-editor-contacts input:focus, html body #profProfileModal .prof-editor-kakao input:focus{ outline:0 !important; box-shadow:none !important; }
+html body #profProfileModal .prof-editor-message input{ border:0 !important; background:transparent !important; }
