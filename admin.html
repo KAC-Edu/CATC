@@ -55,7 +55,7 @@
     <style id="kacWkndCss">.flatpickr-day.kac-wknd:not(.selected):not(.inRange):not(.startRange):not(.endRange):not(.flatpickr-disabled){background:#eef2f7 !important;}.flatpickr-day.kac-wknd:not(.selected):not(.inRange){color:#64748b;}</style>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
-    <link rel="stylesheet" href="admin.css?v=261214S167-dashboard-shortcuts">
+    <link rel="stylesheet" href="admin.css?v=261214S168-course-layout">
     <link rel="stylesheet" href="kac-tokens.css?v=20260622">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=b260620c">
     <script>
@@ -64,26 +64,12 @@
        PC 100% 줌에서도 같은 작업 밀도로 보이도록 문서 배율을 자동 보정한다. */
     (function(){
       window.__catcDensityFitActive = true;
-      var MIN_ZOOM = 0.62;
       var BASE_ZOOM = 0.75;
       var timer;
-      function isPcLike(){
-        try{
-          return (window.matchMedia && window.matchMedia('(pointer:fine)').matches) || window.innerWidth >= 1024;   // [I32] 마우스(정밀 포인터) 있으면 좁은 창도 PC로 간주 → 자동 맞춤 적용
-        }catch(e){ return window.innerWidth >= 1024; }
-      }
       function fit(){
-        var el=document.documentElement, body=document.body;
-        if(!el || !body) return;
-        el.style.zoom='';
-        el.style.removeProperty('--app-h');
-        if(!isPcLike()) return;
-        var needW=Math.max(1, el.scrollWidth||0, body.scrollWidth||0, 1400);
-        var z=Math.max(MIN_ZOOM, Math.min(window.innerWidth / needW, BASE_ZOOM));
-        if(z < 0.995){
-          el.style.setProperty('--app-h', (window.innerHeight / z) + 'px');
-          el.style.zoom = z.toFixed(4);
-        }
+        var el = document.documentElement;
+        el.style.zoom = String(BASE_ZOOM);
+        el.style.setProperty('--app-h', (window.innerHeight / BASE_ZOOM) + 'px');
       }
       function soon(){ clearTimeout(timer); timer=setTimeout(fit, 80); }
       window.addEventListener('resize', soon);
@@ -277,24 +263,39 @@ setInterval(function(){ try{ var t=(document.getElementById('dashCourseTitle')||
         </div>
     </div>
 <!-- 입장 방식 선택 모달 (강사 권한 가져오기 / 옵저버) -->
-<div id="roleChoiceModal" class="modal-overlay">
-    <div class="modal-box" style="width: 420px;">
-        <div class="modal-header"><h3><i class="fa-solid fa-user-shield"></i> 입장 방식 선택</h3></div>
-        <div style="text-align:center; margin-bottom:8px; padding:12px 16px; background:#fff7ed; border-radius:10px; border:1.5px solid #fed7aa;">
-            <span id="roleChoiceRoomLabel" style="font-size:20px; font-weight:900; color:#ea580c;">Room #-</span><br>
-            <span id="roleChoiceStatusText" style="font-size:13px; color:#9a3412; font-weight:700;">입장 방식을 선택해주세요.</span>
-        </div>
-        <div style="display:flex; flex-direction:column; gap:10px; margin-top:18px;">
-            <button class="m-btn m-btn-done" onclick="dataMgr.chooseTakeover()" style="width:100%; justify-content:center; font-weight:900; padding:14px;">
-                <i class="fa-solid fa-chalkboard-user"></i> 강사로 입장하기
+<div id="roleChoiceModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="roleChoiceTitle">
+    <div class="entry-choice-card">
+        <header class="entry-choice-head">
+            <span class="entry-choice-icon"><i class="fa-solid fa-door-open" aria-hidden="true"></i></span>
+            <div><h3 id="roleChoiceTitle">강의실 입장</h3><span id="roleChoiceRoomLabel">Room #-</span></div>
+            <button class="entry-choice-close" type="button" onclick="dataMgr.cancelRoleChoice()" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </header>
+        <p id="roleChoiceStatusText" class="entry-choice-info">입장 방식을 선택해 주세요.</p>
+        <div class="entry-choice-options">
+            <button type="button" onclick="dataMgr.chooseObserver()">
+                <i class="fa-solid fa-eye" aria-hidden="true"></i><span><b>옵저버로 입장</b><small>강의실 현황을 확인합니다.</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
             </button>
-            <button class="m-btn" onclick="dataMgr.chooseObserver()" style="background:#e0f2fe; color:#0369a1; width:100%; justify-content:center; font-weight:900; padding:14px;">
-                <i class="fa-solid fa-eye"></i> 옵저버로 입장하기
+            <button type="button" onclick="dataMgr.chooseTakeover()">
+                <i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i><span><b>강사로 입장</b><small>이 기기에서 강의실을 운영합니다.</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
             </button>
-            <button class="m-btn" onclick="dataMgr.cancelRoleChoice()" style="background:#fff; color:#94a3b8; border:1.5px solid #e2e8f0; width:100%; justify-content:center; font-weight:700;">취소</button>
         </div>
     </div>
 </div>
+
+<dialog id="observerSwitchDialog" class="entry-choice-card" aria-labelledby="observerSwitchTitle">
+    <form method="dialog">
+        <header class="entry-choice-head">
+            <span class="entry-choice-icon"><i class="fa-solid fa-eye" aria-hidden="true"></i></span>
+            <h3 id="observerSwitchTitle">옵저버 모드로 전환</h3>
+            <button class="entry-choice-close" value="cancel" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </header>
+        <p class="entry-choice-info">이 기기의 강의실 제어권을 내려놓고 현황을 열람합니다.</p>
+        <div class="entry-choice-actions">
+            <button value="cancel" autofocus>취소</button>
+            <button value="observer">옵저버로 전환</button>
+        </div>
+    </form>
+</dialog>
 
 <div id="takeoverModal" class="modal-overlay">
         <div class="modal-box" style="width: 400px;">
@@ -749,6 +750,7 @@ body.in-course #moreToggleTab{ display:flex !important; }
             </div>
         </div>
 
+        <footer class="course-footer"><small>개발자 jds0616@gmail.com</small></footer>
         <div class="content-area">
 
 
@@ -1157,23 +1159,22 @@ body.in-course #moreToggleTab{ display:flex !important; }
                 <div class="hero-right-row">
                 <!-- 입교안내 전체화면 버튼 (교수 블록과 동일 글래스 톤) -->
                 <button id="dashGuideFsBtn" class="guide-fs-glass" type="button" onclick="ui.openGuideFullscreen()" title="입교안내를 전체화면으로 엽니다 (홈 현황판에서 입교안내 누른 것과 동일)"><i class="fa-solid fa-file-pdf gfg-main"></i><span class="gfg-label">입교안내</span><span class="gfg-sub"><i class="fa-solid fa-expand"></i> 전체화면</span></button>
-                <!-- 교수님 프로필 카드 -->
-                <div class="prof-glass-card" style="position:relative; z-index:5;" onclick="ui.showProfPresentation(document.getElementById('dashProfNameOnly').innerText)" title="클릭하면 담임 교수 프로필을 봅니다">
-                    <div class="prof-avatar"><i class="fa-solid fa-user-tie"></i></div>
+                <div class="prof-glass-card">
+                    <button class="prof-avatar-edit" type="button" onclick="ui.openDashboardProfProfile()" aria-label="과정담임 프로필 수정" title="과정담임 프로필 수정">
+                        <span class="prof-avatar"><i class="fa-solid fa-user-tie" aria-hidden="true"></i></span>
+                        <i class="fa-solid fa-pen prof-edit-mark" aria-hidden="true"></i>
+                    </button>
                     <div class="prof-details">
-                        <div class="prof-name-row">
-                            <span class="prof-label">담임교수</span>
-                            <!-- [J89] 여기엔 '대표' 이름만 들어간다. 카드를 누르면 이 사람 프로필만 열린다. -->
-                            <strong id="dashProfNameOnly">-</strong>
-                        </div>
-                        <!-- 담임이 여러 명이면 아랫줄에 '외 N명' — 누르면 전체 목록/대표 변경 -->
+                        <button class="prof-name-row staff-role-button" type="button" onclick="ui._openProfSwap(state.room, document.getElementById('dashProfNameOnly').textContent, event)" title="과정담임 배정">
+                            <span class="prof-label">과정담임</span>
+                            <span class="staff-person"><small class="staff-rank">교수</small> <strong id="dashProfNameOnly">-</strong></span>
+                        </button>
                         <div id="dashProfMore" class="prof-more-row" style="display:none;"></div>
-                        <div class="hero-coord-row">
-                            <span class="prof-label">과정담당</span>
-                            <button id="dashCoordName" type="button" onclick="event.stopPropagation(); ui._openCoordSwap(state.room, this.innerText, event)" title="과정담당 선택 또는 교체">-</button>
-                        </div>
                     </div>
-                    <button class="hero-prof-settings" type="button" onclick="ui._openProfSwap(state.room, document.getElementById('dashProfNameOnly').innerText, event)" title="담임교수 설정" aria-label="담임교수 설정"><i class="fa-solid fa-gear" aria-hidden="true"></i> 설정</button>
+                    <button class="hero-coord-row staff-role-button" type="button" onclick="ui._openCoordSwap(state.room, document.getElementById('dashCoordName').textContent, event)" title="과정운영 담당자 배정">
+                        <span class="prof-label">과정운영</span>
+                        <span class="staff-person" id="dashCoordName">-</span>
+                    </button>
                 </div>
                 </div><!-- hero-right-row 끝 -->
             </div>
@@ -1274,13 +1275,13 @@ body.in-course #moreToggleTab{ display:flex !important; }
                 </div>
                 <div class="ops-list">
                     <!-- [K398] 입교안내 — 공지사항 맨 위 -->
-                    <div class="ops-row k391-row" id="k391GuideRow" onclick="ui.setMode('guide')" title="입교안내 화면으로 이동">
+                    <div class="ops-row k391-row" id="k391GuideRow" data-shortcut-mode="guide" onclick="ui.setMode('guide')" title="입교안내 화면으로 이동">
                         <span class="ops-ic" style="color:#dc2626; background:#fef2f2;"><i class="fa-solid fa-file-pdf"></i></span>
                         <span class="ops-name">입교안내</span>
                         <span class="ops-val k391-pill">열기</span>
                         <i class="fa-solid fa-arrow-right ops-go"></i>
                     </div>
-                    <div class="ops-row k391-row" id="k391NoticeRow" onclick="ui.setMode('notice')" title="눌러서 통합 공지사항 관리로 이동">
+                    <div class="ops-row k391-row" id="k391NoticeRow" data-shortcut-mode="notice" onclick="ui.setMode('notice')" title="눌러서 통합 공지사항 관리로 이동">
                         <span class="ops-ic" style="color:#d97706; background:#fffbeb;"><i class="fa-solid fa-bell"></i></span>
                         <span class="ops-name">공지사항</span>
                         <span class="k391-chips" id="k391Chips"></span>
@@ -1294,7 +1295,7 @@ body.in-course #moreToggleTab{ display:flex !important; }
                         <span class="ops-val k391-v" id="k391EduVal">미정</span>
                         <i class="fa-solid fa-arrow-right ops-go"></i>
                     </div>
-                    <div class="ops-row k391-row nh-shuttle" onclick="ui.setMode('shuttle')" title="클릭하면 퇴교차량 관리로 이동">
+                    <div class="ops-row k391-row nh-shuttle" data-shortcut-mode="shuttle" onclick="ui.setMode('shuttle')" title="클릭하면 퇴교차량 관리로 이동">
                         <span class="ops-ic" style="color:#4f46e5; background:#eef2ff;"><i class="fa-solid fa-bus"></i></span>
                         <span class="ops-name">퇴교차량 신청<span class="ops-subline k391-sub"><span id="k391ShSum">신청 없음</span> <span id="dashShuttleTimeInline" class="nhs-time"></span></span></span>
                         <button type="button" class="k388-copy k391-copy" onclick="event.stopPropagation(); ui.copyShuttleRequest();" title="기사님께 보낼 수송 요청문 복사 (카카오톡에 붙여넣기)"><i class="fa-solid fa-copy"></i></button>
@@ -1319,7 +1320,7 @@ body.in-course #moreToggleTab{ display:flex !important; }
         <div class="kh2-bottom dash-shortcuts">
             <section id="dashQuickNotes" aria-label="바로가기">
                 <div class="dqn-head">
-                    <span>바로가기</span>
+                    <span><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> 바로가기</span>
                     <button type="button" data-dqn-gear aria-label="바로가기 설정" title="바로가기 설정">
                         <i class="fa-solid fa-gear" aria-hidden="true"></i>
                     </button>
@@ -2751,40 +2752,20 @@ setInterval(function(){ try{ var m=(window.state&&state.currentMode)||''; var on
 
 
 <!-- [수정] 퀴즈 관리 및 불러오기 통합 팝업 -->
-<div id="quizSelectModal" class="modal-overlay">
-    <div class="modal-box" style="width: 540px; max-height: 82vh; display: flex; flex-direction: column;">
-        <div class="modal-header">
-            <h3><i class="fa-solid fa-clipboard-question" style="color:#2563eb;"></i> 퀴즈 선택</h3>
+<div id="quizSelectModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="quizSelectTitle">
+    <div class="quiz-select-card">
+        <header class="entry-choice-head">
+            <span class="entry-choice-icon"><i class="fa-solid fa-clipboard-question" aria-hidden="true"></i></span>
+            <h3 id="quizSelectTitle">퀴즈 선택</h3>
+            <button type="button" class="entry-choice-close" onclick="document.getElementById('quizSelectModal').style.display='none'" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </header>
+        <div class="quiz-select-list">
+            <h4>저장된 퀴즈</h4>
+            <div id="savedQuizListContainer" aria-live="polite"><p class="quiz-select-empty">불러오는 중…</p></div>
         </div>
-        <p style="font-size:13px; color:#64748b; text-align:center; margin:0 0 18px; line-height:1.6;">
-            진행할 퀴즈를 선택하세요.<br>저장된 퀴즈가 없으면 샘플 문항으로 시작할 수 있습니다.
-        </p>
-
-        <!-- 저장된 퀴즈 (우선) -->
-        <div style="flex-grow:1; overflow-y:auto; margin-bottom:16px;">
-            <label class="setting-label" style="display:block; margin-bottom:10px; font-weight:800; color:#334155;"><i class="fa-solid fa-list-check" style="color:#3b82f6;"></i> 저장된 퀴즈 목록</label>
-            <div id="savedQuizListContainer" style="display:flex; flex-direction:column; gap:10px;">
-                <div style="text-align:center; padding:20px; color:#94a3b8;">불러오는 중...</div>
-            </div>
-        </div>
-
-        <!-- 샘플/업로드 (보조) -->
-        <div style="padding:14px; background:#f8fafc; border-radius:12px; margin-bottom:16px; border:1px solid #e2e8f0;">
-            <p style="font-size:12px; color:#64748b; margin:0 0 10px; text-align:center;">
-                <i class="fa-solid fa-circle-info" style="color:#3b82f6;"></i> 원하는 퀴즈가 목록에 없으면 여기서 <b>파일(.txt)을 바로 업로드</b>하세요.
-            </p>
-            <div style="display:flex; gap:10px;">
-              <button onclick="document.getElementById('modalQuizInput').click()" style="flex:1; height:46px; border:none; background:linear-gradient(135deg,#f59e0b,#f97316); color:#fff; border-radius:12px; font-weight:800; font-size:14px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 6px 16px rgba(245,158,11,.32);">
-                  <i class="fa-solid fa-upload"></i> 퀴즈 파일 업로드
-              </button>
-              <button onclick="quizMgr.downloadSample()" style="flex:1; height:46px; border:1.5px dashed #93c5fd; background:#f0f7ff; color:#2563eb; border-radius:12px; font-weight:800; font-size:14px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px;" onmouseover="this.style.background='#e0efff';this.style.borderColor='#3b82f6';" onmouseout="this.style.background='#f0f7ff';this.style.borderColor='#93c5fd';">
-                  <i class="fa-solid fa-file-arrow-down"></i> 샘플문항 다운받기
-              </button>
-            </div>
-        </div>
-
-        <div class="modal-actions" style="gap: 10px;">
-            <button class="m-btn x-close round-close" onclick="document.getElementById('quizSelectModal').style.display='none'" style="flex: 1; justify-content: center; background: #e2e8f0; color: #475569;" type="button" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        <div class="quiz-select-tools">
+            <button type="button" onclick="document.getElementById('modalQuizInput').click()"><i class="fa-solid fa-upload" aria-hidden="true"></i> 퀴즈 파일 업로드 (.txt)</button>
+            <button type="button" onclick="quizMgr.downloadSample()"><i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i> 샘플 문항 다운로드</button>
         </div>
     </div>
 </div>
@@ -2951,6 +2932,7 @@ setInterval(function(){ try{ var m=(window.state&&state.currentMode)||''; var on
         <div class="prof-editor-footer">
             <div class="prof-editor-note"><i class="fa-solid fa-circle-info"></i> 저장하면 교수님 단위로 즉시 적용됩니다.</div>
             <div class="prof-editor-actions">
+                <button type="button" class="prof-editor-cancel" onclick="ui.closeProfProfileModal(); ui.showProfPresentation(document.getElementById('pp-name').value)">저장된 프로필 보기</button>
                 <button class="prof-editor-cancel" onclick="ui.closeProfProfileModal()">취소</button>
                 <button class="prof-editor-save" onclick="profMgr.saveFullProfile()"><i class="fa-solid fa-floppy-disk"></i> 프로필 저장</button>
             </div>
@@ -3457,44 +3439,8 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
 
 
 
-    <script src="admin.js?v=261214S167-dashboard-shortcuts"></script>
+    <script src="admin.js?v=261214S168-course-layout"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
-<!-- ── 화면 자동 맞춤(auto-fit): 가로+세로 모두 화면에 맞게 자동 축소 · JDS260613 ──
-     원인: Windows 디스플레이 배율(125%/150%)·저해상도 화면에서 유효 뷰포트가 작아져
-           1400px 고정 디자인이 안 맞고, 본문 세로 콘텐츠(건물 사진 등)가 화면 밖으로 밀려 잘림.
-     해결: 가로 초과량(documentElement.scrollWidth)과 세로 초과량(.content-area)을 모두 측정해
-           더 많이 넘치는 쪽 기준으로 zoom 축소 → 어느 PC에서도 한 화면에 전부 표시. -->
-<script>
-(function(){
-  if (window.__catcDensityFitActive) return;
-  var MIN_ZOOM = 0.5;     // 글씨가 안 보일 만큼 작아지지 않도록 하한
-  var DESIGN_W = 1400;    // 설계 가로폭(body min-width와 동일) — 모든 화면(뷰) 공통 기준
-  var t;
-
-  // [중요] 배율은 '창 가로폭' 하나만으로 결정한다.
-  //  → 현황판·교육시간표·과정현황·입교안내·퀴즈·강의실 어디에 들어가도 항상 같은 크기 유지.
-  //  세로로 긴 내용(예: 교육시간표)은 줌으로 줄이지 않고 본문 영역(.content-area)에서 스크롤된다.
-  //  (이전엔 화면마다 내용 높이를 재서 줌이 달라져 시간표만 확 줄어드는 문제가 있었음)
-  function fit(){
-    var el = document.documentElement;
-    el.style.zoom = '';
-    el.style.removeProperty('--app-h');
-
-    var z = Math.max(MIN_ZOOM, Math.min(window.innerWidth / DESIGN_W, 1));   // 가로폭 기준, 축소만(확대 안 함)
-    if (z < 0.995){
-      // zoom 시 height:100vh 컨테이너(사이드바·메인)가 화면보다 작게 렌더 → 높이를 배율만큼 키워 꽉 차게 보정(하단 여백/잘림 방지)
-      el.style.setProperty('--app-h', (window.innerHeight / z) + 'px');
-      el.style.zoom = z.toFixed(4);
-    }
-  }
-  function soon(){ clearTimeout(t); t = setTimeout(fit, 80); }
-
-  window.addEventListener('resize', soon);
-  window.addEventListener('load', fit);
-  document.addEventListener('DOMContentLoaded', fit);
-  [300, 900, 2000].forEach(function(ms){ setTimeout(fit, ms); });
-})();
-</script>
 <script>
 /* 전체화면 버튼 ↔ 사이드바 연동: 전체화면이면 사이드바 자동 접힘, 해제(ESC 포함) 시 복원 */
 (function(){
