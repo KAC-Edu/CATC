@@ -9292,7 +9292,7 @@ body.in-course #observerToggleButton { display: flex; }
 
 /* 과정 현황 공지 설정 및 강당 화면 가독성 */
 #view-dashboard .dash-hero-container,
-#view-dashboard .dash-hero-header { width: min(1430px, calc(100% - 64px)) !important; }
+#view-dashboard .dash-hero-header { width: min(1280px, calc(100% - 64px)) !important; }
 #view-dashboard .course-hero-refined #dashCourseTitle { font-size: 43px !important; }
 #view-dashboard .course-hero-refined :is(#dashPeriod, #dashRoomDetail) { font-size: 17px; }
 #view-dashboard .ops-card .ops-title { font-size: 19px !important; }
@@ -9310,14 +9310,6 @@ body.in-course #observerToggleButton { display: flex; }
 #view-dashboard .k391 [data-notice-option][hidden],
 #view-dashboard .k391 > .ops-list[hidden] { display: none !important; }
 #noticeCfgEmpty { margin: 0; padding: 16px 0; color: #506986; font-size: 14px; }
-#noticeCfgDialog::backdrop { background: #101c33a6; backdrop-filter: blur(4px); }
-#noticeCfgDialog button[type="submit"] { background: #225bbb; color: #fff; }
-#noticeCfgDialog button:disabled { opacity: .55; cursor: default; }
-#noticeCfgItems { display: grid; gap: 7px; }
-#noticeCfgItems label { display: flex; align-items: center; gap: 10px; padding: 10px; background: #f4f8fd; border-radius: 8px; font-weight: 720; cursor: pointer; }
-#noticeCfgItems input { width: 18px; height: 18px; accent-color: #225bbb; }
-#noticeCfgStatus { color: #506986; font-size: 13px; }
-#noticeCfgStatus:empty { display: none; }
 #dashQuickNotes .dqn-head { font-size: 19px; }
 #dashQuickNotes .dqn-head .course-catalog-open { font-size: 14px; height: 34px; }
 #dashQuickNotes .dqn { font-size: 17px; min-height: 54px; }
@@ -9325,3 +9317,29 @@ body.in-course #observerToggleButton { display: flex; }
 #view-dashboard .dash-shortcuts .kh2-ktxt span { font-size: max(14px, 1.05vw); }
 
 #view-dashboard #nhQaBtn .qa-merge-button { min-height: 34px; font-size: 15px; }
+
+#view-dashboard .ops-card .ops-list .dashboard-menu-row { display:flex; width:100%; align-items:center; text-align:left; }
+#view-dashboard .k391 .ops-list .dashboard-menu-row[hidden] { display:none !important; }
+#view-dashboard .ops-head .student-app-menu-button {
+    margin-left:auto; border:1px solid #dce5f2; border-radius:8px; padding:7px 9px;
+    background:#f5f8fd; color:#2453a0; font-weight:750; white-space:nowrap; cursor:pointer;
+}
+.dashboard-choice::backdrop { background:#101c33a6; backdrop-filter:blur(4px); }
+#dashboardLayoutDialog { width:min(760px, calc(100vw - 36px)); }
+.layout-table-scroll { max-height: min(56dvh, 560px); overflow:auto; border:1px solid #e1e9f4; border-radius:10px; }
+.layout-table { width:100%; border-collapse:separate; border-spacing:0; color:#183454; font-size:14px; }
+.layout-table thead th { position:sticky; top:0; background:#eef4fb; z-index:1; white-space:nowrap; }
+.layout-table th,.layout-table td { border-bottom:1px solid #edf1f7; padding:8px 10px; }
+.layout-table tr:last-child > td,.layout-table tbody tr:last-child > th { border-bottom:none; }
+.layout-table th:first-child { text-align:left; }
+.layout-table tbody tr:nth-child(even) { background:#f8fafd; }
+.layout-table tbody th i { color:#3568a7; display:inline-block; width:22px; }
+.layout-table td { text-align:center; }
+.layout-table input,.student-app-choices input { width:18px; height:18px; accent-color:#225bbb;vertical-align:middle; }
+.layout-table input:disabled { opacity:.45; }
+.dashboard-choice-status { color:#506986; font-size:13px; }
+.dashboard-choice-status:empty { display:none; }
+.dashboard-choice button[type="submit"] { background:#225bbb; color:#fff; }
+.dashboard-choice button:disabled { opacity:.55; }
+.student-app-choices { display:grid; gap:7px; }
+.student-app-choices label { background:#f4f8fd; border-radius:8px; padding:10px; font-weight:750; }
