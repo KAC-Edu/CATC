@@ -3132,6 +3132,7 @@ loadDashboardStats: function() {
            나머지 인원은 바로 아랫줄 '외 N명' 배지로 표시하고, 그 배지를 눌러야 전체 목록이 뜬다. */
         const profOnlyEl = document.getElementById('dashProfNameOnly');
         if (profOnlyEl) profOnlyEl.innerText = kacProfMain(st) || "미지정";
+        try { window.k515Hero && window.k515Hero(st); } catch(e){}   // [K515] 담임 여러 명이면 이름 나열
         const moreEl = document.getElementById('dashProfMore');
         if (moreEl) {
             const rest = kacProfAll(st).length - 1;
@@ -4660,7 +4661,7 @@ updateObserverButton: function() {
         try { var _gb = document.getElementById('dashGradBtn'); if (_gb) _gb.classList.remove('is-visible'); } catch (e) {}   // [M9]
         ui.renderDashboardCoordinator('');
         clear('dashProfNameOnly', '-');
-        try { var _pm = document.getElementById('dashProfMore'); if (_pm) { _pm.style.display='none'; _pm.innerHTML=''; } } catch(e){}   // [J89] 방 전환 시 "외 N명" 잔상 제거
+        try { var _pm = document.getElementById('dashProfMore'); if (_pm) { _pm.style.display='none'; _pm.innerHTML=''; } } catch(e){} try { window.k515Hero && window.k515Hero(null); } catch(e){}   // [J89] 방 전환 시 "외 N명" 잔상 제거
         clear('dashArrivedCount', '0');
         clear('dashAttendCount', '0');
         clear('dashTotalCount', '0');
@@ -7833,6 +7834,7 @@ resetShuttleRequests: function() {
                     var _st = _s.val() || {};
                     var _only = document.getElementById('dashProfNameOnly');
                     if(_only) _only.innerText = kacProfMain(_st) || '미지정';
+                    try { window.k515Hero && window.k515Hero(_st); } catch(e){}   // [K515]
                     var _more = document.getElementById('dashProfMore');
                     if(_more){
                         var _rest = kacProfAll(_st).length - 1;
@@ -10971,13 +10973,30 @@ init: function() {
             const room = guideMgr._room();
             const nameSnap = await firebase.database().ref(`courses/${room}/status/professorName`).once('value');
             const name = (nameSnap.val() || '').trim();
-            if (!name) { slot.profile = null; slot.kakaoLink = ''; return; }
+            if (!name) { slot.profile = null; slot.profiles = null; slot.kakaoLink = ''; return; }
             const pSnap = await firebase.database().ref(`system/professorProfiles/${name}`).once('value');
             const pr = pSnap.val();
             slot.kakaoLink = (pr && pr.kakaoLink) ? String(pr.kakaoLink).trim() : '';   // 교수 오픈톡방 주소 (있을 때만 QR 페이지 노출)
             const hasContent = pr && (pr.photo || pr.msg || pr.bio || (Array.isArray(pr.bioList) && pr.bioList.length) || pr.phone || pr.email);
             if (hasContent) { pr._name = name; slot.profile = pr; } else { slot.profile = null; }
-        } catch (e) { slot.profile = null; slot.kakaoLink = ''; }
+            /* [K515] 담임이 2~3명이면 전원 프로필을 함께 읽어 둔다 → 입교안내 프로필 한 페이지에 나란히 */
+            slot.profiles = null;
+            try {
+                const _stS = await firebase.database().ref(`courses/${room}/status`).once('value');
+                const _all = (typeof kacProfAll === 'function') ? kacProfAll(_stS.val() || {}) : [];
+                if (_all.length > 1) {
+                    const _ord = [name].concat(_all.filter(n => n !== name)).slice(0, 3);
+                    const _list = [];
+                    for (const n of _ord) {
+                        let q = (n === name) ? pr : null;
+                        if (n !== name) { try { q = (await firebase.database().ref(`system/professorProfiles/${n}`).once('value')).val(); } catch (e2) { q = null; } }
+                        q = Object.assign({}, q || {}); q._name = n; _list.push(q);
+                    }
+                    const _has = q => !!(q.photo || q.msg || q.bio || (Array.isArray(q.bioList) && q.bioList.length) || q.phone || q.email);
+                    if (_list.some(_has)) { slot.profiles = _list; if (!slot.profile) slot.profile = _list[0]; }
+                }
+            } catch (e1) { slot.profiles = null; }
+        } catch (e) { slot.profile = null; slot.profiles = null; slot.kakaoLink = ''; }
     },
 
     // [교육과정 안내 가상 페이지] 현재 과정 정보 + 과정별 저장된 교육구분/평가 로드
@@ -11406,6 +11425,7 @@ init: function() {
     },
     _profileHTML: function(p) {
         p = p || {};
+        try { const _ms = guideMgr._slot(); if (_ms && Array.isArray(_ms.profiles) && _ms.profiles.length > 1 && guideMgr._k515Multi) return guideMgr._k515Multi(_ms.profiles); } catch (e) {}   // [K515] 담임 2~3명
         const esc = s => (s == null ? '' : String(s)).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
         const name = esc(p._name || '');
         const eng = p.engName ? `<span style="font-size:18px;color:#94a3b8;font-weight:600;margin-left:8px;">(${esc(p.engName)})</span>` : '';
@@ -24674,5 +24694,79 @@ document.addEventListener('fullscreenchange', function(){ setTimeout(window.k508
 try{ profMgr.k510Toggle=function(btn){ var row=btn.closest('.bio-row'), t=row&&row.querySelector('.bio-text-in'); if(!t) return;
   var on=/^\s*[└ㄴ↳]\s*/.test(t.value); t.value = on ? t.value.replace(/^\s*[└ㄴ↳]\s*/,'') : '└ '+t.value.replace(/^\s+/,''); btn.classList.toggle('on', !on); row.classList.toggle('k510-row-sub', !on); t.focus(); };
   document.addEventListener('input', function(e){ var t=e.target; if(!t||!t.classList||!t.classList.contains('bio-text-in')) return; var row=t.closest('.bio-row'), b=row&&row.querySelector('.k510-sub'); var on=/^\s*[└ㄴ↳]/.test(t.value); if(b) b.classList.toggle('on',on); if(row) row.classList.toggle('k510-row-sub',on); }, true);
+}catch(e){}
+/* [K515] 담임교수 여러 명(최대 3명)
+   ① 과정운영현황 과정담임 칸 — '외 N명' 대신 이름 나열(교수 박현일 · 이용철). 자리가 모자라 과정명이 밀릴 때만 '외 N명'으로 접음.
+      #dashProfNameOnly 에는 계속 대표만 둔다(프로필·배정 창이 이 글자를 그대로 씀).
+   ② 입교안내 프로필 — 2~3명이면 한 페이지에 같은 크기 카드로 나란히(사진·이름·한 줄 소개·주요 경력·연락처 QR). 1명이면 기존 화면 그대로. */
+try{
+window.k515Hero=function(st){ try{
+  var only=document.getElementById('dashProfNameOnly'); if(!only) return;
+  var entry=only.closest('.staff-entry'); if(!entry) return;
+  var rest=document.getElementById('k515ProfRest');
+  if(!rest){ rest=document.createElement('span'); rest.id='k515ProfRest'; rest.className='k515-rest'; only.insertAdjacentElement('afterend',rest); }
+  var all=(st&&window.kacProfAll)?window.kacProfAll(st):[], main=(st&&window.kacProfMain)?window.kacProfMain(st):'';
+  var others=all.filter(function(n){ return n!==main; });
+  var esc=function(x){ return String(x).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  rest.innerHTML=others.map(function(n){ return '<i>·</i><b>'+esc(n)+'</b>'; }).join('');
+  entry.classList.toggle('k515-list', others.length>0);
+  entry.classList.remove('k515-fold');
+  entry.setAttribute('data-k515-n', String(others.length+1));
+  if(others.length) requestAnimationFrame(window.k515HeroFit);
+}catch(e){} };
+window.k515HeroFit=function(){ try{
+  var only=document.getElementById('dashProfNameOnly'), entry=only&&only.closest('.staff-entry'); if(!entry||!entry.classList.contains('k515-list')) return;
+  var hero=entry.closest('.course-hero-banner'), L=hero&&hero.querySelector('.hero-left'), R=hero&&hero.querySelector('.hero-right'), T=document.getElementById('dashCourseTitle');
+  if(!L||!R||!T||!hero.offsetParent) return;
+  var m=function(){ return { wrap: R.getBoundingClientRect().top - L.getBoundingClientRect().top > 30, th: T.getBoundingClientRect().height }; };
+  entry.classList.remove('k515-fold'); var a=m();
+  var lh=parseFloat(getComputedStyle(T).lineHeight)||60;
+  if(!a.wrap && a.th < lh*1.6) return;                 /* 이름을 나열해도 과정명 한 줄 + 같은 줄 배치 → 그대로 */
+  entry.classList.add('k515-fold'); var b=m();
+  if(b.wrap===a.wrap && Math.abs(b.th-a.th)<4) entry.classList.remove('k515-fold');   /* 접어도 나아지지 않으면 나열 유지 */
+}catch(e){} };
+window.addEventListener('resize', function(){ clearTimeout(window._k515T); window._k515T=setTimeout(window.k515HeroFit,180); });
+
+guideMgr._k515Multi=function(list){
+  var esc=function(s){ return (s==null?'':String(s)).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  list=(list||[]).slice(0,3);
+  var cards=list.map(function(p){
+    p=p||{}; var name=esc(p._name||'');
+    var photo=p.photo ? '<div class="k515-photo" style="background-image:url(\''+String(p.photo).replace(/'/g,'%27')+'\')"></div>'
+                      : '<div class="k515-photo k515-nophoto"><i class="fa-solid fa-user-tie"></i></div>';
+    var bio=(Array.isArray(p.bioList)?p.bioList:[]).filter(function(r){ return r&&(r.year||r.text); });
+    if(!bio.length && p.bio){
+      bio=String(p.bio).split(/\r?\n/).map(function(line){ line=line.trim(); if(!line) return null;
+        var mm=line.match(/^([0-9][0-9.\-~\s]*[0-9]|[0-9]{4})\s+(.*)$/); return mm?{year:mm[1],text:mm[2]}:{year:'',text:line}; }).filter(Boolean);
+    }
+    bio=bio.filter(function(r){ return !/^\s*[└ㄴ↳]\s*/.test(r.text||''); });   /* 세부(└) 줄은 요약 카드에서 뺌 */
+    var rows=bio.map(function(r){ var y=''; try{ y=r.year?profMgr.fmtYear(r.year):''; }catch(e){ y=r.year||''; }
+      return '<div class="k515-row"><span class="k515-y">'+esc(y||'·')+'</span><span class="k515-t">'+esc(r.text||'')+'</span></div>'; }).join('');
+    var contact=(p.phone||p.email) ? '<div class="k515-contact">'
+        +'<div class="k502-gqr-box" data-k502-name="'+name+'" data-k502-phone="'+esc(p.phone||'')+'" data-k502-email="'+esc(p.email||'')+'"></div>'
+        +'<div class="k515-ci">'
+        +(p.phone?'<div class="k515-ph"><i class="fa-solid fa-phone"></i>'+esc(p.phone)+'</div>':'')
+        +(p.email?'<div class="k515-em"><i class="fa-solid fa-envelope"></i>'+esc(p.email)+'</div>':'')
+        +'<div class="k515-hint"><i class="fa-solid fa-mobile-screen-button"></i>QR을 찍으면 연락처에 저장</div>'
+        +'</div></div>' : '';
+    return '<div class="k515-card">'
+      +'<div class="k515-top">'+photo+'<div class="k515-id"><div class="k515-name"><strong>'+name+'</strong><em>교수</em></div>'
+      +(p.msg?'<div class="k515-quote">'+esc(p.msg)+'</div>':'')+'</div></div>'
+      +'<div class="k515-bio">'+rows+'</div>'
+      +contact+'</div>';
+  }).join('');
+  return '<div class="guide-profile-slide k515-multi" data-n="'+list.length+'"><div class="k515-in">'
+    +'<div class="k515-head"><div class="k506-eyebrow">과정 담임교수</div><span class="k515-cnt">'+list.length+'명</span></div>'
+    +'<div class="k515-grid">'+cards+'</div></div></div>';
+};
+/* 경력이 카드보다 길면 넘치는 줄부터 숨김(잘린 글자가 보이지 않게) */
+window.k515Fit=function(){ try{
+  document.querySelectorAll('.k515-multi .k515-bio').forEach(function(b){
+    var rs=b.querySelectorAll('.k515-row'); rs.forEach(function(r){ r.style.display=''; });
+    var bot=b.getBoundingClientRect().bottom+1;
+    rs.forEach(function(r){ if(r.getBoundingClientRect().bottom>bot) r.style.display='none'; });
+  });
+}catch(e){} };
+(function(){ var o=window.k508Fit; window.k508Fit=function(){ try{ o&&o.apply(this,arguments); }catch(e){} window.k515Fit(); }; })();
 }catch(e){}
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
