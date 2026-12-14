@@ -23719,7 +23719,6 @@ ui._planInfo = function(r, dormList){
       noticeChipSignature=sig;
       $('k391Chips').innerHTML=shortcuts.map(function(x){ return '<button type="button" class="k391-chip '+x.cls+'" onclick="event.stopPropagation(); ui.setMode(\'notice\')" title="'+x.name+' — 통합 공지사항 관리에서 보기"><i class="fa-solid '+x.ic+'"></i><span>'+x.name.replace(' 공지','')+'</span></button>'; }).join('');
     }
-    $('k391NoticeSum').textContent = on.length ? (on.length+'건') : '없음';
     var ei=eduOf('integrity'), eu=eduOf('union'), any=placed(ei)||placed(eu);
     $('k391EduSum').textContent = '';   /* [K413] 줄에는 장소 글자 안 씀 */
     /* [K413] 운영부·타과정에서 장소가 새로 정해지거나 바뀌면 '장소 지정됨' + 빨간 점, 한 번 열어 보면 '장소 보기' */
