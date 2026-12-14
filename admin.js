@@ -24344,4 +24344,73 @@ window.dashboardLayout = (function(){
   ui._openCoordSwap=function(room,cur,ev){ var a=arguments, r=oC.apply(this,a); var again=function(){ var n=document.getElementById('coordSwapModal'); if(n) n.remove(); ui._openCoordSwap(room,cur); }; poll('coordSwapModal','coord',again); return r; };
 })();
 
+/* [K479] 통합 검색 — 상단 돋보기. 담임교수 이름 → 과정, 교육생 이름 → 수강 과정·입교 여부·생활관 배정 */
+(function(){
+  function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function nn(v){ return String(v||'').replace(/\s+/g,'').toLowerCase(); }
+  function ensureData(){ try{ if(!window._homeStatsData && typeof ui.loadHomeStats==='function') ui.loadHomeStats(); }catch(e){} }
+  function dormMap(){
+    var out={}, walk=function(o,depth){ if(!o||typeof o!=='object'||depth>4) return; if(o.name&&o.building){ out[nn(o.name)]={b:o.building, r:o.room||o.roomNo||'', c:o.courseName||o.course||''}; return; } Object.keys(o).forEach(function(k){ walk(o[k],depth+1); }); };
+    walk(window._dormAssignments||{},0); return out;
+  }
+  function rosterOf(r){
+    var list=[]; try{ var cr=r.coordRoster&&r.coordRoster.list; if(Array.isArray(cr)) cr.forEach(function(x){ if(x&&x.name) list.push({name:String(x.name).trim(), dept:x.dept||x.org||x.belong||''}); }); }catch(e){}
+    try{ var es=r.expectedStudents; var arr=Array.isArray(es)?es:(es&&typeof es==='object'?Object.values(es):[]); arr.forEach(function(x){ var n=typeof x==='string'?x:(x&&x.name); if(n) list.push({name:String(n).trim(), dept:(x&&x.dept)||''}); }); }catch(e){}
+    try{ var dr=window._dormRosters||{}, cn=String(((r.settings||{}).courseName)||'').trim(); if(cn) Object.keys(dr).forEach(function(k){ var d=dr[k]; if(d&&Array.isArray(d.list)&&String(d.courseName||'').trim()===cn) d.list.forEach(function(x){ if(x&&x.name) list.push({name:String(x.name).trim(), dept:x.dept||x.org||''}); }); }); }catch(e){}
+    return list;
+  }
+  function search(q){
+    var d=window._homeStatsData||{}, ql=nn(q), profs=[], stus=[], dorm=dormMap();
+    if(!ql) return {profs:profs, stus:stus};
+    Object.keys(d).sort().forEach(function(room){
+      var r=d[room]; if(!r) return; var s=r.settings||{}, st=r.status||{};
+      var course=String(s.courseName||'').trim(); if(!course) return;
+      var ended=false; try{ ended=ui._isEnded(s.period||''); }catch(e){}
+      var prof=''; try{ prof=kacProfLabel(st)||''; }catch(e){ prof=st.professorName||''; }
+      var all=''; try{ all=(kacProfAll(st)||[]).join(' '); }catch(e){ all=prof; }
+      var entered={}; Object.keys(r.students||{}).forEach(function(k){ var x=r.students[k]; if(x&&x.name&&x.name!=='undefined') entered[nn(x.name)]=x; });
+      if(nn(all+' '+prof).indexOf(ql)>=0) profs.push({room:room, course:course, period:s.period||'', prof:prof, place:s.roomDetailName||'', cnt:Object.keys(entered).length, ended:ended});
+      var seen={};
+      rosterOf(r).concat(Object.keys(entered).map(function(k){ return {name:String(entered[k].name).trim(), dept:entered[k].dept||entered[k].belong||''}; })).forEach(function(p){
+        var key=nn(p.name); if(!key||seen[key]||key.indexOf(ql)<0) return; seen[key]=1;
+        var dm=dorm[key];
+        stus.push({name:p.name, dept:p.dept, room:room, course:course, period:s.period||'', prof:prof, in:!!entered[key], dorm:dm, ended:ended});
+      });
+    });
+    return {profs:profs, stus:stus};
+  }
+  function paint(){
+    var box=document.getElementById('k479Res'), q=(document.getElementById('k479In')||{}).value||'';
+    if(!box) return;
+    if(!q.trim()){ box.innerHTML='<p class="k479-hint">담임교수 이름이나 교육생 이름을 입력하세요.</p>'; return; }
+    if(!window._homeStatsData){ box.innerHTML='<p class="k479-hint">실시간 데이터를 불러오는 중입니다…</p>'; setTimeout(paint,800); return; }
+    var r=search(q), h='';
+    if(r.profs.length){ h+='<h4><i class="fa-solid fa-user-tie"></i> 담임교수 <b>'+r.profs.length+'</b></h4>'+r.profs.map(function(x){
+      return '<button type="button" class="k479-row" data-room="'+esc(x.room)+'"><span class="k479-room">Room #'+esc(x.room)+'</span><span class="k479-main"><b>'+esc(x.course)+'</b><small>'+esc(x.period)+(x.place?' · '+esc(x.place):'')+'</small></span><span class="k479-tag">'+esc(x.prof)+' 교수</span><span class="k479-tag">입교 '+x.cnt+'명</span>'+(x.ended?'<span class="k479-end">종료</span>':'')+'<i class="fa-solid fa-chevron-right"></i></button>'; }).join(''); }
+    if(r.stus.length){ h+='<h4><i class="fa-solid fa-user-graduate"></i> 교육생 <b>'+r.stus.length+'</b></h4>'+r.stus.map(function(x){
+      var dm=x.dorm? (esc(x.dorm.b)+(x.dorm.r?' '+esc(x.dorm.r)+'호':'')) : '미배정';
+      return '<button type="button" class="k479-row" data-room="'+esc(x.room)+'"><span class="k479-person"><b>'+esc(x.name)+'</b><small>'+esc(x.dept||'')+'</small></span><span class="k479-main"><b>'+esc(x.course)+'</b><small>Room #'+esc(x.room)+' · '+esc(x.prof)+' 교수</small></span>'
+        +'<span class="k479-tag '+(x.in?'ok':'no')+'">'+(x.in?'입교 완료':'미입교')+'</span><span class="k479-tag"><i class="fa-solid fa-bed"></i> '+dm+'</span>'+(x.ended?'<span class="k479-end">종료</span>':'')+'<i class="fa-solid fa-chevron-right"></i></button>'; }).join(''); }
+    box.innerHTML = h || '<p class="k479-hint">"'+esc(q)+'"에 맞는 교수·교육생이 없습니다.</p>';
+  }
+  ui.k479Open=function(){
+    ensureData();
+    var o=document.getElementById('k479Pop');
+    if(!o){
+      o=document.createElement('div'); o.id='k479Pop'; o.className='k479m';
+      o.innerHTML='<div class="k479-box" role="dialog" aria-label="통합 검색"><div class="k479-head"><span><i class="fa-solid fa-magnifying-glass"></i> 통합 검색</span><button type="button" class="k479-x" aria-label="닫기"><i class="fa-solid fa-xmark"></i></button></div>'
+        +'<div class="k479-search"><i class="fa-solid fa-magnifying-glass"></i><input id="k479In" type="search" placeholder="담임교수 또는 교육생 이름" autocomplete="off"></div><div id="k479Res" class="k479-res"></div></div>';
+      document.body.appendChild(o);
+      o.addEventListener('click', function(ev){
+        if(ev.target===o || ev.target.closest('.k479-x')){ o.style.display='none'; return; }
+        var row=ev.target.closest('.k479-row'); if(row){ o.style.display='none'; try{ ui.enterHomeCourse(row.getAttribute('data-room')); }catch(e){} }
+      });
+      var t=null; o.querySelector('#k479In').addEventListener('input', function(){ clearTimeout(t); t=setTimeout(paint,150); });
+      document.addEventListener('keydown', function(ev){ if(ev.key==='Escape' && o.style.display!=='none') o.style.display='none'; });
+    }
+    o.style.display='flex'; paint();
+    setTimeout(function(){ var i=document.getElementById('k479In'); if(i){ i.focus(); i.select(); } },50);
+  };
+})();
+
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
