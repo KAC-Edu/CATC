@@ -8815,7 +8815,7 @@ html body #view-home.kh2 > .home-stat-row.kh2-stats{ margin-top:28px !important;
     background: #ffffff17;
     font-size: 14px;
 }
-#view-dashboard .staff-label { font-size: 13px; font-weight: 700; white-space: nowrap; }
+#view-dashboard .staff-label { color: #b9d5fa; font-size: 13px; font-weight: 700; white-space: nowrap; }
 #view-dashboard .staff-person { color: inherit; overflow-wrap: anywhere; }
 #view-dashboard .staff-person .staff-rank {
     color: inherit;
@@ -9137,3 +9137,154 @@ html body #view-home.kh2 > .home-stat-row.kh2-stats{ margin-top:28px !important;
 #view-notice #globalNoticeChevron { margin-left: auto; color: #536e8f; transition: transform .2s; }
 #view-notice [aria-expanded="true"] #globalNoticeChevron { transform: rotate(180deg); }
 #view-notice #globalNoticeDisplay { border-top: 1px solid #e6edf6; }
+
+/* 과정별 작업은 각 화면의 상단으로 이동 */
+#observerToggleButton {
+    display: none;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    font-size: 15px;
+}
+body.in-course #observerToggleButton { display: flex; }
+#observerToggleButton.observer-active { background: #294f88; color: #eaf3ff; }
+#observerToggleButton:disabled, #qaPrintButton:disabled { opacity: .45; cursor: default; }
+#view-qa .qa-print-rail { display: none; }
+#view-qa #qaPrintButton { min-width: 42px; padding: 0 11px; }
+#moreMenuPanel .more-course-settings { margin: 10px 0 0; border-top: 1px solid #e4edf7; padding: 8px 0; }
+#moreMenuPanel .more-course-settings summary { padding: 9px 12px; font-weight: 800; color: #334155; cursor: pointer; }
+#moreMenuPanel .more-course-settings summary i { margin: 0 6px; }
+#moreMenuPanel .more-course-settings button { width:100%; border: 0; background: transparent; text-align: left; }
+#moreMenuPanel .more-course-settings button:disabled { opacity: .45; cursor: default; }
+
+#view-home.kh2 { padding-top: var(--course-heading-gap) !important; }
+#view-home.kh2 > .kh2-bottom { position: relative; z-index: 11; }
+#view-home #homeWxCard { display:flex; flex-direction:column; justify-content:center; }
+#view-home .home-weather-row { display: flex; align-items: stretch; min-height: 48px; }
+#view-home .home-weather-toggle {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    color: #142f50;
+}
+#view-home .home-weather-toggle:disabled { cursor: default; }
+#view-home .home-weather-toggle b { font-size: 17px !important; white-space: nowrap; }
+#view-home .home-weather-toggle #homeWxUpdated { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#view-home #homeWxToggle[aria-expanded="true"] #homeWxChevron { transform: rotate(180deg); }
+#view-home #homeWxChevron, #view-home #familyChevron { color: #597394; transition: transform .2s; }
+#view-home #familySiteContainer { position: relative; flex: none; display: flex; align-items: center; border-left: 1px solid #dbe5f2; padding-left: 14px; }
+#view-home #familySiteButton {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: #1f4677;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    white-space: nowrap;
+    cursor: pointer;
+}
+#view-home #familySiteButton:hover,
+#view-home #familySiteButton[aria-expanded="true"] { background: #edf4fe; }
+#view-home #familySiteButton[aria-expanded="true"] #familyChevron { transform: rotate(180deg); }
+#view-home #familySiteMenu:not([hidden]) {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 8px);
+    display: flex;
+    width: 238px;
+    margin: 0;
+    background: #fff;
+    border: 1px solid #dbe5f2;
+    border-radius: 12px;
+    box-shadow: 0 10px 24px #142e5629;
+}
+#view-home #familySiteMenu a { margin: 0; padding: 9px; color: #244367 !important; font-size: 13px !important; }
+#view-home #familySiteMenu a:hover { background: #edf4fe !important; }
+
+#dashQuickNotes .dqn-head .course-catalog-open {
+    width: auto;
+    margin-left: auto;
+    padding: 0 9px;
+    font-size: 12px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+#courseCatalog {
+    width: min(630px, calc(100vw - 40px));
+    max-height: 90dvh;
+    padding: 22px;
+    border: 1px solid #dce6f3;
+    border-radius: 20px;
+    color: #173558;
+    background: #fff;
+    box-shadow: 0 24px 68px #0b183b44;
+}
+#courseCatalog::backdrop { background: #0f1d36a1; backdrop-filter: blur(4px); }
+.course-catalog-close { margin-left: auto; }
+#courseCatalog h4 { margin: 15px 0 7px; color: #466383; font-size: 13px; }
+.course-catalog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(146px, 1fr)); gap: 6px; }
+.course-catalog-grid button, .course-catalog-admin button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 9px;
+    border: 1px solid #e0eaf5;
+    border-radius: 8px;
+    background: #f7fafe;
+    color: #214873;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 720;
+    text-align: left;
+    cursor: pointer;
+}
+.course-catalog-grid button:hover, .course-catalog-admin button:hover { background: #eaf3fe; }
+.course-catalog-admin { margin-top: 16px; padding-top: 10px; border-top: 1px solid #e1eaf5; }
+.course-catalog-admin summary { margin-bottom: 7px; font-size: 13px; font-weight: 800; cursor: pointer; }
+#view-dashboard #nhQaBtn .qa-merge-button, #view-qa .qa-merge-button {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 9px;
+    border: 1px solid #d5e2f2;
+    border-radius: 8px;
+    background: #f4f8fd;
+    color: #294d78;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+    cursor: pointer;
+}
+#view-dashboard #nhQaBtn .qa-merge-button.merge-on, #view-qa .qa-merge-button.merge-on {
+    background: #eef0ff;
+    border-color: #c5ccf8;
+    color: #343d9e;
+}
+#view-dashboard #nhQaBtn .qa-merge-button[hidden], #view-qa .qa-merge-button[hidden] { display: none !important; }
+
+#view-foodnews .official-food h2 { margin: 0 0 7px; font-size: 20px; color: #173653; }
+#view-foodnews .official-food-source { margin: 0 0 14px; font-size: 13px; color: #4a627e; }
+#view-foodnews .official-food-source a { margin-left: 8px; color: #2459b1; }
+#view-foodnews .official-food-filter { display: flex; gap: 9px; align-items: center; font-weight: 700; margin-bottom: 10px; }
+#view-foodnews .official-food-filter select { padding: 7px 9px; border: 1px solid #dce6f4; border-radius: 8px; color: #24446d; background: #fff; }
+#officialFoodList { display: grid; grid-template-columns: repeat(auto-fit,minmax(250px,1fr)); gap: 8px; }
+.official-food-card { display: grid; grid-template-columns: 1fr auto; gap: 5px 10px; padding: 11px 13px; border: 1px solid #e1eaf5; border-radius: 10px; color: #274b74; background: #f8fbff; }
+.official-food-card > div, .official-food-card small { grid-column: 1/-1; }
+.official-food-card a { color: #2459b1; font-weight: 700; }
+.official-food-card small { color: #526885; }
+.food-community { margin-top: 18px; padding-top: 12px; border-top: 1px solid #e1eaf5; }
+.food-community summary { margin-bottom: 12px; font-weight: 800; cursor: pointer; }
