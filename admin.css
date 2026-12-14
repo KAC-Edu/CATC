@@ -9288,3 +9288,40 @@ body.in-course #observerToggleButton { display: flex; }
 .official-food-card small { color: #526885; }
 .food-community { margin-top: 18px; padding-top: 12px; border-top: 1px solid #e1eaf5; }
 .food-community summary { margin-bottom: 12px; font-weight: 800; cursor: pointer; }
+
+
+/* 과정 현황 공지 설정 및 강당 화면 가독성 */
+#view-dashboard .dash-hero-container,
+#view-dashboard .dash-hero-header { width: min(1500px, calc(100% - 64px)) !important; }
+#view-dashboard .course-hero-refined #dashCourseTitle { font-size: 43px !important; }
+#view-dashboard .course-hero-refined :is(#dashPeriod, #dashRoomDetail) { font-size: 17px; }
+#view-dashboard .ops-card .ops-title { font-size: 19px !important; }
+#view-dashboard .ops-card .ops-list .ops-row { min-height: 78px; }
+#view-dashboard .ops-card .ops-name { font-size: 18px !important; }
+#view-dashboard .ops-card .ops-subline { font-size: 14px !important; }
+#view-dashboard .ops-card .ops-list .ops-val { font-size: 17px !important; }
+#view-dashboard .ops-card .ops-list :is(.k391-pill, [data-key="otp"] .ops-val) {
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+#view-dashboard .ops-card .k391-copy { min-height: 38px; }
+#view-dashboard .k391 [data-notice-option][hidden],
+#view-dashboard .k391 > .ops-list[hidden] { display: none !important; }
+#noticeCfgEmpty { margin: 0; padding: 16px 0; color: #506986; font-size: 14px; }
+#noticeCfgDialog::backdrop { background: #101c33a6; backdrop-filter: blur(4px); }
+#noticeCfgDialog button[type="submit"] { background: #225bbb; color: #fff; }
+#noticeCfgDialog button:disabled { opacity: .55; cursor: default; }
+#noticeCfgItems { display: grid; gap: 7px; }
+#noticeCfgItems label { display: flex; align-items: center; gap: 10px; padding: 10px; background: #f4f8fd; border-radius: 8px; font-weight: 720; cursor: pointer; }
+#noticeCfgItems input { width: 18px; height: 18px; accent-color: #225bbb; }
+#noticeCfgStatus { color: #506986; font-size: 13px; }
+#noticeCfgStatus:empty { display: none; }
+#dashQuickNotes .dqn-head { font-size: 19px; }
+#dashQuickNotes .dqn-head .course-catalog-open { font-size: 14px; height: 34px; }
+#dashQuickNotes .dqn { font-size: 17px; min-height: 54px; }
+#view-dashboard .dash-shortcuts .kh2-ktxt b { font-size: max(18px, 1.35vw); }
+#view-dashboard .dash-shortcuts .kh2-ktxt span { font-size: max(14px, 1.05vw); }
+
+#view-dashboard #nhQaBtn .qa-merge-button { min-height: 34px; font-size: 15px; }
