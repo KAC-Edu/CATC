@@ -9514,3 +9514,10 @@ html body #dashboardLayoutDialog .entry-choice-info{ font-size:15px; }
 #annualPlanEditorArea tr.k472-year td span{ display:inline-block; padding:5px 22px; border-radius:999px; background:#fde047; color:#1e3a6e; font-size:15px; font-weight:900; letter-spacing:1px; box-shadow:0 2px 6px rgba(0,0,0,.25); }
 /* [K471] 머리 칸의 다른 배치 이름 숨김 */
 html body #dashboardLayoutDialog .layout-table thead th:nth-child(n+3){ display:none !important; }
+/* [K477] 모든 소메뉴 띠 오른쪽 버튼 — 아이콘·글자 같은 높이로 가운데 정렬, 크기 통일 */
+html body .view-header.k380h .k380-r{ display:flex !important; align-items:center !important; gap:10px !important; }
+html body .view-header.k380h .k380-r > button, html body .view-header.k380h .k380-r > a, html body .view-header.k380h .k380-r > label{ display:inline-flex !important; align-items:center !important; justify-content:center !important; gap:8px !important; height:44px !important; min-height:44px !important; padding:0 18px !important; font-size:15px !important; line-height:1 !important; box-sizing:border-box !important; white-space:nowrap; }
+html body .view-header.k380h .k380-r > button i, html body .view-header.k380h .k380-r > a i, html body .view-header.k380h .k380-r > label i{ font-size:16px !important; width:18px !important; height:auto !important; margin:0 !important; line-height:1 !important; text-align:center; vertical-align:middle !important; }
+html body .view-header.k380h .k380-r > button span{ line-height:1 !important; }
+html body .view-header.k380h .k380-r > button:not(:has(span)):not(:has(b)){ padding:0 !important; width:44px; }
+html body .view-header.k380h .k380-r > button[hidden]{ display:none !important; }
