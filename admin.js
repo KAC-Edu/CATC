@@ -11417,7 +11417,15 @@ init: function() {
         if (p.email) contacts.push(`<span style="display:inline-flex;align-items:center;gap:7px;"><i class="fa-solid fa-envelope" style="color:#1e3a8a;"></i> ${esc(p.email)}</span>`);
         const contactHtml = contacts.length ? `<div class="guide-profile-contact-lines">${contacts.join('')}</div>` : '';
         /* [K502] 연락처 저장 QR — 교육생이 휴대폰으로 찍으면 담임교수 연락처가 바로 저장됨 */
-        const vqrHtml = (p.phone || p.email) ? `<div class="k502-gqr"><div class="k502-gqr-box" data-k502-name="${name}" data-k502-phone="${esc(p.phone||'')}" data-k502-email="${esc(p.email||'')}"></div><div class="k502-gqr-txt"><b>담임교수 연락처 저장</b><span>휴대폰 카메라로 찍으세요</span></div></div>` : '';
+        const vqrHtml = (p.phone || p.email) ? `<div class="k508-contact">
+              <div class="k502-gqr-box" data-k502-name="${name}" data-k502-phone="${esc(p.phone||'')}" data-k502-email="${esc(p.email||'')}"></div>
+              <div class="k508-ci">
+                <div class="k508-cl">담임교수 연락처</div>
+                ${p.phone ? `<div class="k508-ph"><i class="fa-solid fa-phone"></i>${esc(p.phone)}</div>` : ''}
+                ${p.email ? `<div class="k508-em"><i class="fa-solid fa-envelope"></i>${esc(p.email)}</div>` : ''}
+              </div>
+              <div class="k508-hint"><i class="fa-solid fa-mobile-screen-button"></i><span>휴대폰 카메라로 QR을 찍으면<br><b>연락처에 바로 저장</b>됩니다</span></div>
+            </div>` : '';   /* [K508] 연락처+QR을 맨 아래 한 장의 카드로 */
         const quote = p.msg ? `<div class="guide-profile-quote">${esc(p.msg)}</div>` : '';   /* [K506] 따옴표 없이 */
         let bio = (Array.isArray(p.bioList) ? p.bioList : []).filter(r => r && (r.year || r.text));
         if (!bio.length && p.bio) {
@@ -11441,11 +11449,10 @@ init: function() {
               <div class="guide-profile-copy">
                 <div class="k506-eyebrow">과정 담임교수</div>
                 <div class="guide-profile-namerow">
-                  <div class="guide-profile-name">교수 <strong>${name}</strong>${eng}</div>
-                  ${contactHtml}
+                  <div class="guide-profile-name k508-name"><strong>${name}</strong><em>교수</em>${eng}</div>
                 </div>
-                <div class="guide-profile-rule"></div>
                 ${quote}
+                <div class="guide-profile-rule"></div>
                 ${bioHtml}
                 ${vqrHtml}
               </div>
@@ -11701,7 +11708,7 @@ init: function() {
         if (guideMgr._isProfilePage(num)) {
             guideMgr.isRendering = false;
             _showGuideLayer('virtual');
-            if (_profEl) { _profEl.innerHTML = guideMgr._profileHTML(slot.profile); try { _profEl.querySelectorAll('.k502-gqr-box').forEach(function(q){ window.k502Into && window.k502Into(q, q.getAttribute('data-k502-name'), q.getAttribute('data-k502-phone'), q.getAttribute('data-k502-email'), 150); }); } catch (e) {} }
+            if (_profEl) { _profEl.innerHTML = guideMgr._profileHTML(slot.profile); try { _profEl.querySelectorAll('.k502-gqr-box').forEach(function(q){ window.k502Into && window.k502Into(q, q.getAttribute('data-k502-name'), q.getAttribute('data-k502-phone'), q.getAttribute('data-k502-email'), 150); }); window.k508Fit && window.k508Fit(); } catch (e) {} }
             slot.pageNum = num;
             const _ind = document.getElementById('guidePageInfo');
             if (_ind) _ind.innerText = `${num} / ${_total}`;
@@ -24646,4 +24653,12 @@ window.k497PlanSync = async function(room){
   }
   if(!hook()){ var k=0, iv=setInterval(function(){ if(hook()||++k>50) clearInterval(iv); },200); }
 })();
+/* [K508] 입교안내 교수 프로필 — 경력이 많아 내용이 화면보다 길면 전체를 비율대로 줄여 한 화면에 맞춤(잘림 방지) */
+window.k508Fit=function(){ try{
+  var c=document.querySelector('#guideProfile .guide-profile-copy'), p=c&&c.closest('.guide-profile-panel'); if(!c||!p) return;
+  c.style.zoom=''; var cs=getComputedStyle(p), avail=p.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom), need=c.scrollHeight;
+  if(avail>50 && need>avail) c.style.zoom=Math.max(.6, avail/need).toFixed(3);
+}catch(e){} };
+window.addEventListener('resize', function(){ setTimeout(window.k508Fit,150); });
+document.addEventListener('fullscreenchange', function(){ setTimeout(window.k508Fit,250); });
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
