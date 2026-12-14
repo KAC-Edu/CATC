@@ -24410,9 +24410,18 @@ window.dashboardLayout = (function(){
     }
     /* [K490] 팝업 대신 '검색 페이지'로 — 상단바 아래 화면 전체를 덮어 메인처럼 크게 */
     o.classList.add('k490-page');
-    try{ var hd=document.querySelector('header.header'); o.style.top=(hd?Math.round(hd.getBoundingClientRect().bottom):0)+'px'; }catch(e){}
+    /* [K496] 본문(.content-area)의 둥근 모서리 틀 안에 정확히 맞춰 덮음 — 상단바·양옆·아래 띠는 그대로 보이게 */
+    (window.k496Fit=function(){ try{
+      var ca=document.querySelector('.main-stage > .content-area'); if(!ca || o.style.display==='none') return;
+      var S=function(p,v){ o.style.setProperty(p,v,'important'); };
+      S('left','100px'); var k=(o.getBoundingClientRect().left/100)||1;   /* 화면 배율(zoom) 보정 */
+      var r=ca.getBoundingClientRect();
+      S('left',(r.left/k)+'px'); S('top',(r.top/k)+'px'); S('width',(r.width/k)+'px'); S('height',(r.height/k)+'px');
+      o.style.borderRadius=getComputedStyle(ca).borderTopLeftRadius;
+    }catch(e){} });
+    if(!o._k496){ o._k496=1; window.addEventListener('resize', function(){ window.k496Fit&&window.k496Fit(); }); }
     var xb=o.querySelector('.k479-x'); if(xb && !xb._k490){ xb._k490=1; xb.innerHTML='<i class="fa-solid fa-reply"></i> 돌아가기'; xb.setAttribute('aria-label','검색 닫고 돌아가기'); }
-    o.style.display='flex'; paint();
+    o.style.display='flex'; try{ window.k496Fit(); }catch(e){} paint();
     setTimeout(function(){ var i=document.getElementById('k479In'); if(i){ i.focus(); i.select(); } },50);
   };
 })();
