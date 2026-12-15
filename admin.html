@@ -55,7 +55,7 @@
     <style id="kacWkndCss">.flatpickr-day.kac-wknd:not(.selected):not(.inRange):not(.startRange):not(.endRange):not(.flatpickr-disabled){background:#eef2f7 !important;}.flatpickr-day.kac-wknd:not(.selected):not(.inRange){color:#64748b;}</style>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
-    <link rel="stylesheet" href="admin.css?v=261215K531">
+    <link rel="stylesheet" href="admin.css?v=261215K533">
     <link rel="stylesheet" href="kac-tokens.css?v=20260622">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=b260620c">
     <script>
@@ -2743,10 +2743,16 @@ setInterval(function(){ try{ var m=(window.state&&state.currentMode)||''; var on
             <h3 id="quizSelectTitle">퀴즈 선택</h3>
             <button type="button" class="entry-choice-close" onclick="document.getElementById('quizSelectModal').style.display='none'" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
         </header>
+        <!-- [K533] 교육생 입장 안내 + 카카오톡 채널 QR -->
+        <aside class="k533-join">
+            <div class="k533-qr" id="k533Qr" aria-label="카카오톡 채널 QR"></div>
+            <div class="k533-txt"><b>교육생 여러분</b><p>카카오톡 채널에서<br><em>퀴즈</em> 버튼을 눌러 입장해 주세요</p><span><i class="fa-solid fa-comment" aria-hidden="true"></i> 채널이 처음이면 QR을 찍어 주세요</span></div>
+        </aside>
         <div class="quiz-select-list">
             <h4>저장된 퀴즈</h4>
             <div id="savedQuizListContainer" aria-live="polite"><p class="quiz-select-empty">불러오는 중…</p></div>
         </div>
+        <div class="k533-startrow"><span id="k533Name">퀴즈를 먼저 선택해 주세요</span><button type="button" id="k533Start" disabled onclick="window.k533Go&&window.k533Go()"><i class="fa-solid fa-play" aria-hidden="true"></i> START</button></div>
         <div class="quiz-select-tools">
             <button type="button" onclick="document.getElementById('modalQuizInput').click()"><i class="fa-solid fa-upload" aria-hidden="true"></i> 퀴즈 파일 업로드 (.txt)</button>
             <button type="button" onclick="quizMgr.downloadSample()"><i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i> 샘플 문항 다운로드</button>
@@ -3426,7 +3432,7 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
 
 
     <script src="cheongju-food.js?v=261214"></script>
-    <script src="admin.js?v=261215K531"></script>
+    <script src="admin.js?v=261215K533"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <script>
 /* 전체화면 버튼의 아이콘을 현재 상태에 맞춘다. */
