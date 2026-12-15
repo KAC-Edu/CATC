@@ -2762,6 +2762,9 @@ function startPresence() {
                     lastSeen: firebase.database.ServerValue.TIMESTAMP
                 });
                 myRef.child('isOnline').onDisconnect().set(false);
+                /* [K551] 카톡 채널 '퀴즈' 버튼(menu=quiz)으로 들어온 사람만 퀴즈방 입장으로 표시 — 강사 퀴즈 선택 창의 실시간 인원용. 퀴즈 열고 닫는 동작은 그대로 */
+                try{ var _k551q=String(new URLSearchParams(location.search).get('menu')||'').toLowerCase()==='quiz';
+                  myRef.update({ inQuiz: _k551q }); if(_k551q) myRef.child('inQuiz').onDisconnect().set(false); }catch(e){}
             });
         }
     });
