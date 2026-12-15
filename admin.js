@@ -8581,13 +8581,13 @@ loadFile: function(e) {
                 item.innerHTML = '<button class="quiz-select-open" type="button">'
                     + '<span class="entry-choice-icon"><i class="fa-solid fa-clipboard-question" aria-hidden="true"></i></span>'
                     + '<span class="quiz-select-details"><strong></strong><small></small></span>'
-                    + '<span class="quiz-select-start"><i class="fa-solid fa-play" aria-hidden="true"></i> 시작</span></button>'
+                    + '<span class="quiz-select-start"><i class="fa-solid fa-check" aria-hidden="true"></i> 선택</span></button>'
                     + '<button class="quiz-select-delete" type="button" aria-label="퀴즈 삭제" title="퀴즈 삭제"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>';
                 const title = quizSet.title || '제목 없는 퀴즈';
                 const date = new Date(quizSet.timestamp).toLocaleDateString('ko-KR', {month:'long', day:'numeric'});
                 item.querySelector('strong').textContent = title;
                 item.querySelector('small').textContent = quizSet.data.length + '문항 · ' + date;
-                item.querySelector('.quiz-select-open').onclick = () => this.useSavedQuizSet(key);
+                item.querySelector('.quiz-select-open').onclick = () => { if(window.k533Pick) window.k533Pick(item, title, () => this.useSavedQuizSet(key)); else this.useSavedQuizSet(key); };   /* [K533] 고르기만 하고, 실제 시작은 START 버튼 */
                 item.querySelector('.quiz-select-delete').onclick = () => this.deleteQuizSet(key, title);
                 container.appendChild(item);
             });
@@ -24853,4 +24853,27 @@ window.k525Render=function(){ try{
   paint();
 }catch(e){} };
 }catch(e){}
+/* [K533] 퀴즈 선택 창 — 창이 열릴 때 카카오톡 채널 QR을 크게 그림(주소는 입교등록 QR과 같은 것) */
+(function(){
+  function draw(){ try{ var m=document.getElementById('quizSelectModal'), b=document.getElementById('k533Qr'); if(!m||!b) return;
+    if(getComputedStyle(m).display==='none') return;
+    var url=(window.ui&&ui._kakaoChUrl)?ui._kakaoChUrl():''; if(!url || b.getAttribute('data-u')===url) return;
+    b.innerHTML=''; new QRCode(b,{ text:url, width:300, height:300, correctLevel:QRCode.CorrectLevel.M }); b.setAttribute('data-u',url); }catch(e){} }
+  function hook(){ var m=document.getElementById('quizSelectModal'); if(!m){ setTimeout(hook,1500); return; }
+    try{ new MutationObserver(draw).observe(m,{attributes:true,attributeFilter:['style','class']}); }catch(e){} draw(); }
+  hook();
+})();
+/* [K533] 퀴즈를 고른 뒤 START를 눌러야 시작 — 교육생이 들어올 시간을 줌 */
+(function(){
+  var run=null;
+  window.k533Pick=function(item,title,fn){ run=fn;
+    document.querySelectorAll('#savedQuizListContainer .k533-on').forEach(function(x){ x.classList.remove('k533-on'); });
+    if(item) item.classList.add('k533-on');
+    var b=document.getElementById('k533Start'), n=document.getElementById('k533Name');
+    if(b) b.disabled=false; if(n) n.textContent='선택한 퀴즈: '+(title||''); };
+  window.k533Go=function(){ var f=run; if(!f) return; run=null; window.k533Reset(); f(); };
+  window.k533Reset=function(){ run=null; var b=document.getElementById('k533Start'), n=document.getElementById('k533Name');
+    if(b) b.disabled=true; if(n) n.textContent='퀴즈를 먼저 선택해 주세요';
+    document.querySelectorAll('#savedQuizListContainer .k533-on').forEach(function(x){ x.classList.remove('k533-on'); }); };
+})();
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
