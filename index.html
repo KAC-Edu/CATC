@@ -772,6 +772,7 @@ body.kac-quiz-active .quiz-overlay{ display:flex !important; }
 #kacBootOv .kb-s{font-size:12px;font-weight:700;color:#94a3b8;}
 </style>
 <script>
+try{ if(/[?&]noguest=1/.test(location.search)) document.documentElement.classList.add('k539-noguest'); }catch(e){}   /* [K539] 퀴즈 입장 QR로 들어온 경우 게스트 입장 숨김 — 입교등록 후 입장 */
 (function(){
   var done=false, ov=null;
   function el(){ return ov || (ov=document.getElementById('kacBootOv')); }
@@ -11966,6 +11967,11 @@ html body .sort-chip.active{ background:#1e3a6e !important; color:#fff !importan
 #btnGroupMultiple:has(.quiz-opt-btn:nth-child(5)){ gap:6px !important; }
 #btnGroupMultiple:has(.quiz-opt-btn:nth-child(5)) .quiz-opt-btn{ min-height:46px !important; padding:8px 14px !important; border-radius:14px !important; font-size:16px !important; }
 #quizActiveBox:has(#btnGroupMultiple .quiz-opt-btn:nth-child(5)) #quizFeedback{ margin-top:8px !important; min-height:0 !important; }
+/* [K538] 퀴즈 문항 글자 블록 — 가운데 정렬 */
+html body #quizActiveBox #quizStatusMsg, html body #quizActiveBox #quizStatusMsg *{ text-align:center !important; }
+html body #quizActiveBox #quizStatusMsg{ align-items:center !important; justify-content:center !important; }
+/* [K539] 퀴즈 입장 QR(noguest=1)로 들어오면 [게스트로 입장] 숨김 */
+html.k539-noguest #kacEnrollGateGuest, html.k539-noguest div:has(> #kacEnrollGateGuest), html.k539-noguest #keduGuestBtn, html.k539-noguest .ke-guest-or{ display:none !important; }
 </style>
 
 </body>
