@@ -11954,6 +11954,10 @@ html body #shuttleModal #shuttleCancelArea{ padding:0 !important; border:0 !impo
 /* [K474] 질문 정렬 칩(최신순·공감순) — 선택된 칩은 남색 채움·흰 글씨, 안 고른 칩은 흰 바탕 회색 글씨로 확실히 구분 */
 html body .sort-chip{ background:#fff !important; color:#64748b !important; border:1.5px solid #dbe3ef !important; font-weight:700 !important; opacity:1 !important; }
 html body .sort-chip.active{ background:#1e3a6e !important; color:#fff !important; border-color:#1e3a6e !important; font-weight:900 !important; box-shadow:0 4px 10px rgba(30,58,110,.25) !important; }
+/* [K532] 퀴즈 화면 — 다른 화면(OTP 출결 등)과 같은 남색 상단바 카드로 통일. 모양만 바꿈(퀴즈 동작·시간 처리 그대로) */
+#quizActiveBox{ padding:0 0 24px !important; overflow:hidden !important; border:1px solid var(--k351-line) !important; border-radius:26px !important; }
+#quizActiveBox::before{ content:"실시간 퀴즈" !important; display:flex !important; align-items:center !important; justify-content:center !important; height:auto !important; margin:0 0 22px !important; padding:20px 22px !important; border-radius:0 !important; background:var(--k351-navy) !important; color:#fff !important; font-size:21px !important; font-weight:900 !important; letter-spacing:0 !important; }
+#quizActiveBox > *{ margin-left:22px !important; margin-right:22px !important; }
 </style>
 
 </body>
