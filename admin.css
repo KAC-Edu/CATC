@@ -10159,3 +10159,7 @@ html body .k524-add:hover{ background:#0b8a5f !important; }
 #quizSummaryOverlay .k525-win em{ font-style:normal; font-size:13px; font-weight:900; color:#fff; background:#ef4444; border-radius:999px; padding:4px 10px; }
 #quizSummaryOverlay .k525-id{ height:46px; padding:0 16px; border-radius:12px; background:#fff; border:1.5px solid #e2c15a; color:#0b2a5b; font-size:17px; font-weight:900; display:inline-flex; align-items:center; gap:8px; }
 @keyframes k525pop{ from{ transform:scale(.4); opacity:0; } to{ transform:scale(1); opacity:1; } }
+
+/* [K526] 바로가기 메뉴 글자 — 위 큰 버튼 제목('과정 입교율')과 같은 크기로 */
+html body #dashQuickNotes .dqn{ font-size:clamp(20px,1.5vw,26px) !important; font-weight:800 !important; min-height:76px !important; gap:10px; }
+html body #dashQuickNotes .dqn > i{ font-size:.95em !important; }
