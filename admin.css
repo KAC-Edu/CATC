@@ -10420,3 +10420,9 @@ html body .content-area:has(#view-home.kh2:not([style*="display: none"]):not([st
 html body #view-home #k571MapBtn{ flex:none; display:flex; align-items:center; gap:7px; padding:8px; margin-left:6px; border:0; border-radius:8px; background:none; color:#1f4677; font:inherit; font-size:14px; font-weight:800; white-space:nowrap; cursor:pointer; }
 html body #view-home #k571MapBtn:hover{ background:#edf4fe; }
 html body #view-home #k571MapBtn i{ color:#2459c9; }
+
+/* [K573] 현황판 숫자 카드 — 세 줄(아이콘·이름 / 숫자 / 설명)의 왼쪽 끝을 한 줄로 맞춘다.
+   전에는 줄마다 따로 가운데 정렬이라 줄 시작 위치가 제각각이었다. 묶음 자체는 카드 가운데에 둔다 */
+html body #view-home .kh2-stats .home-stat-card{ display:grid !important; grid-template-columns:max-content !important; justify-content:center !important; justify-items:start !important; align-content:center !important; text-align:left !important; }
+html body #view-home .kh2-stats .home-stat-card > *{ justify-self:start !important; margin-left:0 !important; margin-right:0 !important; text-align:left !important; }
+html body #view-home .kh2-stats .home-stat-card .stat-card-inner, html body #view-home .kh2-stats .home-stat-card .stat-value-row{ justify-content:flex-start !important; }
