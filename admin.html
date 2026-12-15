@@ -55,7 +55,7 @@
     <style id="kacWkndCss">.flatpickr-day.kac-wknd:not(.selected):not(.inRange):not(.startRange):not(.endRange):not(.flatpickr-disabled){background:#eef2f7 !important;}.flatpickr-day.kac-wknd:not(.selected):not(.inRange){color:#64748b;}</style>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
-    <link rel="stylesheet" href="admin.css?v=261215K548">
+    <link rel="stylesheet" href="admin.css?v=261215K550">
     <link rel="stylesheet" href="kac-tokens.css?v=20260622">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=b260620c">
     <script>
@@ -214,7 +214,11 @@ setInterval(function(){ try{ var t=(document.getElementById('dashCourseTitle')||
           var im=new Image();
           im.onload=function(){ show('catc_hd.webp','catc-hd'); };
           im.onerror=function(){ var p=new Image(); p.onload=function(){ show('catc.png','catc-png'); }; p.src='catc.png'; };
-          im.src='catc_hd.webp';
+          /* [K550] 로그인 사진은 실사진(catc_login.webp) 먼저 — 없으면 예전 그림으로 */
+          var lg=new Image();
+          lg.onload=function(){ try{ if(ph){ ph.classList.add('k550-real'); ph.style.setProperty('--lg2-img','url("catc_login.webp")'); ph.classList.add('k369-on'); } }catch(e){} };
+          lg.onerror=function(){ im.src='catc_hd.webp'; };
+          lg.src='catc_login.webp';
         })();
         </script>
         <div class="lg2-side">
@@ -3432,7 +3436,7 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
 
 
     <script src="cheongju-food.js?v=261214"></script>
-    <script src="admin.js?v=261215K548"></script>
+    <script src="admin.js?v=261215K550"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <script>
 /* 전체화면 버튼의 아이콘을 현재 상태에 맞춘다. */
