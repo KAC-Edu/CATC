@@ -10233,4 +10233,7 @@ html body #quizSelectModal #savedQuizListContainer .k533-on{ outline:3px solid #
 /* [K535] 퀴즈 진행 화면 — 보기가 5개 이상이면 두 줄(2열)로 놓아 스크롤 없이 한 화면에 (보기 4개 이하는 그대로) */
 html body #d-options.is-multiple:has(> .quiz-opt:nth-child(5)){ display:grid !important; grid-template-columns:1fr 1fr; gap:14px 18px !important; align-content:start; }
 html body #d-options.is-multiple:has(> .quiz-opt:nth-child(5)) > .quiz-opt{ width:auto !important; max-width:none !important; margin:0 !important; min-width:0; }
-html body #d-options.is-multiple:has(> .quiz-opt:nth-child(5)) .opt-text{ overflow-wrap:anywhere; }
+html body #d-options.is-multiple:has(> .quiz-opt:nth-child(5)) .opt-text-wrapper{ flex:1 1 auto !important; min-width:0; max-width:none !important; }
+html body #d-options.is-multiple:has(> .quiz-opt:nth-child(5)) .opt-text{ flex:1 1 auto; min-width:0; word-break:keep-all; overflow-wrap:normal; }
+html body #d-options.is-multiple:has(> .quiz-opt:nth-child(5)) .opt-count-label{ min-width:56px !important; margin-left:8px !important; }
+html body #d-options.is-multiple:has(> .quiz-opt:nth-child(5)) > .quiz-opt{ padding-block:14px !important; min-height:0 !important; }
