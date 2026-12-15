@@ -24227,6 +24227,7 @@ window.dashboardLayout = (function(){
       return n;
     }catch(e){ return 0; }
   }
+  function k558ActOff(){ try{ var r=document.querySelector('.ops-row[data-key="action"]'); return !!(r && r.classList.contains('feat-off')); }catch(e){ return false; } }
   function cell(mode, icon, label, val, unit, extra){
     return '<button type="button" class="k455-s" data-k455="'+mode+'"><span class="k455-sl"><i class="fa-solid '+icon+'"></i>'+label+'</span><span class="k455-sv">'+val+'<small>'+unit+'</small></span>'+(extra||'')+'</button>';
   }
@@ -24241,7 +24242,10 @@ window.dashboardLayout = (function(){
     var html = cell('students','fa-circle-check','입교 완료', stu==null?'-':stu,'명')   /* [K507] '수강생(명단)' → '입교 완료' (명단 중 입교 등록을 마친 사람 수) */
       + cell('qa','fa-comment-dots','오늘 질문', qaToday,'건', qaNew? '<span class="k455-new">NEW</span>':'')
       + cell('shuttle','fa-bus','퇴교차량 신청', sh==null?0:sh,'명')
-      + cell('admin-action','fa-person-walking-arrow-right','외출·외박', act==null?0:act,'명');
+      + (k558ActOff()
+          /* [K558] 앱 설정에서 외출/외박을 끈 과정 — 숫자 대신 '해당 없음' (누를 수 없음) */
+          ? '<button type="button" class="k455-s k558-off" disabled title="앱 설정에서 외출·외박을 쓰지 않는 과정입니다"><span class="k455-sl"><i class="fa-solid fa-person-walking-arrow-right"></i>외출·외박</span><span class="k455-sv k558-na">해당 없음</span></button>'
+          : cell('admin-action','fa-person-walking-arrow-right','외출·외박', act==null?0:act,'명'));
     var box=document.getElementById('k455Stats');
     if(box && box._h!==html){ box._h=html; box.innerHTML=html; }
     // 큰 버튼
