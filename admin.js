@@ -24550,11 +24550,14 @@ window.dashboardLayout = (function(){
     if(!drag) return;
     e.preventDefault();
     var l=list(); if(!l || !l.contains(drag.el)){ drag=null; if(l) l.classList.remove('k487-edit'); return; }
-    var others=tiles().filter(function(x){ return x!==drag.el; });
-    for(var k=0;k<others.length;k++){ var r=others[k].getBoundingClientRect();
-      if(e.clientX>=r.left && e.clientX<=r.right){
-        var before = e.clientX < r.left+r.width/2;
-        l.insertBefore(drag.el, before?others[k]:others[k].nextSibling); break; } }
+    /* [K529] 화면 배율(zoom)이 걸려 있으면 좌표 계산이 어긋나 오른쪽 칸끼리 안 바뀌던 문제 — 좌표 대신 '지금 손가락 아래에 있는 칸'으로 판단. 그 칸에 들어서는 순간 자리를 맞바꾸고, 그 칸을 벗어나기 전에는 다시 바꾸지 않음 */
+    var hit=document.elementFromPoint(e.clientX, e.clientY);
+    var t=hit && hit.closest ? hit.closest('#dashQuickNotes .dqn') : null;
+    if(!t || t===drag.el){ if(t===drag.el || !hit || !l.contains(hit)) drag.last=null; return; }
+    if(t===drag.last) return;
+    var after = !!(drag.el.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING);
+    l.insertBefore(drag.el, after ? t.nextSibling : t);
+    drag.last=t;
   }, true);
   function end(){
     if(timer) cancel();
