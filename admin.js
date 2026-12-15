@@ -11643,6 +11643,7 @@ init: function() {
             const sub = document.getElementById('guideLoadingSub');
             if (sub && msg) sub.textContent = msg;
             try { window.k522Set && window.k522Set(null); } catch (e) {}   // [K522] 새로 열 때 진행률 초기화
+            guideMgr._k579Max = 0;   // [K579] 진행률은 이번 열기 동안 뒤로 가지 않게
             el.style.display = 'flex';
         } catch (e) {}
     },
@@ -11700,7 +11701,9 @@ init: function() {
                             const sub = document.getElementById('guideLoadingSub');
                             if (!sub) return;
                             if (p && p.total) {
-                                const pct = Math.min(100, Math.round(p.loaded / p.total * 100));
+                                let pct = Math.min(100, Math.round(p.loaded / p.total * 100));
+                                /* [K579] PDF를 조각으로 나눠 받거나 다른 경로로 다시 받을 때 숫자가 줄어드는 일이 있다 — 가장 큰 값만 보여 준다 */
+                                if (pct < (guideMgr._k579Max || 0)) pct = guideMgr._k579Max; else guideMgr._k579Max = pct;
                                 sub.textContent = '내려받는 중…'; try { window.k522Set && window.k522Set(pct); } catch (e) {}   // [K522] 가운데 큰 숫자로
                             } else if (p && p.loaded) {
                                 sub.textContent = '내려받는 중… ' + (p.loaded / 1048576).toFixed(1) + 'MB';   /* 전체 크기를 모를 때는 MB만 */
