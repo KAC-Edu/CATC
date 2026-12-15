@@ -24866,8 +24866,14 @@ window.k525Render=function(){ try{
 (function(){
   function draw(){ try{ var m=document.getElementById('quizSelectModal'), b=document.getElementById('k533Qr'); if(!m||!b) return;
     if(getComputedStyle(m).display==='none') return;
-    var url=(window.ui&&ui._kakaoChUrl)?ui._kakaoChUrl():''; if(!url || b.getAttribute('data-u')===url) return;
-    b.innerHTML=''; new QRCode(b,{ text:url, width:300, height:300, correctLevel:QRCode.CorrectLevel.M }); b.setAttribute('data-u',url); }catch(e){} }
+    /* [K539] QR = 지금 과정의 퀴즈 대기 화면으로 바로 가는 주소(입교등록한 사람만 — 게스트 입장 버튼은 숨김) */
+    var room=(typeof state!=='undefined'&&state.room)||''; if(!room) return;
+    var base=location.origin+location.pathname.replace(/[^\/]*$/,'');
+    var put=function(url){ if(b.getAttribute('data-u')===url) return; b.innerHTML=''; new QRCode(b,{ text:url, width:300, height:300, correctLevel:QRCode.CorrectLevel.M }); b.setAttribute('data-u',url); };
+    if(b.getAttribute('data-r')===room) return; b.setAttribute('data-r',room);
+    var fb=function(){ put(base+'index.html?room='+encodeURIComponent(room)+'&menu=quiz&noguest=1'); };
+    try{ firebase.database().ref('public_codes').orderByValue().equalTo(room).once('value', function(s){ var d=s.val();
+      if(d) put(base+'index.html?code='+encodeURIComponent(Object.keys(d)[0])+'&menu=quiz&noguest=1'); else fb(); }, fb); }catch(e2){ fb(); } }catch(e){} }
   function hook(){ var m=document.getElementById('quizSelectModal'); if(!m){ setTimeout(hook,1500); return; }
     try{ new MutationObserver(draw).observe(m,{attributes:true,attributeFilter:['style','class']}); }catch(e){} draw(); }
   hook();
