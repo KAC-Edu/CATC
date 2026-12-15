@@ -24895,4 +24895,10 @@ window.k525Render=function(){ try{
     if(b) b.disabled=true; if(n) n.textContent='퀴즈를 먼저 선택해 주세요';
     document.querySelectorAll('#savedQuizListContainer .k533-on').forEach(function(x){ x.classList.remove('k533-on'); }); };
 })();
+/* [K548] 퀴즈 선택 창의 X — 고른 퀴즈가 없으면 '진행할 퀴즈가 없습니다' 화면을 거치지 않고 바로 과정 운영 화면으로 나감. 퀴즈를 진행 중일 때 연 창이면 창만 닫음 */
+window.k548Close=function(){
+  try{ var m=document.getElementById('quizSelectModal'); if(m) m.style.display='none'; }catch(e){}
+  try{ if(window.k533Reset) window.k533Reset(); }catch(e){}
+  try{ if(typeof quizMgr!=='undefined' && quizMgr._hasQuiz && !quizMgr._hasQuiz() && quizMgr.closeQuizMode) quizMgr.closeQuizMode(); }catch(e){}
+};
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
