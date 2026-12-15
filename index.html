@@ -993,6 +993,8 @@ try{
             <div class="menu-item" id="menu-materials" style="display:none;" onclick="openMaterials()"><i class="fa-solid fa-book-open" style="color:#6366f1;"></i> 교육 자료 받기 <span id="matCountBadge" style="display:none; background:#6366f1; color:#fff; border-radius:999px; padding:1px 8px; font-size:11px; font-weight:800; margin-left:6px;"></span></div>
             <div class="menu-item" id="menu-schedule" style="display:none;" onclick="openKacSchedule()"><i class="fa-solid fa-calendar-days" style="color:#0ea5e9;"></i> 교육 시간표</div>
             <div class="menu-item" onclick="viewMealMenu()"><i class="fa-solid fa-utensils"></i> 금주 식단보기</div>
+            <!-- [K571] 건물 배치도 — 누르면 사진이 뜬다 -->
+            <div class="menu-item" onclick="k571Map()"><i class="fa-solid fa-map-location-dot" style="color:#2459c9;"></i> 건물 배치도</div>
             <div class="menu-item" onclick="openFoodModal()" style="display:none;"><i class="fa-solid fa-burger"></i> 항기원 맛집 추천</div>
             <div id="svcGateBanner" style="display:none; background:#fff7ed; border:1px solid #fed7aa; color:#b45309; border-radius:12px; padding:11px 13px; font-size:12.5px; font-weight:700; line-height:1.5; margin-bottom:4px;"><i class="fa-solid fa-lock" style="margin-right:5px;"></i> 현재 담당 교수님이 신청 기능을 열어두지 않아 <b>차량·외출/외박·석식·비품·태블릿 신청이 비활성화</b>되어 있습니다.</div>
             <div class="menu-item svc-gate" onclick="openFacilityRequest()"><i class="fa-solid fa-soap"></i> 생활관 비품 요청</div>
@@ -11995,5 +11997,33 @@ html body #quizActiveBox #quizStatusMsg{ align-items:center !important; justify-
 html.k539-noguest #kacEnrollGateGuest, html.k539-noguest div:has(> #kacEnrollGateGuest), html.k539-noguest #keduGuestBtn, html.k539-noguest .ke-guest-or{ display:none !important; }
 </style>
 
+<script>
+/* [K571] 건물 배치도 팝업 */
+window.k571Map = function(){
+  try{
+    var old=document.getElementById('k571MapPop'); if(old){ old.remove(); return; }
+    var w=document.createElement('div'); w.id='k571MapPop';
+    w.style.cssText='position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:3vh 3vw;box-sizing:border-box;background:rgba(10,20,40,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .18s';
+    var box=document.createElement('div');
+    box.style.cssText='position:relative;max-width:min(1500px,94vw);max-height:92vh;overflow:auto;border-radius:18px;background:#0f1b33;box-shadow:0 24px 70px rgba(0,0,0,.45);-webkit-overflow-scrolling:touch';
+    var img=document.createElement('img'); img.src='catc_map.webp'; img.alt='항공기술훈련원 건물 배치도';
+    img.style.cssText='display:block;width:100%;height:auto;max-height:92vh;object-fit:contain;cursor:zoom-in;border-radius:18px';
+    var big=false;
+    img.onclick=function(e){ e.stopPropagation(); big=!big; img.style.width=big?'220%':'100%'; img.style.maxWidth=big?'none':''; img.style.maxHeight=big?'none':'92vh'; img.style.cursor=big?'zoom-out':'zoom-in'; };
+    var x=document.createElement('button'); x.type='button'; x.setAttribute('aria-label','닫기'); x.textContent='✕';
+    x.style.cssText='position:fixed;top:18px;right:22px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:#0f1b33;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)';
+    var cap=document.createElement('div'); cap.textContent='항공기술훈련원 건물 배치도 · 사진을 누르면 크게 보입니다';
+    cap.style.cssText='position:fixed;left:0;right:0;bottom:14px;text-align:center;color:#fff;font-size:13px;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.6);pointer-events:none';
+    var close=function(){ try{ document.removeEventListener('keydown',onKey,true); }catch(_){ } w.style.opacity='0'; setTimeout(function(){ try{ w.remove(); }catch(_){ } },180); };
+    var onKey=function(e){ if(e.key==='Escape'){ e.stopPropagation(); close(); } };
+    x.onclick=function(e){ e.stopPropagation(); close(); };
+    w.onclick=function(e){ if(e.target===w) close(); };
+    document.addEventListener('keydown',onKey,true);
+    box.appendChild(img); w.appendChild(box); w.appendChild(x); w.appendChild(cap);
+    (document.fullscreenElement||document.body).appendChild(w);
+    requestAnimationFrame(function(){ w.style.opacity='1'; });
+  }catch(e){ try{ window.open('catc_map.webp','_blank'); }catch(_){ } }
+};
+</script>
 </body>
 </html>
