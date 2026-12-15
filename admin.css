@@ -10246,3 +10246,10 @@ html body #view-quiz #quizEmptyGuide{ zoom:1.5; min-height:300px !important; pad
 
 /* [K544] 강의실 현황판 목록 — '교수' 직함은 이름보다 작고 옅게 */
 html body .k544-role{ font-size:.72em !important; font-weight:700 !important; color:#64748b !important; margin-left:2px; }
+
+/* [K549] 홈 '통합 교육 현황판' 전경을 실사진으로 (로그인 화면 사진은 그대로) */
+html body .kh2-photo, html.catc-hd body .kh2-photo{ background-image:url('catc_real.webp') !important; background-position:70% 50% !important; }
+
+/* [K550] 로그인 화면 전경을 실사진으로 — 기울임 보정 없이, 현관·깃발이 보이게 오른쪽 기준 */
+html body .lg2-photo{ background:#7fa6c8 !important; }
+html body .lg2-photo.k550-real::after{ transform:none !important; background-position:70% 50% !important; }
