@@ -10339,3 +10339,10 @@ html body .qa-merge-button.k563-pill .k563-seg.on{ background:#334155; color:#ff
 html body .qa-merge-button.k563-pill .k563-seg.k563-m.on{ background:#7c3aed; }
 html body .qa-merge-button.k563-pill .k563-who{ font-style:normal; font-weight:700; }
 html body #view-dashboard #nhQaBtn .qa-merge-button.k563-pill .k563-who{ display:none; }
+
+/* [K564] K563 보정 — 질문 화면 머리띠(k380-tool)의 '첫 칸 18px' 규칙에 눌려 두 칸이 겹쳤다. 알약 칸에는 그 규칙이 안 먹게 한다 */
+html body .qa-merge-button.k563-pill{ display:inline-flex !important; align-items:center !important; width:auto !important; height:auto !important; padding:3px !important; gap:2px !important; border-radius:999px !important; background:#e8eef6 !important; border:1px solid #cdd9e8 !important; }
+html body .qa-merge-button.k563-pill > span.k563-seg{ display:inline-flex !important; align-items:center !important; justify-content:center !important; gap:5px !important; width:auto !important; height:auto !important; min-width:0 !important; margin:0 !important; padding:7px 13px !important; border-radius:999px !important; background:transparent !important; color:#7b8aa0 !important; font-size:13px !important; font-weight:800 !important; line-height:1 !important; white-space:nowrap !important; }
+html body .qa-merge-button.k563-pill > span.k563-seg i{ font-size:12px !important; width:auto !important; height:auto !important; margin:0 !important; line-height:1 !important; color:inherit !important; }
+html body .qa-merge-button.k563-pill > span.k563-seg.on{ background:#334155 !important; color:#fff !important; box-shadow:0 1px 3px rgba(15,23,42,.25); }
+html body .qa-merge-button.k563-pill > span.k563-seg.k563-m.on{ background:#7c3aed !important; }
