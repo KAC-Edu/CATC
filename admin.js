@@ -2390,16 +2390,11 @@ const coordMgr = {
         /* [K462] 직책 순서(부장→차장→과장→대리→주임→사원), 같은 직책은 이름순 — 차장이 맨 위 */
         const _rk = t => { const o = ['부장','차장','과장','대리','주임','사원']; const i = o.indexOf(String(t||'').trim()); return i < 0 ? 99 : i; };
         const _sorted = coordMgr.list.slice().sort((a,b) => _rk(a.title) - _rk(b.title) || String(a.name||'').localeCompare(String(b.name||''), 'ko'));
+        /* [K524] 교수 명단 창과 같은 카드 모양 — 서명 표시는 뺌 */
         div.innerHTML = _sorted.map(c => `
-            <div style="display:flex; justify-content:space-between; padding:12px; border-bottom:1px solid #f1f5f9; align-items:center; background:#fff; margin-bottom:5px; border-radius:10px; cursor:pointer; transition:0.2s; border:${coordMgr.editingKey === c.key ? '2px solid #3b82f6' : '1px solid #eee'}" 
-                 onclick="coordMgr.startEdit('${c.key}')">
-                <div style="display:flex; align-items:center; gap:10px; flex:1;">
-                    ${c.title ? `<span style="font-size:11px; font-weight:800; color:#2563eb; background:#eff6ff; border:1px solid #bfdbfe; padding:2px 9px; border-radius:999px; flex-shrink:0;">${c.title}</span>` : ''}
-                    <span style="font-weight:800; color:#1e293b;">${c.name}</span>
-                    ${c.sign ? `<img src="${c.sign}" style="height:35px; mix-blend-mode:multiply; border:1px solid #f8fafc; border-radius:4px;">` : `<span style="font-size:11px; color:#cbd5e1;">(서명 미등록)</span>`}
-                </div>
-                <i class="fa-solid fa-circle-xmark" style="color:#ff4d4f; cursor:pointer; font-size:22px; padding:5px;" 
-                   onclick="event.stopPropagation(); coordMgr.delete('${c.key}')"></i>
+            <div class="prof-item k524-citem${coordMgr.editingKey === c.key ? ' on' : ''}" onclick="coordMgr.startEdit('${c.key}')" title="눌러서 수정">
+                <span class="k524-cname">${c.title ? `<em>${c.title}</em>` : ''}<b>${c.name}</b></span>
+                <div class="prof-item-btns"><button type="button" class="prof-btn-del" onclick="event.stopPropagation(); coordMgr.delete('${c.key}')">삭제</button></div>
             </div>`).join('');
     },
 
@@ -2444,7 +2439,7 @@ const coordMgr = {
         const regBtn = document.getElementById('coordRegBtn');
         if (regBtn) {
             regBtn.innerHTML = '등록';
-            regBtn.style.background = "#3b82f6"; 
+            regBtn.style.background = ""; 
         }
         
         // 미리보기 이미지까지 완벽 초기화
@@ -9265,6 +9260,9 @@ showFinalSummary: async function() {
                 <div class="qr-stat qr-stat-hl"><div class="qr-stat-label">평균 점수</div><div class="qr-stat-val">${avgScore}<span>점</span></div></div>
             `;
         }
+        /* [K525] 1등 발표 카드 — 동점이면 룰렛으로 1명 뽑기, 본인 확인용 사번·전화 뒷자리 표시(강사 화면에서만. 교육생 화면·퀴즈 진행 시점은 건드리지 않음) */
+        try { quizMgr._k525Top = sortedUsers.filter(u => finalRankingData[u.token] && finalRankingData[u.token].rank === 1).map(u => u.token);
+              quizMgr._k525Score = sortedUsers.length ? sortedUsers[0].score : 0; quizMgr._k525TQ = totalQuestions; window.k525Render && window.k525Render(); } catch (e) {}
         const bdEl = document.getElementById('questionBreakdown');
         if(bdEl){
             const escb = (t)=> (t==null?'':String(t)).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -24802,6 +24800,54 @@ window.k522Set=function(pct){ try{
   (function step(){ var v=window._k522v||0, t=window._k522t||0; v+=Math.max(.4,(t-v)*.18); if(v>t) v=t; window._k522v=v;
     var b=box.querySelector('b'); if(b) b.textContent=Math.round(v); if(arc) arc.style.strokeDashoffset=C*(1-v/100); if(bar) bar.style.width=v+'%';
     window._k522raf = v<t ? requestAnimationFrame(step) : 0; })();
+}catch(e){} };
+}catch(e){}
+/* [K525] 퀴즈 리포트 '1등 발표' — ① [1등 발표]를 눌러야 이름이 나옴 ② 동점자가 있으면 명단을 보여 주고 [룰렛으로 1명 뽑기] ③ [본인 확인]을 누르면 사번·전화 뒷자리 표시 */
+try{
+window.k525Render=function(){ try{
+  var st=document.getElementById('summaryStats'); if(!st) return;
+  var box=document.getElementById('k525Win'); if(!box){ box=document.createElement('div'); box.id='k525Win'; st.insertAdjacentElement('afterend',box); }
+  var QM=(typeof quizMgr!=='undefined')?quizMgr:{}; var top=QM._k525Top||[], sc=(QM._k525Score||0), tq=(QM._k525TQ||0);
+  if(!top.length||!sc){ box.innerHTML=''; box.style.display='none'; return; }
+  box.style.display='';
+  var S=((typeof state!=='undefined')&&state&&state._dashStudentsCache)||{};
+  var esc=function(x){ return String(x==null?'':x).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var people=top.map(function(t){ var s=S[t]||{}, id=[]; var en=String(s.empNo||s.sabun||'').trim(); if(en) id.push('사번 '+en);
+    var ph=String(s.phone||'').replace(/\D/g,''); if(ph) id.push('전화 뒷자리 '+ph.slice(-4));
+    return { name:String(s.name||'').trim()||'이름 미확인', id:id.join(' · ')||'확인 정보 없음' }; });
+  var pts=tq?Math.round(sc/tq*100):0, state0={open:false,pick:people.length===1?0:null,idShown:false,spin:false};
+  var paint=function(){
+    var h='<div class="k525-card"><div class="k525-l"><div class="k525-ico"><i class="fa-solid fa-trophy"></i></div><div><div class="k525-t">오늘의 1등</div><div class="k525-s">'+pts+'점 · '+tq+'문항 중 '+sc+'문항 정답'+(people.length>1?' · 동점 '+people.length+'명':'')+'</div></div></div><div class="k525-r">';
+    if(!state0.open) h+='<button type="button" class="k525-btn gold" data-a="open"><i class="fa-solid fa-gift"></i> 1등 발표</button>';
+    else if(state0.pick==null){
+      h+='<div class="k525-tie">'+people.map(function(p){ return '<span>'+esc(p.name)+'</span>'; }).join('')+'</div>'
+        +'<div class="k525-slot" id="k525Slot" hidden></div><button type="button" class="k525-btn gold" data-a="spin"'+(state0.spin?' disabled':'')+'><i class="fa-solid fa-dharmachakra"></i> 룰렛으로 1명 뽑기</button>';
+    } else {
+      var p=people[state0.pick];
+      h+='<div class="k525-win"><b>'+esc(p.name)+'</b>'+(people.length>1?'<em>룰렛 당첨</em>':'')+'</div>'
+        +(state0.idShown?'<div class="k525-id"><i class="fa-solid fa-id-badge"></i> '+esc(p.id)+'</div>':'<button type="button" class="k525-btn" data-a="id"><i class="fa-solid fa-id-badge"></i> 본인 확인</button>')
+        +(people.length>1?'<button type="button" class="k525-btn ghost" data-a="again" title="동점자 명단으로 돌아가 다시 뽑기"><i class="fa-solid fa-rotate-right"></i> 다시</button>':'');
+    }
+    box.innerHTML=h+'</div></div>';
+  };
+  box.onclick=function(ev){ var b=ev.target.closest('[data-a]'); if(!b||b.disabled) return; var a=b.getAttribute('data-a');
+    if(a==='open'){ state0.open=true; paint(); }
+    else if(a==='id'){ state0.idShown=true; paint(); }
+    else if(a==='again'){ state0.pick=null; state0.idShown=false; paint(); }
+    else if(a==='spin'){
+      state0.spin=true; paint(); var slot=document.getElementById('k525Slot'); if(slot) slot.hidden=false;
+      var rnd=function(n){ try{ var u=new Uint32Array(1); crypto.getRandomValues(u); return u[0]%n; }catch(e){ return Math.floor(Math.random()*n); } };
+      var win=rnd(people.length), i=rnd(people.length), delay=60, t0=Date.now();
+      var chips=box.querySelectorAll('.k525-tie span');
+      (function tick(){
+        i=(i+1)%people.length; if(slot) slot.textContent=people[i].name; chips.forEach(function(c,k){ c.classList.toggle('on',k===i); });
+        var el=Date.now()-t0; if(el>2200) delay=Math.min(520,delay*1.22);
+        if(el>3600 && i===win){ setTimeout(function(){ state0.spin=false; state0.pick=win; paint(); },650); return; }
+        setTimeout(tick,delay);
+      })();
+    }
+  };
+  paint();
 }catch(e){} };
 }catch(e){}
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
