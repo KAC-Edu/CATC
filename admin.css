@@ -10284,3 +10284,10 @@ html body #quizSelectModal .k551-live .k551-track{ height:10px; background:#d9e5
 html body #quizSelectModal .k551-live .k551-sub{ margin-top:10px; font-size:17px; font-weight:700; color:#8a6a12; }
 html body #quizSelectModal .k551-live.k551-full{ background:#f1f6ff !important; border-color:#d6e4fb !important; }
 @media (max-width:900px){ html body #quizSelectModal .k551-live{ grid-column:1; grid-row:auto !important; } html body #quizSelectModal .k533-startrow, html body #quizSelectModal .quiz-select-tools{ grid-row:auto !important; } }
+
+/* [K554] 수강생 현황 표 — 머리줄과 아래 칸을 모두 가운데 정렬 (연번·성명·입교 상태·최초 입장시간·관리) */
+html body table.k377-table:has(#studentListTableBody) th,
+html body table.k377-table:has(#studentListTableBody) td{ text-align:center !important; }
+html body table.k377-table:has(#studentListTableBody) td > div{ justify-content:center !important; }
+html body table.k377-table:has(#studentListTableBody) .roster-status{ display:inline-flex !important; justify-content:center !important; align-items:center; }
+html body table.k377-table:has(#studentListTableBody) th.k377-r, html body table.k377-table:has(#studentListTableBody) td:last-child{ padding-right:16px !important; padding-left:16px !important; }
