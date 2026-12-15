@@ -10305,3 +10305,7 @@ html body #view-annual .k461-card.k461-plan{ padding-left:22px !important; paddi
 html body #annualPlanEditorArea table td:nth-child(4), html body #annualPlanEditorArea table td:nth-child(4) *{ white-space:nowrap !important; }
 /* [K557] 표를 옆으로 민 상태에서 위로 올리면 머리줄 위 틈으로 아래 줄이 비치던 것 — '상태 색상' 띠가 옆으로 밀려나며 생긴 빈자리. 띠를 왼쪽에도 붙여 항상 머리줄 위를 덮게 */
 html body #annualPlanEditorArea .annual-status-key{ left:0 !important; }
+
+/* [K558] 과정운영현황 띠 — 외출·외박을 끈 과정은 숫자 대신 '해당 없음' */
+html body #k455Stats .k455-s.k558-off{ cursor:default !important; opacity:.62; }
+html body #k455Stats .k455-s.k558-off .k558-na{ font-size:24px !important; font-weight:800 !important; letter-spacing:-.3px; }
