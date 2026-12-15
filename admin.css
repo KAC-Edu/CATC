@@ -10325,3 +10325,9 @@ html body #annualPlanEditorArea tr:not(.k472-year) > td[colspan="10"]{ backgroun
 
 /* [K561] 연간계획이 안 넓어지던 진짜 원인 — 화면 틀(.full-dashboard) 자체가 최대 1200px로 묶여 있어, 그 안의 머리띠·카드를 아무리 넓혀도 1200px 안에서만 움직였다. 이 화면만 틀의 묶음을 푼다 */
 html body #view-annual.full-dashboard{ max-width:none !important; width:100% !important; }
+
+/* [K562] 연간계획 — 연도 고정 단추 */
+html body #k562Years{ display:inline-flex; align-items:center; gap:6px; margin-left:auto; margin-right:12px; }
+html body #k562Years .k562-lb{ font-size:14px; font-weight:800; color:#475569; margin-right:4px; }
+html body #k562Years button{ height:40px; padding:0 16px; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-size:15px; font-weight:800; cursor:pointer; font-family:inherit; }
+html body #k562Years button.on{ background:#1e3a6e; border-color:#1e3a6e; color:#fff; }
