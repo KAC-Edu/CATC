@@ -10236,3 +10236,10 @@ html body #d-options.is-multiple:has(> .quiz-opt:nth-child(5)) > .quiz-opt{ padd
 html body #d-options.is-multiple:has(> .quiz-opt:nth-child(5)) .opt-num{ width:46px !important; height:46px !important; min-width:46px !important; font-size:22px !important; border-radius:11px !important; }
 html body #d-options.is-multiple:has(> .quiz-opt:nth-child(5)) .opt-text{ word-break:keep-all; line-height:1.25 !important; }
 html body #d-options.is-multiple:has(> .quiz-opt:nth-child(5)) .opt-count-label{ font-size:24px !important; }
+
+/* [K541] 퀴즈 화면 '진행할 퀴즈가 없습니다' 상태 — 의미 없는 타이머·참여자 띠와 아래 빈 띠를 숨기고(닫기 X만 남김), 가운데 안내를 크게 */
+html body #view-quiz .quiz-card:has(#quizEmptyGuide:not([style*="display: none"]):not([style*="display:none"])) :is(.qtb-left, .qtb-partpill){ display:none !important; }
+html body #view-quiz .quiz-card:has(#quizEmptyGuide:not([style*="display: none"]):not([style*="display:none"])) .quiz-top-bar{ justify-content:flex-end !important; background:transparent !important; border-bottom:0 !important; box-shadow:none !important; }
+html body #view-quiz .quiz-card:has(#quizEmptyGuide:not([style*="display: none"]):not([style*="display:none"])) .qtb-right{ margin-left:auto !important; }
+html body #view-quiz .quiz-card:has(#quizEmptyGuide:not([style*="display: none"]):not([style*="display:none"])) .quiz-status-bar{ display:none !important; }
+html body #view-quiz #quizEmptyGuide{ zoom:1.5; min-height:300px !important; padding:40px 24px 70px !important; }
