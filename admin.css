@@ -10409,3 +10409,9 @@ html body #annualPlanEditorArea tr.annual-week-sep:not(.k472-year) > td[colspan=
 /* 해 바뀜 — 사선 띠 대신 큰 숫자 하나 */
 html body #annualPlanEditorArea tr.k472-year > td{ background:#fff !important; height:auto !important; padding:26px 18px 12px !important; text-align:left !important; border:0 !important; border-top:2px solid #1e3a6e !important; }
 html body #annualPlanEditorArea tr.k472-year > td span{ background:none !important; box-shadow:none !important; padding:0 !important; border-radius:0 !important; color:#1e3a6e !important; font-size:22px !important; font-weight:900 !important; letter-spacing:0 !important; }
+
+/* [K569] 통합 교육 현황판(홈) — 오른쪽 스크롤 막대를 숨긴다. 휠·터치로 내리는 것은 그대로 된다 */
+html body #view-home.kh2{ scrollbar-width:none !important; -ms-overflow-style:none !important; }
+html body #view-home.kh2::-webkit-scrollbar{ display:none !important; width:0 !important; height:0 !important; }
+html body .content-area:has(#view-home.kh2:not([style*="display: none"]):not([style*="display:none"])){ scrollbar-width:none !important; -ms-overflow-style:none !important; }
+html body .content-area:has(#view-home.kh2:not([style*="display: none"]):not([style*="display:none"]))::-webkit-scrollbar{ display:none !important; width:0 !important; height:0 !important; }
