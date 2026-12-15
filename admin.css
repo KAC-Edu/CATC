@@ -10087,3 +10087,9 @@ html body .k479m.k490-page .k479-box{ width:min(1400px,100%) !important; box-sha
 #guideLoading .k522-bar{ width:100%; height:8px; margin-top:18px; border-radius:9px; background:#e7eefa; overflow:hidden; }
 #guideLoading .k522-bar u{ display:block; height:100%; width:0; border-radius:9px; background:linear-gradient(90deg,#2459c9,#38bdf8); text-decoration:none; transition:width .12s linear; }
 #guideLoading .k522-s{ margin-top:12px; font-size:16px; font-weight:800; color:#64748b; }
+
+/* [K523] 과정 화면 카카오톡 채널 카드 — 좁은 창에서 제목이 오른쪽 확대 버튼과 겹치던 문제. 카드 최소 너비를 넓히고 글자를 한 단계 줄임 */
+@media (min-width:1101px){ html body #view-dashboard .dash-shortcuts .kh2-kakao{ width:clamp(344px,24vw,420px) !important; gap:14px !important; } }
+html body #view-dashboard .dash-shortcuts .kh2-ktxt{ min-width:0; overflow:hidden; }
+html body #view-dashboard .dash-shortcuts .kh2-ktxt b{ font-size:19px !important; overflow:hidden; text-overflow:ellipsis; }
+html body #view-dashboard .dash-shortcuts .kh2-ktxt b i{ margin-right:5px; }
