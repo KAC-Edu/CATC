@@ -25037,19 +25037,34 @@ window.k571Map = function(){
 };
 /* [K575] 현황판 '건물 배치도'·'유관 시스템 바로가기' — 현황판 공통 팝업(homeStatModal: 뒤 흐림 + 머리띠 닫기)으로 연다 */
 (function(){
+  /* [K577] 건물 배치도 창 크기 — 화면(뒤 흐림 영역) 높이에 맞춰 사진이 최대한 크게 들어가도록 계산 */
+  function fit(){
+    var m=document.getElementById('homeStatModal'); if(!m||!m.classList.contains('k575-wide')||m.style.display==='none') return;
+    var card=m.firstElementChild, img=card&&card.querySelector('.k575-map img'); if(!img) return;
+    if(card._k577==null) card._k577=card.getAttribute('style')||'';
+    var H=m.clientHeight, W=m.clientWidth; if(!H||!W) return;
+    card.style.setProperty('max-height','none','important'); card.style.setProperty('max-width','none','important');
+    card.style.setProperty('width',Math.floor(W*0.97)+'px','important');
+    var exW=card.offsetWidth-img.offsetWidth, exH=card.offsetHeight-img.offsetHeight;
+    var ih=Math.min(H*0.97-exH, (W*0.97-exW)/1.5); if(ih<200) ih=200;
+    card.style.setProperty('width',Math.floor(ih*1.5+exW)+'px','important');
+  }
+  function unfit(){ var m=document.getElementById('homeStatModal'), card=m&&m.firstElementChild; if(card&&card._k577!=null){ card.setAttribute('style',card._k577); card._k577=null; } }
+  try{ window.addEventListener('resize',fit); }catch(_){ }
   function open(titleHtml, bodyHtml, wide){
     var modal=document.getElementById('homeStatModal'), title=document.getElementById('homeStatModalTitle'), body=document.getElementById('homeStatModalBody');
     if(!modal||!title||!body) return null;
-    ui._hsmType='k575';
+    ui._hsmType='k575'; unfit();
     title.innerHTML=titleHtml; body.innerHTML=bodyHtml; body.onclick=null;
     modal.classList.toggle('k575-wide', !!wide);
     modal.style.display='flex';
+    if(wide){ fit(); var im=body.querySelector('.k575-map img'); if(im) im.onload=fit; setTimeout(fit,200); }
     return {modal:modal, body:body};
   }
   /* 다른 현황 팝업이 같은 창을 쓸 때 넓은 폭이 남지 않게 — 창이 닫히면 표시를 지운다 */
   try{
     var m0=document.getElementById('homeStatModal');
-    if(m0) new MutationObserver(function(){ if(m0.style.display==='none') m0.classList.remove('k575-wide'); }).observe(m0,{attributes:true,attributeFilter:['style']});
+    if(m0) new MutationObserver(function(){ if(m0.style.display==='none'){ m0.classList.remove('k575-wide'); unfit(); } }).observe(m0,{attributes:true,attributeFilter:['style']});
   }catch(e){}
   ui.k575OpenMap = function(){
     var o=open('<div class="hsm-head"><div class="hsm-title">건물 배치도</div><div class="hsm-date"><i class="fa-solid fa-map-location-dot"></i> 항공기술훈련원</div></div>',
