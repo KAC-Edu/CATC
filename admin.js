@@ -189,7 +189,12 @@ const authMgr = {
         if(!inputPw) { alert("비밀번호를 입력해주세요."); return; }
 
         try {
-            await firebase.auth().signInWithEmailAndPassword(this.ADMIN_EMAIL, inputPw);
+            if(msgDiv){ msgDiv.innerText = "확인 중입니다..."; msgDiv.style.color = "#64748b"; }
+            /* [K454] 서버가 응답하지 않으면 15초 뒤 안내 (무응답으로 멈춘 것처럼 보이던 문제) */
+            await Promise.race([
+                firebase.auth().signInWithEmailAndPassword(this.ADMIN_EMAIL, inputPw),
+                new Promise(function(_, rej){ setTimeout(function(){ rej({code:'k454/timeout'}); }, 15000); })
+            ]);
             if(msgDiv) {
                 msgDiv.innerText = "로그인 되었습니다. 잠시만 기다려주세요...";
                 msgDiv.style.color = "#10b981";
@@ -206,8 +211,14 @@ const authMgr = {
                 msg = "⛔ 네트워크 오류 - 인터넷 연결을 확인해주세요.";
             } else if(error.code === 'auth/too-many-requests') {
                 msg = "⛔ 로그인 시도 초과 - 잠시 후 다시 시도해주세요.";
+            } else if(['auth/wrong-password','auth/invalid-credential','auth/invalid-login-credentials','auth/invalid-password','auth/user-not-found'].indexOf(error.code) >= 0) {
+                msg = "⛔ 비밀번호가 틀렸습니다. 다시 입력해 주세요.";   /* [K454] */
+            } else if(error.code === 'k454/timeout') {
+                msg = "⛔ 서버가 응답하지 않습니다. 인터넷 연결을 확인하고 잠시 뒤 다시 시도해 주세요.";
+            } else if(error.code === 'auth/internal-error' || error.code === 'auth/operation-not-allowed') {
+                msg = "⛔ 로그인 서버(Firebase)에 일시적인 문제가 있습니다. 잠시 뒤 다시 시도해 주세요.";
             } else {
-                msg = "⛔ 오류: " + (error.code || error.message);
+                msg = "⛔ 로그인하지 못했습니다. 잠시 뒤 다시 시도해 주세요. (오류 코드: " + (error.code || '알 수 없음') + ")";
             }
             if(msgDiv) {
                 msgDiv.innerText = msg;
@@ -2067,7 +2078,7 @@ profMgr.addBioRow = function(year, text){
     const yin = (cls, ph, v, dis) => '<input class="bio-year-in '+cls+'" inputmode="numeric" maxlength="4" placeholder="'+ph+'" value="'+esc(v)+'"'+(dis?' disabled':'')
         + ' style="width:66px;flex:0 0 66px;'+(dis?'opacity:.45;':'')+'" oninput="this.value=this.value.replace(/[^0-9]/g,\'\')"'
         + ' onblur="if(/^\\d{2}$/.test(this.value)) this.value=(+this.value>50?\'19\':\'20\')+this.value">';
-    row.innerHTML = '<span class="bio-grip" title="끌어서 순서 바꾸기" style="cursor:grab;color:#94a3b8;text-align:center;touch-action:none;user-select:none"><i class="fa-solid fa-grip-vertical"></i></span>'
+    row.innerHTML = '<span class="bio-grip" title="└ 세부 줄을 해당 경력 아래로 옮길 때 끌어 주세요 (화면 순서는 연도순 자동)" style="cursor:grab;color:#94a3b8;text-align:center;touch-action:none;user-select:none"><i class="fa-solid fa-grip-vertical"></i></span>'
         + '<div class="bio-year-box" style="display:flex;align-items:center;gap:5px;min-width:0" title="시작 연도만 넣으면 한 해(예: 2011) · 끝 연도까지 넣으면 기간 · 지금도 계속이면 [현재] 체크">'
         +   yin('bio-y1', '시작', y1, false)
         +   '<span style="color:#94a3b8;font-weight:800">~</span>'
@@ -2075,6 +2086,7 @@ profMgr.addBioRow = function(year, text){
         +   '<label style="display:flex;align-items:center;gap:3px;font-size:12.5px;font-weight:700;color:#475569;white-space:nowrap;cursor:pointer">'
         +     '<input type="checkbox" class="bio-now"'+(now?' checked':'')+' style="width:15px;height:15px;margin:0;cursor:pointer"'
         +     ' onchange="var e=this.closest(\'.bio-row\').querySelector(\'.bio-y2\'); e.disabled=this.checked; e.style.opacity=this.checked?\'.45\':\'\'; if(this.checked) e.value=\'\';"> 현재</label>'
+        +   '<button type="button" class="k510-sub'+(/^\s*[└ㄴ↳]/.test(text||'')?' on':'')+'" title="켜면 윗줄의 세부 항목으로 표시됩니다 (입교안내에서 윗줄 아래에 들여쓰기 + 작은 연도)" onclick="profMgr.k510Toggle(this)">└ 세부</button>'   /* [K510] */
         + '</div>'
         + '<input class="bio-text-in" placeholder="경력사항을 입력하세요" aria-label="경력사항" value="'+esc(text)+'">'
         + '<button type="button" title="이 줄 삭제" aria-label="이 줄 삭제" onclick="this.closest(\'.bio-row\').remove()"><i class="fa-solid fa-xmark"></i></button>';
@@ -2091,6 +2103,22 @@ profMgr.fmtYear = function(raw, en){
     if(ys.length >= 2) return ys[0] + '~' + ys[1];
     return (/[~\-–]\s*$/.test(s) || /현재|present/i.test(s)) ? ys[0] + '~' + (en ? 'Present' : '현재') : ys[0];
 };
+/* [K516] 약력 순서 통일 — 화면에 보일 때는 항상 최근 경력이 위(시작 연도 내림차순, '현재'가 맨 위).
+   '└' 세부 줄은 바로 윗줄에 붙어서 함께 움직이고, 연도가 없는 줄은 윗줄을 따라간다. 저장된 순서(편집 창)는 건드리지 않는다. */
+window.kacBioSort = function(list){ try{
+    const full = n => n.length === 4 ? +n : +((+n > 50 ? '19' : '20') + n);
+    const key = r => { const y = String((r && r.year) || '').replace(/`/g, "'"); const nums = y.match(/\d{4}|\d{2}/g) || []; if(!nums.length) return null;
+        const a = full(nums[0]); const b = nums[1] ? full(nums[1]) : ((/[~\-–]\s*$/.test(y.trim()) || /현재|present/i.test(y)) ? 9999 : a); return [a, b]; };
+    const groups = []; let last = null;
+    (list || []).forEach(function(r, i){
+        const sub = /^\s*[└ㄴ↳]\s*/.test((r && r.text) || '');
+        if(sub && groups.length){ groups[groups.length - 1].rows.push(r); return; }
+        const k = key(r) || last || [-1, -1]; if(key(r)) last = key(r);
+        groups.push({ k: k, i: i, rows: [r] });
+    });
+    groups.sort(function(x, y){ return (y.k[0] - x.k[0]) || (y.k[1] - x.k[1]) || (x.i - y.i); });
+    return groups.reduce(function(a, g){ return a.concat(g.rows); }, []);
+}catch(e){ return list; } };
 // [약력 순서] 왼쪽 손잡이(⋮⋮)를 끌어 위·아래로 옮김 — 저장 순서 = 화면 순서 20261210
 profMgr._bindBioDrag = function(row){
     const grip = row.querySelector('.bio-grip'); if(!grip) return;
@@ -2359,16 +2387,14 @@ const coordMgr = {
             return;
         }
 
-        div.innerHTML = coordMgr.list.map(c => `
-            <div style="display:flex; justify-content:space-between; padding:12px; border-bottom:1px solid #f1f5f9; align-items:center; background:#fff; margin-bottom:5px; border-radius:10px; cursor:pointer; transition:0.2s; border:${coordMgr.editingKey === c.key ? '2px solid #3b82f6' : '1px solid #eee'}" 
-                 onclick="coordMgr.startEdit('${c.key}')">
-                <div style="display:flex; align-items:center; gap:10px; flex:1;">
-                    ${c.title ? `<span style="font-size:11px; font-weight:800; color:#2563eb; background:#eff6ff; border:1px solid #bfdbfe; padding:2px 9px; border-radius:999px; flex-shrink:0;">${c.title}</span>` : ''}
-                    <span style="font-weight:800; color:#1e293b;">${c.name}</span>
-                    ${c.sign ? `<img src="${c.sign}" style="height:35px; mix-blend-mode:multiply; border:1px solid #f8fafc; border-radius:4px;">` : `<span style="font-size:11px; color:#cbd5e1;">(서명 미등록)</span>`}
-                </div>
-                <i class="fa-solid fa-circle-xmark" style="color:#ff4d4f; cursor:pointer; font-size:22px; padding:5px;" 
-                   onclick="event.stopPropagation(); coordMgr.delete('${c.key}')"></i>
+        /* [K462] 직책 순서(부장→차장→과장→대리→주임→사원), 같은 직책은 이름순 — 차장이 맨 위 */
+        const _rk = t => { const o = ['부장','차장','과장','대리','주임','사원']; const i = o.indexOf(String(t||'').trim()); return i < 0 ? 99 : i; };
+        const _sorted = coordMgr.list.slice().sort((a,b) => _rk(a.title) - _rk(b.title) || String(a.name||'').localeCompare(String(b.name||''), 'ko'));
+        /* [K524] 교수 명단 창과 같은 카드 모양 — 서명 표시는 뺌 */
+        div.innerHTML = _sorted.map(c => `
+            <div class="prof-item k524-citem${coordMgr.editingKey === c.key ? ' on' : ''}" onclick="coordMgr.startEdit('${c.key}')" title="눌러서 수정">
+                <span class="k524-cname">${c.title ? `<em>${c.title}</em>` : ''}<b>${c.name}</b></span>
+                <div class="prof-item-btns"><button type="button" class="prof-btn-del" onclick="event.stopPropagation(); coordMgr.delete('${c.key}')">삭제</button></div>
             </div>`).join('');
     },
 
@@ -2413,7 +2439,7 @@ const coordMgr = {
         const regBtn = document.getElementById('coordRegBtn');
         if (regBtn) {
             regBtn.innerHTML = '등록';
-            regBtn.style.background = "#3b82f6"; 
+            regBtn.style.background = ""; 
         }
         
         // 미리보기 이미지까지 완벽 초기화
@@ -2749,11 +2775,17 @@ function kacProfAll(st){
     if (!st) return [];
     return kacProfList(st.professorNames && st.professorNames.length ? st.professorNames : st.professorName);
 }
+/* [K542] 담임 이름 전체 — 대표를 맨 앞에, 가운뎃점으로 나열 */
+function kacProfNames(st){
+    var arr = kacProfAll(st); if (!arr.length) return '';
+    var m = kacProfMain(st);
+    return [m].concat(arr.filter(function(n){ return n !== m; })).join(' · ');
+}
 function kacProfLabel(st, suffix){
     var arr = kacProfAll(st);
     if (!arr.length) return '';
-    var rest = arr.length - 1;
-    return kacProfMain(st) + (suffix || '') + (rest > 0 ? (' 외 ' + rest + '명') : '');
+    /* [K543] '외 N명' 대신 담임 이름을 모두 표시 — 대표를 맨 앞에 ("박현일 · 이용철 교수") */
+    return kacProfNames(st) + (suffix || '');
 }
 /* 연간계획 prof 문자열("장두석,박호원") → status 3개 필드 기록. 대표 이름 반환. */
 function kacProfUpdates(updates, room, profRaw){
@@ -2986,6 +3018,7 @@ let _entries = [];
                         return { year:'', text:t };
                     });
                 }
+                if (window.kacBioSort) _entries = window.kacBioSort(_entries);   // [K516] 최근 경력이 위
                 if (_entries.length) {
                     bioArea.innerHTML = _entries.map(e => e.year
                         ? '<div class="bio-line"><span class="bio-year" style="flex:0 0 auto;min-width:118px;text-align:center;box-sizing:border-box;font-variant-numeric:tabular-nums;">'+esc(profMgr.fmtYear(e.year,_EN))+'</span><span class="bio-text">'+esc(e.text)+'</span></div>'
@@ -3117,6 +3150,7 @@ loadDashboardStats: function() {
            나머지 인원은 바로 아랫줄 '외 N명' 배지로 표시하고, 그 배지를 눌러야 전체 목록이 뜬다. */
         const profOnlyEl = document.getElementById('dashProfNameOnly');
         if (profOnlyEl) profOnlyEl.innerText = kacProfMain(st) || "미지정";
+        try { window.k515Hero && window.k515Hero(st); } catch(e){}   // [K515] 담임 여러 명이면 이름 나열
         const moreEl = document.getElementById('dashProfMore');
         if (moreEl) {
             const rest = kacProfAll(st).length - 1;
@@ -3150,6 +3184,21 @@ loadDashboardStats: function() {
     // 5. ★핵심 수정★ 실시간 입교 완료 현황 집계 (온라인 여부 상관없이 전체 카운트)
     //  최신 expected 명단을 캐시해 두고, 학생 입장(actual)·명단(expected) 어느 쪽이 바뀌어도 분모를 다시 계산한다.
     let _expectedNamesCache = [];
+    // [K555] 퀴즈 선택 창 인원 계산 — 수강생이 바뀔 때뿐 아니라 '명단이 늦게 도착했을 때'도 다시 센다(처음 열면 입교 0명으로 보이던 것)
+    //  입장 = 카톡 '퀴즈' 버튼으로 들어와 접속 중인 명단 인원 · 입교 = 명단 중 입교 등록 인원 · etc = 다른 화면으로 접속 중인 명단 인원
+    function _k551Recalc(data){
+        try {
+            data = data || {};
+            const rs = ui._rosterNames(_expectedNamesCache, data), set = {};
+            rs.forEach(function(n){ set[String(n).trim()] = 1; });
+            let entered = 0, inQ = 0, etc = 0;
+            Object.keys(data).forEach(function(k){ const s = data[k];
+                if (!(s && kacIsRealStudent(s, k) && set[String(s.name).trim()])) return;
+                entered++;
+                if (s.isOnline === true) { if (s.inQuiz === true) inQ++; else etc++; } });
+            if (window.k551Set) window.k551Set(inQ, entered, etc);
+        } catch(e){}
+    }
     const recalcTotal = (actualData) => {
         // [K32] 명단(총원) = 예정명단 ∪ '명단 포함' 체크된 명단 외 입교자.  구경꾼(미체크)은 제외.
         const roster = ui._rosterNames(_expectedNamesCache, actualData || {});
@@ -3187,6 +3236,7 @@ loadDashboardStats: function() {
 
         // (A-2) 분모(총원)도 함께 재계산 — 학생이 새로 들어와도 즉시 반영
         recalcTotal(data);
+        _k551Recalc(data);   // [K551·K555] 퀴즈 선택 창 실시간 인원
         
         // (B) 퀴즈 화면 상단 인원 숫자도 함께 업데이트
         const quizJoinCountEl = document.getElementById('currentJoinCount');
@@ -3211,7 +3261,7 @@ loadDashboardStats: function() {
         state._dashExpectedCache = _expectedNamesCache;
         ui._syncOpsStuRow(room);
         ui._syncOpsOtpRow(room);
-        firebase.database().ref(`courses/${room}/students`).once('value', snap => { recalcTotal(snap.val() || {}); });
+        firebase.database().ref(`courses/${room}/students`).once('value', snap => { recalcTotal(snap.val() || {}); _k551Recalc(snap.val() || {}); });
         // [분모 정합] 지원부 명단(과정명 매칭)도 합산 → 예정명단이 비어 있어도 전체 인원(분모) 정확 (비동기로 정밀 갱신)
         try { const _rn = await ui._gatherRosterNames(room); if (_rn && _rn.length) _names = Array.from(new Set([..._names, ..._rn])); } catch(e){}
         if (state.room !== room) return;
@@ -3221,6 +3271,7 @@ loadDashboardStats: function() {
         ui._syncOpsOtpRow(room);
         firebase.database().ref(`courses/${room}/students`).once('value', snap => {
             recalcTotal(snap.val() || {});
+            _k551Recalc(snap.val() || {});
         });
     });
 
@@ -4469,24 +4520,16 @@ const tableBody = document.getElementById('statusTableBody');
                 // 현황판 좌물쇠(잠금 토글) 제거 — '차주 유지'는 교육과정 환경설정 체크박스로 제어
                 const lockBtn = '';
 
+                /* [K468] 현황판 행 — 운영 과정 현황 팝업과 같은 모양: 연번 · 과정명(Room) · 교수명 · 입교생 · 강의실 · 입장하기 */
+                const _e468 = x => String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+                row.className = 'k468-row';
                 row.innerHTML = `
-                    <td>
-                        <div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
-                            <div>${rowNumCell}</div>
-                            ${lockBtn}
-                        </div>
-                    </td>
-                    <td style="font-weight:900; color:#3b82f6;">
-                        Room #${c}
-                    </td>
-                    <td><div class="td-course-name" title="${courseName}">${courseName}</div></td>
-                    <td style="font-weight:600;">${profName}</td>
-                    <td>${statusBadge}</td>
-                    <td style="font-weight:700;">${userCount}명</td>
-                    <td>${roomCell}</td>
-                    <td>
-                        <button class="btn-table-action" onclick="event.stopPropagation(); dataMgr.switchRoomAttempt('${c}')">입장하기</button>
-                    </td>
+                    <td class="k468-no">${rowNumCell}</td>
+                    <td class="k468-course"><span class="k468-room">Room #${c}</span><b title="${_e468(courseName)}">${_e468(courseName)}</b>${_ended?'<span class="k468-end">종료</span>':''}</td>
+                    <td class="k468-prof"><span><i class="fa-solid fa-user-tie"></i> ${_e468(profName)}${profName!=='-'?' 교수':''}</span></td>
+                    <td class="k468-cnt"><b>${userCount}</b>명</td>
+                    <td class="k468-place">${roomDetail?_e468(roomDetail):'<span style="color:#cbd5e1;">-</span>'}</td>
+                    <td class="k468-go"><button class="k468-btn" onclick="event.stopPropagation(); dataMgr.switchRoomAttempt('${c}')">입장하기 <i class="fa-solid fa-chevron-right"></i></button></td>
                 `;
 
                 if (_ended) { row.style.opacity = '0.5'; }   // [J51] 종료 과정 흐리게(현황판 유지, 토요일 리셋 시 일괄 정리)
@@ -4653,7 +4696,7 @@ updateObserverButton: function() {
         try { var _gb = document.getElementById('dashGradBtn'); if (_gb) _gb.classList.remove('is-visible'); } catch (e) {}   // [M9]
         ui.renderDashboardCoordinator('');
         clear('dashProfNameOnly', '-');
-        try { var _pm = document.getElementById('dashProfMore'); if (_pm) { _pm.style.display='none'; _pm.innerHTML=''; } } catch(e){}   // [J89] 방 전환 시 "외 N명" 잔상 제거
+        try { var _pm = document.getElementById('dashProfMore'); if (_pm) { _pm.style.display='none'; _pm.innerHTML=''; } } catch(e){} try { window.k515Hero && window.k515Hero(null); } catch(e){}   // [J89] 방 전환 시 "외 N명" 잔상 제거
         clear('dashArrivedCount', '0');
         clear('dashAttendCount', '0');
         clear('dashTotalCount', '0');
@@ -5630,10 +5673,14 @@ renderQaList: function(f) {
             const attendedKeys = new Set(Object.keys(attendees));
             const seen = new Set();
             const expected = [];
+            /* [K458] 명단 외 입교자(‘명단 포함’ 미체크)는 출결 대상이 아니므로 미완료자 목록에서 뺀다 (출석률과 같은 기준) */
+            let _rset = null;
+            try { _rset = ui._rosterNameSet(state._dashExpectedCache || [], students); } catch(e) { _rset = null; }
 
             Object.entries(students).forEach(([token, s]) => {
                 if (!s || !s.name || s.name === 'undefined') return;
                 const name = String(s.name || '').trim();
+                if (_rset && !_rset[name.replace(/\s+/g,'').toLowerCase()]) return;
                 const tokenId = String(token || '').includes('_') ? String(token).split('_').slice(1).join('_') : '';
                 const phoneDigits = String(s.phone || '').replace(/\D/g, '');
                 const phoneLooksMobile = /^010\d{7,8}$/.test(phoneDigits);
@@ -6452,7 +6499,8 @@ loadShuttleData: function() {
             window._shuttleAdminDepTime2 = dep.time2 || '';
             ui.updateShuttleETA(dep.time, window._shuttleAdminCounts || { osong:0, terminal:0, airport:0 });
         } else {
-            el.innerHTML = `<div style="font-size:18px; opacity:0.7;">퇴교 공지 대기 중</div>`;
+            /* [K464] 공지 전에도 '00:00' 자리 + 연필 표시 — 눌러서 시간을 넣는 칸임을 알 수 있게 */
+            el.innerHTML = `<div style="font-size:46px; font-weight:900; line-height:1.05; opacity:.55; letter-spacing:1px;">00:00 <i class="fa-solid fa-pen" style="font-size:20px; vertical-align:middle; margin-left:6px; opacity:.9;"></i></div>`;
             el.style.color = "white";
             window._shuttleAdminDepTime = null;
             window._shuttleAdminDepTime2 = '';
@@ -7055,6 +7103,9 @@ resetShuttleRequests: function() {
             box.title = ui._isSubMenu()
                 ? '뒤로 — 과정 운영 현황으로'
                 : '뒤로 — 항공기술훈련원 통합 교육 현황판으로';
+            /* [K463] 상단바 뒤로가기 아이콘은 과정 운영 현황에서만 — 소메뉴에서는 숨기고(과정명 누르면 뒤로는 그대로) */
+            document.body.classList.toggle('k463-sub', ui._isSubMenu());
+            document.querySelectorAll('.submenu-back i.fa-arrow-left').forEach(function(i){ i.className = 'fa-solid fa-reply'; });
         } catch(e) {}
     },
 
@@ -7137,7 +7188,6 @@ resetShuttleRequests: function() {
             const today = getTodayString();
             const _ow = getOutingWindowKST(); // 외출/외박: 자정이 아닌 익일 09:00 기준 운영일 윈도우
             let activeCount=0, studentTotal=0, outingTotal=0, plannedTotal=0;
-            const shuttleRows = [];
             const dorm = window._dormRosters || {};
             Object.entries(d).forEach(([room, r]) => {
                 if (!r) return;
@@ -7174,7 +7224,6 @@ resetShuttleRequests: function() {
                 Object.values(students).forEach(s=>{ const nm=String(s&&s.name||'').trim(); if(nm && _inc2[nm.replace(/[.#$\[\]\/]/g,'_')]) _rset2[_rnorm(nm)]=1; });
                 const cnt = new Set(Object.keys(students).filter(k=>kacIsRealStudent(students[k],k) && _rset2[_rnorm(students[k].name)]).map(k=>students[k].name)).size;
                 studentTotal += cnt;
-                if (hasCourse) shuttleRows.push(ui._homeShuttleRow(room, r, _rset2));
                 // 예정(지원부 업로드) 인원 — 현재 과정 주차의 지원부 명단
                 try {
                     const _cn = String(settings.courseName||'').trim(); let _best=null;
@@ -7197,17 +7246,12 @@ resetShuttleRequests: function() {
             ui._setStat('stat-active-count', activeCount);
             ui._setStat('stat-student-count', studentTotal + ' / ' + plannedTotal);
             ui._setStat('stat-outing-count', outingTotal);
-            const totals = { osong:0, terminal:0, airport:0, count:0 };
-            for (const row of shuttleRows) {
-                for (const key of Object.keys(totals)) totals[key] += row[key];
-            }
-            ui._homeShuttle = { rows:shuttleRows.sort((a,b)=>a.room.localeCompare(b.room)), totals };
-            ui._setStat('stat-shuttle-count', totals.count);
+            try{ ui._svyCount(); }catch(e){}   // [K185] 교육생 의견 접수 건수
             window._homeStatsData=d; window._homeStatsToday=today;
             /* [K336] 외출·외박/운영 과정 팝업이 열려 있으면 새 데이터로 바로 다시 그린다(0.4초 묶음) */
             try{
                 var _hm=document.getElementById('homeStatModal');
-                if(_hm && _hm.style.display!=='none' && ['outing','active','shuttle'].includes(ui._hsmType) && !state.room){
+                if(_hm && _hm.style.display!=='none' && (ui._hsmType==='outing'||ui._hsmType==='active') && !state.room){
                     clearTimeout(ui._hsmRefT); ui._hsmRefT=setTimeout(function(){ try{ var _bx=_hm.querySelector('div'); var _sc=_bx?_bx.scrollTop:0; Promise.resolve(ui.openHomeStatModal(ui._hsmType)).then(function(){ try{ if(_bx) _bx.scrollTop=_sc; }catch(_){} }); }catch(_){} }, 400);
                 }
             }catch(_){}
@@ -7425,7 +7469,7 @@ resetShuttleRequests: function() {
             _vu['courses/'+room+'/settings/roomDetailName']=v||null;
             _vu['courses/'+room+'/settings/venuePick']=null;
             _vu['courses/'+room+'/status/roomDetailManual']=true;
-            firebase.database().ref().update(_vu).catch(function(){});
+            firebase.database().ref().update(_vu).then(function(){ try{ window.k497PlanSync&&window.k497PlanSync(room); }catch(e){} }).catch(function(){});   /* [K497] 연간계획에도 반영 */
             var lbl=document.getElementById('hsrVenue'+room); if(lbl) lbl.textContent=v||'장소 미정';
             // [J12.2] 온라인(Zoom) 선택 시 Zoom 블루 블록 + 비디오 아이콘 즉시 반영
             try{
@@ -7671,7 +7715,7 @@ resetShuttleRequests: function() {
         box.innerHTML = '<div class="prof-swap-item'+(undec?' is-current':'')+'" style="border-style:dashed">'
                  + '<button class="prof-swap-pick" onclick="ui._profSwapUndecided()" title="아직 담임이 정해지지 않았을 때">'
                  +   (undec?'<i class="fa-solid fa-square-check"></i>':'<i class="fa-regular fa-square"></i>')
-                 +   '<span class="prof-swap-name" style="color:#64748b">미정</span><span style="margin-left:8px;font-size:13px;font-weight:700;color:#94a3b8">담임이 아직 정해지지 않음</span>'
+                 +   '<span class="prof-swap-name" style="color:#64748b">미정</span>'
                  + '</button></div>' + list.map(function(p){
             var raw = String(p.name).trim();
             var nm  = e(raw);
@@ -7825,6 +7869,7 @@ resetShuttleRequests: function() {
                     var _st = _s.val() || {};
                     var _only = document.getElementById('dashProfNameOnly');
                     if(_only) _only.innerText = kacProfMain(_st) || '미지정';
+                    try { window.k515Hero && window.k515Hero(_st); } catch(e){}   // [K515]
                     var _more = document.getElementById('dashProfMore');
                     if(_more){
                         var _rest = kacProfAll(_st).length - 1;
@@ -7868,9 +7913,9 @@ resetShuttleRequests: function() {
         }
         modal.innerHTML =
             '<div class="prof-swap-box" onclick="event.stopPropagation();">'
-          + '<div class="prof-swap-head"><h3><i class="fa-solid fa-user-gear"></i> 과정담당 교체</h3>'
+          + '<div class="prof-swap-head"><h3><i class="fa-solid fa-user-pen"></i> 과정운영 배정</h3>'
           + '<button class="prof-swap-close" onclick="document.getElementById(\'coordSwapModal\').remove();" aria-label="닫기"><i class="fa-solid fa-xmark"></i></button></div>'
-          + '<p class="prof-swap-desc">과정 운영 담당자(행정)를 선택하세요.</p>'
+          + '<p class="prof-swap-desc">이 과정의 <b>과정운영 담당자</b>를 고르세요. 누르면 바로 저장됩니다.</p>'
           + '<div class="prof-swap-list">'+rows+'</div>'
           + '</div>';
         modal.addEventListener('click', function(ev2){ if(ev2.target===modal) modal.remove(); });
@@ -8048,10 +8093,7 @@ resetShuttleRequests: function() {
             if (ui._isEnded(s.period||'')) return false;
             return (st.roomStatus==='active' && hasCourse) || ui._isThisWeek(s.period||'');
         });
-        if(type==='shuttle'){
-            title.innerHTML = _statTitle('과정별 퇴교차량 신청', '(자차 제외)');
-            ui._renderHomeShuttle(body, esc);
-        } else if(type==='active'){
+        if(type==='active'){
             /* [K329] 운영 과정 현황 — 머리말(소속·제목·주차) + 표(강의실·과정명·교육 방식·담당 교수·과정 열기) */
             const _act=weekRooms.filter(([,r])=>(r.status||{}).roomStatus==='active').sort(function(x,y){ return String(x[0]).localeCompare(String(y[0])); });
             title.innerHTML='<div class="hsm-head"><div class="hsm-eyebrow">항공기술훈련원</div>'
@@ -8114,8 +8156,9 @@ resetShuttleRequests: function() {
                     var nm=String(st.name||'').trim(), ok=d.arr.has(nm);
                     return '<tr><td class="hsm-strong">'+esc(nm||'-')+'</td><td class="hsm-muted">'+esc(st.dept||'—')+'</td>'
                         +'<td class="c">'+(ok?'<span class="hsm-tag hsm-tag-gr"><i class="fa-solid fa-check"></i>&nbsp;입교 완료</span>':'<span class="hsm-wait">미입교</span>')+'</td></tr>';
-                }).join('') : '<tr><td colspan="3" class="c hsm-muted" style="padding:28px 12px;">등록된 교육생 명단이 없습니다.</td></tr>';
-                mid.innerHTML='<div class="hsm-sec"><div class="hsm-sec-t">교육생 명단</div></div>'   /* [K434] 과정명 표시 대신 왼쪽 선택 과정에서 화살표로 연결 */
+                }).join('') : '<tr class="k518-empty"><td colspan="3"><i class="fa-regular fa-folder-open"></i><span>등록된 교육생 명단이 없습니다</span></td></tr>';
+                mid.innerHTML='<div class="hsm-sec"><div class="hsm-sec-t">교육생 명단</div><span class="hsm-count">입교 '+d.stuCnt+' / 예정 '+d.cnt+'</span></div>'
+                    +'<div class="k518-selbar"><em>Room #'+esc(d.room)+'</em><b>'+esc(d.course)+'</b></div>'   /* [K518] 고른 과정은 제목 아래 띠로(줄바꿈으로 제목 줄이 흔들리지 않게) */   /* [K481] 화살표 대신 고른 과정을 명단 제목 옆에 표시 */   /* [K434] 과정명 표시 대신 왼쪽 선택 과정에서 화살표로 연결 */
                     +'<div class="hsm-tbox"><table class="hsm-dtable hsm-stu"><colgroup><col style="width:28%"><col style="width:42%"><col style="width:30%"></colgroup>'
                     +'<thead><tr><th>이름</th><th>소속</th><th class="c">입교 상태</th></tr></thead><tbody>'+rowsH+'</tbody></table></div>';
             };
@@ -8124,13 +8167,14 @@ resetShuttleRequests: function() {
                 ? '<div class="hsm-sec"><div class="hsm-sec-t">과정 목록</div><span class="hsm-count">'+_nRooms+'개 과정</span></div>'
                   +'<div class="hsm-tbox" id="hsmStuList"><div class="hsm-chead"><div>과정</div><div class="c">입교</div><div class="c">예정</div></div>'
                   +_sd.map(function(d){ return '<div class="hsm-crow" data-room="'+esc(d.room)+'" role="button" tabindex="0" onclick="ui._hsmStuPick(\''+esc(d.room)+'\')" onkeydown="if(event.key===\'Enter\'){ui._hsmStuPick(\''+esc(d.room)+'\')}">'
-                      +'<div class="hsm-cname"><span>Room #'+esc(d.room)+'</span><b>'+esc(d.course)+'</b></div>'
+                      +'<div class="hsm-cname"><span>Room #'+esc(d.room)+'</span><b>'+esc(d.course)+'</b>'
+                      +(d.cnt ? '<div class="k518-rate"><i><u style="width:'+Math.round(d.stuCnt/d.cnt*100)+'%"></u></i><small>입교율 '+Math.round(d.stuCnt/d.cnt*100)+'%</small></div>' : '<div class="k518-rate none"><small>예정 명단 미등록</small></div>')+'</div>'   /* [K518] 과정별 입교율 막대 */
                       +'<div class="hsm-cnum in'+(d.stuCnt?'':' z')+'">'+d.stuCnt+'</div><div class="hsm-cnum'+(d.cnt?'':' z')+'">'+d.cnt+'</div></div>'; }).join('')
                   +'<div class="hsm-cfoot"><div>전체</div><div class="c">'+_sumIn+'명</div><div class="c">'+_sumPlan+'명</div></div></div>'
                 : '<p style="color:#94a3b8;text-align:center;padding:30px;font-size:16px;">이번 주 교육생 정보가 없습니다.</p>';
             const _unknownNote = _aggUnknown ? `<div class="hsm-mapnote">· 소속 구분 불가 ${_aggUnknown}명은 지도에서 제외</div>` : '';
             const _mapPanel = `<div class="hsm-card hsm-mapcard">`
-                + `<div class="hsm-sec-t">교육생 소속 분포</div><div class="hsm-card-sub">전체 과정 · 예정 명단 기준</div>`
+                + `<div class="hsm-sec"><div class="hsm-sec-t">교육생 소속 분포</div><span class="hsm-count k518-soft">전체 과정 · 예정 명단</span></div>`
                 + ''   /* [K350] 지도 위 예정 명단·소속 집계 블록 제거 */
                 + `<div id="homeStatMapKakao" style="width:100%;height:clamp(360px,calc(90vh - 360px),640px);border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;background:#eaf2fb;"></div>`
                 + `<div class="hsm-mapnote">소속이 등록된 예정 인원만 지도에 표시돼요.</div>`
@@ -8200,41 +8244,6 @@ resetShuttleRequests: function() {
         }
     },
 
-
-    _homeShuttleRow: function(room, course, roster){
-        const { osong, terminal, airport } = kacShuttleMerge(course.shuttle?.requests, {}, roster).counts;
-        return { room, name:String(course.settings.courseName).trim(), osong, terminal, airport,
-            count:osong+terminal+airport, enabled:course.settings.menuFeatures?.shuttle !== false };
-    },
-
-    _renderHomeShuttle: function(body, esc){
-        const summary = ui._homeShuttle;
-        if (!summary) {
-            body.innerHTML = '<p class="hsm-empty">신청 현황을 불러오는 중입니다.</p>';
-            return;
-        }
-        const { rows, totals } = summary;
-        if (!rows.length) {
-            body.innerHTML = '<p class="hsm-empty">집계 대상 과정이 없습니다.</p>';
-            return;
-        }
-        const focusRoom = body.contains(document.activeElement) ? document.activeElement.dataset.shuttleRoom : null;
-        const tableRows = rows.map(row => '<tr><th scope="row"><span class="hsm-room">Room #' + esc(row.room)
-            + '</span> <span>' + esc(row.name) + '</span>'
-            + (row.enabled ? '' : '<small>신청 비활성</small>')
-            + '</th><td>' + row.osong + '</td><td>' + row.terminal + '</td><td>' + row.airport
-            + '</td><td><strong>' + row.count + '명</strong></td><td><button type="button" class="hsm-go" data-shuttle-room="' + esc(row.room)
-            + '">신청 명단 <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button></td></tr>').join('');
-        body.innerHTML = '<div class="home-shuttle-table-wrap"><table class="home-shuttle-table" aria-label="과정별 퇴교차량 신청 현황">'
-            + '<thead><tr><th scope="col">과정</th><th scope="col">오송역</th><th scope="col">터미널</th><th scope="col">공항</th><th scope="col">신청 합계</th><th scope="col">상세</th></tr></thead>'
-            + '<tbody>' + tableRows + '</tbody>'
-            + '<tfoot><tr><th scope="row">전체</th><td>' + totals.osong + '</td><td>' + totals.terminal + '</td><td>'
-            + totals.airport + '</td><td><strong>' + totals.count + '명</strong></td><td></td></tr></tfoot></table></div>';
-        body.querySelectorAll('[data-shuttle-room]').forEach(button => {
-            button.onclick = () => ui.enterCourseMode(button.dataset.shuttleRoom, 'shuttle');
-            if (focusRoom === button.dataset.shuttleRoom) button.focus({preventScroll:true});
-        });
-    },
 
     // 홈 통계 팝업: 과정 행 펼치기/접기
     toggleHomeDetail: function(uid){
@@ -8423,6 +8432,14 @@ loadFile: function(e) {
                 fileInput.value = ""; 
             });
 
+            /* [K534] 퀴즈 선택 창에서 올린 경우 — 바로 교육생에게 문항을 내보내지 않는다. 목록에 저장만 하고, 강사가 고른 뒤 START를 눌러야 시작 */
+            const _selM = document.getElementById('quizSelectModal');
+            if (_selM && getComputedStyle(_selM).display !== 'none') {
+                state.isExternalFileLoaded = false;
+                try { this.renderScreen(null); } catch(e){}
+                try { firebase.database().ref(`courses/${state.room}/status/quizStep`).set('none'); } catch(e){}
+                return;
+            }
             this.renderMiniList();
             const ctrl = document.getElementById('quizControls');
             if(ctrl) ctrl.style.display = 'flex';
@@ -8595,13 +8612,13 @@ loadFile: function(e) {
                 item.innerHTML = '<button class="quiz-select-open" type="button">'
                     + '<span class="entry-choice-icon"><i class="fa-solid fa-clipboard-question" aria-hidden="true"></i></span>'
                     + '<span class="quiz-select-details"><strong></strong><small></small></span>'
-                    + '<span class="quiz-select-start"><i class="fa-solid fa-play" aria-hidden="true"></i> 시작</span></button>'
+                    + '<span class="quiz-select-start"><i class="fa-solid fa-check" aria-hidden="true"></i> 선택</span></button>'
                     + '<button class="quiz-select-delete" type="button" aria-label="퀴즈 삭제" title="퀴즈 삭제"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>';
                 const title = quizSet.title || '제목 없는 퀴즈';
                 const date = new Date(quizSet.timestamp).toLocaleDateString('ko-KR', {month:'long', day:'numeric'});
                 item.querySelector('strong').textContent = title;
                 item.querySelector('small').textContent = quizSet.data.length + '문항 · ' + date;
-                item.querySelector('.quiz-select-open').onclick = () => this.useSavedQuizSet(key);
+                item.querySelector('.quiz-select-open').onclick = () => { if(window.k533Pick) window.k533Pick(item, title, () => this.useSavedQuizSet(key)); else this.useSavedQuizSet(key); };   /* [K533] 고르기만 하고, 실제 시작은 START 버튼 */
                 item.querySelector('.quiz-select-delete').onclick = () => this.deleteQuizSet(key, title);
                 container.appendChild(item);
             });
@@ -8657,6 +8674,7 @@ loadFile: function(e) {
             var _maxLen = Math.max.apply(null, opts.map(function(o){ return String(o).length; }));
             // [J52] 보기 기본 크기 상향(기존 34~19 → 46~26) — 뒷자리 가시성. 길수록 자동 축소는 유지
             optBase = _maxLen <= 18 ? 46 : _maxLen <= 32 ? 40 : _maxLen <= 50 ? 34 : _maxLen <= 80 ? 30 : 26;
+            if (opts.length >= 5) optBase = Math.max(22, Math.round(optBase * 4.2 / opts.length));   /* [K537] 보기 5개 이상 — 한 줄씩 아래로 놓되 글자를 줄여 한 화면에 */
         }
         return { qBase: qBase, optBase: optBase };
     },
@@ -9274,6 +9292,9 @@ showFinalSummary: async function() {
                 <div class="qr-stat qr-stat-hl"><div class="qr-stat-label">평균 점수</div><div class="qr-stat-val">${avgScore}<span>점</span></div></div>
             `;
         }
+        /* [K525] 1등 발표 카드 — 동점이면 룰렛으로 1명 뽑기, 본인 확인용 사번·전화 뒷자리 표시(강사 화면에서만. 교육생 화면·퀴즈 진행 시점은 건드리지 않음) */
+        try { quizMgr._k525Top = sortedUsers.filter(u => finalRankingData[u.token] && finalRankingData[u.token].rank === 1).map(u => u.token);
+              quizMgr._k525Score = sortedUsers.length ? sortedUsers[0].score : 0; quizMgr._k525TQ = totalQuestions; window.k525Render && window.k525Render(); } catch (e) {}
         const bdEl = document.getElementById('questionBreakdown');
         if(bdEl){
             const escb = (t)=> (t==null?'':String(t)).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -10499,8 +10520,11 @@ const scheduleMgr = {
         if (state.isObserver) return ui.showAlert("👁️ 옵저버 모드에서는 수정할 수 없습니다.");
         const room = state.room;
         if (!room) return;
-        if (!confirm('등록된 시간표를 삭제할까요?\n(직무평가 도구 일정에 연동된 같은 과정 시간표도 함께 지워집니다)')) return;
+        if (!confirm('등록된 시간표를 삭제할까요?')   /* [K547] 도구 연동 안내 문구는 뺌(다른 교수가 오해할 수 있음) — 동작은 그대로 */) return;
         this._ttDelete(room);   // [K316] 남겨 두면 다시 불러와지므로 함께 지움
+        /* [K546] 누르는 즉시 화면에서 지움 — 이 PC에 저장해 둔 사본 때문에 삭제 후에도 깨진 사진이 남아 보이던 문제 */
+        try { this._idbDelete(room); } catch(e){}
+        try { this._lastPhotoSrc = null; if (state.room === room) this._renderPhoto(null); } catch(e){}
         // [J16] media 주경로 + 레거시 양쪽 모두 삭제
         // [K104] 교육생용 PDF(R2)도 함께 정리
         firebase.database().ref('media/' + room + '/schedulePdf').once('value').then(s => {
@@ -10508,7 +10532,7 @@ const scheduleMgr = {
             return firebase.database().ref('media/' + room + '/schedulePdf').remove();
         }).catch(() => {});
         firebase.database().ref(kacMedia.path(room, 'scheduleImage')).remove()
-            .then(() => { kacMedia.remove(room, 'scheduleImage'); this._idbDelete(room); ui.showAlert('🗑️ 시간표 사진을 삭제했습니다.'); })
+            .then(() => { kacMedia.remove(room, 'scheduleImage'); this._idbDelete(room); try{ this._lastPhotoSrc = null; if (state.room === room) this._renderPhoto(null); }catch(e){} ui.showAlert('🗑️ 시간표를 삭제했습니다.'); })
             .catch(err => ui.showAlert('삭제 실패: ' + (err && err.message ? err.message : '')));
     },
     openPhotoFullscreen: function() {
@@ -11001,13 +11025,30 @@ init: function() {
             const room = guideMgr._room();
             const nameSnap = await firebase.database().ref(`courses/${room}/status/professorName`).once('value');
             const name = (nameSnap.val() || '').trim();
-            if (!name) { slot.profile = null; slot.kakaoLink = ''; return; }
+            if (!name) { slot.profile = null; slot.profiles = null; slot.kakaoLink = ''; return; }
             const pSnap = await firebase.database().ref(`system/professorProfiles/${name}`).once('value');
             const pr = pSnap.val();
             slot.kakaoLink = (pr && pr.kakaoLink) ? String(pr.kakaoLink).trim() : '';   // 교수 오픈톡방 주소 (있을 때만 QR 페이지 노출)
             const hasContent = pr && (pr.photo || pr.msg || pr.bio || (Array.isArray(pr.bioList) && pr.bioList.length) || pr.phone || pr.email);
             if (hasContent) { pr._name = name; slot.profile = pr; } else { slot.profile = null; }
-        } catch (e) { slot.profile = null; slot.kakaoLink = ''; }
+            /* [K515] 담임이 2~3명이면 전원 프로필을 함께 읽어 둔다 → 입교안내 프로필 한 페이지에 나란히 */
+            slot.profiles = null;
+            try {
+                const _stS = await firebase.database().ref(`courses/${room}/status`).once('value');
+                const _all = (typeof kacProfAll === 'function') ? kacProfAll(_stS.val() || {}) : [];
+                if (_all.length > 1) {
+                    const _ord = [name].concat(_all.filter(n => n !== name)).slice(0, 3);
+                    const _list = [];
+                    for (const n of _ord) {
+                        let q = (n === name) ? pr : null;
+                        if (n !== name) { try { q = (await firebase.database().ref(`system/professorProfiles/${n}`).once('value')).val(); } catch (e2) { q = null; } }
+                        q = Object.assign({}, q || {}); q._name = n; _list.push(q);
+                    }
+                    const _has = q => !!(q.photo || q.msg || q.bio || (Array.isArray(q.bioList) && q.bioList.length) || q.phone || q.email);
+                    if (_list.some(_has)) { slot.profiles = _list; if (!slot.profile) slot.profile = _list[0]; }
+                }
+            } catch (e1) { slot.profiles = null; }
+        } catch (e) { slot.profile = null; slot.profiles = null; slot.kakaoLink = ''; }
     },
 
     // [교육과정 안내 가상 페이지] 현재 과정 정보 + 과정별 저장된 교육구분/평가 로드
@@ -11436,6 +11477,7 @@ init: function() {
     },
     _profileHTML: function(p) {
         p = p || {};
+        try { const _ms = guideMgr._slot(); if (_ms && Array.isArray(_ms.profiles) && _ms.profiles.length > 1 && guideMgr._k515Multi) return guideMgr._k515Multi(_ms.profiles); } catch (e) {}   // [K515] 담임 2~3명
         const esc = s => (s == null ? '' : String(s)).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
         const name = esc(p._name || '');
         const eng = p.engName ? `<span style="font-size:18px;color:#94a3b8;font-weight:600;margin-left:8px;">(${esc(p.engName)})</span>` : '';
@@ -11447,7 +11489,17 @@ init: function() {
         if (p.phone) contacts.push(`<span style="display:inline-flex;align-items:center;gap:7px;"><i class="fa-solid fa-phone" style="color:#1e3a8a;"></i> ${esc(p.phone)}</span>`);
         if (p.email) contacts.push(`<span style="display:inline-flex;align-items:center;gap:7px;"><i class="fa-solid fa-envelope" style="color:#1e3a8a;"></i> ${esc(p.email)}</span>`);
         const contactHtml = contacts.length ? `<div class="guide-profile-contact-lines">${contacts.join('')}</div>` : '';
-        const quote = p.msg ? `<div class="guide-profile-quote">"${esc(p.msg)}"</div>` : '';
+        /* [K502] 연락처 저장 QR — 교육생이 휴대폰으로 찍으면 담임교수 연락처가 바로 저장됨 */
+        const vqrHtml = (p.phone || p.email) ? `<div class="k508-contact">
+              <div class="k502-gqr-box" data-k502-name="${name}" data-k502-phone="${esc(p.phone||'')}" data-k502-email="${esc(p.email||'')}"></div>
+              <div class="k508-ci">
+                <div class="k508-cl">담임교수 연락처</div>
+                ${p.phone ? `<div class="k508-ph"><i class="fa-solid fa-phone"></i>${esc(p.phone)}</div>` : ''}
+                ${p.email ? `<div class="k508-em"><i class="fa-solid fa-envelope"></i>${esc(p.email)}</div>` : ''}
+              </div>
+              <div class="k508-hint"><i class="fa-solid fa-mobile-screen-button"></i><span>휴대폰 카메라로 QR을 찍으면 <b>연락처에 바로 저장</b>됩니다</span></div>
+            </div>` : '';   /* [K508] 연락처+QR을 맨 아래 한 장의 카드로 */
+        const quote = p.msg ? `<div class="guide-profile-quote">${esc(p.msg)}</div>` : '';   /* [K506] 따옴표 없이 */
         let bio = (Array.isArray(p.bioList) ? p.bioList : []).filter(r => r && (r.year || r.text));
         if (!bio.length && p.bio) {
             bio = String(p.bio).split(/\r?\n/).map(line => {
@@ -11456,10 +11508,19 @@ init: function() {
                 return m ? { year: m[1], text: m[2] } : { year: '', text: line };
             }).filter(Boolean);
         }
-        const bioRows = bio.map(r => `<div class="guide-profile-bio-row">
+        bio = window.kacBioSort ? window.kacBioSort(bio) : bio;   // [K516] 최근 경력이 위
+        /* [K509] '└'(또는 ㄴ·↳)로 시작하는 줄은 윗줄의 세부 항목 — 연도 칸을 따로 두지 않고, 글 앞에 작은 연도로 붙여 들여쓴다 */
+        const bioRows = bio.map(r => {
+            const sub = /^\s*[└ㄴ↳]\s*/.test(r.text || '');
+            if (sub) {
+                const y = r.year ? profMgr.fmtYear(r.year) : '';
+                return `<div class="guide-profile-bio-row k509-sub"><span></span>
+                    <span class="guide-profile-bio-text"><i class="k509-arrow">└</i>${y ? `<em class="k509-y">${esc(y)}</em>` : ''}${esc(String(r.text).replace(/^\s*[└ㄴ↳]\s*/, ''))}</span></div>`;
+            }
+            return `<div class="guide-profile-bio-row">
             <span class="guide-profile-year">${esc(r.year ? profMgr.fmtYear(r.year) : '·')}</span>
             <span class="guide-profile-bio-text">${esc(r.text || '')}</span>
-        </div>`).join('');
+        </div>`; }).join('');
         const bioHtml = bio.length ? `<div class="guide-profile-bio">
             <div class="guide-profile-bio-title"><i class="fa-solid fa-user-graduate"></i> 주요 약력 및 경력사항</div>
             <div class="guide-profile-bio-list">${bioRows}</div>
@@ -11468,14 +11529,14 @@ init: function() {
             <div class="guide-profile-photo" style="${photoCss}">${photoInner}</div>
             <div class="guide-profile-panel">
               <div class="guide-profile-copy">
-                <div><span class="guide-profile-role">과정 담임</span></div>
+                <div class="k506-eyebrow">과정 담임교수</div>
                 <div class="guide-profile-namerow">
-                  <div class="guide-profile-name">교수 <strong>${name}</strong>${eng}</div>
-                  ${contactHtml}
+                  <div class="guide-profile-name k508-name"><strong>${name}</strong><em>교수</em>${eng}</div>
                 </div>
-                <div class="guide-profile-rule"></div>
                 ${quote}
+                <div class="guide-profile-rule"></div>
                 ${bioHtml}
+                ${vqrHtml}
               </div>
             </div>
         </div>`;
@@ -11562,15 +11623,11 @@ init: function() {
                 el.style.cssText = 'position:fixed; inset:0; z-index:2147483000; display:flex;'
                     + 'align-items:center; justify-content:center;'
                     + 'background:rgba(226,236,250,.55); backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px);';
-                el.innerHTML =
-                    '<div style="display:inline-flex; align-items:center; gap:16px; padding:20px 40px; border-radius:999px;'
-                  + ' background:#fff; border:1px solid #dbeafe; color:#2563eb; font-size:26px; font-weight:800;'
-                  + ' box-shadow:0 16px 44px rgba(37,99,235,.24);">'
-                  + '<span style="display:inline-block; width:24px; height:24px; border:3px solid rgba(37,99,235,.25);'
-                  + ' border-top-color:#2563eb; border-radius:50%; animation:guideSpin .7s linear infinite;"></span>'
-                  + '<span>📘 입교안내를 불러오는 중입니다</span>'
-                  + '<span id="guideLoadingSub" style="font-size:16px; font-weight:700; color:#94a3b8;">잠시만 기다려 주세요…</span>'
-                  + '</div>';
+                /* [K522] 로딩 카드 새 디자인 — 가운데 큰 원형 진행률(%)이 숫자로 올라감 */
+                el.innerHTML = '<div class="k522-card"><div class="k522-ring wait" id="guideLoadingRing"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="guideLoadingArc" cx="60" cy="60" r="52"/></svg>'
+                  + '<div class="k522-pct" id="guideLoadingPct"><i class="fa-solid fa-book-open"></i></div></div>'
+                  + '<div class="k522-t">입교안내를 불러오는 중입니다</div><div class="k522-bar"><u id="guideLoadingBar"></u></div>'
+                  + '<div class="k522-s" id="guideLoadingSub">잠시만 기다려 주세요…</div></div>';
                 host.appendChild(el);
                 if (!document.getElementById('guideSpinKf')) {
                     const st = document.createElement('style');
@@ -11581,6 +11638,7 @@ init: function() {
             }
             const sub = document.getElementById('guideLoadingSub');
             if (sub && msg) sub.textContent = msg;
+            try { window.k522Set && window.k522Set(null); } catch (e) {}   // [K522] 새로 열 때 진행률 초기화
             el.style.display = 'flex';
         } catch (e) {}
     },
@@ -11639,9 +11697,9 @@ init: function() {
                             if (!sub) return;
                             if (p && p.total) {
                                 const pct = Math.min(100, Math.round(p.loaded / p.total * 100));
-                                sub.textContent = '내려받는 중… ' + pct + '%';
+                                sub.textContent = '내려받는 중…'; try { window.k522Set && window.k522Set(pct); } catch (e) {}   // [K522] 가운데 큰 숫자로
                             } else if (p && p.loaded) {
-                                sub.textContent = '내려받는 중… ' + (p.loaded / 1048576).toFixed(1) + 'MB';
+                                sub.textContent = '내려받는 중… ' + (p.loaded / 1048576).toFixed(1) + 'MB';   /* 전체 크기를 모를 때는 MB만 */
                             }
                         };
                     } catch (pe) {}
@@ -11729,7 +11787,7 @@ init: function() {
         if (guideMgr._isProfilePage(num)) {
             guideMgr.isRendering = false;
             _showGuideLayer('virtual');
-            if (_profEl) { _profEl.innerHTML = guideMgr._profileHTML(slot.profile); }
+            if (_profEl) { _profEl.innerHTML = guideMgr._profileHTML(slot.profile); try { _profEl.querySelectorAll('.k502-gqr-box').forEach(function(q){ window.k502Into && window.k502Into(q, q.getAttribute('data-k502-name'), q.getAttribute('data-k502-phone'), q.getAttribute('data-k502-email'), 150); }); window.k508Fit && window.k508Fit(); } catch (e) {} }
             slot.pageNum = num;
             const _ind = document.getElementById('guidePageInfo');
             if (_ind) _ind.innerText = `${num} / ${_total}`;
@@ -13512,7 +13570,7 @@ const kiosk = {
                 _nm.forEach(function(nn){ var _kk=nn.replace(/\s+/g,''); if(_kk && !kiosk._idx[_kk]){ var _o={room:room, course:(s.courseName||'-'), place:_place, num:(_i+1), type:'student', name:nn}; kiosk._idx[_kk]=_o; kiosk._people.push(_o); } });
                 var _pf=String(st.professorName||'').trim(); if(_pf){ var _pk=_pf.replace(/\s+/g,''); if(_pk && !kiosk._idx[_pk]){ var _po={room:room, course:(s.courseName||'-'), place:_place, num:(_i+1), type:'prof', name:_pf}; kiosk._idx[_pk]=_po; kiosk._people.push(_po); } }
             }catch(e){}
-            const prof=kacProfLabel(st);   // [J89] "장두석 외 2명"
+            const prof=kacProfNames(st);   // [K542] 이 목록은 담임 이름을 모두 표시("박현일 · 이용철") — 두 번째 교수도 자기 과정을 찾을 수 있게
             const coordRaw=(s.coordinatorName||'').trim();
             // 과정담당: 직책까지 합본 표시 (등록 명단과 매칭)
             const coord=(typeof coordMgr!=='undefined'&&coordMgr.matchName)?(coordMgr.matchName(coordRaw)||coordRaw):coordRaw;
@@ -13523,7 +13581,7 @@ const kiosk = {
                 +'<td style="white-space:nowrap;color:#cbd5e1;">'+esc(s.period||'-')+'</td>'
                 +'<td style="color:#cbd5e1;">'+esc(s.roomDetailName||'-')+'</td>'
                 +'<td style="font-weight:900;color:#34d399;">'+planned+'명</td>'
-                +'<td style="white-space:nowrap;">'+(prof?esc(prof)+' 교수':'-')+'</td>'
+                +'<td style="white-space:nowrap;">'+(prof?esc(prof)+' <small class="k544-role">교수</small>':'-')+'</td>'   /* [K544] 직함은 이름보다 작게 */
                 +'<td style="white-space:nowrap;color:#cbd5e1;">'+esc(coord||'-')+'</td>'
                 +'<td><span style="display:inline-block;padding:5px 16px;border-radius:999px;font-weight:800;font-size:0.78em;color:'+stt.c+';background:'+stt.c+'22;border:1px solid '+stt.c+'66;">'+stt.t+'</span></td>'
             +'</tr>';
@@ -14884,7 +14942,7 @@ annualPlanMgr._profCell = function(idx, cur, inpStyle, cancelStyle){
     var esc = this._escapeHtml;
     var arr = kacProfList(cur);
     var label = arr.length
-        ? (esc(arr[0]) + (arr.length > 1 ? ' <b style="color:#b45309;">외 ' + (arr.length - 1) + '명</b>' : ''))
+        ? arr.map(function(n){ return esc(n); }).join(' · ')   /* [K543] 이름 모두 표시 */
         : '<span style="color:#94a3b8;">(선택)</span>';
     return '<button type="button" onclick="annualPlanMgr.openProfPick(' + idx + ')" title="담임 선택 (여러 명 가능)" '
          + 'style="' + inpStyle + ' ' + (cancelStyle||'') + ' cursor:pointer; text-align:left; background:#fff;">' + label + '</button>';
@@ -15018,6 +15076,8 @@ annualPlanMgr.openEditorModal = async function() {
             .map(c => ({
                 _origName: c.name || '',   // [K286] 편집기에서 과정명만 바꾼 경우를 '이름 교체'로 알아보기 위해
                 _origPeriod: c.period || ((c.startDate && c.endDate) ? `${c.startDate} ~ ${c.endDate}` : ''),   // [K312] 편집기에서 기간을 바꾼 경우 방에도 반영
+                _origCoord: c.coord || '',                                        // [K497] 편집기에서 운영담당을 바꾸면 방에도 반영
+                _origRoomDetail: (c.roomDetail || c.classroom || c.roomName || ''),   // [K497] 편집기에서 강의실(온라인 포함)을 바꾸면 방에도 반영
                 no:        c.no || 0,
                 name:      c.name || '',
                 startDate: c.startDate || '',
@@ -15040,6 +15100,7 @@ annualPlanMgr.openEditorModal = async function() {
 };
 
 annualPlanMgr.renderEditor = function(keepIdx) {
+    this._k472PrevYear = '';
     const area = document.getElementById('annualPlanEditorArea');
     if (!area) return;
     /* [K228] 올해 과정 수·폐강 수·진행 상황 요약(상단) */
@@ -15134,6 +15195,13 @@ annualPlanMgr.renderEditor = function(keepIdx) {
         const cancelStyle = cancelled ? 'opacity:.58; text-decoration:line-through;' : '';
         const wk = c.startDate ? this._getMondayOf(c.startDate) : (c.endDate ? this._getMondayOf(c.endDate) : '');
         if (wk !== _prevWeekKey) {
+            /* [K472] 해가 바뀌는 곳에 사선 띠 + 'OOOO년' 표시 — 26년·27년 경계가 한눈에 */
+            const _yr = String(wk || '').slice(0, 4);
+            if (_yr && this._k472PrevYear && _yr !== this._k472PrevYear) {
+                html += `
+            <tr class="k472-year"><td colspan="10"><span>${_yr}년</span></td></tr>`;
+            }
+            if (_yr) this._k472PrevYear = _yr;
             _prevWeekKey = wk;
             html += `
             <tr class="annual-week-sep">
@@ -15156,6 +15224,8 @@ annualPlanMgr.renderEditor = function(keepIdx) {
     });
     html += `</tbody></table>`;
     area.innerHTML = html;
+    /* [K566] 표 아래 빈 자리 — 다시 그릴 때(칸을 고친 뒤)도 바로 넣어 스크롤 위치가 튀지 않게 */
+    try { const _p = document.createElement('div'); _p.className = 'k566-pad'; _p.setAttribute('aria-hidden', 'true'); _p.style.height = Math.max(0, area.clientHeight - 230) + 'px'; area.appendChild(_p); } catch (e) {}
 
     // 진행 중(없으면 차주/다가오는) 과정 행을 화면 중앙으로 스크롤
     setTimeout(() => {
@@ -15165,7 +15235,36 @@ annualPlanMgr.renderEditor = function(keepIdx) {
             return; // 편집 중인 행 유지 — 자동 스크롤 안 함
         }
         const targetRow = area.querySelector('tr[data-target="1"]') || area.querySelector('tr[data-cur="1"]');
-        if (targetRow && targetRow.scrollIntoView) targetRow.scrollIntoView({ block: 'center' });
+        /* [K566] 진행 중(없으면 다가오는) 과정을 가운데가 아니라 고정된 칸 이름 줄 바로 아래에 붙인다 — 칸 이름과 지금 과정이 한눈에.
+           마지막 쪽 과정도 위까지 올라오도록 표 아래에 빈 자리를 둔다 */
+        try {
+            const key = area.querySelector('.annual-status-key'), th = area.querySelector('thead');
+            const head = (key ? key.offsetHeight : 0) + (th ? th.offsetHeight : 0);
+            let pad = area.querySelector('.k566-pad');
+            if (!pad) { pad = document.createElement('div'); pad.className = 'k566-pad'; pad.setAttribute('aria-hidden', 'true'); area.appendChild(pad); }
+            pad.style.height = Math.max(0, area.clientHeight - head - 150) + 'px';
+            if (targetRow) {
+                let r = targetRow; const prev = targetRow.previousElementSibling;
+                if (prev && prev.classList.contains('annual-week-sep')) r = prev;   // 그 과정의 주차 줄부터 보이게
+                /* [K567] 열자마자 맞추면 8월 줄쯤에서 멈춰 있었다(원인 미확정 — 글꼴·배치가 자리 잡기 전에 위치를 잰 것으로 추정).
+                   한 번에 옮기고, 조금 뒤 두 번 더 다시 재서 맞춘다. 그 사이 사용자가 직접 스크롤했으면 건드리지 않는다 */
+                const put = () => {
+                    const hd = (key ? key.offsetHeight : 0) + (th ? th.offsetHeight : 0);
+                    const top = Math.max(0, Math.round(r.getBoundingClientRect().top - area.getBoundingClientRect().top + area.scrollTop - hd));
+                    /* [K570] 빈 자리는 어림하지 않고 '모자란 만큼' 정확히 늘린다 — 내려갈 수 있는 끝(scrollHeight - clientHeight)이
+                       가야 할 위치보다 짧으면 그 차이만큼 빈 자리를 키운다. (K566~K568은 상자 높이로 어림해서 한두 줄이 모자랐다) */
+                    if (area.clientHeight > 0) {
+                        const lack = top - (area.scrollHeight - area.clientHeight);
+                        if (lack > 0) pad.style.height = (pad.offsetHeight + lack + 4) + 'px';
+                    }
+                    const old = area.style.scrollBehavior; area.style.scrollBehavior = 'auto';
+                    area.scrollTop = top; area.style.scrollBehavior = old;
+                    return area.scrollTop;
+                };
+                let last = put();
+                [250, 900, 2000].forEach(ms => setTimeout(() => { try { if (!r.isConnected) return; if (Math.abs(area.scrollTop - last) > 3) return; last = put(); } catch (e) {} }, ms));
+            }
+        } catch (e) { if (targetRow && targetRow.scrollIntoView) targetRow.scrollIntoView({ block: 'center' }); }
     }, 50);
 };
 
@@ -15428,6 +15527,29 @@ annualPlanMgr.saveAndSync = async function() {
             });
             if (Object.keys(pu).length) { await firebase.database().ref().update(pu); console.log('[annualPlanMgr] 기간 변경·연결 초기화 반영:', pu); }
         } catch (e) { console.warn('[annualPlanMgr] 기간 변경 반영 실패', e); }
+
+        /* [K497] 편집기에서 운영담당·강의실을 바꾼 과정은 그 과정 방에도 바로 반영한다.
+           (예전엔 방에서 한 번이라도 직접 고친 값(수동 표시)이 있으면 계획을 바꿔도 방이 그대로라 서로 어긋났다) */
+        try {
+            const N = x => String(x || '').replace(/\s+/g, '').toLowerCase();
+            const chg = this.currentEditingData.filter(c => c && c.name && ((c.coord || '') !== (c._origCoord || '') || (c.roomDetail || '') !== (c._origRoomDetail || '')));
+            if (chg.length) {
+                const rs = (await firebase.database().ref('courses').once('value')).val() || {}, cu = {};
+                Object.keys(rs).forEach(r => {
+                    const st = (rs[r] || {}).settings || {}; const nm = N(st.courseName); if (!nm) return;
+                    const hit = chg.find(x => (N(x.name) === nm || N(x._origName) === nm) && N(`${x.startDate} ~ ${x.endDate}`) === N(st.period)) || (chg.filter(x => N(x.name) === nm || N(x._origName) === nm).length === 1 ? chg.find(x => N(x.name) === nm || N(x._origName) === nm) : null);
+                    if (!hit) return;
+                    if ((hit.coord || '') !== (hit._origCoord || '')) {
+                        const full = (typeof coordMgr !== 'undefined' && coordMgr.matchName ? coordMgr.matchName(hit.coord) : '') || (hit.coord || '');
+                        cu[`courses/${r}/settings/coordinatorName`] = full || null; cu[`courses/${r}/status/coordManual`] = null;
+                    }
+                    if ((hit.roomDetail || '') !== (hit._origRoomDetail || '')) {
+                        cu[`courses/${r}/settings/roomDetailName`] = hit.roomDetail || ''; cu[`courses/${r}/settings/venuePick`] = null; cu[`courses/${r}/status/roomDetailManual`] = null;
+                    }
+                });
+                if (Object.keys(cu).length) { await firebase.database().ref().update(cu); console.log('[annualPlanMgr] 운영담당·강의실 변경 방 반영:', cu); }
+            }
+        } catch (e) { console.warn('[annualPlanMgr] 운영담당·강의실 변경 반영 실패', e); }
 
         // 2) 잠금 인식 룸 재배치
         const syncRes = await this._syncRoomsLockAware(clean);
@@ -18679,6 +18801,8 @@ ui.confirmRouletteLeader = function(){
   /* [K368] 오늘의 운영(ops) ↔ 바로가기(note) 같은 메뉴 짝 — 한쪽에 켜져 있으면 다른 쪽은 비활성 */
   window.KAC_OPS_NOTE_MAP = { otp:'attendance', action:'admin-action', dinner:'dinner-skip', qa:'qa', students:'students', quiz:'quiz', tablet:'tablet-loan' };
   function shortcutConflicts(){
+    /* [K455] 큰 버튼 4개에 있는 메뉴만 바로가기에서 제외 */
+    return new Map([['guide','큰 버튼'],['students','큰 버튼'],['qa','큰 버튼'],['attendance','큰 버튼']]);
     var cur = (typeof opsCfg !== 'undefined' && opsCfg.cur) ? opsCfg.cur() : [];
     var conflicts = new Map();
     cur.forEach(function(key){
@@ -18754,7 +18878,7 @@ ui.confirmRouletteLeader = function(){
       var list = box.querySelector('.dqn-list');
       list.innerHTML = visibleNotes(picked).map(function(mode){
         var it = choices.find(function(c){ return c.mode === mode; }); if(!it) return '';
-        return '<button type="button" class="dqn" data-mode="'+esc(it.mode)+'"><i class="fa-solid '+esc(it.icon)+'" aria-hidden="true"></i><span>'+esc(it.label)+'</span></button>';
+        return '<button type="button" class="dqn" data-mode="'+esc(it.mode)+'"><i class="fa-solid '+esc(it.icon)+'" aria-hidden="true"></i><span>'+esc(it.mode==='waiting'?'강의실 현황판':it.label)+'</span></button>';   /* [K526] 바로가기에서는 짧게 */
       }).join('') || '<p>설정에서 바로가기를 선택할 수 있습니다.</p>';
       box.onclick = function(e){
         var b = e.target.closest('.dqn'); if(!b) return;
@@ -19229,6 +19353,8 @@ var kacPlanLink = {
             if (ed) updates['system/annualPlan/' + key + '/endDate'] = ed;
         }
         if (typeof o.prof === 'string') updates['system/annualPlan/' + key + '/prof'] = o.prof;
+        if (typeof o.coord === 'string') updates['system/annualPlan/' + key + '/coord'] = o.coord;            // [K497]
+        if (typeof o.roomDetail === 'string' && o.roomDetail) updates['system/annualPlan/' + key + '/roomDetail'] = o.roomDetail;   // [K497] 빈 값으로 계획 강의실을 지우지는 않음
     }
 };
 try { window.kacPlanLink = kacPlanLink; } catch (e) {}
@@ -21698,10 +21824,30 @@ ui._svyIngest = async function(files){
     ui._svyLastMsg = '<b style="color:#15803d"><i class="fa-solid fa-circle-check"></i> ' + ok.length + '건 저장</b>' + (ok.length ? '<span style="margin-left:6px;color:#475569;font-weight:700">' + shortL(ok) + '</span>' : '')
         + (other.length ? '<div style="margin-top:6px;color:#b45309;font-weight:800"><i class="fa-solid fa-circle-info"></i> 다른 과정이라 건너뜀 ' + other.length + '건 <span style="font-weight:700;color:#64748b">(' + shortL(other) + ') — 과정 목록 화면에서 올리면 각 과정에 자동 저장됩니다</span></div>' : '')
         + (bad.length ? '<div style="margin-top:6px;color:#b91c1c;font-weight:800"><i class="fa-solid fa-triangle-exclamation"></i> 읽지 못함 ' + bad.length + '건: ' + bad.map(ui._esc).join(' / ') + '</div>' : '');
+    ui._svyCount();
     ui.surveyOpen();
 };
 
 /* ── 화면 ─────────────────────────────────────────── */
+ui._svyCount = function(){
+    /* 메인 블록 — 2021~2026년 신입사원 과정 종합 만족도 */
+    ui._svyRef().once('value').then(function(s){
+        var scores = [];
+        Object.values(s.val() || {}).forEach(function(r){
+            if(!r || r.off) return;
+            var year = Number(r.year) || Number(String(r.period || '').slice(0,4));
+            if(!Number.isInteger(year) || year < 2021 || year > 2026) return;
+            var isNewHire = [r.series, r.seriesName, r.title].some(function(name){
+                return /^신입사원(?:교육)?(?:과정)?$/.test(ui._svySeriesOf(name).key);
+            });
+            if(!isNewHire) return;
+            var score = Number(ui._svyVal(r, 'total'));
+            if(score > 30 && score <= 100) scores.push(score);
+        });
+        var el = document.getElementById('stat-survey-count');
+        if(el) el.textContent = scores.length ? (Math.round(scores.reduce(function(a,b){ return a+b; },0) / scores.length * 10) / 10).toFixed(1) : '-';
+    }).catch(function(){});
+};
 ui.surveyOpen = async function(){
     var host = document.getElementById('svyPage'); if(!host) return;
     var esc = ui._esc;
@@ -22759,6 +22905,8 @@ window.mergeMgr = {
             this._flag = !!cn && plan.length >= 2 && plan.some(function (c) { return N(c.name) === cn; });
             var m = s.merge || null;
             this._cfg = (m && m.on && m.instructor && this._isToday(m.since)) ? m : null;
+            // [K563] 합반이 켜지면 질문 화면의 출강 강사 칩을 진행 강사로 한 번 맞춘다(그 뒤에는 직접 바꿀 수 있다)
+            try { if (this._cfg && this._autoSel !== this._cfg.since && typeof subjectMgr !== 'undefined') { this._autoSel = this._cfg.since; subjectMgr.setFilter(String(this._cfg.instructor)); } } catch (e) {}
             this._attach();
             this._renderRow();
         } catch (e) { console.warn('[합반] 설정 반영 실패', e); }
@@ -22772,7 +22920,11 @@ window.mergeMgr = {
             button.classList.toggle('merge-on', Boolean(config));
             button.title = title;
             button.setAttribute('aria-label', label + ' · ' + title);
-            button.querySelector('span').textContent = label;
+            // [K563] 비합반 | 합반 두 칸 알약 — 지금 상태 쪽이 채워진다
+            var who563 = config ? String(config.instructor).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }) : '';
+            button.classList.add('k563-pill');
+            button.innerHTML = '<span class="k563-seg' + (config ? '' : ' on') + '"><i class="fa-solid fa-link-slash" aria-hidden="true"></i> 비합반</span>'
+                + '<span class="k563-seg k563-m' + (config ? ' on' : '') + '"><i class="fa-solid fa-link" aria-hidden="true"></i> 합반' + (config ? '<em class="k563-who"> · ' + who563 + '</em>' : '') + '</span>';
         });
     },
     _detach: function () { this._offs.forEach(function (f) { try { f(); } catch (e) {} }); this._offs = []; },
@@ -23821,17 +23973,16 @@ ui._planInfo = function(r, dormList){
   }, 300);
 })();
 
-/* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
 
 
 
 /* 과정 현황의 공통 메뉴 배치와 과정별 교육생 앱 설정 */
 window.dashboardLayout = (function(){
+    /* [K455] 과정운영현황 개편 — 큰 버튼 4개(입교안내·수강생현황·질문사항·OTP출결)는 고정, 설정은 '바로가기'만 */
     const groups = [
-        ['ops', '오늘의 운영'],
-        ['notice', '공지·안내'],
         ['shortcut', '바로가기']
     ];
+    const K455_DEFAULT = ['notice','shuttle','schedule','edu-location'];
     const catalog = window.dashboardMenuCatalog;
     const modes = new Set(catalog.map(item => item.mode));
     const opsModes = window.KAC_OPS_NOTE_MAP;
@@ -23843,7 +23994,7 @@ window.dashboardLayout = (function(){
     const noticeRows = new Map([...noticeList.querySelectorAll('[data-notice-option]')].map(row => [row.dataset.shortcutMode, row]));
     const defaultNotice = [...noticeRows.keys()];
     const limit = 4;
-    const dbRef = () => firebase.database().ref('system/coord/dashMenuLayout');
+    const dbRef = () => firebase.database().ref('system/coord/dashMenuLayoutV2');   /* [K455] 새 배치 저장 위치 (없으면 기본 4개) */
     let live = null;
     let legacyNotice = defaultNotice;
     let draft;
@@ -23900,9 +24051,8 @@ window.dashboardLayout = (function(){
     }
 
     function activate(value){
-        if (!value?.revision) return;
-        live = { ...normalize(value), revision:value.revision };
-        opsCfg.apply(live.ops.map(mode => opsKeys[mode] || mode), true);
+        if (!value?.revision) value = { shortcut: K455_DEFAULT, revision: null };   /* [K455] */
+        live = { ...normalize(value), ops: [], notice: [], revision:value.revision };
         paintNotice(live.notice);
         window._kacNotesRefresh?.();
     }
@@ -23913,6 +24063,7 @@ window.dashboardLayout = (function(){
             return;
         }
         try {
+            activate(null);
             dbRef().on('value', snap => activate(snap.val()));
             firebase.database().ref('system/coord/dashNoticeConfig').on('value', snap => {
                 const config = snap.val();
@@ -23978,14 +24129,22 @@ window.dashboardLayout = (function(){
             const full = draft[group].length >= limit;
             box.checked = group === placed;
             box.disabled = state.isObserver || (placed ? group !== placed : full);
+            if (['guide','students','qa','attendance'].includes(mode)) { box.checked = false; box.disabled = true; box.title = '위쪽 큰 버튼에 고정된 메뉴'; return; }   /* [K455] */
             box.title = group === placed ? '현재 배치 · 선택 해제' :
                 (placed ? groups.find(([key]) => key === placed)[1] + '에 배치됨' : (full ? '최대 4개' : ''));
         });
         groups.forEach(([key,label], index) => {
             layoutDialog.form.querySelectorAll('thead th')[index+1].textContent = label + ' ' + draft[key].length + '/' + limit;
         });
+        layoutDialog.form.querySelectorAll('thead th').forEach((th, i) => { if (i > groups.length) th.hidden = true; });   /* [K455] */
     }
 
+    /* [K471] 타일 어디를 눌러도 체크 */
+    items.addEventListener('click', event => {
+        if (event.target.closest('input')) return;
+        const box = event.target.closest('tr')?.querySelector('input');
+        if (box && !box.disabled) { box.checked = !box.checked; box.dispatchEvent(new Event('change', { bubbles:true })); }
+    });
     items.addEventListener('change', event => {
         const box = event.target;
         const group = box.dataset.group;
@@ -24020,9 +24179,7 @@ window.dashboardLayout = (function(){
             if (layoutDialog.dialog.open) return;
             initialRevision = live?.revision || null;
             draft = normalize(live || {
-                ops:opsCfg.cur().map(opsMode),
-                notice:legacyNotice,
-                shortcut:window._kacNoteSelected?.() || []
+                shortcut:K455_DEFAULT
             });
             items.replaceChildren(...catalog.map(item => {
                 const row = document.createElement('tr');
@@ -24088,3 +24245,794 @@ window.dashboardLayout = (function(){
         }
     };
 })();
+
+/* [K455] 과정운영현황 — 큰 현황 띠 + 큰 버튼 4개 (값은 기존 화면 칸에서 읽어 옴: 계산 기준을 둘로 나누지 않기 위해) */
+(function(){
+  function txt(id){ var e=document.getElementById(id); return e ? (e.textContent||'').trim() : ''; }
+  function num(t){ var m=String(t||'').match(/-?\d+/); return m ? parseInt(m[0],10) : null; }
+  function firstText(sel){ var e=document.querySelector(sel); return e ? (e.textContent||'').trim() : ''; }
+  function go(mode){
+    try{
+      if(mode==='attendance'){ ui.setMode('attendance'); setTimeout(function(){ ui.toggleAttendanceMode('internal'); }, 80); }
+      else ui.setMode(mode);
+    }catch(e){}
+  }
+  function todayQa(){
+    try{
+      var d=new Date(); d.setHours(0,0,0,0); var t0=d.getTime(), n=0, data=state.qaData||{};
+      Object.keys(data).forEach(function(id){ var q=data[id]; if(q && q.status!=='delete' && Number(q.timestamp)>=t0) n++; });
+      return n;
+    }catch(e){ return 0; }
+  }
+  function k558ActOff(){ try{ var r=document.querySelector('.ops-row[data-key="action"]'); return !!(r && r.classList.contains('feat-off')); }catch(e){ return false; } }
+  function cell(mode, icon, label, val, unit, extra){
+    return '<button type="button" class="k455-s" data-k455="'+mode+'"><span class="k455-sl"><i class="fa-solid '+icon+'"></i>'+label+'</span><span class="k455-sv">'+val+'<small>'+unit+'</small></span>'+(extra||'')+'</button>';
+  }
+  function paint(){
+    var v=document.getElementById('view-dashboard');
+    if(!v || v.offsetParent===null && getComputedStyle(v).display==='none') return;
+    // 현황 띠
+    var stu=num(firstText('.opsStuMirror'));
+    var qaAll=0; try{ qaAll = ui._qaActiveIds ? ui._qaActiveIds().length : num(txt('dashQaCount'))||0; }catch(e){}
+    var qaToday=todayQa(), qaNew=0; try{ qaNew = ui.qaRecentCount ? ui.qaRecentCount() : 0; }catch(e){}
+    var sh=num(txt('k391ShCnt')); var act=num(txt('dashActionCount'));
+    var html = cell('students','fa-circle-check','입교 완료', stu==null?'-':stu,'명')   /* [K507] '수강생(명단)' → '입교 완료' (명단 중 입교 등록을 마친 사람 수) */
+      + cell('qa','fa-comment-dots','오늘 질문', qaToday,'건', qaNew? '<span class="k455-new">NEW</span>':'')
+      + cell('shuttle','fa-bus','퇴교차량 신청', sh==null?0:sh,'명')
+      + (k558ActOff()
+          /* [K558] 앱 설정에서 외출/외박을 끈 과정 — 숫자 대신 '해당 없음' (누를 수 없음) */
+          ? '<button type="button" class="k455-s k558-off" disabled title="앱 설정에서 외출·외박을 쓰지 않는 과정입니다"><span class="k455-sl"><i class="fa-solid fa-person-walking-arrow-right"></i>외출·외박</span><span class="k455-sv k558-na">해당 없음</span></button>'
+          : cell('admin-action','fa-person-walking-arrow-right','외출·외박', act==null?0:act,'명'));
+    var box=document.getElementById('k455Stats');
+    if(box && box._h!==html){ box._h=html; box.innerHTML=html; }
+    // 큰 버튼
+    var ss=firstText('.opsStuSub'), m=ss.match(/(\d+)\s*\/\s*(\d+)\s*명\s*·\s*(\d+)%/);
+    set('k455vStu', m ? m[3]+'%' : '-'); set('k455sStu', m ? m[1]+'명(입교) / '+m[2]+'명(예정)' : (ss||'입교 / 예정'));   /* [K475] */
+    set('k455vGuide', k469Version());
+    set('k455vQa', qaAll+'건'); set('k455sQa', '오늘 '+qaToday+'건'+(qaNew?' · 새 질문 '+qaNew+'건':''));
+    var os=firstText('.opsOtpSub'), o=os.match(/(\d+)%\s*\((\d+)\/(\d+)\)/);
+    set('k455vOtp', o ? o[1]+'%' : '-'); set('k455sOtp', o ? '출석 완료율 · '+o[2]+' / '+o[3]+'명' : (os||'출석 완료율'));
+  }
+  /* ===================== [K469] 입교안내 자료 버전 =====================
+     입교안내 PPT는 3종이며 종류마다 버전을 따로 매긴다.
+       ① 신입사원  — '(입교안내) 신입사원.pptx'  (과정명에 '신입'이 들어간 과정)
+       ② 비대면    — '(입교안내) 비대면.pptx'    (온라인(Zoom) 과정)
+       ③ 일반      — '(입교안내) 일반.pptx'      (그 밖의 과정)
+     버전 표기 = 연도 2자리 + 'V' + 그해 고친 차수.  예) 27V1 → 같은 해에 내용을 고치면 27V2, 27V3 …
+       · 해가 바뀌어 새 연도판을 만들면 차수를 1부터 다시 — 28V1
+       · 한 종류만 고쳤으면 그 종류 숫자만 올린다(나머지는 그대로)
+     버전을 올릴 때 할 일(2곳을 같은 값으로):
+       1) 아래 K469_GUIDE_VER 값
+       2) 해당 PPT 표지 오른쪽 아래 'Ver. 27V1' 상자(이름: K469 Version) 글자
+     파일 이름은 바꾸지 않는다 — 교보재 목록·강사플랫폼 PDF 연결이 파일 이름으로 묶여 있다. */
+  var K469_GUIDE_VER = { newhire:'27V1', online:'27V1', general:'27V1' };
+  function k469Version(){
+    var name=(document.getElementById('dashCourseTitle')||{}).textContent||'';
+    if(/신입/.test(name)) return K469_GUIDE_VER.newhire;
+    if(document.body.classList.contains('zoom-room-online')) return K469_GUIDE_VER.online;
+    return K469_GUIDE_VER.general;
+  }
+  function set(id,t){ var e=document.getElementById(id); if(e && e.textContent!==t) e.textContent=t; }
+  document.addEventListener('click', function(ev){
+    var b=ev.target.closest && ev.target.closest('#view-dashboard [data-k455]');
+    if(b) go(b.getAttribute('data-k455'));
+  });
+  setInterval(paint, 1000);
+  document.addEventListener('DOMContentLoaded', function(){ setTimeout(paint, 300); });
+})();
+
+/* [K457] 홈 '퇴교차량 신청' — 전 과정 합계(자차 제외) + 과정별 신청 현황 팝업 */
+(function(){
+  var NAME={osong:'오송역', terminal:'청주 터미널', airport:'청주국제공항'};
+  function rooms(){
+    var d=window._homeStatsData||{}, out=[];
+    Object.keys(d).forEach(function(room){
+      var r=d[room]; if(!r) return;
+      var s=r.settings||{}, st=r.status||{};
+      if(s.hideFromBoard) return;
+      var has=!!(s.courseName && String(s.courseName).trim());
+      try{ if(ui._isEnded(s.period||'')) return; }catch(e){}
+      var inc=false; try{ inc=(st.roomStatus==='active' && has) || ui._isThisWeek(s.period||''); }catch(e){}
+      if(!inc || !has) return;
+      var req=((r.shuttle||{}).requests)||{}, c={osong:0,terminal:0,airport:0}, seen={};
+      Object.keys(req).forEach(function(k){
+        var q=req[k]; if(!q) return; var t=q.type;
+        if(t!=='osong' && t!=='terminal' && t!=='airport') return;
+        var key=String(q.name||k).replace(/\s+/g,''); if(seen[key]) return; seen[key]=1;
+        c[t]++;
+      });
+      out.push({room:room, name:String(s.courseName).trim(), place:s.roomDetail||'', c:c, total:c.osong+c.terminal+c.airport});
+    });
+    out.sort(function(a,b){ return b.total-a.total || String(a.room).localeCompare(String(b.room)); });
+    return out;
+  }
+  function paint(){
+    if(!window._homeStatsData) return;
+    var n=rooms().reduce(function(a,r){ return a+r.total; },0);
+    var el=document.getElementById('stat-shuttle-count'); if(el && el.textContent!==String(n)) el.textContent=String(n);
+  }
+  setInterval(paint, 2000);
+  function esc(v){ return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  ui.k457OpenShuttle = function(){
+    if(state.room) return;
+    var modal=document.getElementById('homeStatModal'), title=document.getElementById('homeStatModalTitle'), body=document.getElementById('homeStatModalBody');
+    if(!modal||!title||!body) return;
+    ui._hsmType='k457';
+    var list=rooms(), sum={osong:0,terminal:0,airport:0,total:0};
+    list.forEach(function(r){ sum.osong+=r.c.osong; sum.terminal+=r.c.terminal; sum.airport+=r.c.airport; sum.total+=r.total; });
+    title.innerHTML='<div class="hsm-head"><div class="hsm-title">퇴교차량 신청 현황</div><div class="hsm-date"><i class="fa-solid fa-bus"></i> 자차 제외 · 진행 중인 과정</div></div>';
+    var th='<tr><th style="text-align:left">과정</th><th>오송역</th><th>청주 터미널</th><th>청주국제공항</th><th>합계</th></tr>';
+    var rows=list.map(function(r){
+      return '<tr class="k457-r" data-room="'+esc(r.room)+'"><td style="text-align:left"><b>'+esc(r.name)+'</b>'+(r.place?'<small>'+esc(r.place)+'</small>':'')+'</td><td>'+r.c.osong+'</td><td>'+r.c.terminal+'</td><td>'+r.c.airport+'</td><td class="k457-t">'+r.total+'명</td></tr>';
+    }).join('') || '<tr><td colspan="5" style="padding:40px;color:#94a3b8">진행 중인 과정이 없습니다.</td></tr>';
+    var foot='<tr class="k457-sum"><td style="text-align:left">합계</td><td>'+sum.osong+'</td><td>'+sum.terminal+'</td><td>'+sum.airport+'</td><td class="k457-t">'+sum.total+'명</td></tr>';
+    body.innerHTML='<div class="k457-wrap"><table class="k457-tb"><thead>'+th+'</thead><tbody>'+rows+'</tbody><tfoot>'+foot+'</tfoot></table>'
+      +'<p class="k457-note">과정 이름을 누르면 그 과정의 퇴교차량 화면으로 이동합니다.</p></div>';
+    body.onclick=function(ev){
+      var tr=ev.target.closest('.k457-r'); if(!tr) return;
+      modal.style.display='none';
+      try{ ui.k457Go(tr.getAttribute('data-room')); }catch(e){}
+    };
+    modal.style.display='flex';
+  };
+  ui.k457Go = function(room){
+    /* 과정 화면을 연 뒤 퇴교차량 메뉴로 이동 */
+    try{
+      ui.enterHomeCourse(room);
+    }catch(e){}
+    var tries=0, t=setInterval(function(){ tries++; if(state.room===room){ clearInterval(t); try{ ui.setMode('shuttle'); }catch(e){} } else if(tries>30) clearInterval(t); }, 200);
+  };
+})();
+
+/* [K461] 연간 교육운영계획 페이지 — 편집기(팝업)를 페이지 안으로 옮기고, 과정별 설정(앱 메뉴·노출·자동삭제)을 체크박스로 */
+(function(){
+  if(typeof annualPlanMgr==='undefined') return;
+  var origOpen = annualPlanMgr.openEditorModal;
+  function moveBox(){
+    var box=document.querySelector('#annualPlanModal .annual-editor'), slot=document.getElementById('k461PlanSlot');
+    if(box && slot && box.parentNode!==slot) slot.appendChild(box);
+    var m=document.getElementById('annualPlanModal'); if(m) m.style.display='none';
+  }
+  /* 다른 곳(현황판의 '연간계획 관리' 등)에서 팝업을 열어도 이 페이지로 온다 */
+  annualPlanMgr.openEditorModal = function(){ ui.setMode('annual'); };
+  var origSet = ui.setMode;
+  ui.setMode = function(mode){
+    var r = origSet.apply(this, arguments);
+    if(mode==='annual'){
+      Promise.resolve(origOpen.call(annualPlanMgr)).then(moveBox, moveBox);
+      moveBox();
+      loadRooms();
+    }
+    return r;
+  };
+  function esc(v){ return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  var COLS=[
+    {k:'adminAction', label:'외출·외박 신청', sub:'교육생 앱', get:function(s){ return (s.menuFeatures||{}).adminAction!==false; }, path:'settings/menuFeatures/adminAction', val:function(on){ return on; }},
+    {k:'shuttle', label:'퇴교차량 신청', sub:'교육생 앱', get:function(s){ return (s.menuFeatures||{}).shuttle!==false; }, path:'settings/menuFeatures/shuttle', val:function(on){ return on; }},
+    {k:'board', label:'전면 현황판 노출', sub:'총괄표', get:function(s){ return !s.hideFromBoard; }, path:'settings/hideFromBoard', val:function(on){ return on ? false : true; }},
+    {k:'keep', label:'차주 자동삭제 안 함', sub:'과정 유지', get:function(s){ return !!s.autoAssignLocked; }, path:'settings/autoAssignLocked', val:function(on){ return on ? true : null; }}
+  ];
+  function far(period){
+    var m=String(period||'').match(/(\d{4})-(\d{1,2})-(\d{1,2})/); if(!m) return false;
+    var st=new Date(+m[1],+m[2]-1,+m[3]), lim=new Date(); lim.setHours(0,0,0,0); lim.setDate(lim.getDate()+14);
+    return st>lim;
+  }
+  function loadRooms(){
+    var host=document.getElementById('k461Rooms'); if(!host) return;
+    try{
+      firebase.database().ref('courses').once('value').then(function(snap){
+        var all=snap.val()||{}, rows=[];
+        Object.keys(all).sort().forEach(function(room){
+          var s=(all[room]||{}).settings||{};
+          if(!(s.courseName && String(s.courseName).trim())) return;
+          rows.push({room:room, s:s});
+        });
+        if(!rows.length){ host.innerHTML='<p class="k461-empty">운영 중인 과정이 없습니다.</p>'; return; }
+        var ro = !!(typeof state!=='undefined' && state.isObserver);
+        host.innerHTML='<table class="k461-tb"><thead><tr><th class="l">Room</th><th class="l">과정명</th>'
+          + COLS.map(function(c){ return '<th>'+c.label+'<small>'+c.sub+'</small></th>'; }).join('')+'</tr></thead><tbody>'
+          + rows.map(function(r){
+              return '<tr><td class="l"><b class="k461-room">'+esc(r.room)+'</b></td><td class="l"><b>'+esc(r.s.courseName)+'</b><small>'+esc(r.s.period||'')+'</small></td>'
+                + COLS.map(function(c){
+                    if(c.k==='keep' && far(r.s.period)) return '<td><span class="k461-na" title="시작이 2주 이상 남은 과정 — 차주 자동삭제와 관계없음">해당 없음</span></td>';   /* [K465] */
+                    return '<td><label class="k461-sw"><input type="checkbox" data-room="'+esc(r.room)+'" data-col="'+c.k+'"'+(c.get(r.s)?' checked':'')+(ro?' disabled':'')+'><span></span></label></td>'; }).join('')+'</tr>';
+            }).join('')+'</tbody></table>';
+      }).catch(function(){ host.innerHTML='<p class="k461-empty">불러오지 못했습니다. 새로고침해 주세요.</p>'; });
+    }catch(e){ host.innerHTML='<p class="k461-empty">불러오지 못했습니다.</p>'; }
+  }
+  document.addEventListener('change', function(ev){
+    var box=ev.target; if(!box.matches || !box.matches('#k461Rooms input[data-col]')) return;
+    var col=COLS.filter(function(c){ return c.k===box.dataset.col; })[0], room=box.dataset.room; if(!col||!room) return;
+    if(col.k==='board' && !box.checked && !confirm('이 과정을 전면 현황판 총괄표에서 숨길까요?\n(테스트·내부 운용 과정일 때만 숨기세요)')){ box.checked=true; return; }
+    box.disabled=true;
+    firebase.database().ref('courses/'+room+'/'+col.path).set(col.val(box.checked)).then(function(){
+      box.disabled=false; var td=box.closest('td'); if(td){ td.classList.add('k461-saved'); setTimeout(function(){ td.classList.remove('k461-saved'); }, 900); }
+    }).catch(function(){ box.disabled=false; box.checked=!box.checked; ui.showAlert('저장하지 못했습니다. 다시 시도해 주세요.'); });
+  });
+})();
+
+/* [K466] 담임교수·과정운영 배정 창 — 같은 모양으로, 창 안에서 바로 명단 추가·삭제 */
+(function(){
+  function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  var RANKS=['부장','차장','과장','대리','주임','사원'];
+  function editor(kind){
+    var isProf = kind==='prof';
+    var list = isProf ? ((typeof profMgr!=='undefined'&&profMgr.list)||[]) : ((typeof coordMgr!=='undefined'&&coordMgr.list)||[]);
+    var rows = list.map(function(x){
+      var label = isProf ? x.name : ((x.title?x.title+' ':'')+x.name);
+      return '<li><span>'+esc(label)+'</span><button type="button" class="k466-del" data-k466-del="'+esc(x.key)+'" title="명단에서 삭제"><i class="fa-solid fa-trash-can"></i></button></li>';
+    }).join('') || '<li class="k466-none">등록된 명단이 없습니다.</li>';
+    var add = isProf
+      ? '<input type="text" class="k466-in" placeholder="교수 성함" maxlength="20">'
+      : '<select class="k466-rank">'+RANKS.map(function(r){ return '<option'+(r==='과장'?' selected':'')+'>'+r+'</option>'; }).join('')+'</select><input type="text" class="k466-in" placeholder="담당자 성함" maxlength="20">';
+    return '<details class="k466-ed" data-k466="'+kind+'"><summary><i class="fa-solid fa-user-plus"></i> 명단 추가·삭제</summary>'
+      + '<ul class="k466-list">'+rows+'</ul>'
+      + '<div class="k466-add">'+add+'<button type="button" class="k466-addbtn"><i class="fa-solid fa-plus"></i> 추가</button></div></details>';
+  }
+  function mount(modalId, kind, reopen){
+    var m=document.getElementById(modalId); if(!m) return;
+    var box=m.querySelector('.prof-swap-box'); if(!box || box.querySelector('.k466-ed')) return;
+    box.insertAdjacentHTML('beforeend', editor(kind));
+    var ed=box.querySelector('.k466-ed');
+    if(window._k466Open) ed.open=true;
+    ed.addEventListener('toggle', function(){ window._k466Open = ed.open; });
+    ed.addEventListener('click', async function(ev){
+      if(state.isObserver){ ui.showAlert('옵저버 모드에서는 명단을 바꿀 수 없습니다.'); return; }
+      var del=ev.target.closest('[data-k466-del]');
+      try{
+        if(del){
+          if(!confirm('명단에서 삭제할까요? (이미 배정된 과정의 이름은 그대로 남습니다)')) return;
+          await firebase.database().ref((kind==='prof'?'system/professors/':'system/coordinators/')+del.getAttribute('data-k466-del')).remove();
+          setTimeout(reopen, 350); return;
+        }
+        if(ev.target.closest('.k466-addbtn')){
+          var nm=(ed.querySelector('.k466-in').value||'').trim(); if(!nm){ ed.querySelector('.k466-in').focus(); return; }
+          if(kind==='prof') await firebase.database().ref('system/professors').push(nm);
+          else await firebase.database().ref('system/coordinators').push({ name:nm, title:ed.querySelector('.k466-rank').value, sign:null });
+          setTimeout(reopen, 350);
+        }
+      }catch(e){ ui.showAlert('저장하지 못했습니다. 다시 시도해 주세요.'); }
+    });
+    ed.addEventListener('keydown', function(ev){ if(ev.key==='Enter' && ev.target.classList.contains('k466-in')){ ev.preventDefault(); ed.querySelector('.k466-addbtn').click(); } });
+  }
+  function poll(id,kind,again){ var n=0, t=setInterval(function(){ n++; var m=document.getElementById(id); if(m && m.querySelector('.prof-swap-box')){ clearInterval(t); mount(id,kind,again); } else if(n>40) clearInterval(t); }, 100); }
+  var oP=ui._openProfSwap, oC=ui._openCoordSwap;
+  ui._openProfSwap=function(room,cur,ev){ var a=arguments, r=oP.apply(this,a); var again=function(){ ui._openProfSwap(room,cur); }; poll('profSwapModal','prof',again); return r; };
+  ui._openCoordSwap=function(room,cur,ev){ var a=arguments, r=oC.apply(this,a); var again=function(){ var n=document.getElementById('coordSwapModal'); if(n) n.remove(); ui._openCoordSwap(room,cur); }; poll('coordSwapModal','coord',again); return r; };
+})();
+
+/* [K479] 통합 검색 — 상단 돋보기. 담임교수 이름 → 과정, 교육생 이름 → 수강 과정·입교 여부·생활관 배정 */
+(function(){
+  function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function nn(v){ return String(v||'').replace(/\s+/g,'').toLowerCase(); }
+  function ensureData(){ try{ if(!window._homeStatsData && typeof ui.loadHomeStats==='function') ui.loadHomeStats(); }catch(e){} }
+  function dormMap(){
+    var out={}, walk=function(o,depth){ if(!o||typeof o!=='object'||depth>4) return; if(o.name&&o.building){ out[nn(o.name)]={b:o.building, r:o.room||o.roomNo||'', c:o.courseName||o.course||''}; return; } Object.keys(o).forEach(function(k){ walk(o[k],depth+1); }); };
+    walk(window._dormAssignments||{},0); return out;
+  }
+  function rosterOf(r){
+    var list=[]; try{ var cr=r.coordRoster&&r.coordRoster.list; if(Array.isArray(cr)) cr.forEach(function(x){ if(x&&x.name) list.push({name:String(x.name).trim(), dept:x.dept||x.org||x.belong||''}); }); }catch(e){}
+    try{ var es=r.expectedStudents; var arr=Array.isArray(es)?es:(es&&typeof es==='object'?Object.values(es):[]); arr.forEach(function(x){ var n=typeof x==='string'?x:(x&&x.name); if(n) list.push({name:String(n).trim(), dept:(x&&x.dept)||''}); }); }catch(e){}
+    try{ var dr=window._dormRosters||{}, cn=String(((r.settings||{}).courseName)||'').trim(); if(cn) Object.keys(dr).forEach(function(k){ var d=dr[k]; if(d&&Array.isArray(d.list)&&String(d.courseName||'').trim()===cn) d.list.forEach(function(x){ if(x&&x.name) list.push({name:String(x.name).trim(), dept:x.dept||x.org||''}); }); }); }catch(e){}
+    return list;
+  }
+  function search(q){
+    var d=window._homeStatsData||{}, ql=nn(q), profs=[], stus=[], dorm=dormMap();
+    if(!ql) return {profs:profs, stus:stus};
+    Object.keys(d).sort().forEach(function(room){
+      var r=d[room]; if(!r) return; var s=r.settings||{}, st=r.status||{};
+      var course=String(s.courseName||'').trim(); if(!course) return;
+      var ended=false; try{ ended=ui._isEnded(s.period||''); }catch(e){}
+      var prof=''; try{ prof=kacProfLabel(st)||''; }catch(e){ prof=st.professorName||''; }
+      var all=''; try{ all=(kacProfAll(st)||[]).join(' '); }catch(e){ all=prof; }
+      var entered={}; Object.keys(r.students||{}).forEach(function(k){ var x=r.students[k]; if(x&&x.name&&x.name!=='undefined') entered[nn(x.name)]=x; });
+      if(nn(all+' '+prof).indexOf(ql)>=0) profs.push({room:room, course:course, period:s.period||'', prof:prof, place:s.roomDetailName||'', cnt:Object.keys(entered).length, ended:ended});
+      var seen={};
+      rosterOf(r).concat(Object.keys(entered).map(function(k){ return {name:String(entered[k].name).trim(), dept:entered[k].dept||entered[k].belong||''}; })).forEach(function(p){
+        var key=nn(p.name); if(!key||seen[key]||key.indexOf(ql)<0) return; seen[key]=1;
+        var dm=dorm[key];
+        stus.push({name:p.name, dept:p.dept, room:room, course:course, period:s.period||'', prof:prof, in:!!entered[key], dorm:dm, ended:ended});
+      });
+    });
+    return {profs:profs, stus:stus};
+  }
+  function paint(){
+    var box=document.getElementById('k479Res'), q=(document.getElementById('k479In')||{}).value||'';
+    if(!box) return;
+    if(!q.trim()){ box.innerHTML='<p class="k479-hint">담임교수 이름이나 교육생 이름을 입력하세요.</p>'; return; }
+    if(!window._homeStatsData){ box.innerHTML='<p class="k479-hint">실시간 데이터를 불러오는 중입니다…</p>'; setTimeout(paint,800); return; }
+    var r=search(q), h='';
+    if(r.profs.length){ h+='<h4><i class="fa-solid fa-user-tie"></i> 담임교수 <b>'+r.profs.length+'</b></h4>'+r.profs.map(function(x){
+      return '<button type="button" class="k479-row" data-room="'+esc(x.room)+'"><span class="k479-room">Room #'+esc(x.room)+'</span><span class="k479-main"><b>'+esc(x.course)+'</b><small>'+esc(x.period)+(x.place?' · '+esc(x.place):'')+'</small></span><span class="k479-tag">'+esc(x.prof)+' 교수</span><span class="k479-tag">입교 '+x.cnt+'명</span>'+(x.ended?'<span class="k479-end">종료</span>':'')+'<i class="fa-solid fa-chevron-right"></i></button>'; }).join(''); }
+    if(r.stus.length){ h+='<h4><i class="fa-solid fa-user-graduate"></i> 교육생 <b>'+r.stus.length+'</b></h4>'+r.stus.map(function(x){
+      var dm=x.dorm? (esc(x.dorm.b)+(x.dorm.r?' '+esc(x.dorm.r)+'호':'')) : '미배정';
+      return '<button type="button" class="k479-row" data-room="'+esc(x.room)+'"><span class="k479-person"><b>'+esc(x.name)+'</b><small>'+esc(x.dept||'')+'</small></span><span class="k479-main"><b>'+esc(x.course)+'</b><small>Room #'+esc(x.room)+' · '+esc(x.prof)+' 교수</small></span>'
+        +'<span class="k479-tag '+(x.in?'ok':'no')+'">'+(x.in?'입교 완료':'미입교')+'</span><span class="k479-tag"><i class="fa-solid fa-bed"></i> '+dm+'</span>'+(x.ended?'<span class="k479-end">종료</span>':'')+'<i class="fa-solid fa-chevron-right"></i></button>'; }).join(''); }
+    box.innerHTML = h || '<p class="k479-hint">"'+esc(q)+'"에 맞는 교수·교육생이 없습니다.</p>';
+  }
+  ui.k479Open=function(){
+    ensureData();
+    var o=document.getElementById('k479Pop');
+    if(!o){
+      o=document.createElement('div'); o.id='k479Pop'; o.className='k479m';
+      o.innerHTML='<div class="k479-box" role="dialog" aria-label="통합 검색"><div class="k479-head"><span><i class="fa-solid fa-magnifying-glass"></i> 통합 검색</span><button type="button" class="k479-x" aria-label="닫기"><i class="fa-solid fa-xmark"></i></button></div>'
+        +'<div class="k479-search"><i class="fa-solid fa-magnifying-glass"></i><input id="k479In" type="search" placeholder="담임교수 또는 교육생 이름" autocomplete="off"></div><div id="k479Res" class="k479-res"></div></div>';
+      document.body.appendChild(o);
+      o.addEventListener('click', function(ev){
+        if(ev.target===o || ev.target.closest('.k479-x')){ o.style.display='none'; return; }
+        var row=ev.target.closest('.k479-row'); if(row){ o.style.display='none'; try{ ui.enterHomeCourse(row.getAttribute('data-room')); }catch(e){} }
+      });
+      var t=null; o.querySelector('#k479In').addEventListener('input', function(){ clearTimeout(t); t=setTimeout(paint,150); });
+      document.addEventListener('keydown', function(ev){ if(ev.key==='Escape' && o.style.display!=='none') o.style.display='none'; });
+    }
+    /* [K490] 팝업 대신 '검색 페이지'로 — 상단바 아래 화면 전체를 덮어 메인처럼 크게 */
+    o.classList.add('k490-page');
+    /* [K496] 본문(.content-area)의 둥근 모서리 틀 안에 정확히 맞춰 덮음 — 상단바·양옆·아래 띠는 그대로 보이게 */
+    (window.k496Fit=function(){ try{
+      if(o.style.display==='none') return;
+      /* [K521] 본문 틀 안에 맞추던 방식 대신 화면 전체를 덮고 뒤(상단바 포함)를 흐리게 — 상단바 뒤로가기를 실수로 누르지 않게 */
+      { var S0=function(p,v){ o.style.setProperty(p,v,'important'); }; S0('left','100px'); var k0=(o.getBoundingClientRect().left/100)||1;
+        S0('left','0px'); S0('top','0px'); S0('width',(window.innerWidth/k0)+'px'); S0('height',(window.innerHeight/k0)+'px'); o.style.borderRadius='0'; return; }
+      var ca=document.querySelector('.main-stage > .content-area'); if(!ca){ ['left','top'].forEach(function(p){ o.style.setProperty(p,'0','important'); }); o.style.setProperty('width','100vw','important'); o.style.setProperty('height','100vh','important'); return; }
+      var S=function(p,v){ o.style.setProperty(p,v,'important'); };
+      S('left','100px'); var k=(o.getBoundingClientRect().left/100)||1;   /* 화면 배율(zoom) 보정 */
+      var r=ca.getBoundingClientRect();
+      S('left',(r.left/k)+'px'); S('top',(r.top/k)+'px'); S('width',(r.width/k)+'px'); S('height',(r.height/k)+'px');
+      o.style.borderRadius=getComputedStyle(ca).borderTopLeftRadius;
+    }catch(e){} });
+    if(!o._k496){ o._k496=1; window.addEventListener('resize', function(){ window.k496Fit&&window.k496Fit(); }); }
+    var xb=o.querySelector('.k479-x'); if(xb && !xb._k490){ xb._k490=1; xb.innerHTML='<i class="fa-solid fa-xmark"></i>'; xb.classList.add('x-close','round-close'); xb.title='닫기'; xb.setAttribute('aria-label','검색 닫기');   /* [K520] 돌아가기 글자 버튼 → 플랫폼 공통 둥근 X(마우스 대면 회전) */ }
+    o.style.display='flex'; try{ window.k496Fit(); }catch(e){} paint();
+    setTimeout(function(){ var i=document.getElementById('k479In'); if(i){ i.focus(); i.select(); } },50);
+  };
+})();
+
+/* [K487] 과정운영현황 '바로가기' 메뉴 순서 바꾸기 — 메뉴를 3초 길게 누르면 들어 올려지고, 누른 채 좌우로 끌어 원하는 자리에 놓으면 저장(전 과정 공통 dashMenuLayoutV2.shortcut 순서) */
+(function(){
+  var HOLD=3000, timer=null, drag=null, eatClick=false, sx=0, sy=0;
+  function list(){ var b=document.getElementById('dashQuickNotes'); return b && b.querySelector('.dqn-list'); }
+  function tiles(){ var l=list(); return l?[].slice.call(l.querySelectorAll('.dqn')):[]; }
+  function toast(msg){ try{ var t=document.getElementById('k487Toast'); if(!t){ t=document.createElement('div'); t.id='k487Toast'; document.body.appendChild(t);} t.textContent=msg; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(function(){ t.classList.remove('on'); },2200);}catch(e){} }
+  function cancel(){ clearTimeout(timer); timer=null; var l=list(); if(l) l.classList.remove('k487-arm'); document.querySelectorAll('.dqn.k487-hold').forEach(function(x){ x.classList.remove('k487-hold'); }); }
+  async function save(){
+    var order=tiles().map(function(b){ return b.getAttribute('data-mode'); });
+    try{
+      var cur=(window.dashboardLayout&&window.dashboardLayout.saved()&&window.dashboardLayout.saved().shortcut)||[];
+      var rest=cur.filter(function(m){ return order.indexOf(m)<0; });
+      var next=order.concat(rest).slice(0,4);
+      var same=next.join()===cur.slice(0,next.length).join(); if(same) return;
+      var rev=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now());
+      await firebase.database().ref('system/coord/dashMenuLayoutV2').transaction(function(v){ var o=Object.assign({},v||{}); o.shortcut=next; o.revision=rev; return o; });
+      toast('바로가기 순서를 저장했습니다.');
+    }catch(e){ toast('순서를 저장하지 못했습니다.'); try{ window._kacNotesRefresh&&window._kacNotesRefresh(); }catch(e2){} }
+  }
+  document.addEventListener('pointerdown', function(e){
+    var b=e.target.closest && e.target.closest('#dashQuickNotes .dqn'); if(!b || e.button>0) return;
+    if(window.state && state.isObserver) return;
+    sx=e.clientX; sy=e.clientY; cancel();
+    var l=list(); if(l) l.classList.add('k487-arm'); b.classList.add('k487-hold');
+    timer=setTimeout(function(){
+      timer=null; b.classList.remove('k487-hold');
+      l=list(); if(!l || !l.contains(b)) return;   /* 그 사이 목록이 다시 그려졌으면 취소 */
+      drag={el:b, id:e.pointerId}; eatClick=true;
+      l.classList.remove('k487-arm'); l.classList.add('k487-edit'); b.classList.add('k487-lift');
+      try{ b.setPointerCapture(e.pointerId); }catch(err){}
+      try{ navigator.vibrate&&navigator.vibrate(30); }catch(err){}
+      toast('좌우로 끌어 원하는 자리에 놓으세요');
+    }, HOLD);
+  }, true);
+  document.addEventListener('pointermove', function(e){
+    if(timer && (Math.abs(e.clientX-sx)>10 || Math.abs(e.clientY-sy)>10)){ cancel(); return; }
+    if(!drag) return;
+    e.preventDefault();
+    var l=list(); if(!l || !l.contains(drag.el)){ drag=null; if(l) l.classList.remove('k487-edit'); return; }
+    /* [K529] 화면 배율(zoom)이 걸려 있으면 좌표 계산이 어긋나 오른쪽 칸끼리 안 바뀌던 문제 — 좌표 대신 '지금 손가락 아래에 있는 칸'으로 판단. 그 칸에 들어서는 순간 자리를 맞바꾸고, 그 칸을 벗어나기 전에는 다시 바꾸지 않음 */
+    var hit=document.elementFromPoint(e.clientX, e.clientY);
+    var t=hit && hit.closest ? hit.closest('#dashQuickNotes .dqn') : null;
+    if(!t || t===drag.el){ if(t===drag.el || !hit || !l.contains(hit)) drag.last=null; return; }
+    if(t===drag.last) return;
+    var after = !!(drag.el.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING);
+    l.insertBefore(drag.el, after ? t.nextSibling : t);
+    drag.last=t;
+  }, true);
+  function end(){
+    if(timer) cancel();
+    if(!drag) return;
+    var l=list(); drag.el.classList.remove('k487-lift'); if(l) l.classList.remove('k487-edit');
+    drag=null; save();
+    setTimeout(function(){ eatClick=false; }, 400);
+  }
+  document.addEventListener('pointerup', end, true);
+  document.addEventListener('pointercancel', end, true);
+  document.addEventListener('click', function(e){ if(eatClick && e.target.closest && e.target.closest('#dashQuickNotes')){ e.preventDefault(); e.stopPropagation(); eatClick=false; } }, true);
+  document.addEventListener('contextmenu', function(e){ if(e.target.closest && e.target.closest('#dashQuickNotes .dqn')) e.preventDefault(); }, true);
+})();
+/* [K494] 배정 창의 '명단 추가·삭제'를 펼치면 창을 맨 아래까지 부드럽게 내려 펼친 내용이 다 보이게 */
+document.addEventListener('toggle', function(e){
+  var d=e.target; if(!d || !d.classList || !d.classList.contains('k466-ed') || !d.open) return;
+  var box=d.closest('.prof-swap-box'); if(!box) return;
+  setTimeout(function(){ try{ box.scrollTo({top:box.scrollHeight, behavior:'smooth'}); }catch(err){ box.scrollTop=box.scrollHeight; } },60);
+}, true);
+/* [K495] 담임교수 배정 창 → '프로필'로 들어간 뒤 닫기/취소/저장하면 과정운영현황이 아니라 배정 창으로 돌아옴(고르던 선택도 유지) */
+(function(){
+  document.addEventListener('click', function(e){
+    var t=e.target; if(!t||!t.closest) return;
+    if(t.closest('#profSwapModal .prof-swap-edit, #profSwapModal .prof-swap-profile')){
+      try{ var s=ui._profSwap||{}; window._k495Back={ room:s.room, names:(s.names||[]).slice(), main:s.main, undecided:s.undecided };
+        setTimeout(function(){ var pm=document.getElementById('profProfileModal'); if(!pm || getComputedStyle(pm).display==='none') window._k495Back=null; },2500); }catch(err){}
+      return;
+    }
+    var b=t.closest('#profProfileModal button'); if(b && /showProfPresentation/.test(b.getAttribute('onclick')||'')) window._k495Back=null;   /* '저장된 프로필 보기'는 그 화면으로 */
+  }, true);
+  function hook(){
+    if(!window.ui || typeof ui.closeProfProfileModal!=='function' || ui.closeProfProfileModal._k495) return !!(window.ui&&ui.closeProfProfileModal&&ui.closeProfProfileModal._k495);
+    var orig=ui.closeProfProfileModal;
+    ui.closeProfProfileModal=function(){
+      var r=orig.apply(this, arguments);
+      var back=window._k495Back; window._k495Back=null;
+      if(back && back.room && typeof ui._openProfSwap==='function'){
+        ui._openProfSwap(back.room);
+        var n=0, t=setInterval(function(){ n++;
+          if(document.getElementById('profSwapList') && ui._profSwap && ui._profSwap.room===back.room){ clearInterval(t);
+            ui._profSwap.names=back.names; ui._profSwap.main=back.main; ui._profSwap.undecided=back.undecided; try{ ui._profSwapRender(); }catch(e){} }
+          else if(n>40) clearInterval(t); },100);
+      }
+      return r;
+    };
+    ui.closeProfProfileModal._k495=1; return true;
+  }
+  if(!hook()){ var k=0, iv=setInterval(function(){ if(hook()||++k>50) clearInterval(iv); },200); }
+})();
+/* [K497] 과정 방에서 고친 '운영담당·강의실(온라인 포함)'을 연간교육계획에도 함께 반영 — 두 곳이 어긋나지 않게.
+   (담임·기간·과정명은 이미 함께 반영되고 있었음. 운영담당·강의실만 방에만 저장되고 계획엔 안 들어가던 것이 원인) */
+window.k497PlanSync = async function(room){
+  try{
+    if(!room || (window.state && state.isObserver)) return;
+    var s=(await firebase.database().ref('courses/'+room+'/settings').once('value')).val()||{};
+    var nm=String(s.courseName||'').trim(); if(!nm) return;
+    var key=await kacPlanLink.resolveKey(room,[{ name:nm, period:String(s.period||'').trim() }]); if(!key) return;
+    var raw=String(s.coordinatorName||'').trim(), coord='';
+    if(raw){ try{ var full=coordMgr.matchName(raw); var p=(coordMgr.list||[]).find(function(c){ return coordMgr.fullName(c)===full; }); coord=p?p.name:raw.split(/\s+/)[0]; }catch(e){ coord=raw.split(/\s+/)[0]; } }
+    var u={}; kacPlanLink.applyTo(u, room, key, { coord:coord, roomDetail:String(s.roomDetailName||'').trim() });
+    await firebase.database().ref().update(u);
+    console.log('[K497] 연간계획 반영', room, u);
+  }catch(e){ try{ console.warn('[K497] 연간계획 반영 실패', e); }catch(_){} }
+};
+(function(){
+  function wrap(){
+    var ok=0;
+    if(window.ui && ui._assignCoordToRoom && !ui._assignCoordToRoom._k497){
+      var a=ui._assignCoordToRoom; ui._assignCoordToRoom=async function(room){ var r=await a.apply(this,arguments); window.k497PlanSync(String(room||'').trim()); return r; }; ui._assignCoordToRoom._k497=1; }
+    if(window.ui && ui.saveFieldEdit && !ui.saveFieldEdit._k497){
+      var b=ui.saveFieldEdit; ui.saveFieldEdit=async function(){ var f=ui._editField, room=window.state&&state.room; var r=await b.apply(this,arguments); if(f==='coord'||f==='roomDetail') window.k497PlanSync(room); return r; }; ui.saveFieldEdit._k497=1; }
+    if(typeof setupMgr!=='undefined' && setupMgr.saveAll && !setupMgr.saveAll._k497){
+      var c=setupMgr.saveAll; setupMgr.saveAll=function(){ var room=window.state&&state.room; var r=c.apply(this,arguments); setTimeout(function(){ window.k497PlanSync(room); },3000); return r; }; setupMgr.saveAll._k497=1; }
+    ok = (ui._assignCoordToRoom&&ui._assignCoordToRoom._k497) && (ui.saveFieldEdit&&ui.saveFieldEdit._k497);
+    return ok;
+  }
+  if(!wrap()){ var k=0, iv=setInterval(function(){ if(wrap()||++k>50) clearInterval(iv); },200); }
+})();
+/* [K500] 교수 연락처 저장 QR(vCard) — 프로필 편집에서 연락처·이메일을 넣으면 바로 QR이 만들어지고,
+   교수 프로필 화면에도 표시됨. 교육생이 휴대폰 카메라로 찍으면 '연락처 추가' 화면이 뜬다. (QR은 이 화면에서만 그려지고 어디에도 저장·전송하지 않음) */
+(function(){
+  function clean(v){ v=String(v||'').trim(); return /미등록/.test(v)?'':v; }
+  function vcard(name, phone, email){
+    name=clean(name); phone=clean(phone); email=clean(email);
+    if(!phone && !email) return '';
+    /* 연락처 이름: 'KAC 항공기술훈련원 장두석 교수' (아이폰·안드로이드 모두 이 이름 그대로 보이도록 이름 칸에 통째로 넣음) */
+    var disp='KAC 항공기술훈련원 '+(name||'')+' 교수';
+    var esc=function(x){ return String(x).replace(/([,;\\])/g,'\\$1'); };
+    var L=['BEGIN:VCARD','VERSION:3.0','N:;'+esc(disp)+';;;','FN:'+esc(disp),'ORG:KAC','TITLE:Professor'];   /* QR이 너무 촘촘해지지 않게 짧게 */
+    if(phone) L.push('TEL;TYPE=CELL:'+phone.replace(/[^0-9+]/g,''));
+    if(email) L.push('EMAIL;TYPE=INTERNET:'+email);
+    L.push('END:VCARD'); return L.join('\r\n');
+  }
+  /* 한글이 들어간 QR은 qrcodejs(기존 라이브러리)가 길이 계산 오류·BOM 문제로 실패하므로, UTF-8을 정확히 지원하는 qrcode-generator 를 필요할 때만 불러 쓴다 */
+  var LIB='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js', loading=null;
+  function lib(){ if(window.qrcode && qrcode.stringToBytesFuncs) return Promise.resolve(); if(loading) return loading;
+    loading=new Promise(function(ok,no){ var sc=document.createElement('script'); sc.src=LIB; sc.onload=ok; sc.onerror=function(){ loading=null; no(); }; document.head.appendChild(sc); }); return loading; }
+  function draw(el, text, size){
+    if(!el) return Promise.resolve(false); el.innerHTML='';
+    if(!text) return Promise.resolve(false);
+    return lib().then(function(){
+      qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];
+      var q=qrcode(0,'L'); q.addData(text,'Byte'); q.make();
+      var n=q.getModuleCount(), cell=Math.max(1, Math.floor(size/(n+4)));
+      el.innerHTML=q.createSvgTag({ cellSize:cell, margin:cell*2, scalable:true, alt:'연락처 저장 QR' });
+      var sv=el.querySelector('svg'); if(sv){ sv.setAttribute('shape-rendering','crispEdges'); sv.style.width=size+'px'; sv.style.height=size+'px'; sv.style.display='block'; }
+      return true;
+    }).catch(function(){ el.innerHTML='<span style="font-size:11px;color:#94a3b8">QR을 만들 수 없습니다</span>'; return false; });
+  }
+  window.k500Editor=function(){
+    var n=(document.getElementById('pp-name')||{}).value, ph=(document.getElementById('pp-phone')||{}).value, em=(document.getElementById('pp-email')||{}).value;
+    var box=document.getElementById('pp-vqr-box'); if(box) box.classList.toggle('empty', !vcard(n,ph,em));   /* [K502] 편집 창은 표시만(작은 아이콘) */
+  };
+  window.k502Into=function(el,name,phone,email,size){ return draw(el, vcard(name,phone,email), size||150); };
+  /* [K502] 편집 창의 'QR' 표시를 누르면 큰 QR 미리보기 — 휴대폰으로 찍어 바로 테스트 */
+  document.addEventListener('click', function(e){
+    var tag=e.target.closest && e.target.closest('#pp-vqr-box'); if(!tag) return;
+    var n=(document.getElementById('pp-name')||{}).value, ph=(document.getElementById('pp-phone')||{}).value, em=(document.getElementById('pp-email')||{}).value;
+    if(!vcard(n,ph,em)){ try{ ui.showAlert('연락처나 이메일을 먼저 입력하세요.'); }catch(err){} return; }
+    var o=document.getElementById('k502QrPop'); if(o) o.remove();
+    o=document.createElement('div'); o.id='k502QrPop';
+    o.innerHTML='<div class="k502-pop"><div class="k502-pop-h"><b><i class="fa-solid fa-qrcode"></i> 연락처 저장 QR 미리보기</b><button type="button" aria-label="닫기"><i class="fa-solid fa-xmark"></i></button></div><div class="k502-pop-q"></div><p>휴대폰 카메라로 찍어 보세요. <b>KAC 항공기술훈련원 '+String(n||'').replace(/[<>&]/g,'')+' 교수</b> 이름으로 저장됩니다.<br><small>저장 버튼을 누르지 않아도 지금 입력한 값으로 만들어집니다.</small></p></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click', function(ev){ if(ev.target===o || ev.target.closest('.k502-pop-h button')) o.remove(); });
+    draw(o.querySelector('.k502-pop-q'), vcard(n,ph,em), 300);
+  }, true);
+  window.k500Pres=function(name){
+    var ph=(document.getElementById('pres-phone')||{}).innerText, em=(document.getElementById('pres-email')||{}).innerText;
+    var box=document.getElementById('pres-vqr-box');
+    draw(document.getElementById('pres-vqr'), vcard(name,ph,em), 170).then(function(ok){ if(box) box.style.display=ok?'':'none'; });
+  };
+  var t=null;
+  document.addEventListener('input', function(e){ if(e.target && (e.target.id==='pp-phone'||e.target.id==='pp-email')){ clearTimeout(t); t=setTimeout(window.k500Editor,250); } }, true);
+  function hook(){
+    var ok=true;
+    if(typeof profMgr!=='undefined' && profMgr.openProfileEditor && !profMgr.openProfileEditor._k500){
+      var a=profMgr.openProfileEditor; profMgr.openProfileEditor=function(){ var r=a.apply(this,arguments); [300,900,1800,3200].forEach(function(ms){ setTimeout(window.k500Editor,ms); }); return r; }; profMgr.openProfileEditor._k500=1;
+    } else if(typeof profMgr==='undefined' || !profMgr.openProfileEditor) ok=false;
+    if(window.ui && ui.showProfPresentation && !ui.showProfPresentation._k500){
+      var b=ui.showProfPresentation; ui.showProfPresentation=function(name){ var r=b.apply(this,arguments); [300,900,1800,3200].forEach(function(ms){ setTimeout(function(){ window.k500Pres(name); },ms); }); return r; }; ui.showProfPresentation._k500=1;
+    } else if(!window.ui || !ui.showProfPresentation) ok=false;
+    return ok;
+  }
+  if(!hook()){ var k=0, iv=setInterval(function(){ if(hook()||++k>50) clearInterval(iv); },200); }
+})();
+/* [K508] 입교안내 교수 프로필 — 경력이 많아 내용이 화면보다 길면 전체를 비율대로 줄여 한 화면에 맞춤(잘림 방지) */
+window.k508Fit=function(){ try{
+  var c=document.querySelector('#guideProfile .guide-profile-copy'), p=c&&c.closest('.guide-profile-panel'); if(!c||!p) return;
+  c.style.zoom=''; var cs=getComputedStyle(p), avail=p.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom), need=c.scrollHeight;
+  if(avail>50 && need>avail) c.style.zoom=Math.max(.6, avail/need).toFixed(3);
+}catch(e){} };
+window.addEventListener('resize', function(){ setTimeout(window.k508Fit,150); });
+document.addEventListener('fullscreenchange', function(){ setTimeout(window.k508Fit,250); });
+/* [K510] 경력 줄의 '└ 세부' 버튼 — 누르면 그 줄이 윗줄의 세부 항목이 됨(내용 앞에 └ 를 붙이고 떼는 방식이라 기존 저장 형식 그대로) */
+try{ profMgr.k510Toggle=function(btn){ var row=btn.closest('.bio-row'), t=row&&row.querySelector('.bio-text-in'); if(!t) return;
+  var on=/^\s*[└ㄴ↳]\s*/.test(t.value); t.value = on ? t.value.replace(/^\s*[└ㄴ↳]\s*/,'') : '└ '+t.value.replace(/^\s+/,''); btn.classList.toggle('on', !on); row.classList.toggle('k510-row-sub', !on); t.focus(); };
+  document.addEventListener('input', function(e){ var t=e.target; if(!t||!t.classList||!t.classList.contains('bio-text-in')) return; var row=t.closest('.bio-row'), b=row&&row.querySelector('.k510-sub'); var on=/^\s*[└ㄴ↳]/.test(t.value); if(b) b.classList.toggle('on',on); if(row) row.classList.toggle('k510-row-sub',on); }, true);
+}catch(e){}
+/* [K515] 담임교수 여러 명(최대 3명)
+   ① 과정운영현황 과정담임 칸 — '외 N명' 대신 이름 나열(교수 박현일 · 이용철). 자리가 모자라 과정명이 밀릴 때만 '외 N명'으로 접음.
+      #dashProfNameOnly 에는 계속 대표만 둔다(프로필·배정 창이 이 글자를 그대로 씀).
+   ② 입교안내 프로필 — 2~3명이면 한 페이지에 같은 크기 카드로 나란히(사진·이름·한 줄 소개·주요 경력·연락처 QR). 1명이면 기존 화면 그대로. */
+try{
+window.k515Hero=function(st){ try{
+  var only=document.getElementById('dashProfNameOnly'); if(!only) return;
+  var entry=only.closest('.staff-entry'); if(!entry) return;
+  var rest=document.getElementById('k515ProfRest');
+  if(!rest){ rest=document.createElement('span'); rest.id='k515ProfRest'; rest.className='k515-rest'; only.insertAdjacentElement('afterend',rest); }
+  var all=(st&&window.kacProfAll)?window.kacProfAll(st):[], main=(st&&window.kacProfMain)?window.kacProfMain(st):'';
+  var others=all.filter(function(n){ return n!==main; });
+  var esc=function(x){ return String(x).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  rest.innerHTML=others.map(function(n){ return '<i>·</i><b>'+esc(n)+'</b>'; }).join('');
+  entry.classList.toggle('k515-list', others.length>0);
+  entry.classList.remove('k515-fold');
+  entry.setAttribute('data-k515-n', String(others.length+1));
+  if(others.length) requestAnimationFrame(window.k515HeroFit);
+}catch(e){} };
+window.k515HeroFit=function(){ try{
+  var only=document.getElementById('dashProfNameOnly'), entry=only&&only.closest('.staff-entry'); if(!entry||!entry.classList.contains('k515-list')) return;
+  var hero=entry.closest('.course-hero-banner'), L=hero&&hero.querySelector('.hero-left'), R=hero&&hero.querySelector('.hero-right'), T=document.getElementById('dashCourseTitle');
+  if(!L||!R||!T||!hero.offsetParent) return;
+  var m=function(){ return { wrap: R.getBoundingClientRect().top - L.getBoundingClientRect().top > 30, th: T.getBoundingClientRect().height }; };
+  entry.classList.remove('k515-fold'); var a=m();
+  var lh=parseFloat(getComputedStyle(T).lineHeight)||60;
+  if(!a.wrap && a.th < lh*1.6) return;                 /* 이름을 나열해도 과정명 한 줄 + 같은 줄 배치 → 그대로 */
+  entry.classList.add('k515-fold'); var b=m();
+  if(b.wrap===a.wrap && Math.abs(b.th-a.th)<4) entry.classList.remove('k515-fold');   /* 접어도 나아지지 않으면 나열 유지 */
+}catch(e){} };
+window.addEventListener('resize', function(){ clearTimeout(window._k515T); window._k515T=setTimeout(window.k515HeroFit,180); });
+
+guideMgr._k515Multi=function(list){
+  var esc=function(s){ return (s==null?'':String(s)).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  list=(list||[]).slice(0,3);
+  var cards=list.map(function(p){
+    p=p||{}; var name=esc(p._name||'');
+    var photo=p.photo ? '<div class="k515-photo" style="background-image:url(\''+String(p.photo).replace(/'/g,'%27')+'\')"></div>'
+                      : '<div class="k515-photo k515-nophoto"><i class="fa-solid fa-user-tie"></i></div>';
+    var bio=(Array.isArray(p.bioList)?p.bioList:[]).filter(function(r){ return r&&(r.year||r.text); });
+    if(!bio.length && p.bio){
+      bio=String(p.bio).split(/\r?\n/).map(function(line){ line=line.trim(); if(!line) return null;
+        var mm=line.match(/^([0-9][0-9.\-~\s]*[0-9]|[0-9]{4})\s+(.*)$/); return mm?{year:mm[1],text:mm[2]}:{year:'',text:line}; }).filter(Boolean);
+    }
+    if(window.kacBioSort) bio=window.kacBioSort(bio);   /* [K516] */
+    bio=bio.filter(function(r){ return !/^\s*[└ㄴ↳]\s*/.test(r.text||''); });   /* 세부(└) 줄은 요약 카드에서 뺌 */
+    var rows=bio.map(function(r){ var y=''; try{ y=r.year?profMgr.fmtYear(r.year):''; }catch(e){ y=r.year||''; }
+      return '<div class="k515-row"><span class="k515-y">'+esc(y||'·')+'</span><span class="k515-t">'+esc(r.text||'')+'</span></div>'; }).join('');
+    var contact=(p.phone||p.email) ? '<div class="k515-contact">'
+        +'<div class="k502-gqr-box" data-k502-name="'+name+'" data-k502-phone="'+esc(p.phone||'')+'" data-k502-email="'+esc(p.email||'')+'"></div>'
+        +'<div class="k515-ci">'
+        +(p.phone?'<div class="k515-ph"><i class="fa-solid fa-phone"></i>'+esc(p.phone)+'</div>':'')
+        +(p.email?'<div class="k515-em"><i class="fa-solid fa-envelope"></i>'+esc(p.email)+'</div>':'')
+        +'<div class="k515-hint"><i class="fa-solid fa-mobile-screen-button"></i>QR을 찍으면 연락처에 저장</div>'
+        +'</div></div>' : '';
+    return '<div class="k515-card">'
+      +'<div class="k515-top">'+photo+'<div class="k515-id"><div class="k515-name"><strong>'+name+'</strong><em>교수</em></div>'
+      +(p.msg?'<div class="k515-quote">'+esc(p.msg)+'</div>':'')+'</div></div>'
+      +'<div class="k515-bio">'+rows+'</div>'
+      +contact+'</div>';
+  }).join('');
+  return '<div class="guide-profile-slide k515-multi" data-n="'+list.length+'"><div class="k515-in">'
+    +'<div class="k515-head"><div class="k506-eyebrow">과정 담임교수</div><span class="k515-cnt">'+list.length+'명</span></div>'
+    +'<div class="k515-grid">'+cards+'</div></div></div>';
+};
+/* 경력이 카드보다 길면 넘치는 줄부터 숨김(잘린 글자가 보이지 않게) */
+window.k515Fit=function(){ try{
+  document.querySelectorAll('.k515-multi .k515-bio').forEach(function(b){
+    var rs=b.querySelectorAll('.k515-row'); rs.forEach(function(r){ r.style.display=''; });
+    var bot=b.getBoundingClientRect().bottom+1;
+    rs.forEach(function(r){ if(r.getBoundingClientRect().bottom>bot) r.style.display='none'; });
+  });
+}catch(e){} };
+(function(){ var o=window.k508Fit; window.k508Fit=function(){ try{ o&&o.apply(this,arguments); }catch(e){} window.k515Fit(); }; })();
+}catch(e){}
+/* [K522] 입교안내 로딩 카드 — 진행률(%)을 가운데 큰 숫자로, 0→목표값까지 부드럽게 올라가게(원형 링 + 아래 막대 함께) */
+try{
+window.k522Set=function(pct){ try{
+  var ring=document.getElementById('guideLoadingRing'), box=document.getElementById('guideLoadingPct'), arc=document.getElementById('guideLoadingArc'), bar=document.getElementById('guideLoadingBar');
+  if(!ring||!box) return; var C=2*Math.PI*52;
+  if(pct==null){ window._k522v=0; window._k522t=0; ring.classList.add('wait'); box.innerHTML='<i class="fa-solid fa-book-open"></i>'; if(arc) arc.style.strokeDashoffset=C*0.75; if(bar) bar.style.width='0%'; return; }
+  ring.classList.remove('wait'); window._k522t=Math.max(window._k522t||0, Math.min(100,pct));
+  if(!box.querySelector('b')) box.innerHTML='<b>0</b><small>%</small>';
+  if(window._k522raf) return;
+  (function step(){ var v=window._k522v||0, t=window._k522t||0; v+=Math.max(.4,(t-v)*.18); if(v>t) v=t; window._k522v=v;
+    var b=box.querySelector('b'); if(b) b.textContent=Math.round(v); if(arc) arc.style.strokeDashoffset=C*(1-v/100); if(bar) bar.style.width=v+'%';
+    window._k522raf = v<t ? requestAnimationFrame(step) : 0; })();
+}catch(e){} };
+}catch(e){}
+/* [K525] 퀴즈 리포트 '1등 발표' — ① [1등 발표]를 눌러야 이름이 나옴 ② 동점자가 있으면 명단을 보여 주고 [룰렛으로 1명 뽑기] ③ [본인 확인]을 누르면 사번·전화 뒷자리 표시 */
+try{
+window.k525Render=function(){ try{
+  var st=document.getElementById('summaryStats'); if(!st) return;
+  var box=document.getElementById('k525Win'); if(!box){ box=document.createElement('div'); box.id='k525Win'; st.insertAdjacentElement('afterend',box); }
+  var QM=(typeof quizMgr!=='undefined')?quizMgr:{}; var top=QM._k525Top||[], sc=(QM._k525Score||0), tq=(QM._k525TQ||0);
+  if(!top.length||!sc){ box.innerHTML=''; box.style.display='none'; return; }
+  box.style.display='';
+  var S=((typeof state!=='undefined')&&state&&state._dashStudentsCache)||{};
+  var esc=function(x){ return String(x==null?'':x).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var people=top.map(function(t){ var s=S[t]||{}, id=[]; var en=String(s.empNo||s.sabun||'').trim(); if(en) id.push('사번 '+en);
+    var ph=String(s.phone||'').replace(/\D/g,''); if(ph) id.push('전화 뒷자리 '+ph.slice(-4));
+    return { name:String(s.name||'').trim()||'이름 미확인', id:id.join(' · ')||'확인 정보 없음' }; });
+  var pts=tq?Math.round(sc/tq*100):0, state0={open:false,pick:people.length===1?0:null,idShown:false,spin:false};
+  var paint=function(){
+    var h='<div class="k525-card"><div class="k525-l"><div class="k525-ico"><i class="fa-solid fa-trophy"></i></div><div><div class="k525-t">오늘의 1등</div><div class="k525-s">'+pts+'점 · '+tq+'문항 중 '+sc+'문항 정답'+(people.length>1?' · 동점 '+people.length+'명':'')+'</div></div></div><div class="k525-r">';
+    if(!state0.open) h+='<button type="button" class="k525-btn gold" data-a="open"><i class="fa-solid fa-gift"></i> 1등 발표</button>';
+    else if(state0.pick==null){
+      h+='<div class="k525-tie">'+people.map(function(p){ return '<span>'+esc(p.name)+'</span>'; }).join('')+'</div>'
+        +'<div class="k525-slot" id="k525Slot" hidden></div><button type="button" class="k525-btn gold" data-a="spin"'+(state0.spin?' disabled':'')+'><i class="fa-solid fa-dharmachakra"></i> 룰렛으로 1명 뽑기</button>';
+    } else {
+      var p=people[state0.pick];
+      h+='<div class="k525-win"><b>'+esc(p.name)+'</b>'+(people.length>1?'<em>룰렛 당첨</em>':'')+'</div>'
+        +(state0.idShown?'<div class="k525-id"><i class="fa-solid fa-id-badge"></i> '+esc(p.id)+'</div>':'<button type="button" class="k525-btn" data-a="id"><i class="fa-solid fa-id-badge"></i> 본인 확인</button>')
+        +(people.length>1?'<button type="button" class="k525-btn ghost" data-a="again" title="동점자 명단으로 돌아가 다시 뽑기"><i class="fa-solid fa-rotate-right"></i> 다시</button>':'');
+    }
+    box.innerHTML=h+'</div></div>';
+  };
+  box.onclick=function(ev){ var b=ev.target.closest('[data-a]'); if(!b||b.disabled) return; var a=b.getAttribute('data-a');
+    if(a==='open'){ state0.open=true; paint(); }
+    else if(a==='id'){ state0.idShown=true; paint(); }
+    else if(a==='again'){ state0.pick=null; state0.idShown=false; paint(); }
+    else if(a==='spin'){
+      state0.spin=true; paint(); var slot=document.getElementById('k525Slot'); if(slot) slot.hidden=false;
+      var rnd=function(n){ try{ var u=new Uint32Array(1); crypto.getRandomValues(u); return u[0]%n; }catch(e){ return Math.floor(Math.random()*n); } };
+      var win=rnd(people.length), i=rnd(people.length), delay=60, t0=Date.now();
+      var chips=box.querySelectorAll('.k525-tie span');
+      (function tick(){
+        i=(i+1)%people.length; if(slot) slot.textContent=people[i].name; chips.forEach(function(c,k){ c.classList.toggle('on',k===i); });
+        var el=Date.now()-t0; if(el>2200) delay=Math.min(520,delay*1.22);
+        if(el>3600 && i===win){ setTimeout(function(){ state0.spin=false; state0.pick=win; paint(); },650); return; }
+        setTimeout(tick,delay);
+      })();
+    }
+  };
+  paint();
+}catch(e){} };
+}catch(e){}
+/* [K533] 퀴즈 선택 창 — 창이 열릴 때 카카오톡 채널 QR을 크게 그림(주소는 입교등록 QR과 같은 것) */
+(function(){
+  function draw(){ try{ var m=document.getElementById('quizSelectModal'), b=document.getElementById('k533Qr'); if(!m||!b) return;
+    if(getComputedStyle(m).display==='none') return;
+    /* [K540] 퀴즈방 직행 QR은 취소 — 카메라로 찍으면 카카오톡이 아닌 다른 브라우저로 열려 '입교등록 필요'가 뜸(등록 정보는 카카오톡 안 브라우저에 저장됨). 다시 카카오톡 채널 QR로 */
+    var url=(window.ui&&ui._kakaoChUrl)?ui._kakaoChUrl():''; if(!url || b.getAttribute('data-u')===url) return;
+    b.innerHTML=''; new QRCode(b,{ text:url, width:300, height:300, correctLevel:QRCode.CorrectLevel.M }); b.setAttribute('data-u',url); }catch(e){} }
+  function hook(){ var m=document.getElementById('quizSelectModal'); if(!m){ setTimeout(hook,1500); return; }
+    try{ new MutationObserver(draw).observe(m,{attributes:true,attributeFilter:['style','class']}); }catch(e){} draw(); }
+  hook();
+})();
+/* [K533] 퀴즈를 고른 뒤 START를 눌러야 시작 — 교육생이 들어올 시간을 줌 */
+(function(){
+  var run=null;
+  window.k533Pick=function(item,title,fn){ run=fn;
+    document.querySelectorAll('#savedQuizListContainer .k533-on').forEach(function(x){ x.classList.remove('k533-on'); });
+    if(item) item.classList.add('k533-on');
+    var b=document.getElementById('k533Start'), n=document.getElementById('k533Name');
+    if(b) b.disabled=false; if(n) n.textContent='선택한 퀴즈: '+(title||''); };
+  window.k533Go=function(){ var f=run; if(!f) return; run=null; window.k533Reset(); f(); };
+  window.k533Reset=function(){ run=null; var b=document.getElementById('k533Start'), n=document.getElementById('k533Name');
+    if(b) b.disabled=true; if(n) n.textContent='퀴즈를 먼저 선택해 주세요';
+    document.querySelectorAll('#savedQuizListContainer .k533-on').forEach(function(x){ x.classList.remove('k533-on'); }); };
+})();
+/* [K548] 퀴즈 선택 창의 X — 고른 퀴즈가 없으면 '진행할 퀴즈가 없습니다' 화면을 거치지 않고 바로 과정 운영 화면으로 나감. 퀴즈를 진행 중일 때 연 창이면 창만 닫음 */
+window.k548Close=function(){
+  try{ var m=document.getElementById('quizSelectModal'); if(m) m.style.display='none'; }catch(e){}
+  try{ if(window.k533Reset) window.k533Reset(); }catch(e){}
+  try{ if(typeof quizMgr!=='undefined' && quizMgr._hasQuiz && !quizMgr._hasQuiz() && quizMgr.closeQuizMode) quizMgr.closeQuizMode(); }catch(e){}
+};
+/* [K551] 퀴즈 선택 창 실시간 입장 인원 표시 */
+window.k551Set = function(inQ, all, etc){
+    try {
+        var a = document.getElementById('k551In'), b = document.getElementById('k551All'), bar = document.getElementById('k551Bar'), box = document.getElementById('k551Live');
+        if (!a || !b) return;
+        a.textContent = inQ; b.textContent = all;
+        var sub = document.getElementById('k551Sub');
+        if (sub) { sub.textContent = etc > 0 ? ('다른 화면 접속 중 ' + etc + '명 — 시작하면 이 화면에도 퀴즈가 뜹니다') : ''; sub.style.display = etc > 0 ? '' : 'none'; }
+        var pct = all > 0 ? Math.min(100, Math.round(inQ * 100 / all)) : 0;
+        if (bar) bar.style.width = pct + '%';
+        if (box) box.classList.toggle('k551-full', all > 0 && inQ >= all);
+    } catch(e){}
+};
+/* [K562] 연간계획 표 — 연도 고정: [전체]·[2026년]·[2027년] 단추로 한 해만 보이게 (여러 해가 섞이면 정신없으므로). 고른 연도는 이 PC에 기억 */
+(function(){
+  var KEY='k562Year', busy=false;
+  function yearOf(tr){ var i=tr.querySelector('td:nth-child(3) input'); var m=i && /^(\d{4})-/.exec(i.value||''); return m?m[1]:''; }
+  function apply(){
+    var a=document.getElementById('annualPlanEditorArea'); if(!a) return;
+    var rows=[].slice.call(a.querySelectorAll('tbody > tr')); if(!rows.length) return;
+    var years={}; rows.forEach(function(tr){ if(tr.hasAttribute('data-plan-row')){ var y=yearOf(tr); if(y) years[y]=1; } });
+    var list=Object.keys(years).sort(), pin=''; try{ pin=localStorage.getItem(KEY)||''; }catch(e){}
+    if(pin && !years[pin]) pin='';
+    var tools=document.querySelector('#view-annual .annual-editor-tools') || document.querySelector('.annual-editor-tools');
+    var box=document.getElementById('k562Years');
+    if(tools && !box){
+      box=document.createElement('div'); box.id='k562Years';
+      tools.insertBefore(box, tools.querySelector('.annual-add')||null);
+      box.addEventListener('click',function(e){ var b=e.target.closest('button[data-y]'); if(!b) return; try{ localStorage.setItem(KEY,b.getAttribute('data-y')); }catch(_){ } apply(); });
+    }
+    if(box){
+      var h='<span class="k562-lb">연도 고정</span>'+[''].concat(list).map(function(y){ return '<button type="button" data-y="'+y+'" class="'+(y===pin?'on':'')+'">'+(y?y+'년':'전체')+'</button>'; }).join('');
+      if(box._h!==h){ box._h=h; box.innerHTML=h; }
+      box.style.display = list.length>1 ? '' : 'none';
+    }
+    var sep=null, has=false; function flush(){ if(sep) sep.style.display = has?'':'none'; }
+    rows.forEach(function(tr){
+      if(tr.classList.contains('k472-year')){ tr.style.display = pin?'none':''; return; }
+      if(tr.classList.contains('annual-week-sep')){ flush(); sep=tr; has=false; return; }
+      if(tr.hasAttribute('data-plan-row')){ var y=yearOf(tr), show=!pin || !y || y===pin; tr.style.display = show?'':'none'; if(show) has=true; }
+    });
+    flush();
+  }
+  function start(){
+    var a=document.getElementById('annualPlanEditorArea'); if(!a){ setTimeout(start,1500); return; }
+    new MutationObserver(function(){ if(busy) return; busy=true; setTimeout(function(){ busy=false; try{ apply(); }catch(e){} },60); }).observe(a,{childList:true});
+    try{ apply(); }catch(e){}
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
+})();
+/* [K571] 건물 배치도 팝업 — 현황판 단추가 쓴다 (입교안내 단추는 K572에서 뺌: 그 자료에 이미 "훈련원 한눈에 보기" 쪽이 있다) */
+window.k571Map = function(){
+  try{
+    var old=document.getElementById('k571MapPop'); if(old){ old.remove(); return; }
+    var w=document.createElement('div'); w.id='k571MapPop';
+    w.style.cssText='position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:3vh 3vw;box-sizing:border-box;background:rgba(10,20,40,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .18s';
+    var box=document.createElement('div');
+    box.style.cssText='position:relative;max-width:min(1500px,94vw);max-height:92vh;overflow:auto;border-radius:18px;background:#0f1b33;box-shadow:0 24px 70px rgba(0,0,0,.45);-webkit-overflow-scrolling:touch';
+    var img=document.createElement('img'); img.src='catc_map.webp'; img.alt='항공기술훈련원 건물 배치도';
+    img.style.cssText='display:block;width:100%;height:auto;max-height:92vh;object-fit:contain;cursor:zoom-in;border-radius:18px';
+    var big=false;
+    img.onclick=function(e){ e.stopPropagation(); big=!big; img.style.width=big?'220%':'100%'; img.style.maxWidth=big?'none':''; img.style.maxHeight=big?'none':'92vh'; img.style.cursor=big?'zoom-out':'zoom-in'; };
+    var x=document.createElement('button'); x.type='button'; x.setAttribute('aria-label','닫기'); x.textContent='✕';
+    x.style.cssText='position:fixed;top:18px;right:22px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:#0f1b33;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)';
+    var cap=document.createElement('div'); cap.textContent='항공기술훈련원 건물 배치도 · 사진을 누르면 크게 보입니다';
+    cap.style.cssText='position:fixed;left:0;right:0;bottom:14px;text-align:center;color:#fff;font-size:13px;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.6);pointer-events:none';
+    var close=function(){ try{ document.removeEventListener('keydown',onKey,true); }catch(_){ } w.style.opacity='0'; setTimeout(function(){ try{ w.remove(); }catch(_){ } },180); };
+    var onKey=function(e){ if(e.key==='Escape'){ e.stopPropagation(); close(); } };
+    x.onclick=function(e){ e.stopPropagation(); close(); };
+    w.onclick=function(e){ if(e.target===w) close(); };
+    document.addEventListener('keydown',onKey,true);
+    box.appendChild(img); w.appendChild(box); w.appendChild(x); w.appendChild(cap);
+    (document.fullscreenElement||document.body).appendChild(w);
+    requestAnimationFrame(function(){ w.style.opacity='1'; });
+  }catch(e){ try{ window.open('catc_map.webp','_blank'); }catch(_){ } }
+};
+/* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
