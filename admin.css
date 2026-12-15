@@ -10421,8 +10421,28 @@ html body #view-home #k571MapBtn{ flex:none; display:flex; align-items:center; g
 html body #view-home #k571MapBtn:hover{ background:#edf4fe; }
 html body #view-home #k571MapBtn i{ color:#2459c9; }
 
-/* [K573] 현황판 숫자 카드 — 세 줄(아이콘·이름 / 숫자 / 설명)의 왼쪽 끝을 한 줄로 맞춘다.
-   전에는 줄마다 따로 가운데 정렬이라 줄 시작 위치가 제각각이었다. 묶음 자체는 카드 가운데에 둔다 */
-html body #view-home .kh2-stats .home-stat-card{ display:grid !important; grid-template-columns:max-content !important; justify-content:center !important; justify-items:start !important; align-content:center !important; text-align:left !important; }
-html body #view-home .kh2-stats .home-stat-card > *{ justify-self:start !important; margin-left:0 !important; margin-right:0 !important; text-align:left !important; }
-html body #view-home .kh2-stats .home-stat-card .stat-card-inner, html body #view-home .kh2-stats .home-stat-card .stat-value-row{ justify-content:flex-start !important; }
+/* [K574] K573(카드 왼쪽 줄맞춤)은 더 틀어져 보여서 뺐다 — 원래의 가운데 정렬로 되돌림.
+   건물 배치도 단추 글자는 옆의 '유관 시스템 바로가기'(18px)와 같은 크기로 */
+html body #view-home #k571MapBtn{ font-size:18px !important; font-weight:800 !important; }
+
+/* [K575] 현황판 아래 줄 — 날씨 | 건물 배치도 | 유관 시스템 : 글자 크기를 20px로 통일하고 세로줄로 구분.
+   건물 배치도·유관 시스템은 현황판 공통 팝업(뒤 흐림 + 머리띠 닫기)으로 연다 */
+html body #view-home .home-weather-row{ display:flex !important; align-items:stretch !important; gap:0 !important; }
+html body #view-home .home-weather-row > .home-weather-toggle{ flex:1 1 auto !important; min-width:0 !important; }
+html body #view-home.kh2 #homeWxCard #homeWxToggle b{ font-size:20px !important; font-weight:800 !important; color:#142f50 !important; }
+html body #view-home #k571MapBtn, html body #view-home #familySiteButton{ display:flex !important; align-items:center !important; justify-content:center !important; gap:10px !important; margin:0 !important; padding:10px 26px !important; border:0 !important; border-radius:10px !important; background:none !important; color:#142f50 !important; font-family:inherit !important; font-size:20px !important; font-weight:800 !important; line-height:1.2 !important; white-space:nowrap !important; cursor:pointer; }
+html body #view-home #k571MapBtn:hover, html body #view-home #familySiteButton:hover{ background:#edf4fe !important; }
+html body #view-home #k571MapBtn > i, html body #view-home #familySiteButton > i:first-child{ color:#2459c9 !important; font-size:19px !important; }
+html body #view-home #k575MapSeg, html body #view-home #familySiteContainer{ flex:none !important; display:flex !important; align-items:center !important; margin:0 0 0 14px !important; padding:0 0 0 14px !important; border-left:1px solid #dbe5f2 !important; }
+html body #view-home #familyChevron{ display:none !important; }
+html body #view-home #familySiteMenu{ display:none !important; }
+/* 팝업 내용 */
+html body #homeStatModal.k575-wide > div{ max-width:min(1500px, 94vw, calc((82vh - 250px) * 1.5 + 90px)) !important; width:94% !important; }   /* 사진(3:2)이 양옆 빈 띠 없이 꽉 차는 폭 */
+html body #homeStatModal .k575-map{ border-radius:16px; overflow:auto; background:#0f1b33; max-height:calc(82vh - 240px); }
+html body #homeStatModal .k575-map img{ display:block; width:100%; height:auto; cursor:zoom-in; }
+html body #homeStatModal .k575-map.big img{ width:200%; cursor:zoom-out; }
+html body #homeStatModal .k575-tip{ margin:12px 2px 0; color:#64748b; font-size:14px; font-weight:700; }
+html body #homeStatModal .k575-links{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+html body #homeStatModal .k575-links a{ display:flex; align-items:center; gap:14px; padding:20px 22px; border:1px solid #dfe7f2; border-radius:16px; background:#fff; color:#142f50; font-size:19px; font-weight:800; text-decoration:none; transition:background-color .12s, border-color .12s, transform .12s; }
+html body #homeStatModal .k575-links a:hover{ background:#f1f6ff; border-color:#b9cdf3; transform:translateY(-1px); }
+html body #homeStatModal .k575-links a i{ width:44px; height:44px; flex:none; display:inline-flex; align-items:center; justify-content:center; border-radius:12px; background:#eef4ff; color:#2459c9 !important; font-size:19px; }
