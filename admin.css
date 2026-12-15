@@ -9344,17 +9344,1079 @@ body.in-course #observerToggleButton { display: flex; }
 .student-app-choices { display:grid; gap:7px; }
 .student-app-choices label { background:#f4f8fd; border-radius:8px; padding:10px; font-weight:750; }
 
+/* [K455] 과정운영현황 개편 — 위아래 시원하게, 현황 띠 크게, 큰 버튼 4개 */
+html body #view-dashboard .course-hero-refined{ padding:58px 56px 34px !important; gap:28px 24px !important; }
+html body #view-dashboard .course-hero-refined #dashCourseTitle{ font-size:52px !important; line-height:1.15 !important; }
+html body #view-dashboard .course-hero-refined .hero-title-plane{ font-size:36px !important; }
+html body #view-dashboard .course-hero-refined > .dash-today-summary{ display:none !important; }
+#view-dashboard .k455-stats{ flex:1 1 100%; width:100%; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-top:1px solid rgba(255,255,255,.25); padding-top:22px; margin-top:6px; }
+#view-dashboard .k455-s{ all:unset; box-sizing:border-box; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:16px; padding:10px 8px; border-radius:14px; color:#fff; position:relative; transition:background .15s; }
+#view-dashboard .k455-s + .k455-s{ border-left:1px solid rgba(255,255,255,.22); border-radius:0; }
+#view-dashboard .k455-s:hover{ background:rgba(255,255,255,.08); }
+#view-dashboard .k455-sl{ display:inline-flex; align-items:center; gap:10px; font-size:21px; font-weight:800; color:#d6e6ff; white-space:nowrap; }
+#view-dashboard .k455-sl i{ font-size:20px; color:#a8d0ff; }
+#view-dashboard .k455-sv{ font-size:50px; font-weight:900; line-height:1; letter-spacing:-1px; color:#fff; white-space:nowrap; font-family:Pretendard, sans-serif; }
+#view-dashboard .k455-sv small{ font-size:22px; font-weight:800; margin-left:4px; color:#e2ecfb; }
+#view-dashboard .k455-new{ font-size:13px; font-weight:900; color:#fff; background:#ef4444; border-radius:999px; padding:4px 9px; letter-spacing:.5px; align-self:flex-start; animation:k455blink 1.2s ease-in-out infinite; }
+@keyframes k455blink{ 50%{ opacity:.45; } }
+html body #view-dashboard .dash-premium-grid{ display:none !important; }   /* 오늘의 운영·공지 카드는 큰 버튼과 바로가기로 대체 (값 계산용으로 화면 밖에 남김) */
+#view-dashboard .k455-big{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); background:#fff; border:1px solid #dfe7f2; border-radius:28px; box-shadow:0 10px 30px rgba(15,29,58,.06); overflow:hidden; margin:20px 0 0; }
+#view-dashboard .k455-b{ all:unset; box-sizing:border-box; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:34px 12px 30px; text-align:center; transition:background .15s; }
+#view-dashboard .k455-b + .k455-b{ border-left:1px solid #e6edf6; }
+#view-dashboard .k455-b:hover{ background:#f7faff; }
+#view-dashboard .k455-bh{ display:inline-flex; align-items:center; gap:14px; font-size:clamp(20px,1.5vw,26px); font-weight:800; color:#1e293b; }
+#view-dashboard .k455-bi{ width:58px; height:58px; border-radius:16px; display:inline-flex; align-items:center; justify-content:center; font-size:25px; }
+#view-dashboard .k455-bv{ font-size:clamp(48px,4.2vw,70px); font-weight:900; line-height:1; color:#0f1d3a; letter-spacing:-1.5px; font-family:Pretendard, sans-serif; }
+#view-dashboard .k455-bs{ font-size:17px; font-weight:700; color:#64748b; }
+@media(max-width:900px){ #view-dashboard .k455-stats, #view-dashboard .k455-big{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+html body #view-dashboard .course-hero-refined{ padding:80px 60px 46px !important; gap:40px 24px !important; }
+#view-dashboard .k455-stats{ padding-top:30px; }
+#view-dashboard .k455-s{ padding:16px 8px; }
+/* [K456] 과정담임 '외 N명'을 이름 옆 같은 줄에 */
+#view-dashboard .prof-glass-card .staff-entry:first-child{ display:flex; align-items:center; gap:6px; }
+#view-dashboard .prof-glass-card .staff-entry:first-child > .staff-role-button{ flex:1 1 auto; width:auto; }
+#view-dashboard .staff-entry #dashProfMore{ margin:0 4px 0 0 !important; flex:0 0 auto; white-space:nowrap; }
+/* [K457] 퇴교차량 신청 현황 팝업 */
+.k457-wrap{ padding:6px 2px; }
+.k457-tb{ width:100%; border-collapse:separate; border-spacing:0; border:1px solid #e2e8f0; border-radius:16px; overflow:hidden; font-size:17px; }
+.k457-tb th{ background:#e6edf7; color:#1e3a6e; font-weight:900; padding:14px 12px; text-align:center; font-size:16px; }
+.k457-tb td{ padding:16px 12px; text-align:center; border-top:1px solid #eef2f7; font-weight:800; color:#334155; }
+.k457-tb td small{ display:block; margin-top:3px; font-size:13px; font-weight:700; color:#94a3b8; }
+.k457-r{ cursor:pointer; } .k457-r:hover td{ background:#f5f9ff; }
+.k457-t{ color:#4f46e5 !important; font-size:19px; }
+.k457-sum td{ background:#f8fafc; font-weight:900; color:#0f172a; border-top:2px solid #cbd5e1; }
+.k457-note{ margin:12px 4px 0; color:#64748b; font-size:14px; font-weight:700; }
+/* [K459] 팝업 아래쪽 중복 닫기(X) 숨김 — 머리띠의 닫기만 사용 */
+.k391m .k391-foot .k391-b1, #missingAttendanceModal .k386-foot{ display:none !important; }
+.k391m .k391-foot:empty{ display:none !important; }
+/* [K459] 청렴·노조 교육장 팝업 크게 */
+.k391m .k391-edus{ gap:20px !important; }
+.k391m .k391-edu{ padding:34px 34px 30px !important; gap:16px !important; min-height:220px; justify-content:center; border-radius:20px !important; }
+.k391m .k391-edu-n{ font-size:22px !important; }
+.k391m .k391-edu-n em{ font-size:15px !important; padding:2px 10px !important; }
+.k391m .k391-edu b{ font-size:40px !important; line-height:1.25 !important; }
+.k391m .k391-edu-s{ font-size:18px !important; }
+.k391m .k391-foot:not(:has(.k391-b2)){ display:none !important; }
+/* [K460] 유관 시스템 바로가기 — 버튼 바로 위에 붙어서 열리고, 정돈된 목록 */
+html body #view-home #familySiteMenu:not([hidden]){ position:absolute; right:0; left:auto; bottom:calc(100% + 10px); top:auto; width:300px; flex-direction:column; gap:2px; padding:8px; border-radius:16px; border:1px solid #dbe5f2; box-shadow:0 18px 40px rgba(15,40,80,.18); z-index:50; }
+html body #view-home #familySiteMenu:not([hidden])::after{ content:''; position:absolute; right:40px; bottom:-7px; width:12px; height:12px; background:#fff; border-right:1px solid #dbe5f2; border-bottom:1px solid #dbe5f2; transform:rotate(45deg); }
+html body #view-home #familySiteMenu a{ display:flex !important; align-items:center; gap:12px; padding:11px 12px !important; border-radius:10px; font-size:15px !important; font-weight:800 !important; color:#1e3a6e !important; text-decoration:none; }
+html body #view-home #familySiteMenu a i{ width:32px; height:32px; flex:0 0 32px; display:inline-flex; align-items:center; justify-content:center; border-radius:9px; background:#eef2f8; color:#1e3a6e !important; font-size:14px; margin:0 !important; }
+html body #view-home #familySiteMenu a:hover{ background:#f1f6fd !important; }
+html body #view-home #familySiteMenu a:hover i{ background:#1e3a6e; color:#fff !important; }
+/* [K461] 연간 교육운영계획 페이지 */
+#view-annual{ flex-direction:column; align-items:center; }
+#view-annual .k461-card{ width:92%; max-width:1200px; background:#fff; border:1px solid #dfe7f2; border-radius:24px; box-shadow:0 10px 30px rgba(15,29,58,.06); padding:24px 28px; margin:0 auto 22px; box-sizing:border-box; }
+#view-annual .k461-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; flex-wrap:wrap; }
+#view-annual .k461-head h2{ margin:0; font-size:21px; font-weight:900; color:#0f1d3a; display:flex; align-items:center; gap:10px; }
+#view-annual .k461-head h2 i{ color:#1e3a6e; }
+#view-annual .k461-hint{ font-size:14px; font-weight:700; color:#64748b; }
+#view-annual .k461-tb{ width:100%; border-collapse:separate; border-spacing:0; border:1px solid #e2e8f0; border-radius:16px; overflow:hidden; }
+#view-annual .k461-tb th{ background:#e6edf7; color:#1e3a6e; font-size:15px; font-weight:900; padding:12px 10px; text-align:center; }
+#view-annual .k461-tb th small{ display:block; font-size:12px; font-weight:700; color:#64748b; margin-top:2px; }
+#view-annual .k461-tb td{ padding:13px 10px; border-top:1px solid #eef2f7; text-align:center; font-size:16px; color:#1e293b; transition:background .3s; }
+#view-annual .k461-tb .l{ text-align:left; }
+#view-annual .k461-tb td small{ display:block; font-size:13px; color:#94a3b8; font-weight:700; margin-top:2px; }
+#view-annual .k461-room{ display:inline-block; padding:4px 10px; border-radius:8px; background:#eef2f8; color:#1e3a6e; font-size:14px; }
+#view-annual td.k461-saved{ background:#ecfdf5; }
+#view-annual .k461-sw{ position:relative; display:inline-block; width:48px; height:28px; cursor:pointer; }
+#view-annual .k461-sw input{ opacity:0; width:0; height:0; position:absolute; }
+#view-annual .k461-sw span{ position:absolute; inset:0; background:#cbd5e1; border-radius:999px; transition:background .2s; }
+#view-annual .k461-sw span::after{ content:''; position:absolute; left:3px; top:3px; width:22px; height:22px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:transform .2s; }
+#view-annual .k461-sw input:checked + span{ background:#2459c9; }
+#view-annual .k461-sw input:checked + span::after{ transform:translateX(20px); }
+#view-annual .k461-sw input:disabled + span{ opacity:.5; cursor:not-allowed; }
+#view-annual .k461-empty{ padding:26px; text-align:center; color:#94a3b8; font-weight:800; margin:0; }
+#view-annual .k461-plan{ padding:0; overflow:hidden; }
+#view-annual .k461-plan .annual-editor{ width:100% !important; max-width:none !important; max-height:none !important; margin:0 !important; box-shadow:none !important; border-radius:0 !important; position:static !important; transform:none !important; }
+#view-annual .k461-plan .annual-close{ display:none !important; }
+#view-annual .k461-plan #annualPlanEditorArea{ max-height:none !important; }
+#view-annual > .view-header{ width:92% !important; max-width:1200px !important; box-sizing:border-box; }
+#view-annual > .view-header .k380-banner{ width:100%; }
+#view-annual .k461-plan .annual-editor-heading{ display:none !important; }
+/* [K463] 상단바 뒤로가기 아이콘 — 소메뉴에서는 숨김(과정명 누르면 뒤로는 유지) / 소메뉴 띠의 뒤로가기는 상단바와 같은 모양 */
+html body.in-course.k463-sub #headerCourseInfo #headerBackBtn, html body.k463-sub #headerCourseInfo #headerBackBtn{ display:none !important; }
+body.k463-sub #headerCourseInfo::before{ display:none !important; }
+html body .view-header .submenu-back{ font-size:22px !important; width:40px; height:40px; flex:0 0 40px; border-radius:10px; }
+/* [K464] 퇴교 카드: 00:00 아래 안내 문구 */
+#k417DepCard::after{ content:"눌러서 출발 시간 입력·수정" !important; }
+/* [K465] 연간계획 — 표 머리 고정(표 안에서 스크롤), 해당 없음 표시, 띠 버튼 아이콘 정렬 */
+#view-annual .k461-plan #annualPlanEditorArea{ max-height:calc(100vh - 300px) !important; overflow:auto !important; }
+#view-annual .k461-na{ display:inline-block; padding:5px 12px; border-radius:999px; background:#f1f5f9; color:#94a3b8; font-size:13px; font-weight:800; }
+#view-annual .k380-r .k380-tool{ display:inline-flex !important; align-items:center !important; gap:8px !important; height:44px; padding:0 18px !important; font-size:15px !important; }
+#view-annual .k380-r .k380-tool i{ font-size:16px !important; width:18px; text-align:center; margin:0 !important; line-height:1 !important; }
+/* [K466] 배정 창 명단 추가·삭제 */
+.prof-swap-box .k466-ed{ margin-top:14px; border-top:1px solid #e2e8f0; padding-top:12px; }
+.prof-swap-box .k466-ed summary{ cursor:pointer; font-size:15px; font-weight:800; color:#1e3a6e; list-style:none; display:flex; align-items:center; gap:8px; }
+.prof-swap-box .k466-ed summary::after{ content:'\25BE'; margin-left:auto; color:#94a3b8; }
+.prof-swap-box .k466-ed[open] summary::after{ content:'\25B4'; }
+.prof-swap-box .k466-list{ list-style:none; margin:10px 0; padding:0; max-height:180px; overflow:auto; display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.prof-swap-box .k466-list li{ display:flex; align-items:center; justify-content:space-between; gap:6px; padding:7px 10px; border:1px solid #e2e8f0; border-radius:10px; font-size:14px; font-weight:700; color:#334155; }
+.prof-swap-box .k466-list li.k466-none{ grid-column:1/-1; justify-content:center; color:#94a3b8; }
+.prof-swap-box .k466-del{ border:0; background:#fef2f2; color:#dc2626; width:28px; height:28px; border-radius:8px; cursor:pointer; flex:0 0 28px; }
+.prof-swap-box .k466-add{ display:flex; gap:8px; }
+.prof-swap-box .k466-add .k466-in{ flex:1; min-width:0; height:42px; padding:0 12px; border:1.5px solid #dbe3ef; border-radius:10px; font:inherit; font-size:15px; }
+.prof-swap-box .k466-add .k466-rank{ height:42px; border:1.5px solid #dbe3ef; border-radius:10px; padding:0 8px; font:inherit; font-size:14px; }
+.prof-swap-box .k466-addbtn{ height:42px; padding:0 16px; border:0; border-radius:10px; background:#2459c9; color:#fff; font:inherit; font-size:15px; font-weight:800; cursor:pointer; }
+/* [K467] 과정담임·과정운영 카드 — 이름 크게 */
+html body #view-dashboard .staff-label{ font-size:16px !important; }
+html body #view-dashboard .staff-person .staff-rank{ font-size:15px !important; }
+html body #view-dashboard .staff-role-button .staff-person strong, html body #view-dashboard #dashCoordName strong{ font-size:24px !important; }
+html body #view-dashboard .staff-icon{ width:34px !important; height:34px !important; font-size:16px !important; }
+html body #view-dashboard .staff-role-button{ grid-template-columns:34px max-content minmax(0,1fr) !important; gap:12px !important; padding:10px 6px !important; }
+html body #view-dashboard .course-hero-refined .prof-glass-card{ padding:8px 16px !important; }
+/* [K468] 강의실 실시간 현황판 — 운영 과정 현황 팝업처럼 둥근 줄 카드 */
+html body #view-waiting .waiting-table{ background:transparent !important; border:0 !important; box-shadow:none !important; padding:0 !important; overflow:visible !important; }
+html body #view-waiting .modern-table{ border-collapse:separate !important; border-spacing:0 12px !important; width:100%; table-layout:auto; background:transparent !important; }
+html body #view-waiting .modern-table thead th{ background:transparent !important; border:0 !important; color:#64748b !important; font-size:15px !important; font-weight:800 !important; padding:4px 16px !important; text-align:center; }
+html body #view-waiting .modern-table thead th.k468-course{ text-align:left; }
+html body #view-waiting tr.k468-row td{ background:#fff !important; border-top:1px solid #e2e8f0 !important; border-bottom:1px solid #e2e8f0 !important; padding:22px 16px !important; text-align:center; font-size:18px; color:#1e293b; vertical-align:middle; }
+html body #view-waiting tr.k468-row td:first-child{ border-left:1px solid #e2e8f0 !important; border-radius:18px 0 0 18px; }
+html body #view-waiting tr.k468-row td:last-child{ border-right:1px solid #e2e8f0 !important; border-radius:0 18px 18px 0; }
+html body #view-waiting tr.k468-row:hover td{ background:#f7faff !important; }
+html body #view-waiting tr.k468-row.is-my-room td{ background:#eff6ff !important; border-color:#bfdbfe !important; }
+#view-waiting .k468-no{ width:70px; font-weight:900; color:#64748b; }
+#view-waiting td.k468-course{ text-align:left !important; }
+#view-waiting .k468-room{ display:inline-block; padding:6px 14px; border-radius:10px; background:#eef2ff; color:#1e3a8a; font-size:16px; font-weight:900; margin-right:16px; vertical-align:middle; }
+#view-waiting td.k468-course b{ font-size:21px; font-weight:900; color:#0f172a; vertical-align:middle; }
+#view-waiting .k468-end{ margin-left:10px; padding:3px 10px; border-radius:999px; background:#e5e7eb; color:#6b7280; font-size:13px; font-weight:800; }
+#view-waiting .k468-prof span{ display:inline-flex; align-items:center; gap:8px; padding:8px 16px; border-radius:10px; background:#f1f5f9; font-weight:800; font-size:17px; white-space:nowrap; }
+#view-waiting .k468-prof i{ color:#64748b; }
+#view-waiting .k468-cnt b{ font-size:24px; font-weight:900; color:#0f172a; margin-right:2px; }
+#view-waiting .k468-place{ font-size:15px !important; font-weight:700; color:#475569 !important; }
+#view-waiting .k468-btn{ display:inline-flex; align-items:center; gap:8px; padding:11px 20px; border-radius:12px; border:1px solid #c7d7fe; background:#eff6ff; color:#1d4ed8; font:inherit; font-size:16px; font-weight:900; cursor:pointer; white-space:nowrap; }
+#view-waiting .k468-btn:hover{ background:#2459c9; color:#fff; border-color:#2459c9; }
+/* [K470] 바로가기의 '전체 메뉴' 버튼 숨김 */
+html body #view-dashboard .course-catalog-open{ display:none !important; }
+/* [K471] 메뉴 배치 설정 — 한 화면에 다 보이는 큰 타일 */
+html body #dashboardLayoutDialog{ width:min(1040px, calc(100vw - 36px)) !important; }
+html body #dashboardLayoutDialog .layout-table-scroll{ max-height:none !important; overflow:visible !important; border:0 !important; }
+html body #dashboardLayoutDialog .layout-table{ display:block; }
+html body #dashboardLayoutDialog .layout-table thead{ display:block; margin-bottom:12px; }
+html body #dashboardLayoutDialog .layout-table thead tr{ display:flex; justify-content:flex-end; }
+html body #dashboardLayoutDialog .layout-table thead th{ position:static !important; background:#eef4fb; border:0 !important; border-radius:999px; padding:8px 18px !important; font-size:16px; font-weight:900; color:#1e3a6e; }
+html body #dashboardLayoutDialog .layout-table thead th:first-child{ display:none; }
+html body #dashboardLayoutDialog .layout-table tbody{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+html body #dashboardLayoutDialog .layout-table tbody tr{ display:flex; align-items:center; gap:12px; padding:14px 16px; border:1.5px solid #e2e8f0; border-radius:14px; background:#fff !important; cursor:pointer; transition:border-color .15s, background .15s; }
+html body #dashboardLayoutDialog .layout-table tbody tr:hover{ border-color:#93c5fd; }
+html body #dashboardLayoutDialog .layout-table tbody tr:has(input:checked){ border-color:#2459c9; background:#eff6ff !important; box-shadow:0 0 0 2px rgba(36,89,201,.15); }
+html body #dashboardLayoutDialog .layout-table tbody tr:has(input:disabled:not(:checked)){ opacity:.42; cursor:not-allowed; }
+html body #dashboardLayoutDialog .layout-table tbody th, html body #dashboardLayoutDialog .layout-table tbody td{ border:0 !important; padding:0 !important; }
+html body #dashboardLayoutDialog .layout-table tbody th{ order:2; flex:1; font-size:18px; font-weight:800; color:#0f1d3a; display:flex; align-items:center; gap:10px; }
+html body #dashboardLayoutDialog .layout-table tbody th i{ width:26px; font-size:19px; text-align:center; color:#1e3a6e; }
+html body #dashboardLayoutDialog .layout-table tbody td{ order:1; }
+html body #dashboardLayoutDialog .layout-table tbody td[hidden], html body #dashboardLayoutDialog .layout-table tbody td:nth-child(n+3){ display:none; }
+html body #dashboardLayoutDialog .layout-table input{ width:24px !important; height:24px !important; }
+html body #dashboardLayoutDialog .entry-choice-info{ font-size:15px; }
+@media(max-width:760px){ html body #dashboardLayoutDialog .layout-table tbody{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+/* [K472] 연간계획 — 해 바뀌는 경계 사선 띠 */
+#annualPlanEditorArea tr.k472-year td{ padding:0 !important; height:38px; border-top:3px solid #1e3a6e !important; background:repeating-linear-gradient(135deg, #1e3a6e 0 14px, #2c4f8f 14px 28px) !important; text-align:center; }
+#annualPlanEditorArea tr.k472-year td span{ display:inline-block; padding:5px 22px; border-radius:999px; background:#fde047; color:#1e3a6e; font-size:15px; font-weight:900; letter-spacing:1px; box-shadow:0 2px 6px rgba(0,0,0,.25); }
+/* [K471] 머리 칸의 다른 배치 이름 숨김 */
+html body #dashboardLayoutDialog .layout-table thead th:nth-child(n+3){ display:none !important; }
+/* [K477] 모든 소메뉴 띠 오른쪽 버튼 — 아이콘·글자 같은 높이로 가운데 정렬, 크기 통일 */
+html body .view-header.k380h .k380-r{ display:flex !important; align-items:center !important; gap:10px !important; }
+html body .view-header.k380h .k380-r > button, html body .view-header.k380h .k380-r > a, html body .view-header.k380h .k380-r > label{ display:inline-flex !important; align-items:center !important; justify-content:center !important; gap:8px !important; height:44px !important; min-height:44px !important; padding:0 18px !important; font-size:15px !important; line-height:1 !important; box-sizing:border-box !important; white-space:nowrap; }
+html body .view-header.k380h .k380-r > button i, html body .view-header.k380h .k380-r > a i, html body .view-header.k380h .k380-r > label i{ font-size:16px !important; width:18px !important; height:auto !important; margin:0 !important; line-height:1 !important; text-align:center; vertical-align:middle !important; }
+html body .view-header.k380h .k380-r > button span{ line-height:1 !important; }
+html body .view-header.k380h .k380-r > button:not(:has(span)):not(:has(b)){ padding:0 !important; width:44px; }
+html body .view-header.k380h .k380-r > button[hidden]{ display:none !important; }
+/* [K478] 옵저버 전환·강의실 입장 팝업 — 크게, 글자 크게 */
+html body .entry-choice-card:not(.dashboard-choice){ width:min(640px, calc(100vw - 36px)) !important; padding:34px 36px 30px !important; border-radius:26px !important; }
+html body .entry-choice-card:not(.dashboard-choice) .entry-choice-head h3{ font-size:28px !important; }
+html body .entry-choice-card:not(.dashboard-choice) .entry-choice-icon{ width:64px !important; height:64px !important; font-size:26px !important; border-radius:18px !important; }
+html body .entry-choice-card:not(.dashboard-choice) .entry-choice-close{ width:50px !important; height:50px !important; font-size:20px !important; }
+html body .entry-choice-card:not(.dashboard-choice) .entry-choice-info{ font-size:20px !important; line-height:1.6 !important; margin:20px 0 26px !important; }
+html body .entry-choice-card:not(.dashboard-choice) .entry-choice-actions button{ height:58px !important; padding:0 30px !important; font-size:19px !important; border-radius:14px !important; }
+html body .entry-choice-card:not(.dashboard-choice) .entry-choice-options button{ padding:20px 22px !important; font-size:19px !important; }
+html body .entry-choice-card:not(.dashboard-choice) .entry-choice-options button b{ font-size:21px !important; }
+html body .entry-choice-card:not(.dashboard-choice) .entry-choice-options button small{ font-size:16px !important; }
+html body .entry-choice-card:not(.dashboard-choice) .entry-choice-options button > i:first-child{ font-size:24px !important; }
+#roleChoiceRoomLabel{ font-size:16px !important; }
+/* [K479] 통합 검색 팝업 */
+.k479m{ position:fixed; inset:0; z-index:20000; display:flex; align-items:flex-start; justify-content:center; padding-top:9vh; background:rgba(10,20,40,.55); backdrop-filter:blur(4px); }
+.k479m .k479-box{ width:min(980px, calc(100vw - 40px)); max-height:80vh; display:flex; flex-direction:column; background:#fff; border-radius:22px; overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,.45); }
+.k479m .k479-head{ display:flex; align-items:center; justify-content:space-between; padding:18px 24px; background:linear-gradient(120deg,#0b2a5b,#0b57b0); color:#fff; font-size:21px; font-weight:900; }
+.k479m .k479-head span{ display:flex; align-items:center; gap:10px; }
+.k479m .k479-x{ width:42px; height:42px; border:0; border-radius:50%; background:rgba(255,255,255,.18); color:#fff; font-size:18px; cursor:pointer; }
+.k479m .k479-search{ display:flex; align-items:center; gap:12px; margin:18px 24px 6px; padding:0 18px; height:58px; border:2px solid #2459c9; border-radius:16px; }
+.k479m .k479-search i{ color:#64748b; font-size:20px; }
+.k479m .k479-search input{ flex:1; border:0; outline:0; font:inherit; font-size:20px; font-weight:700; color:#0f172a; background:transparent; }
+.k479m .k479-res{ overflow:auto; padding:6px 24px 24px; }
+.k479m .k479-res h4{ display:flex; align-items:center; gap:8px; margin:16px 2px 8px; font-size:16px; font-weight:900; color:#1e3a6e; }
+.k479m .k479-res h4 b{ background:#e6edf7; border-radius:999px; padding:1px 10px; font-size:14px; }
+.k479m .k479-row{ width:100%; display:flex; align-items:center; gap:14px; text-align:left; padding:14px 16px; margin-bottom:8px; border:1px solid #e2e8f0; border-radius:14px; background:#fff; font:inherit; cursor:pointer; }
+.k479m .k479-row:hover{ border-color:#93c5fd; background:#f7faff; }
+.k479m .k479-row > i{ margin-left:auto; color:#94a3b8; }
+.k479m .k479-room{ padding:5px 12px; border-radius:9px; background:#eef2ff; color:#1e3a8a; font-weight:900; font-size:15px; white-space:nowrap; }
+.k479m .k479-person{ min-width:110px; display:flex; flex-direction:column; }
+.k479m .k479-person b{ font-size:19px; color:#0f172a; } .k479m .k479-person small{ font-size:13px; color:#94a3b8; font-weight:700; }
+.k479m .k479-main{ flex:1; min-width:0; display:flex; flex-direction:column; }
+.k479m .k479-main b{ font-size:17px; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .k479m .k479-main small{ font-size:13px; color:#64748b; font-weight:700; }
+.k479m .k479-tag{ padding:6px 12px; border-radius:999px; background:#f1f5f9; color:#334155; font-size:14px; font-weight:800; white-space:nowrap; }
+.k479m .k479-tag.ok{ background:#dcfce7; color:#15803d; } .k479m .k479-tag.no{ background:#fef3c7; color:#b45309; }
+.k479m .k479-end{ padding:4px 10px; border-radius:999px; background:#e5e7eb; color:#6b7280; font-size:12px; font-weight:800; }
+.k479m .k479-hint{ padding:30px; text-align:center; color:#94a3b8; font-weight:800; font-size:16px; margin:0; }
+/* [K480] 퇴교차량 신청 현황 팝업 — 글자 크게, 줄 넉넉히 */
+html body .k457-tb{ font-size:22px !important; border-radius:20px !important; }
+html body .k457-tb th{ font-size:20px !important; padding:20px 16px !important; }
+html body .k457-tb td{ font-size:24px !important; padding:26px 16px !important; }
+html body .k457-tb td b{ font-size:24px !important; }
+html body .k457-tb td small{ font-size:16px !important; margin-top:6px !important; }
+html body .k457-t{ font-size:28px !important; }
+html body .k457-sum td{ font-size:26px !important; }
+html body .k457-note{ font-size:17px !important; margin-top:16px !important; }
+/* [K481] 교육생 현황 팝업 — 화살표 없이 '고른 줄 강조 + 오른쪽 제목에 과정 표시'(목록-상세 방식), 열 정렬 통일 */
+#hsmStuList .hsm-crow.on::after, #hsmStuList .hsm-crow.on::before{ display:none !important; content:none !important; }
+#hsmStuMid .hsm-tbox{ border-color:#e2e8f0 !important; box-shadow:none !important; }
+#hsmStuList .hsm-chead, #hsmStuList .hsm-crow, #hsmStuList .hsm-cfoot{ display:grid !important; grid-template-columns:minmax(0,1fr) 84px 84px !important; align-items:center !important; column-gap:0 !important; padding-left:22px !important; padding-right:12px !important; margin:0 !important; box-sizing:border-box; }
+#hsmStuList .hsm-chead > div:not(:first-child), #hsmStuList .hsm-cfoot > div:not(:first-child), #hsmStuList .hsm-cnum{ text-align:center !important; justify-self:stretch !important; }
+#hsmStuList .hsm-crow{ position:relative; min-height:84px; border:0 !important; border-radius:0 !important; border-bottom:1px solid #eef2f7 !important; background:#fff !important; box-shadow:none !important; cursor:pointer; }
+#hsmStuList .hsm-crow:hover{ background:#f7faff !important; }
+#hsmStuList .hsm-crow.on{ background:#eef4ff !important; border-bottom:1px solid #eef2f7 !important; }
+#hsmStuList .hsm-crow.on::after{ display:block !important; content:"" !important; position:absolute; left:0; top:10px; bottom:10px; width:5px; height:auto; margin:0; border:0; border-radius:0 4px 4px 0; background:#2459c9; }
+#hsmStuList .hsm-cname{ display:flex; flex-direction:column; gap:4px; min-width:0; text-align:left; }
+#hsmStuList .hsm-cname span{ font-size:14px; font-weight:800; color:#2459c9; }
+#hsmStuList .hsm-cname b{ font-size:19px; font-weight:900; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#hsmStuList .hsm-cnum{ font-size:28px !important; font-weight:900; color:#0f172a; }
+#hsmStuList .hsm-cnum.z{ color:#94a3b8 !important; }
+#hsmStuMid .hsm-sec{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+#hsmStuMid .k481-sel{ display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px; background:#eef4ff; border:1px solid #c7d7fe; color:#0f172a; font-size:15px; font-weight:800; }
+#hsmStuMid .k481-sel em{ font-style:normal; color:#2459c9; font-weight:900; }
+#hsmStuMid .k481-sel b{ margin-left:4px; padding-left:10px; border-left:1px solid #c7d7fe; color:#475569; font-size:14px; }
+#hsmStuMid .k481-sel{ white-space:nowrap; }
+/* [K482] 날씨 알약 앞에 '현재' 표시 */
+#homeWxNow::before{ content:"현재"; display:inline-flex; align-items:center; margin-right:8px; padding:2px 9px; border-radius:999px; background:#2459c9; color:#fff; font-size:12.5px; font-weight:900; letter-spacing:.5px; }
+/* [K484] 통합 검색 팝업 — 전체 크게(시원하게), 입력칸 안쪽 연파랑 사각 테두리(전역 input 포커스 스타일) 제거 */
+.k479m{ padding-top:6vh !important; }
+.k479m .k479-box{ width:min(1240px, calc(100vw - 48px)) !important; max-height:86vh !important; border-radius:26px !important; }
+.k479m .k479-head{ padding:24px 32px !important; font-size:28px !important; }
+.k479m .k479-head span{ gap:14px !important; }
+.k479m .k479-x{ width:52px !important; height:52px !important; font-size:22px !important; }
+.k479m .k479-search{ margin:24px 32px 8px !important; padding:0 24px !important; height:76px !important; border-radius:20px !important; gap:16px !important; }
+.k479m .k479-search:focus-within{ box-shadow:0 0 0 5px rgba(36,89,201,.12) !important; }
+.k479m .k479-search i{ font-size:26px !important; }
+html body .k479m .k479-search input, html body .k479m .k479-search input:focus, html body .k479m .k479-search input:focus-visible{ font-size:27px !important; border:0 !important; outline:0 !important; box-shadow:none !important; background:transparent !important; padding:0 !important; height:100% !important; -webkit-appearance:none; appearance:none; }
+.k479m .k479-search input::-webkit-search-cancel-button{ -webkit-appearance:none; }
+.k479m .k479-res{ padding:8px 32px 32px !important; }
+.k479m .k479-res h4{ font-size:21px !important; margin:22px 2px 12px !important; }
+.k479m .k479-res h4 b{ font-size:17px !important; padding:2px 13px !important; }
+.k479m .k479-row{ padding:20px 22px !important; gap:18px !important; margin-bottom:12px !important; border-radius:18px !important; }
+.k479m .k479-row > i{ font-size:18px !important; }
+.k479m .k479-room{ font-size:19px !important; padding:8px 16px !important; border-radius:11px !important; }
+.k479m .k479-person{ min-width:140px !important; }
+.k479m .k479-person b{ font-size:25px !important; } .k479m .k479-person small{ font-size:16px !important; }
+.k479m .k479-main b{ font-size:22px !important; } .k479m .k479-main small{ font-size:16px !important; margin-top:3px; }
+.k479m .k479-tag{ font-size:17px !important; padding:8px 16px !important; }
+.k479m .k479-end{ font-size:15px !important; padding:6px 13px !important; }
+.k479m .k479-hint{ font-size:20px !important; padding:44px !important; }
+/* [K486] 강의실 현황판 — 내가 들어와 있는 과정 줄을 확실히 구분 (진한 파란 테두리 + 왼쪽 굵은 띠 + 버튼 채움) */
+html body #view-waiting tr.k468-row.is-my-room td{ background:#e0ecff !important; border-top:2.5px solid #2459c9 !important; border-bottom:2.5px solid #2459c9 !important; }
+html body #view-waiting tr.k468-row.is-my-room td:first-child{ border-left:2.5px solid #2459c9 !important; box-shadow:none; }  /* [K492] 왼쪽 겹선 제거 */
+html body #view-waiting tr.k468-row.is-my-room td:last-child{ border-right:2.5px solid #2459c9 !important; }
+html body #view-waiting tr.k468-row.is-my-room:hover td{ background:#d6e6ff !important; }
+html body #view-waiting tr.k468-row.is-my-room td.k468-course b{ color:#0b2a5b; }
+html body #view-waiting tr.k468-row.is-my-room .k468-room{ background:#2459c9; color:#fff; }
+html body #view-waiting tr.k468-row.is-my-room td.k468-course::after{ content:"현재 과정"; display:inline-block; margin-left:12px; padding:4px 12px; border-radius:999px; background:#0b2a5b; color:#fff; font-size:13px; font-weight:900; vertical-align:middle; }
+html body #view-waiting tr.k468-row.is-my-room .k468-btn{ background:#2459c9; color:#fff; border-color:#2459c9; }
+/* [K487] 바로가기 순서 바꾸기 — 3초 길게 누르기 */
+#dashQuickNotes .dqn{ position:relative; user-select:none; -webkit-user-select:none; touch-action:none; -webkit-touch-callout:none; }
+#dashQuickNotes .dqn.k487-hold::after{ content:""; position:absolute; left:12%; right:12%; bottom:8px; height:4px; border-radius:4px; background:#2459c9; transform-origin:left; animation:k487fill 3s linear forwards; }
+@keyframes k487fill{ from{ transform:scaleX(0); } to{ transform:scaleX(1); } }
+#dashQuickNotes .dqn-list.k487-edit .dqn{ outline:2px dashed #93c5fd; outline-offset:-6px; border-radius:14px; transition:transform .15s; }
+#dashQuickNotes .dqn-list.k487-edit .dqn.k487-lift{ background:#2459c9 !important; color:#fff !important; outline:0; transform:scale(1.04); box-shadow:0 14px 30px rgba(36,89,201,.35); z-index:2; cursor:grabbing; }
+#dashQuickNotes .dqn-list.k487-edit .dqn.k487-lift > i{ color:#fff !important; }
+#k487Toast{ position:fixed; left:50%; bottom:40px; transform:translateX(-50%) translateY(20px); opacity:0; pointer-events:none; z-index:30000; padding:14px 26px; border-radius:999px; background:#0b2a5b; color:#fff; font-size:17px; font-weight:800; box-shadow:0 12px 30px rgba(0,0,0,.3); transition:.25s; }
+#k487Toast.on{ opacity:1; transform:translateX(-50%) translateY(0); }
+/* [K488] 담임교수·과정운영 배정 창 새 디자인 — 남색 머리띠(통합 검색과 같은 양식), 명단은 스크롤 없이 바둑판으로 한눈에 */
+html body .prof-swap-overlay{ background:rgba(10,20,40,.55); backdrop-filter:blur(4px); padding:24px; }
+html body .prof-swap-box{ width:min(1120px, calc(100vw - 48px)) !important; max-width:none !important; max-height:92vh !important; padding:0 !important; border-radius:26px !important; overflow:auto !important; box-shadow:0 30px 80px rgba(0,0,0,.45) !important; }
+html body .prof-swap-head{ position:sticky; top:0; z-index:2; margin:0 !important; padding:22px 30px !important; background:linear-gradient(120deg,#0b2a5b,#0b57b0) !important; }
+html body .prof-swap-head h3{ color:#fff !important; font-size:27px !important; display:flex; align-items:center; gap:12px; }
+html body .prof-swap-head h3 i{ color:#fcd34d !important; margin:0 !important; }
+html body .prof-swap-close{ width:50px !important; height:50px !important; background:rgba(255,255,255,.18) !important; color:#fff !important; font-size:21px !important; }
+html body .prof-swap-close:hover{ background:rgba(255,255,255,.3) !important; }
+html body .prof-swap-desc{ margin:20px 30px 4px !important; font-size:16px !important; line-height:1.6 !important; color:#475569 !important; }
+html body .prof-swap-list{ display:grid !important; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)) !important; gap:12px !important; padding:14px 30px 8px !important; overflow:visible !important; max-height:none !important; }
+html body .prof-swap-empty{ grid-column:1/-1; font-size:16px; }
+html body .prof-swap-item{ flex-wrap:wrap; gap:6px !important; padding:6px; border:1.5px solid #e2e8f0; border-radius:16px; background:#fff; transition:border-color .12s, background .12s, box-shadow .12s; }
+html body .prof-swap-item:hover{ border-color:#93c5fd; box-shadow:0 6px 16px rgba(36,89,201,.10); }
+html body .prof-swap-pick{ flex:1 1 100% !important; min-height:58px; padding:8px 12px !important; border:0 !important; background:transparent !important; gap:12px !important; }
+html body .prof-swap-pick i{ font-size:22px !important; }
+html body .prof-swap-name{ font-size:22px !important; font-weight:900 !important; }
+html body .prof-swap-badge{ font-size:13px !important; padding:4px 11px !important; }
+html body .prof-swap-item.is-current{ border:2px solid #2459c9; background:#eff6ff; }
+html body .prof-swap-item.is-current .prof-swap-pick i{ color:#2459c9 !important; }
+html body .prof-swap-item.is-main{ border:2px solid #f59e0b; background:#fffbeb; }
+html body .prof-swap-item.is-main .prof-swap-pick i{ color:#f59e0b !important; }
+html body .prof-swap-item > .prof-swap-star, html body .prof-swap-item > .prof-swap-edit{ padding:6px 12px !important; font-size:13.5px !important; border-radius:9px !important; margin:0 0 4px; }
+html body .prof-swap-item > .prof-swap-pick + button{ margin-left:auto; }
+html body .prof-swap-item > .prof-swap-edit{ border:1px solid #dbe3ef !important; color:#64748b !important; background:#fff !important; }
+html body .prof-swap-foot{ position:sticky; bottom:0; z-index:2; background:#fff; margin:12px 0 0 !important; padding:18px 30px !important; border-top:1px solid #e2e8f0 !important; }
+html body .prof-swap-sum{ font-size:17px !important; }
+html body .prof-swap-save{ padding:14px 36px !important; font-size:18px !important; border-radius:13px !important; background:#2459c9 !important; }
+html body .prof-swap-profile{ font-size:17px !important; padding:12px 20px !important; }
+html body .prof-swap-box .k466-ed{ margin:0 30px 24px !important; padding-top:16px !important; }
+html body .prof-swap-box .k466-ed summary{ font-size:17px !important; }
+html body .prof-swap-box .k466-list{ max-height:none !important; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)) !important; gap:8px !important; }
+html body .prof-swap-box .k466-list li{ font-size:15px !important; padding:9px 12px !important; }
+/* [K490] 상단바 돋보기 — 과정 안에서만 보임 / 누르면 통합 검색이 '페이지'처럼 상단바 아래를 크게 덮음 */
+html body:not(.in-course) .k490-btn{ display:none !important; }
+html body .k479m.k490-page{ left:0 !important; right:0 !important; bottom:0 !important; padding:36px 40px 40px !important; align-items:stretch !important; background:#eef2f7 !important; backdrop-filter:none !important; z-index:9000 !important; animation:k490in .18s ease-out; }
+@keyframes k490in{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
+html body .k479m.k490-page .k479-box{ width:min(1500px,100%) !important; max-height:none !important; height:100% !important; margin:0 auto; box-shadow:0 10px 40px rgba(15,23,42,.10) !important; border:1px solid #e2e8f0; }
+html body .k479m.k490-page .k479-head{ padding:30px 40px !important; font-size:34px !important; border-radius:26px 26px 0 0; }
+html body .k479m.k490-page .k479-x{ width:auto !important; height:52px !important; padding:0 22px !important; border-radius:14px !important; font-size:18px !important; font-weight:900; display:inline-flex; align-items:center; gap:10px; }
+html body .k479m.k490-page .k479-search{ margin:30px 40px 10px !important; height:84px !important; }
+html body .k479m.k490-page .k479-search input{ font-size:30px !important; }
+html body .k479m.k490-page .k479-res{ flex:1; padding:8px 40px 36px !important; }
+html body .prof-swap-name{ white-space:nowrap; }   /* [K493] 미정 등 이름 한 줄 */
+/* [K494] 명단 추가·삭제를 펼치면 — 위 카드를 납작하게 줄여 한 화면에 다 보이게, 창은 아래로 자동 스크롤 */
+html body .prof-swap-box:has(.k466-ed[open]) .prof-swap-desc{ display:none; }
+html body .prof-swap-box:has(.k466-ed[open]) .prof-swap-list{ gap:8px !important; padding-top:16px !important; }
+html body .prof-swap-box:has(.k466-ed[open]) .prof-swap-item{ flex-wrap:nowrap; padding:4px; }
+html body .prof-swap-box:has(.k466-ed[open]) .prof-swap-pick{ flex:1 1 auto !important; min-height:44px; }
+html body .prof-swap-box:has(.k466-ed[open]) .prof-swap-name{ font-size:18px !important; }
+html body .prof-swap-box:has(.k466-ed[open]) .prof-swap-item > .prof-swap-star, html body .prof-swap-box:has(.k466-ed[open]) .prof-swap-item > .prof-swap-edit{ margin:0; padding:5px 9px !important; font-size:12.5px !important; }
+html body .prof-swap-box:has(.k466-ed[open]) .prof-swap-foot{ position:static; padding:12px 30px !important; }
+html body .prof-swap-box .k466-ed[open]{ padding-bottom:4px; }
+/* [K496] 검색 페이지 — 본문 둥근 틀 안에만 (위치·크기는 JS가 본문에 맞춤) */
+html body .k479m.k490-page{ right:auto !important; bottom:auto !important; overflow:hidden; box-sizing:border-box; padding:28px 32px 32px !important; }
+/* [K499] 날씨 상세를 펼쳐도 오른쪽 카카오톡 채널 카드는 원래 높이 그대로(위쪽 정렬) */
+/* [K501] 접혔을 때는 날씨·카카오 카드 높이를 같게(늘림), 날씨를 펼쳤을 때만 카카오 카드는 원래 높이 유지 */
+html body #view-home .kh2-bottom:has(#homeWxToggle[aria-expanded="true"]){ align-items:flex-start !important; }
+/* [K500] 교수 프로필 편집 창 — 새 디자인(남색 머리띠·큰 글씨·깔끔한 입력칸) + 연락처 저장 QR */
+html body #profProfileModal .prof-editor-box{ width:min(1320px,96vw) !important; border-radius:26px !important; background:#eef2f7 !important; }
+html body #profProfileModal .prof-editor-head{ padding:22px 32px !important; background:linear-gradient(120deg,#0b2a5b,#0b57b0) !important; border:0 !important; }
+html body #profProfileModal .prof-editor-head h3{ color:#fff !important; font-size:28px !important; display:flex; align-items:center; gap:12px; }
+html body #profProfileModal .prof-editor-head h3 i{ color:#fcd34d !important; margin:0 !important; }
+html body #profProfileModal .prof-editor-head p{ color:rgba(255,255,255,.75) !important; font-size:15px !important; margin-top:6px !important; }
+html body #profProfileModal .prof-editor-close{ width:52px !important; height:52px !important; background:rgba(255,255,255,.18) !important; color:#fff !important; font-size:21px !important; }
+html body #profProfileModal .prof-editor-close:hover{ background:rgba(255,255,255,.3) !important; transform:none !important; }
+html body #profProfileModal .prof-editor-scroll{ padding:20px !important; }
+html body #profProfileModal .prof-editor-canvas{ border-radius:22px !important; box-shadow:0 8px 28px rgba(15,23,42,.08) !important; border:1px solid #e2e8f0; grid-template-columns:minmax(300px,34%) minmax(0,66%) !important; }
+html body #profProfileModal .prof-editor-content{ padding:28px 34px 26px !important; }
+html body #profProfileModal .prof-editor-role{ font-size:14px !important; padding:7px 16px !important; border-radius:999px !important; background:#0b2a5b !important; }
+html body #profProfileModal .prof-editor-name-row{ align-items:center !important; margin-top:14px !important; gap:22px !important; }
+html body #profProfileModal .prof-editor-name{ font-size:18px !important; flex:1 1 auto; }
+html body #profProfileModal #pp-name{ font-size:40px !important; color:#0b2a5b !important; width:min(200px,20vw) !important; }
+html body #profProfileModal .prof-editor-contacts{ gap:10px !important; }
+html body #profProfileModal .prof-editor-contacts label{ gap:10px !important; padding:8px 14px; border:1.5px solid #e2e8f0; border-radius:12px; background:#f8fafc; }
+html body #profProfileModal .prof-editor-contacts label:focus-within{ border-color:#2459c9; background:#fff; box-shadow:0 0 0 4px rgba(36,89,201,.10); }
+html body #profProfileModal .prof-editor-contacts label i{ font-size:16px; color:#2459c9; width:18px; text-align:center; }
+html body #profProfileModal .prof-editor-contacts input{ width:240px !important; font-size:17px !important; color:#0f172a !important; border:0 !important; padding:0 !important; }
+html body #profProfileModal .k500-vqr{ flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:6px; padding:10px; border:1.5px solid #e2e8f0; border-radius:16px; background:#fff; }
+html body #profProfileModal .k500-vqr #pp-vqr{ width:150px; height:150px; display:flex; align-items:center; justify-content:center; }
+html body #profProfileModal .k500-vqr #pp-vqr svg{ width:150px !important; height:150px !important; }
+html body #profProfileModal .k500-vqr small{ font-size:12.5px; font-weight:800; color:#2459c9; white-space:nowrap; }
+html body #profProfileModal .k500-vqr.empty #pp-vqr::before{ content:"연락처를 넣으면\A QR이 생깁니다"; white-space:pre; text-align:center; font-size:12px; font-weight:700; color:#94a3b8; }
+html body #profProfileModal .k500-vqr.empty{ border-style:dashed; background:#f8fafc; }
+html body #profProfileModal .k500-vqr.empty small{ color:#94a3b8; }
+html body #profProfileModal .prof-editor-rule{ margin-top:20px !important; }
+html body #profProfileModal .prof-editor-message{ margin-top:18px !important; padding:12px 16px !important; border:1.5px solid #e2e8f0 !important; border-radius:14px; background:#f8fafc !important; gap:14px !important; }
+html body #profProfileModal .prof-editor-message:focus-within{ border-color:#2459c9 !important; background:#fff !important; }
+html body #profProfileModal .k500-msg-lbl{ flex:0 0 auto; padding:4px 12px; border-radius:999px; background:#e0ecff; color:#1d4ed8; font-size:13.5px; font-weight:900; }
+html body #profProfileModal .prof-editor-message input{ font-size:18px !important; color:#0b2a5b !important; }
+html body #profProfileModal .prof-editor-bio{ margin-top:22px !important; }
+html body #profProfileModal .prof-editor-section-title{ font-size:20px !important; margin-bottom:12px !important; }
+html body #profProfileModal .prof-editor-section-title span{ font-size:20px !important; font-weight:900; color:#0b2a5b; }
+html body #profProfileModal .prof-editor-section-title small{ font-size:13px !important; }
+html body #profProfileModal .bio-row{ grid-template-columns:24px 268px minmax(0,1fr) 40px !important; margin-bottom:8px !important; gap:12px !important; }
+html body #profProfileModal .bio-year-in{ width:78px !important; flex:0 0 78px !important; font-size:17px !important; padding:9px 6px !important; border-radius:10px !important; }
+html body #profProfileModal .bio-year-box label{ font-size:14.5px !important; }
+html body #profProfileModal .bio-year-box .bio-now{ width:18px !important; height:18px !important; }
+html body #profProfileModal .bio-text-in{ font-size:18px !important; padding:9px 4px !important; color:#0f172a !important; }
+html body #profProfileModal .bio-row button{ width:38px !important; height:38px !important; border-radius:10px !important; font-size:16px; }
+html body #profProfileModal .bio-grip{ font-size:16px; }
+html body #profProfileModal .prof-bio-add{ font-size:16px !important; padding:12px !important; border-radius:12px !important; }
+html body #profProfileModal .prof-editor-kakao{ margin-top:20px !important; padding:16px 18px !important; border-radius:16px !important; }
+html body #profProfileModal .prof-editor-kakao label{ font-size:16px !important; }
+html body #profProfileModal .prof-editor-kakao label span{ font-size:13px !important; }
+html body #profProfileModal .prof-editor-kakao input{ font-size:17px !important; padding:12px 16px !important; border-radius:12px !important; }
+html body #profProfileModal .prof-editor-footer{ padding:18px 32px !important; background:#fff !important; }
+html body #profProfileModal .prof-editor-note{ font-size:14.5px !important; }
+html body #profProfileModal .prof-editor-actions{ gap:12px !important; }
+html body #profProfileModal .prof-editor-actions button{ font-size:17px !important; padding:14px 24px !important; border-radius:13px !important; }
+html body #profProfileModal .prof-editor-save{ background:#2459c9 !important; box-shadow:0 6px 16px rgba(36,89,201,.3) !important; padding:14px 34px !important; }
+html body #profProfileModal .prof-editor-cancel{ background:#f1f5f9 !important; color:#334155 !important; border:1px solid #e2e8f0 !important; }
+/* 교수 프로필 화면의 연락처 저장 QR */
+html body .k500-pres-qr{ display:flex; align-items:center; gap:14px; padding:10px 16px 10px 10px !important; }
+html body .k500-pres-qr #pres-vqr{ width:170px; height:170px; padding:6px; background:#fff; border-radius:12px; border:1px solid #e2e8f0; flex:0 0 auto; }
+html body .k500-pres-qr #pres-vqr svg{ width:170px !important; height:170px !important; }
+html body .k500-pres-qr span{ font-size:15px !important; line-height:1.5; color:#475569 !important; }
+html body .k500-pres-qr span b{ color:#2459c9; }
+@media (max-width:1100px){ html body #profProfileModal .prof-editor-name-row{ flex-wrap:wrap; } html body #profProfileModal .prof-editor-contacts input{ width:200px !important; } }
+/* [K502] 프로필 편집 창 — 스크롤 없이 한 화면에 다 보이게 세로 간격 압축 (글자 크기는 유지) */
+html body #profProfileModal .prof-editor-box{ max-height:97vh !important; }
+html body #profProfileModal .prof-editor-head{ padding:14px 28px !important; }
+html body #profProfileModal .prof-editor-head h3{ font-size:25px !important; }
+html body #profProfileModal .prof-editor-head p{ font-size:13.5px !important; margin-top:3px !important; }
+html body #profProfileModal .prof-editor-close{ width:46px !important; height:46px !important; }
+html body #profProfileModal .prof-editor-scroll{ padding:12px 14px !important; }
+html body #profProfileModal .prof-editor-canvas{ min-height:0 !important; }
+html body #profProfileModal .prof-editor-content{ padding:18px 28px 16px !important; }
+html body #profProfileModal .prof-editor-name-row{ margin-top:6px !important; }
+html body #profProfileModal #pp-name{ font-size:36px !important; }
+html body #profProfileModal .prof-editor-contacts{ gap:7px !important; }
+html body #profProfileModal .prof-editor-contacts label{ padding:6px 12px !important; }
+html body #profProfileModal .k500-vqr{ padding:6px !important; gap:3px !important; }
+html body #profProfileModal .k500-vqr #pp-vqr, html body #profProfileModal .k500-vqr #pp-vqr svg{ width:112px !important; height:112px !important; }
+html body #profProfileModal .prof-editor-rule{ margin-top:10px !important; }
+html body #profProfileModal .prof-editor-message{ margin-top:10px !important; padding:7px 14px !important; }
+html body #profProfileModal .prof-editor-message input{ font-size:17px !important; }
+html body #profProfileModal .prof-editor-bio{ margin-top:12px !important; }
+html body #profProfileModal .prof-editor-section-title{ margin-bottom:6px !important; }
+html body #profProfileModal .prof-editor-section-title span{ font-size:18px !important; }
+html body #profProfileModal .bio-row{ margin-bottom:4px !important; }
+html body #profProfileModal .bio-year-in{ padding:6px 4px !important; font-size:16.5px !important; }
+html body #profProfileModal .bio-text-in{ padding:6px 4px !important; font-size:17px !important; }
+html body #profProfileModal .bio-row button{ width:34px !important; height:34px !important; }
+html body #profProfileModal .prof-bio-add{ padding:7px !important; font-size:15px !important; margin-top:4px; }
+html body #profProfileModal .prof-editor-kakao{ margin-top:10px !important; padding:9px 14px !important; }
+html body #profProfileModal .prof-editor-kakao label{ margin-bottom:6px !important; }
+html body #profProfileModal .prof-editor-kakao input{ padding:8px 14px !important; font-size:16px !important; }
+html body #profProfileModal .prof-editor-footer{ padding:12px 28px !important; }
+html body #profProfileModal .prof-editor-actions button{ padding:11px 22px !important; font-size:16px !important; }
+html body #profProfileModal .prof-editor-save{ padding:11px 30px !important; }
+/* [K502] 프로필 편집 창 — QR은 '생성됨/안 됨' 작은 표시만 */
+html body #profProfileModal .k502-qrtag{ flex:0 0 auto; display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:14px; border:1.5px solid #bbf7d0; background:#f0fdf4; color:#15803d; }
+html body #profProfileModal .k502-qrtag > i{ font-size:28px; }
+html body #profProfileModal .k502-qrtag span{ display:flex; flex-direction:column; line-height:1.3; }
+html body #profProfileModal .k502-qrtag b{ font-size:15px; font-weight:900; }
+html body #profProfileModal .k502-qrtag small{ font-size:12.5px; font-weight:800; }
+html body #profProfileModal .k502-qrtag .off{ display:none; }
+html body #profProfileModal .k502-qrtag.empty{ border:1.5px dashed #cbd5e1; background:#f8fafc; color:#94a3b8; }
+html body #profProfileModal .k502-qrtag.empty .on{ display:none; } html body #profProfileModal .k502-qrtag.empty .off{ display:inline; }
+html body #profProfileModal .k502-qrtag:not(.empty) b::after{ content:" ✓"; }
+/* 입교안내 담임교수 프로필 페이지 — 연락처 저장 QR */
+.guide-profile-slide .k502-gqr{ display:flex; align-items:center; gap:12px; padding:8px 14px 8px 8px; border:1.5px solid #dbe4ef; border-radius:16px; background:#fff; }
+.guide-profile-slide .k502-gqr-box{ width:110px; height:110px; flex:0 0 auto; }
+.guide-profile-slide .k502-gqr-box svg{ width:100% !important; height:100% !important; display:block; }
+.guide-profile-slide .k502-gqr-txt{ display:flex; flex-direction:column; gap:4px; }
+.guide-profile-slide .k502-gqr-txt b{ font-size:15px; font-weight:900; color:#1e3a8a; white-space:nowrap; }
+.guide-profile-slide .k502-gqr-txt span{ font-size:13px; font-weight:700; color:#64748b; white-space:nowrap; }
+#pdfWrapper.guide-page-virtual:fullscreen .k502-gqr-box, #pdfWrapper.guide-page-virtual:-webkit-full-screen .k502-gqr-box{ width:clamp(150px,10vw,230px); height:clamp(150px,10vw,230px); }
+#pdfWrapper.guide-page-virtual:fullscreen .k502-gqr-txt b, #pdfWrapper.guide-page-virtual:-webkit-full-screen .k502-gqr-txt b{ font-size:clamp(20px,1.4vw,30px); }
+#pdfWrapper.guide-page-virtual:fullscreen .k502-gqr-txt span, #pdfWrapper.guide-page-virtual:-webkit-full-screen .k502-gqr-txt span{ font-size:clamp(16px,1.1vw,24px); }
+html body #profProfileModal .k502-qrtag{ cursor:pointer; transition:transform .12s, box-shadow .12s; }
+html body #profProfileModal .k502-qrtag:not(.empty):hover{ transform:translateY(-1px); box-shadow:0 6px 16px rgba(21,128,61,.18); }
+html body #profProfileModal .k502-qrtag:not(.empty) small.on::after{ content:" · 눌러서 확인"; }
+#k502QrPop{ position:fixed; inset:0; z-index:23000; display:flex; align-items:center; justify-content:center; background:rgba(10,20,40,.55); }
+#k502QrPop .k502-pop{ width:min(440px,92vw); background:#fff; border-radius:22px; overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,.45); text-align:center; }
+#k502QrPop .k502-pop-h{ display:flex; align-items:center; justify-content:space-between; padding:16px 20px; background:linear-gradient(120deg,#0b2a5b,#0b57b0); color:#fff; font-size:19px; }
+#k502QrPop .k502-pop-h button{ width:40px; height:40px; border:0; border-radius:50%; background:rgba(255,255,255,.18); color:#fff; font-size:17px; cursor:pointer; }
+#k502QrPop .k502-pop-q{ display:flex; justify-content:center; padding:24px 0 10px; }
+#k502QrPop .k502-pop-q svg{ width:300px !important; height:300px !important; }
+#k502QrPop p{ margin:0; padding:6px 24px 22px; font-size:15px; font-weight:700; color:#334155; line-height:1.6; }
+#k502QrPop p b{ color:#1d4ed8; } #k502QrPop p small{ color:#94a3b8; font-size:12.5px; }
+@media (max-height:820px){
+  html body #profProfileModal .prof-editor-head p{ display:none; }
+  html body #profProfileModal .prof-editor-head{ padding:10px 24px !important; }
+  html body #profProfileModal .prof-editor-content{ padding:12px 24px 12px !important; }
+  html body #profProfileModal .bio-row{ margin-bottom:2px !important; }
+  html body #profProfileModal .bio-year-in, html body #profProfileModal .bio-text-in{ padding:4px !important; }
+  html body #profProfileModal .prof-editor-kakao{ padding:7px 12px !important; margin-top:8px !important; }
+  html body #profProfileModal .prof-editor-footer{ padding:9px 24px !important; }
+}
+/* [K503] 프로필 편집 윗부분 배치 — 1줄: 과정 담임 ······ 연락처 QR 표시 / 2줄: 교수 이름 ······ 연락처·이메일(오른쪽 정렬, 이름과 세로 가운데) */
+html body #profProfileModal .prof-editor-content{ position:relative; }
+html body #profProfileModal .prof-editor-content > .prof-editor-role{ height:34px; align-items:center; box-sizing:border-box; }
+html body #profProfileModal .prof-editor-name-row > .k502-qrtag{ position:absolute; top:16px; right:28px; padding:5px 12px !important; gap:8px !important; border-radius:999px !important; }
+html body #profProfileModal .prof-editor-name-row > .k502-qrtag > i{ font-size:17px !important; }
+html body #profProfileModal .prof-editor-name-row > .k502-qrtag span{ flex-direction:row !important; align-items:center; gap:6px; }
+html body #profProfileModal .prof-editor-name-row > .k502-qrtag b{ font-size:13.5px !important; }
+html body #profProfileModal .prof-editor-name-row > .k502-qrtag small{ font-size:12px !important; }
+html body #profProfileModal .prof-editor-name-row{ display:flex !important; align-items:center !important; justify-content:space-between !important; margin-top:10px !important; }
+html body #profProfileModal .prof-editor-name{ align-items:baseline !important; }
+html body #profProfileModal .prof-editor-contacts{ flex:0 0 auto; align-items:stretch !important; }
+html body #profProfileModal .prof-editor-contacts label{ width:310px; box-sizing:border-box; }
+html body #profProfileModal .prof-editor-contacts input{ width:100% !important; flex:1; min-width:0; }
+/* [K504] 배정 창 '명단 추가·삭제' 줄을 눈에 띄게 — 연한 녹색 바탕 버튼형 */
+html body .prof-swap-box .k466-ed{ border-top:0 !important; padding-top:0 !important; margin-top:14px !important; }
+html body .prof-swap-box .k466-ed > summary{ padding:13px 18px; border:1.5px solid #bbf7d0; border-radius:14px; background:#f0fdf4; color:#15803d !important; transition:background .12s; }
+html body .prof-swap-box .k466-ed > summary:hover{ background:#dcfce7; }
+html body .prof-swap-box .k466-ed > summary i{ color:#16a34a; }
+html body .prof-swap-box .k466-ed > summary::after{ color:#16a34a !important; }
+html body .prof-swap-box .k466-ed[open] > summary{ border-radius:14px 14px 0 0; border-bottom-color:transparent; }
+html body .prof-swap-box .k466-ed[open] > .k466-list, html body .prof-swap-box .k466-ed[open] > .k466-add{ padding:0 14px; }
+html body .prof-swap-box .k466-ed[open]{ border:1.5px solid #bbf7d0; border-radius:14px; background:#f7fef9; padding-bottom:14px !important; }
+html body .prof-swap-box .k466-ed[open] > summary{ border:0; }
+html body .prof-swap-box .k466-list li{ background:#fff; }
+/* [K505] 입교안내 프로필의 연락처 QR — 화면 크기와 상관없이 항상 경력사항 아래(맨 아래)에 같은 자리로 */
+.guide-profile-slide .guide-profile-copy > .k502-gqr{ display:inline-flex; margin-top:clamp(16px,3vh,40px); padding:10px 22px 10px 10px; }
+/* QR 크기는 프로필 화면 높이에 맞춰 자동(작은 화면에서도 잘리지 않게) */
+.guide-profile-slide .guide-profile-panel{ container-type:size; }
+.guide-profile-slide .guide-profile-copy > .k502-gqr .k502-gqr-box,
+#pdfWrapper.guide-page-virtual:fullscreen .guide-profile-copy > .k502-gqr .k502-gqr-box,
+#pdfWrapper.guide-page-virtual:-webkit-full-screen .guide-profile-copy > .k502-gqr .k502-gqr-box{ width:clamp(70px,17cqh,230px) !important; height:clamp(70px,17cqh,230px) !important; }
+.guide-profile-slide .guide-profile-copy > .k502-gqr{ margin-top:clamp(8px,3cqh,40px); padding:clamp(4px,1cqh,12px) clamp(10px,2cqh,24px) clamp(4px,1cqh,12px) clamp(4px,1cqh,12px); }
+/* [K506] 입교안내 담임교수 프로필 — 새 디자인. 검정 '과정 담임' 블록 대신 가는 파란 머리글,
+   이름 아래 연락처 한 줄, 한 줄 소개는 연한 파란 상자, 연락처 QR은 항상 맨 아래.
+   모든 크기를 프로필 화면 높이(cqh) 기준으로 잡아 창 크기·전체화면 어디서든 같은 배치로 보이게 함 */
+html body .guide-profile-slide .guide-profile-panel{ container-type:size; flex-direction:column !important; justify-content:center !important; align-items:stretch !important; padding:6% 7% !important; }
+html body .guide-profile-slide .guide-profile-copy{ max-width:none !important; }
+html body .guide-profile-slide .k506-eyebrow{ display:flex; align-items:center; gap:1.6cqh; color:#2459c9; font-size:2.6cqh; font-weight:900; letter-spacing:.02em; }
+html body .guide-profile-slide .k506-eyebrow::before{ content:""; width:5cqh; height:.45cqh; border-radius:9px; background:#2459c9; }
+html body .guide-profile-slide .guide-profile-namerow{ display:block !important; margin-top:1.2cqh !important; }
+html body .guide-profile-slide .guide-profile-name{ margin:0 !important; font-size:3.4cqh !important; line-height:1.2 !important; color:#64748b !important; font-weight:800 !important; }
+html body .guide-profile-slide .guide-profile-name strong{ font-size:9.5cqh !important; color:#0b2a5b !important; letter-spacing:-.01em; margin-left:.6cqh; }
+html body .guide-profile-slide .guide-profile-name > span{ font-size:3cqh !important; }
+html body .guide-profile-slide .guide-profile-contact-lines{ flex-direction:row !important; flex-wrap:wrap; gap:1cqh 4cqh !important; margin-top:1.6cqh; padding:0 !important; font-size:2.7cqh !important; color:#334155 !important; font-weight:800 !important; }
+html body .guide-profile-slide .guide-profile-contact-lines i{ color:#2459c9 !important; }
+html body .guide-profile-slide .guide-profile-rule{ margin-top:3cqh !important; background:#e2e8f0 !important; }
+html body .guide-profile-slide .guide-profile-quote{ margin-top:3cqh !important; padding:1.4cqh 2.4cqh !important; border:0 !important; border-radius:1.6cqh; background:#eff6ff; color:#1d4ed8 !important; font-size:2.7cqh !important; font-weight:850 !important; line-height:1.45 !important; }
+html body .guide-profile-slide .guide-profile-bio{ margin-top:3.4cqh !important; }
+html body .guide-profile-slide .guide-profile-bio-title{ font-size:3cqh !important; gap:1.2cqh !important; margin-bottom:1.8cqh !important; color:#0b2a5b !important; }
+html body .guide-profile-slide .guide-profile-bio-list{ gap:1.3cqh !important; }
+html body .guide-profile-slide .guide-profile-bio-row{ grid-template-columns:17cqh minmax(0,1fr) !important; gap:2.4cqh !important; }
+html body .guide-profile-slide .guide-profile-bio-list::before{ left:8.5cqh !important; top:2cqh !important; bottom:2cqh !important; }
+html body .guide-profile-slide .guide-profile-year{ font-size:2.2cqh !important; padding:.9cqh .6cqh !important; border-radius:1cqh !important; }
+html body .guide-profile-slide .guide-profile-bio-text{ font-size:2.6cqh !important; line-height:1.4 !important; color:#1e293b !important; }
+html body .guide-profile-slide .guide-profile-copy > .k502-gqr{ margin-top:3.6cqh !important; padding:1.2cqh 2.8cqh 1.2cqh 1.2cqh !important; gap:2cqh !important; border-radius:2cqh !important; border:1.5px solid #dbe4ef; }
+html body .guide-profile-slide .guide-profile-copy > .k502-gqr .k502-gqr-box{ width:14cqh !important; height:14cqh !important; }
+html body .guide-profile-slide .k502-gqr-txt b{ font-size:2.6cqh !important; }
+html body .guide-profile-slide .k502-gqr-txt span{ font-size:2.1cqh !important; }
+/* [K508] 입교안내 교수 프로필 배치 다듬기 — 위: 머리글·이름·한 줄 소개 / 가운데: 경력 / 아래: 연락처+QR 카드(가로 전체) */
+html body .guide-profile-slide .guide-profile-panel{ padding:4.5% 6.5% !important; }
+html body .guide-profile-slide .k506-eyebrow{ font-size:2.7cqh; }
+html body .guide-profile-slide .k508-name{ display:flex; align-items:baseline; gap:1.6cqh; margin-top:.6cqh !important; }
+html body .guide-profile-slide .k508-name strong{ font-size:10cqh !important; margin:0 !important; line-height:1.15; }
+html body .guide-profile-slide .k508-name em{ font-style:normal; font-size:4cqh; font-weight:800; color:#475569; }
+html body .guide-profile-slide .guide-profile-quote{ margin-top:1.6cqh !important; padding:0 !important; background:transparent !important; border-radius:0; color:#2459c9 !important; font-size:3.1cqh !important; }
+html body .guide-profile-slide .guide-profile-rule{ margin-top:2.8cqh !important; height:2px !important; background:#e2e8f0 !important; }
+html body .guide-profile-slide .guide-profile-bio{ margin-top:2.8cqh !important; }
+html body .guide-profile-slide .guide-profile-bio-title{ font-size:3.1cqh !important; margin-bottom:1.8cqh !important; }
+html body .guide-profile-slide .guide-profile-bio-list{ gap:1.2cqh !important; }
+html body .guide-profile-slide .guide-profile-bio-row{ grid-template-columns:19cqh minmax(0,1fr) !important; gap:2.6cqh !important; }
+html body .guide-profile-slide .guide-profile-bio-list::before{ left:9.5cqh !important; }
+html body .guide-profile-slide .guide-profile-year{ font-size:2.5cqh !important; padding:1cqh .6cqh !important; background:#e0ecff !important; border-color:#c7dbfb !important; color:#1e3a8a !important; }
+html body .guide-profile-slide .guide-profile-bio-text{ font-size:3cqh !important; font-weight:700 !important; color:#0f172a !important; }
+html body .guide-profile-slide .k508-contact{ display:flex; align-items:center; gap:3cqh; margin-top:3.4cqh; padding:1.6cqh 3cqh 1.6cqh 1.6cqh; border-radius:2.4cqh; background:#f4f7fb; border:1.5px solid #dbe4ef; }
+html body .guide-profile-slide .k508-contact .k502-gqr-box{ width:15cqh !important; height:15cqh !important; flex:0 0 auto; padding:.8cqh; background:#fff; border-radius:1.4cqh; box-sizing:border-box; }
+html body .guide-profile-slide .k508-contact .k502-gqr-box:empty{ display:none; }
+html body .guide-profile-slide .k508-ci{ display:flex; flex-direction:column; gap:.7cqh; min-width:0; }
+html body .guide-profile-slide .k508-cl{ font-size:2.1cqh; font-weight:900; color:#2459c9; }
+html body .guide-profile-slide .k508-ph{ font-size:3.9cqh; font-weight:900; color:#0b2a5b; white-space:nowrap; font-variant-numeric:tabular-nums; }
+html body .guide-profile-slide .k508-em{ font-size:2.8cqh; font-weight:800; color:#334155; white-space:nowrap; }
+html body .guide-profile-slide .k508-ph i, html body .guide-profile-slide .k508-em i{ color:#2459c9; margin-right:1.2cqh; font-size:.8em; }
+html body .guide-profile-slide .k508-hint{ margin-left:auto; display:flex; align-items:center; gap:1.6cqh; padding-left:3cqh; border-left:2px solid #dbe4ef; color:#475569; font-size:2.3cqh; font-weight:700; line-height:1.45; white-space:nowrap; }
+html body .guide-profile-slide .k508-hint i{ font-size:4.4cqh; color:#2459c9; }
+html body .guide-profile-slide .k508-hint b{ color:#1d4ed8; }
+/* [K509] 연락처 카드 겹침 방지 + 경력 세부 항목(└) 표기 */
+html body .guide-profile-slide .k508-contact{ gap:2.4cqh; }
+html body .guide-profile-slide .k508-ci{ flex:0 0 auto; }
+html body .guide-profile-slide .k508-ph{ font-size:3.5cqh; }
+html body .guide-profile-slide .k508-em{ font-size:2.6cqh; }
+html body .guide-profile-slide .k508-hint{ flex:1 1 0; min-width:0; margin-left:0; padding-left:2.4cqh; white-space:normal; word-break:keep-all; font-size:2.2cqh; }
+html body .guide-profile-slide .k508-hint br{ display:none; }
+html body .guide-profile-slide .k508-hint i{ flex:0 0 auto; }
+html body .guide-profile-slide .guide-profile-bio-row.k509-sub{ margin-top:-.5cqh; }
+html body .guide-profile-slide .k509-sub .guide-profile-bio-text{ font-size:2.6cqh !important; font-weight:600 !important; color:#334155 !important; }
+html body .guide-profile-slide .k509-arrow{ font-style:normal; color:#94a3b8; margin-right:1cqh; }
+html body .guide-profile-slide .k509-y{ font-style:normal; display:inline-block; margin-right:1.2cqh; padding:.2cqh 1.2cqh; border-radius:99px; background:#f1f5f9; color:#475569; font-size:2.1cqh; font-weight:800; font-variant-numeric:tabular-nums; vertical-align:.1cqh; }
+/* [K510] 경력 줄 '└ 세부' 버튼 */
+html body #profProfileModal .bio-row{ grid-template-columns:24px 340px minmax(0,1fr) 40px !important; }
+html body #profProfileModal .bio-row button.k510-sub{ width:auto !important; height:30px !important; padding:0 10px !important; margin-left:4px; border:1.5px solid #dbe3ef !important; border-radius:999px !important; background:#fff !important; color:#94a3b8 !important; font:inherit; font-size:13px !important; font-weight:800; white-space:nowrap; cursor:pointer; }
+html body #profProfileModal .bio-row button.k510-sub:hover{ border-color:#93c5fd !important; color:#2459c9 !important; }
+html body #profProfileModal .bio-row button.k510-sub.on{ background:#2459c9 !important; border-color:#2459c9 !important; color:#fff !important; }
+html body #profProfileModal .bio-row:has(.k510-sub.on) .bio-text-in{ color:#475569 !important; }
+html body #profProfileModal .prof-editor-section-title small b{ color:#2459c9; }
+/* 세부 항목 줄은 편집 창에서도 한눈에 구분 — 연한 바탕 + 연도 칸 흐리게 */
+html body #profProfileModal .bio-row:has(.k510-sub.on){ background:#f4f7fb; border-radius:10px; }
+html body #profProfileModal .bio-row:has(.k510-sub.on) .bio-year-in{ background:#fff !important; color:#64748b !important; border-color:#e2e8f0 !important; font-size:15px !important; }
+/* [K511] 담임교수·과정운영 배정 창 다듬기 — 카드를 한 줄형(체크·이름 왼쪽 / 대표로·프로필 오른쪽)으로, 빈 공간과 바깥 스크롤바 제거 */
+html body .prof-swap-box{ scrollbar-width:none; } html body .prof-swap-box::-webkit-scrollbar{ display:none; }
+html body .prof-swap-list{ grid-template-columns:repeat(auto-fill,minmax(250px,1fr)) !important; gap:12px !important; padding-top:16px !important; }
+html body .prof-swap-item{ flex-wrap:nowrap !important; align-items:center !important; padding:6px 10px 6px 6px !important; min-height:68px; box-sizing:border-box; }
+html body .prof-swap-pick{ flex:1 1 auto !important; min-width:0; min-height:54px !important; }
+html body .prof-swap-name{ overflow:hidden; text-overflow:ellipsis; }
+html body .prof-swap-item > .prof-swap-star, html body .prof-swap-item > .prof-swap-edit{ margin:0 !important; flex:0 0 auto; padding:7px 11px !important; border-radius:999px !important; font-size:13px !important; }
+html body .prof-swap-item > .prof-swap-edit{ background:#f8fafc !important; }
+html body .prof-swap-item > .prof-swap-edit:hover{ background:#eff6ff !important; border-color:#93c5fd !important; color:#1d4ed8 !important; }
+html body .prof-swap-item .prof-swap-badge{ margin-left:8px !important; flex:0 0 auto; }
+html body .prof-swap-foot{ background:#f8fafc !important; }
+html body .prof-swap-box .k466-ed{ margin-top:16px !important; }
+/* [K512] 교수 프로필 편집 창 배치 정리 — 1줄: 이름 ······ 연락처 QR 표시 / 2줄: 연락처·이메일 나란히(같은 폭) / 이후 한 줄 소개·경력·오픈톡
+   (입교안내에서 뺀 '과정 담임' 검정 알약은 여기서도 뺌) */
+html body #profProfileModal .prof-editor-content > .prof-editor-role{ display:none !important; }
+html body #profProfileModal .prof-editor-name-row{ flex-wrap:wrap !important; gap:12px 16px !important; margin-top:0 !important; }
+html body #profProfileModal .prof-editor-name{ order:1; flex:1 1 auto !important; }
+html body #profProfileModal .prof-editor-name-row > .k502-qrtag{ order:2; position:static !important; }
+html body #profProfileModal .prof-editor-contacts{ order:3; flex:1 1 100% !important; display:grid !important; grid-template-columns:1fr 1fr; gap:12px !important; }
+html body #profProfileModal .prof-editor-contacts label{ width:auto !important; padding:9px 14px !important; background:#fff !important; }
+html body #profProfileModal .prof-editor-rule{ display:none !important; }
+html body #profProfileModal .prof-editor-message{ margin-top:12px !important; background:#fff !important; }
+html body #profProfileModal .prof-editor-bio{ margin-top:16px !important; padding-top:14px; border-top:1px solid #e9eef5; }
+html body #profProfileModal .bio-text-in{ border-bottom:1.5px solid #e9eef5 !important; }
+html body #profProfileModal .bio-text-in:focus{ border-bottom-color:#2459c9 !important; }
+html body #profProfileModal .bio-row button:not(.k510-sub){ background:transparent !important; color:#cbd5e1 !important; }
+html body #profProfileModal .bio-row button:not(.k510-sub):hover{ background:#fef2f2 !important; color:#dc2626 !important; }
+html body #profProfileModal .prof-bio-add{ background:#f8fafc !important; border:1.5px dashed #cbd5e1 !important; color:#2459c9 !important; }
+html body #profProfileModal .prof-editor-kakao{ background:#fffdf0 !important; border:1.5px solid #f3e7a6 !important; display:flex; align-items:center; gap:14px; }
+html body #profProfileModal .prof-editor-kakao label{ margin:0 !important; flex:0 0 auto; display:flex; flex-direction:column; gap:2px; }
+html body #profProfileModal .prof-editor-kakao label span{ margin-left:0 !important; }
+html body #profProfileModal .prof-editor-kakao input{ flex:1; min-width:0; background:#fff !important; border:1.5px solid #ecd96a !important; color:#0f172a !important; font-weight:700; }
+html body #profProfileModal .prof-editor-photo{ border-radius:18px 0 0 18px; }
+html body .prof-swap-list{ grid-template-columns:repeat(auto-fill,minmax(310px,1fr)) !important; }
+html body .prof-swap-name{ overflow:visible !important; text-overflow:clip !important; }
+html body #profProfileModal .bio-row{ grid-template-columns:22px 318px minmax(0,1fr) 34px !important; gap:8px !important; }
+html body #profProfileModal .bio-year-in{ width:72px !important; flex:0 0 72px !important; }
+/* [K513] 프로필 편집 입력칸 — 포커스 때 안쪽에 생기는 연파랑 사각 테두리 제거(바깥 테두리 강조만 남김) */
+html body #profProfileModal .prof-editor-message input, html body #profProfileModal .prof-editor-message input:focus,
+html body #profProfileModal .prof-editor-contacts input:focus, html body #profProfileModal .prof-editor-kakao input:focus{ outline:0 !important; box-shadow:none !important; }
+html body #profProfileModal .prof-editor-message input{ border:0 !important; background:transparent !important; }
 
-/* 통합 교육 현황판 퇴교차량 신청 */
-#view-home .home-shuttle-card { font:inherit; color:inherit; border:0; }
-#view-home .home-shuttle-icon { background:#eef0ff; color:#4c54b8; }
-.home-shuttle-table-wrap { overflow-x:auto; border:1px solid #dde6f1; border-radius:14px; }
-.home-shuttle-table { width:100%; min-width:650px; border-collapse:collapse; font-size:15px; color:#0f2745; }
-.home-shuttle-table :is(th,td) { padding:12px 14px; text-align:center; border-bottom:1px solid #e5edf6; }
-.home-shuttle-table th:first-child { text-align:left; }
-.home-shuttle-table :is(thead,tfoot) { background:#edf4fc; }
-.home-shuttle-table tfoot :is(th,td) { border-bottom:0; }
-.home-shuttle-table tbody th small { display:inline-block; margin-left:6px; color:#64748b; font-weight:700; }
-.home-shuttle-table tbody td:nth-child(5), .home-shuttle-table tfoot td:nth-child(5) { color:#1e50a6; }
-.home-shuttle-table tbody tr:hover { background:#f7faff; }
-.home-shuttle-table .hsm-go { white-space:nowrap; cursor:pointer; }
+/* [K514] 과정명 남색 블록 높이 약 1cm 줄임 — 글자 크기는 그대로, 위·아래 여백과 줄 간격만 줄임 */
+html body #view-dashboard .course-hero-refined{ padding:56px 60px 34px !important; gap:32px 24px !important; }
+#view-dashboard .k455-stats{ padding-top:24px; }
+
+/* [K515] 담임교수 여러 명 ① 과정담임 칸 이름 나열 */
+#view-dashboard .staff-entry.k515-list .staff-person{ white-space:nowrap; overflow-wrap:normal; }
+#view-dashboard .staff-entry.k515-list:not(.k515-fold) #dashProfMore{ display:none !important; }
+#view-dashboard .staff-entry.k515-fold .k515-rest{ display:none; }
+html body #view-dashboard .k515-rest b{ font-size:24px; font-weight:800; color:inherit; }
+html body #view-dashboard .k515-rest i{ font-style:normal; margin:0 8px; opacity:.55; font-size:20px; font-weight:800; }
+html body #view-dashboard .staff-entry.k515-list[data-k515-n="3"]:not(.k515-fold) .staff-person strong,
+html body #view-dashboard .staff-entry.k515-list[data-k515-n="3"] .k515-rest b{ font-size:21px !important; }
+html body #view-dashboard .staff-entry.k515-list[data-k515-n="3"] .k515-rest i{ margin:0 6px; }
+/* [K515] ② 입교안내 프로필 — 담임 2~3명을 한 페이지에 같은 크기 카드로 (크기는 모두 화면 높이 비율 cqh) */
+html body .guide-profile-slide.k515-multi{ display:block !important; grid-template-columns:none !important; container-type:size; background:#f6f9fd !important; }
+.k515-multi .k515-in{ box-sizing:border-box; width:100%; height:100%; display:flex; flex-direction:column; gap:2.6cqh; padding:5cqh 6cqh 5cqh; }
+.k515-multi .k515-head{ display:flex; align-items:center; gap:1.8cqh; flex:0 0 auto; }
+.k515-multi .k515-cnt{ font-size:2.2cqh; font-weight:900; color:#2459c9; background:#e3edff; border-radius:99cqh; padding:.5cqh 1.6cqh; }
+.k515-multi .k515-grid{ flex:1 1 auto; min-height:0; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:3cqh; }
+.k515-multi .k515-card{ min-width:0; min-height:0; display:flex; flex-direction:column; background:#fff; border:1.5px solid #dbe4ef; border-radius:2.6cqh; padding:3.4cqh 3.6cqh 3cqh; box-shadow:0 1cqh 3cqh rgba(15,29,58,.05); overflow:hidden; }
+.k515-multi .k515-top{ display:flex; align-items:center; gap:3.2cqh; flex:0 0 auto; }
+.k515-multi .k515-photo{ flex:0 0 auto; width:21cqh; height:26cqh; border-radius:2cqh; background:#e8eef6 center top/cover no-repeat; }
+.k515-multi .k515-nophoto{ display:flex; align-items:center; justify-content:center; font-size:9cqh; color:#9fb4d0; }
+.k515-multi .k515-id{ min-width:0; flex:1 1 auto; }
+.k515-multi .k515-name{ display:flex; align-items:baseline; gap:1.4cqh; white-space:nowrap; }
+.k515-multi .k515-name strong{ font-size:8cqh; font-weight:900; color:#0b2a5b; line-height:1.15; letter-spacing:-.01em; }
+.k515-multi .k515-name em{ font-style:normal; font-size:3.4cqh; font-weight:800; color:#475569; }
+.k515-multi .k515-quote{ margin-top:1.4cqh; font-size:2.8cqh; font-weight:850; line-height:1.4; color:#2459c9; word-break:keep-all; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.k515-multi .k515-bio{ flex:1 1 auto; min-height:0; overflow:hidden; margin-top:2.8cqh; padding-top:2.4cqh; border-top:2px solid #e2e8f0; display:flex; flex-direction:column; gap:1.3cqh; }
+.k515-multi .k515-row{ flex:0 0 auto; display:grid; grid-template-columns:15cqh minmax(0,1fr); gap:1.8cqh; align-items:start; }
+.k515-multi .k515-y{ font-size:2cqh; font-weight:800; color:#2459c9; background:#eef4ff; border-radius:1cqh; padding:.7cqh .4cqh; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.k515-multi .k515-t{ font-size:2.5cqh; font-weight:700; line-height:1.4; color:#1e293b; word-break:keep-all; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; padding-top:.3cqh; }
+.k515-multi .k515-contact{ flex:0 0 auto; margin-top:2.2cqh; display:flex; align-items:center; gap:2.6cqh; background:#f4f7fc; border:1px solid #e2e8f0; border-radius:2cqh; padding:1.4cqh 2.4cqh 1.4cqh 1.4cqh; }
+html body .k515-multi .k502-gqr-box, html body #pdfWrapper .k515-multi .k502-gqr-box{ width:15cqh !important; height:15cqh !important; flex:0 0 auto; background:#fff; border-radius:1.2cqh; padding:.8cqh; box-sizing:border-box; }
+.k515-multi .k515-ci{ min-width:0; display:flex; flex-direction:column; gap:.9cqh; }
+.k515-multi .k515-ph{ font-size:3.3cqh; font-weight:900; color:#0b2a5b; white-space:nowrap; }
+.k515-multi .k515-em{ font-size:2.3cqh; font-weight:750; color:#334155; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.k515-multi .k515-ph i, .k515-multi .k515-em i{ color:#2459c9; margin-right:1.2cqh; font-size:.85em; }
+.k515-multi .k515-hint{ font-size:1.9cqh; font-weight:700; color:#64748b; white-space:nowrap; }
+.k515-multi .k515-hint i{ margin-right:.9cqh; }
+/* 3명일 때 — 칸이 좁아지므로 사진·이름·글자를 한 단계 줄임 */
+.k515-multi[data-n="3"] .k515-in{ padding:5cqh 4.5cqh; }
+.k515-multi[data-n="3"] .k515-grid{ gap:2.4cqh; }
+.k515-multi[data-n="3"] .k515-card{ padding:3cqh 2.8cqh 2.6cqh; }
+.k515-multi[data-n="3"] .k515-top{ gap:2.4cqh; }
+.k515-multi[data-n="3"] .k515-photo{ width:16cqh; height:20cqh; }
+.k515-multi[data-n="3"] .k515-name strong{ font-size:6.2cqh; }
+.k515-multi[data-n="3"] .k515-name em{ font-size:2.8cqh; }
+.k515-multi[data-n="3"] .k515-quote{ font-size:2.4cqh; }
+.k515-multi[data-n="3"] .k515-row{ grid-template-columns:12.5cqh minmax(0,1fr); gap:1.4cqh; }
+.k515-multi[data-n="3"] .k515-y{ font-size:1.8cqh; }
+.k515-multi[data-n="3"] .k515-t{ font-size:2.25cqh; }
+html body .k515-multi[data-n="3"] .k502-gqr-box, html body #pdfWrapper .k515-multi[data-n="3"] .k502-gqr-box{ width:13.5cqh !important; height:13.5cqh !important; }
+.k515-multi[data-n="3"] .k515-contact{ gap:1.8cqh; padding:1.2cqh 1.6cqh 1.2cqh 1.2cqh; }
+.k515-multi[data-n="3"] .k515-ph{ font-size:2.7cqh; }
+.k515-multi[data-n="3"] .k515-em{ font-size:1.95cqh; }
+.k515-multi[data-n="3"] .k515-hint{ font-size:1.7cqh; }
+
+/* [K518] 교육생 현황 창 다듬기 — 세 칸을 같은 높이 카드로(제목 줄 높이 통일), 고른 과정은 명단 제목 아래 띠, 과정별 입교율 막대, 미입교는 회색 알약 */
+html body #homeStatModal .hsm-stu3{ align-items:stretch !important; gap:22px !important; min-height:calc(min(860px,90vh) - 250px); }
+html body #homeStatModal .hsm-stu3 > div{ display:flex; flex-direction:column; min-width:0; background:#fff; border:1px solid #dfe7f2; border-radius:20px; overflow:hidden; box-shadow:0 6px 20px rgba(15,29,58,.05); }
+html body #homeStatModal .hsm-stu3 .hsm-sec{ flex:0 0 auto; display:flex !important; flex-wrap:nowrap !important; align-items:center !important; justify-content:space-between !important; gap:12px; margin:0 !important; padding:16px 22px !important; min-height:68px; box-sizing:border-box; border-bottom:1px solid #e8eef6; }
+html body #homeStatModal .hsm-stu3 .hsm-sec-t{ font-size:20px !important; white-space:nowrap; }
+html body #homeStatModal .hsm-stu3 .hsm-count{ padding:6px 14px !important; border-radius:999px !important; font-size:14.5px !important; white-space:nowrap; background:#eef4ff !important; border:1px solid #cfdcf7 !important; color:#1d4ed8 !important; }
+html body #homeStatModal .hsm-stu3 .hsm-count.k518-soft{ background:#f1f5f9 !important; border-color:#e2e8f0 !important; color:#64748b !important; font-weight:800 !important; }
+html body #homeStatModal .hsm-stu3 .hsm-tbox{ border:0 !important; border-radius:0 !important; box-shadow:none !important; flex:1 1 auto; display:flex; flex-direction:column; min-height:0 !important; }
+html body #homeStatModal #hsmStuList .hsm-chead{ background:#f6f9fd !important; border-bottom:1px solid #e8eef6 !important; padding-top:10px !important; padding-bottom:10px !important; }
+html body #homeStatModal #hsmStuList .hsm-chead > div{ color:#64748b !important; font-size:13px; }
+html body #homeStatModal #hsmStuList .hsm-crow{ min-height:100px; padding-top:16px !important; padding-bottom:16px !important; }
+html body #homeStatModal #hsmStuList .hsm-cfoot{ margin-top:auto !important; background:#f6f9fd !important; border-top:1px solid #e8eef6; border-radius:0 !important; padding-top:16px !important; padding-bottom:16px !important; font-size:16px; }
+html body #homeStatModal .k518-rate{ display:flex; align-items:center; gap:10px; margin-top:4px; }
+html body #homeStatModal .k518-rate i{ flex:0 0 120px; height:6px; border-radius:9px; background:#e5ecf6; overflow:hidden; display:block; }
+html body #homeStatModal .k518-rate u{ display:block; height:100%; background:#10b981; border-radius:9px; text-decoration:none; }
+html body #homeStatModal .k518-rate small{ font-size:12.5px; font-weight:800; color:#64748b; }
+html body #homeStatModal .k518-rate.none small{ color:#94a3b8; font-weight:700; }
+html body #homeStatModal .k518-selbar{ flex:0 0 auto; display:flex; align-items:center; gap:10px; padding:12px 22px; background:#eef4ff; border-bottom:1px solid #dbe6fb; min-width:0; }
+html body #homeStatModal .k518-selbar em{ flex:0 0 auto; font-style:normal; font-size:13.5px; font-weight:900; color:#fff; background:#2459c9; border-radius:8px; padding:4px 10px; white-space:nowrap; }
+html body #homeStatModal .k518-selbar b{ min-width:0; font-size:17px; font-weight:900; color:#0f1d3a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html body #homeStatModal #hsmStuMid .hsm-dtable thead tr{ background:#f6f9fd !important; }
+html body #homeStatModal #hsmStuMid .hsm-dtable thead th{ color:#64748b !important; font-size:13px !important; padding:10px 22px !important; border-bottom:1px solid #e8eef6 !important; }
+html body #homeStatModal #hsmStuMid .hsm-dtable td{ padding:15px 22px !important; font-size:16px !important; }
+html body #homeStatModal #hsmStuMid .hsm-dtable td:not(.c){ text-align:left !important; }
+html body #homeStatModal #hsmStuMid .hsm-dtable th{ text-align:left !important; }
+html body #homeStatModal #hsmStuMid .hsm-dtable th.c, html body #homeStatModal #hsmStuMid .hsm-dtable td.c{ text-align:center !important; }
+html body #homeStatModal #hsmStuMid .hsm-dtable td.hsm-strong{ font-size:17px !important; font-weight:900; color:#0f172a; }
+html body #homeStatModal #hsmStuMid .hsm-wait{ display:inline-flex; align-items:center; padding:4px 12px; border-radius:999px; background:#f1f5f9; border:1px solid #e2e8f0; color:#64748b; font-size:13.5px; font-weight:800; }
+html body #homeStatModal #hsmStuMid .hsm-tag-gr{ border-radius:999px; padding:4px 12px; font-size:13.5px; }
+html body #homeStatModal #hsmStuMid .hsm-dtable tr.k518-empty td[colspan]{ padding:80px 12px !important; text-align:center !important; color:#94a3b8; font-size:16px !important; font-weight:700; background:transparent !important; }
+html body #homeStatModal #hsmStuMid .k518-empty i{ display:block; font-size:40px; margin-bottom:14px; color:#cbd5e1; }
+html body #homeStatModal .hsm-stu3 .hsm-mapcard{ flex:1 1 auto; display:flex; flex-direction:column; border:0 !important; border-radius:0 !important; background:transparent !important; padding:0 !important; box-shadow:none !important; }
+html body #homeStatModal .hsm-stu3 #homeStatMapKakao{ flex:1 1 auto; width:auto !important; height:auto !important; min-height:380px; margin:16px 16px 0; border-radius:14px !important; }
+html body #homeStatModal .hsm-stu3 .hsm-mapnote{ padding:12px 20px 16px; margin:0; }
+
+/* [K519] 과정 화면 카카오톡 채널 카드 — 글자 크기가 창 너비(vw)에 따라 커져서, 넓은 모니터·축소 화면에서 '카카오톡 / 채널'로 줄이 바뀌던 문제. 고정 크기 + 한 줄 */
+html body #view-dashboard .dash-shortcuts .kh2-ktxt b{ font-size:20px !important; white-space:nowrap; }
+html body #view-dashboard .dash-shortcuts .kh2-ktxt span{ font-size:15px !important; white-space:nowrap; }
+
+/* [K520] 통합 검색 페이지 닫기 — 플랫폼 공통 둥근 X(교육생 현황 창과 같은 크기·회전) */
+html body .k479m.k490-page .k479-x.round-close{ --close-size:48px; width:48px !important; height:48px !important; padding:0 !important; border-radius:50% !important; font-size:20px !important; gap:0 !important; }
+
+/* [K521] 통합 검색 페이지 — 화면 전체를 덮고 뒤 배경(상단바 포함)은 흐리게. 상단바 버튼은 눌리지 않음, 바깥 빈 곳을 누르거나 X·Esc로 닫힘 */
+html body .k479m.k490-page{ background:rgba(15,29,58,.38) !important; -webkit-backdrop-filter:blur(10px) !important; backdrop-filter:blur(10px) !important; padding:5vh 40px !important; z-index:20000 !important; }
+html body .k479m.k490-page .k479-box{ width:min(1400px,100%) !important; box-shadow:0 30px 80px rgba(0,0,0,.35) !important; border:0 !important; }
+
+/* [K522] 입교안내 로딩 카드 */
+#guideLoading .k522-card{ width:min(460px,86vw); display:flex; flex-direction:column; align-items:center; padding:40px 44px 34px; border-radius:28px; background:#fff; border:1px solid #dbe6f7; box-shadow:0 30px 80px rgba(15,48,120,.22); font-family:inherit; }
+#guideLoading .k522-ring{ position:relative; width:200px; height:200px; }
+#guideLoading .k522-ring svg{ width:100%; height:100%; transform:rotate(-90deg); }
+#guideLoading .k522-ring circle{ fill:none; stroke-width:9; }
+#guideLoading .k522-ring .bg{ stroke:#e7eefa; }
+#guideLoading .k522-ring .fg{ stroke:#2459c9; stroke-linecap:round; stroke-dasharray:326.73; stroke-dashoffset:326.73; transition:stroke-dashoffset .12s linear; }
+#guideLoading .k522-ring.wait svg{ animation:guideSpin 1s linear infinite; }
+#guideLoading .k522-ring.wait .fg{ stroke-dashoffset:245 !important; }
+#guideLoading .k522-pct{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#0b2a5b; }
+#guideLoading .k522-pct b{ font-size:72px; font-weight:900; letter-spacing:-2px; line-height:1; font-variant-numeric:tabular-nums; }
+#guideLoading .k522-pct small{ font-size:28px; font-weight:900; color:#2459c9; margin:22px 0 0 4px; }
+#guideLoading .k522-pct i{ font-size:54px; color:#2459c9; }
+#guideLoading .k522-t{ margin-top:22px; font-size:24px; font-weight:900; color:#0f1d3a; letter-spacing:-.01em; }
+#guideLoading .k522-bar{ width:100%; height:8px; margin-top:18px; border-radius:9px; background:#e7eefa; overflow:hidden; }
+#guideLoading .k522-bar u{ display:block; height:100%; width:0; border-radius:9px; background:linear-gradient(90deg,#2459c9,#38bdf8); text-decoration:none; transition:width .12s linear; }
+#guideLoading .k522-s{ margin-top:12px; font-size:16px; font-weight:800; color:#64748b; }
+
+/* [K523] 과정 화면 카카오톡 채널 카드 — 좁은 창에서 제목이 오른쪽 확대 버튼과 겹치던 문제. 카드 최소 너비를 넓히고 글자를 한 단계 줄임 */
+@media (min-width:1101px){ html body #view-dashboard .dash-shortcuts .kh2-kakao{ width:clamp(344px,24vw,420px) !important; gap:14px !important; } }
+html body #view-dashboard .dash-shortcuts .kh2-ktxt{ min-width:0; overflow:hidden; }
+html body #view-dashboard .dash-shortcuts .kh2-ktxt b{ font-size:19px !important; overflow:hidden; text-overflow:ellipsis; }
+html body #view-dashboard .dash-shortcuts .kh2-ktxt b i{ margin-right:5px; }
+
+/* [K524] ① 과정 화면 바로가기 — '바로가기' 글자를 빼고 톱니(메뉴 배치)만 오른쪽 끝에, 메뉴 글자는 한 단계 크게 */
+html body #dashQuickNotes{ display:flex !important; flex-direction:row !important; flex-wrap:nowrap !important; align-items:stretch !important; }
+html body #dashQuickNotes .k524-hide{ display:none !important; }
+html body #dashQuickNotes .dqn-list{ flex:1 1 0 !important; width:auto !important; min-width:0; order:1; }
+html body #dashQuickNotes .dqn-head{ order:2; flex:0 0 auto !important; width:auto !important; display:flex !important; align-items:center; margin:0 !important; padding:0 6px 0 10px !important; border-left:1px solid #dce6f2; }
+html body #dashQuickNotes .dqn-head [data-dqn-gear]{ width:40px !important; height:40px !important; border-radius:12px !important; font-size:17px !important; color:#64748b; }
+html body #dashQuickNotes .dqn{ font-size:clamp(15px,1.15vw,18px) !important; min-height:68px !important; white-space:nowrap; flex:1 1 auto; padding-inline:10px !important; }
+html body #dashQuickNotes .dqn > i{ font-size:20px; }
+/* [K524] ② 인원이 세 자리(140명 등)여도 현황 띠가 한 줄에 들어가게 — 좁을수록 글자·간격을 조금씩 줄임 */
+html body #view-dashboard .k455-s{ gap:clamp(8px,1vw,16px) !important; min-width:0; }
+html body #view-dashboard .k455-sl{ font-size:clamp(16px,1.25vw,21px) !important; gap:8px !important; }
+html body #view-dashboard .k455-sv{ font-size:clamp(36px,3vw,50px) !important; }
+html body #view-dashboard .k455-sv small{ font-size:clamp(17px,1.3vw,22px) !important; }
+html body #view-dashboard .k455-bs{ word-break:keep-all; }
+/* [K524] ③ 연간계획의 교수 명단·과정 담당자 명단 창 — 배정 창과 같은 모양(남색 머리띠 + 카드 2열 + 아래 추가 줄) */
+html body #profManageModal .modal-box, html body #coordManageModal .modal-box{ width:min(700px,94vw) !important; max-width:94vw !important; max-height:88vh; padding:0 !important; border-radius:22px !important; overflow:hidden; display:flex; flex-direction:column; }
+html body #profManageModal .modal-header, html body #coordManageModal .modal-header{ flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; margin:0 !important; padding:18px 22px 18px 26px !important; background:linear-gradient(120deg,#0b2a5b,#0b57b0); border:0 !important; }
+html body #profManageModal .modal-header h3, html body #coordManageModal .modal-header h3{ margin:0 !important; color:#fff !important; font-size:23px !important; font-weight:900; display:flex; align-items:center; gap:10px; }
+html body #profManageModal .modal-header h3 i, html body #coordManageModal .modal-header h3 i{ color:#bcd6ff !important; }
+html body #profManageModal .modal-actions, html body #coordManageModal .modal-actions{ display:none !important; }
+html body #profListContainer, html body #coordListContainer{ flex:1 1 auto; min-height:0; max-height:none !important; overflow-y:auto !important; margin:0 !important; padding:16px 20px !important; border:0 !important; border-radius:0 !important; background:#f4f7fc !important; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; align-content:start; }
+html body #profListContainer > :not(.prof-item), html body #coordListContainer > :not(.prof-item){ grid-column:1 / -1; }
+html body #profListContainer .prof-item, html body #coordListContainer .prof-item{ margin:0 !important; padding:11px 12px 11px 16px !important; min-height:58px; box-sizing:border-box; background:#fff !important; border:1.5px solid #dfe7f2 !important; border-radius:14px !important; box-shadow:none !important; display:flex; align-items:center; justify-content:space-between; gap:10px; transform:none !important; }
+html body #profListContainer .prof-item:hover, html body #coordListContainer .prof-item:hover{ border-color:#93b4ee !important; background:#f8fbff !important; }
+html body #coordListContainer .prof-item{ cursor:pointer; }
+html body #coordListContainer .prof-item.on{ border-color:#2459c9 !important; background:#eef4ff !important; }
+html body #profListContainer .prof-item > span, html body #profListContainer .prof-item > div:first-child, html body #coordListContainer .k524-cname b{ font-size:18px !important; font-weight:900 !important; color:#0f1d3a !important; }
+html body #coordListContainer .k524-cname{ display:flex; align-items:center; gap:9px; min-width:0; }
+html body #coordListContainer .k524-cname em{ font-style:normal; font-size:12.5px; font-weight:800; color:#1d4ed8; background:#eef4ff; border:1px solid #cfdcf7; border-radius:999px; padding:2px 9px; flex:0 0 auto; }
+html body #profManageModal .prof-item-btns, html body #coordManageModal .prof-item-btns{ gap:6px !important; }
+html body #profManageModal .prof-item-btns button, html body #coordManageModal .prof-item-btns button{ padding:7px 12px !important; font-size:14px !important; font-weight:800 !important; border-radius:9px !important; filter:none !important; }
+html body #profManageModal .prof-btn-edit{ background:#eef4ff !important; color:#1d4ed8 !important; border:1px solid #cfdcf7 !important; }
+html body #profManageModal .prof-btn-edit:hover{ background:#2459c9 !important; color:#fff !important; }
+html body #profManageModal .prof-btn-del, html body #coordManageModal .prof-btn-del{ background:#fff !important; color:#94a3b8 !important; border:1px solid #e2e8f0 !important; }
+html body #profManageModal .prof-btn-del:hover, html body #coordManageModal .prof-btn-del:hover{ background:#ef4444 !important; color:#fff !important; border-color:#ef4444 !important; }
+html body #profManageModal .prof-add-row{ flex:0 0 auto; margin:0 !important; padding:14px 20px !important; background:#fff; border-top:1px solid #e2e8f0; gap:10px !important; }
+html body #profManageModal .prof-add-row input{ height:46px !important; margin:0 !important; font-size:16px !important; }
+html body #coordManageModal .modal-box > div:not(.modal-header):not(#coordListContainer):not(.modal-actions){ flex:0 0 auto; margin:0 !important; padding:14px 20px 16px !important; background:#fff !important; border:0 !important; border-top:1px solid #e2e8f0 !important; border-radius:0 !important; }
+html body #coordManageModal #newCoordInput, html body #coordManageModal #newCoordTitle{ height:46px !important; font-size:16px !important; }
+html body #coordManageModal #signPreviewArea{ display:none !important; }
+html body .k524-add{ height:46px !important; border:0 !important; border-radius:12px !important; background:#0e9f6e !important; color:#fff !important; font-size:16px !important; font-weight:900 !important; }
+html body .k524-add:hover{ background:#0b8a5f !important; }
+
+/* [K525] 퀴즈 리포트 1등 발표 카드 */
+#quizSummaryOverlay #k525Win{ margin:16px 0 6px; }
+#quizSummaryOverlay .k525-card{ display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap; padding:18px 22px; border-radius:18px; background:linear-gradient(120deg,#fff8e1,#fff3c4); border:1.5px solid #f3d26b; box-shadow:0 8px 22px rgba(180,130,0,.10); text-align:left; }
+#quizSummaryOverlay .k525-l{ display:flex; align-items:center; gap:14px; }
+#quizSummaryOverlay .k525-ico{ width:54px; height:54px; border-radius:16px; background:#f5b301; color:#fff; display:flex; align-items:center; justify-content:center; font-size:25px; flex:0 0 auto; }
+#quizSummaryOverlay .k525-t{ font-size:22px; font-weight:900; color:#5a3d00; }
+#quizSummaryOverlay .k525-s{ margin-top:3px; font-size:14.5px; font-weight:800; color:#8a6a1c; }
+#quizSummaryOverlay .k525-r{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:flex-end; }
+#quizSummaryOverlay .k525-btn{ height:46px; padding:0 18px; border-radius:12px; border:1.5px solid #e2c15a; background:#fff; color:#5a3d00; font:inherit; font-size:16px; font-weight:900; cursor:pointer; display:inline-flex; align-items:center; gap:8px; }
+#quizSummaryOverlay .k525-btn.gold{ background:#f5b301; border-color:#f5b301; color:#fff; box-shadow:0 6px 14px rgba(245,179,1,.35); }
+#quizSummaryOverlay .k525-btn.gold:hover{ background:#e0a300; }
+#quizSummaryOverlay .k525-btn.ghost{ height:38px; padding:0 12px; font-size:14px; background:transparent; border-color:transparent; color:#8a6a1c; }
+#quizSummaryOverlay .k525-btn:disabled{ opacity:.55; cursor:default; }
+#quizSummaryOverlay .k525-tie{ display:flex; flex-wrap:wrap; gap:6px; max-width:520px; justify-content:flex-end; }
+#quizSummaryOverlay .k525-tie span{ padding:6px 12px; border-radius:999px; background:#fff; border:1.5px solid #ecd58a; font-size:15px; font-weight:800; color:#5a3d00; transition:transform .08s, background .08s; }
+#quizSummaryOverlay .k525-tie span.on{ background:#f5b301; border-color:#f5b301; color:#fff; transform:scale(1.12); }
+#quizSummaryOverlay .k525-slot{ min-width:150px; padding:8px 18px; border-radius:14px; background:#0b2a5b; color:#fff; font-size:26px; font-weight:900; text-align:center; letter-spacing:.02em; }
+#quizSummaryOverlay .k525-win{ display:flex; align-items:center; gap:10px; }
+#quizSummaryOverlay .k525-win b{ font-size:34px; font-weight:900; color:#0b2a5b; animation:k525pop .45s cubic-bezier(.2,1.4,.4,1); }
+#quizSummaryOverlay .k525-win em{ font-style:normal; font-size:13px; font-weight:900; color:#fff; background:#ef4444; border-radius:999px; padding:4px 10px; }
+#quizSummaryOverlay .k525-id{ height:46px; padding:0 16px; border-radius:12px; background:#fff; border:1.5px solid #e2c15a; color:#0b2a5b; font-size:17px; font-weight:900; display:inline-flex; align-items:center; gap:8px; }
+@keyframes k525pop{ from{ transform:scale(.4); opacity:0; } to{ transform:scale(1); opacity:1; } }
+
+/* [K526] 바로가기 메뉴 글자 — 위 큰 버튼 제목('과정 입교율')과 같은 크기로 */
+html body #dashQuickNotes .dqn{ font-size:clamp(20px,1.5vw,26px) !important; font-weight:800 !important; min-height:76px !important; gap:10px; }
+html body #dashQuickNotes .dqn > i{ font-size:.95em !important; }
+
+/* [K527] 현황 띠 글자 — K524에서 창이 조금만 좁아도 작아지던 것을 되돌림(보통 창에서는 예전 크기 21px·50px, 아주 좁을 때만 줄어듦) */
+html body #view-dashboard .k455-sl{ font-size:clamp(18px,1.45vw,21px) !important; }
+html body #view-dashboard .k455-sv{ font-size:clamp(42px,3.4vw,50px) !important; }
+html body #view-dashboard .k455-sv small{ font-size:clamp(19px,1.5vw,22px) !important; }
+
+/* [K528] 과정명 아래 줄(기간·강의실·직무 구분 알약) 글자와 아이콘을 한 단계 크게 */
+html body #view-dashboard .course-hero-refined :is(#dashPeriod, #dashRoomDetail){ font-size:21px !important; }
+html body #view-dashboard .course-hero-refined .hero-meta-bar :is(.hmb-seg, .isp-part) > i{ font-size:20px !important; }
+html body #view-dashboard .course-hero-refined .hero-meta-bar .isp-part b{ font-size:inherit; }
+html body #view-dashboard .course-hero-refined .hero-meta-bar .hmb-div{ height:24px !important; }
+html body #view-dashboard .dash-job-toggle{ height:44px !important; padding:4px !important; }
+html body #view-dashboard .dash-job-toggle .djt-opt{ font-size:16px !important; padding:0 18px !important; }
+html body #view-dashboard .dash-job-toggle .djt-knob{ top:4px !important; bottom:4px !important; left:4px !important; width:calc(50% - 4px) !important; }
+
+/* [K529] 운영현황 맨 위 네 칸(운영 과정·교육 인원·외출·외박·퇴교차량 신청) 제목 글자를 과정 화면의 '과정 입교율' 제목과 같은 크기로 */
+html body .home-stat-row.kh2-stats .home-stat-card .stat-label{ font-size:24px !important; font-weight:800 !important; color:#0f172a !important; white-space:nowrap; }
+
+/* [K530] 운영현황(첫 화면) 글자 크기를 과정 화면과 같은 급으로 통일 — 창 너비에 따라 줄어들지 않게 고정값 */
+html body #view-home.kh2 .kh2-label{ font-size:22px !important; font-weight:800 !important; }
+html body #view-home.kh2 #homeSearchInput{ font-size:23px !important; }
+html body #view-home.kh2 .kh2-go{ font-size:21px !important; }
+html body #view-home.kh2 .kh2-stats .stat-unit{ font-size:24px !important; }
+html body #view-home.kh2 .kh2-ssub{ font-size:19px !important; }
+html body #view-home.kh2 .home-weather-toggle b{ font-size:22px !important; font-weight:800 !important; }
+html body #view-home.kh2 #homeWxUpdated{ font-size:17px !important; }
+html body #view-home #homeWxNow.k418-now{ font-size:16px !important; padding:6px 14px !important; }
+html body #view-home #homeWxNow.k418-now b{ font-size:18px !important; }
+html body #view-home #homeWxNow .k418-ic{ font-size:18px !important; }
+html body #view-home #homeWxNow::before{ font-size:14px !important; }
+html body #view-home #familySiteButton{ font-size:18px !important; font-weight:800 !important; }
+html body #view-home .kh2-ktxt b{ font-size:22px !important; }
+html body #view-home .kh2-ktxt span{ font-size:17px !important; }
+
+/* [K531] 첫 화면 카카오톡 채널 칸 — 제목이 두 줄로 꺾이지 않게(한 줄 고정, 칸 최소 너비 확보) */
+html body #view-home .kh2-kakao{ width:clamp(350px,24vw,420px) !important; gap:14px !important; }
+html body #view-home .kh2-ktxt b{ font-size:20px !important; white-space:nowrap !important; }
+html body #view-home .kh2-ktxt span{ white-space:nowrap !important; }
+html body #view-home .kh2-kqr{ width:88px !important; height:88px !important; }
+
+/* [K533] 퀴즈 선택 창 — 크게, 왼쪽에 교육생 입장 안내와 카카오톡 채널 QR */
+html body #quizSelectModal .quiz-select-card{ width:min(1180px,94vw) !important; max-width:none !important; max-height:92vh; overflow:auto; display:grid !important; grid-template-columns:minmax(340px,420px) minmax(0,1fr); grid-template-rows:auto 1fr auto; column-gap:36px; padding:36px 40px !important; border-radius:30px !important; }
+html body #quizSelectModal .quiz-select-card > header{ grid-column:1 / -1; }
+html body #quizSelectModal .quiz-select-card > header h3{ font-size:30px !important; }
+html body #quizSelectModal .k533-join{ grid-column:1; grid-row:2 / 4; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px; padding:30px 24px; border-radius:24px; background:#fdf6d6; border:1px solid #f1df95; text-align:center; }
+html body #quizSelectModal .k533-qr{ width:300px; height:300px; padding:14px; box-sizing:content-box; background:#fff; border-radius:20px; }
+html body #quizSelectModal .k533-qr img, html body #quizSelectModal .k533-qr canvas{ width:100% !important; height:100% !important; display:block; }
+html body #quizSelectModal .k533-txt b{ display:block; font-size:24px; font-weight:900; color:#191919; }
+html body #quizSelectModal .k533-txt p{ margin:10px 0 12px; font-size:26px; line-height:1.4; font-weight:800; color:#191919; }
+html body #quizSelectModal .k533-txt em{ font-style:normal; padding:2px 12px; border-radius:10px; background:#2459c9; color:#fff; }
+html body #quizSelectModal .k533-txt span{ font-size:17px; font-weight:700; color:#6b5a1e; }
+html body #quizSelectModal .quiz-select-list{ grid-column:2; grid-row:2; min-width:0; }
+html body #quizSelectModal .quiz-select-list h4{ font-size:20px !important; }
+html body #quizSelectModal .quiz-select-tools{ grid-column:2; grid-row:3; }
+html body #quizSelectModal .quiz-select-tools button{ font-size:19px !important; min-height:64px; }
+html body #quizSelectModal #savedQuizListContainer{ font-size:19px; }
+@media (max-width:900px){ html body #quizSelectModal .quiz-select-card{ grid-template-columns:1fr; } html body #quizSelectModal .k533-join, html body #quizSelectModal .quiz-select-list, html body #quizSelectModal .quiz-select-tools{ grid-column:1; grid-row:auto; } }
+html body #quizSelectModal .quiz-select-card{ grid-template-rows:auto 1fr auto auto !important; }
+html body #quizSelectModal .k533-join{ grid-row:2 / 5 !important; }
+html body #quizSelectModal .k533-startrow{ grid-column:2; grid-row:3; display:flex; align-items:center; gap:18px; margin:18px 0; padding:18px 20px; border-radius:20px; background:#f1f6ff; border:1px solid #d6e4fb; }
+html body #quizSelectModal #k533Name{ flex:1; min-width:0; font-size:19px; font-weight:800; color:#1e3a6e; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+html body #quizSelectModal #k533Start{ flex:none; min-width:220px; height:76px; border:0; border-radius:18px; background:#16a34a; color:#fff; font-size:30px; font-weight:900; letter-spacing:1px; cursor:pointer; font-family:inherit; box-shadow:0 10px 24px rgba(22,163,74,.3); }
+html body #quizSelectModal #k533Start:disabled{ background:#cbd5e1; box-shadow:none; cursor:not-allowed; }
+html body #quizSelectModal .quiz-select-tools{ grid-row:4 !important; }
+html body #quizSelectModal #savedQuizListContainer .k533-on{ outline:3px solid #2459c9; outline-offset:-1px; border-radius:18px; background:#eef4ff; }
+@media (max-width:900px){ html body #quizSelectModal .k533-startrow{ grid-column:1; grid-row:auto; } }
+
+/* [K537] 퀴즈 진행 화면 — 보기가 5개 이상이면 한 줄씩 아래로 놓고 칸 높이·번호·간격을 줄여 한 화면에 (보기 4개 이하는 그대로) */
+html body #d-options.is-multiple:has(> .quiz-opt:nth-child(5)){ gap:9px !important; }
+html body #d-options.is-multiple:has(> .quiz-opt:nth-child(5)) > .quiz-opt{ padding-block:9px !important; min-height:0 !important; margin-block:0 !important; }
+html body #d-options.is-multiple:has(> .quiz-opt:nth-child(5)) .opt-num{ width:46px !important; height:46px !important; min-width:46px !important; font-size:22px !important; border-radius:11px !important; }
+html body #d-options.is-multiple:has(> .quiz-opt:nth-child(5)) .opt-text{ word-break:keep-all; line-height:1.25 !important; }
+html body #d-options.is-multiple:has(> .quiz-opt:nth-child(5)) .opt-count-label{ font-size:24px !important; }
+
+/* [K541] 퀴즈 화면 '진행할 퀴즈가 없습니다' 상태 — 의미 없는 타이머·참여자 띠와 아래 빈 띠를 숨기고(닫기 X만 남김), 가운데 안내를 크게 */
+html body #view-quiz .quiz-card:has(#quizEmptyGuide:not([style*="display: none"]):not([style*="display:none"])) :is(.qtb-left, .qtb-partpill){ display:none !important; }
+html body #view-quiz .quiz-card:has(#quizEmptyGuide:not([style*="display: none"]):not([style*="display:none"])) .quiz-top-bar{ justify-content:flex-end !important; background:transparent !important; border-bottom:0 !important; box-shadow:none !important; }
+html body #view-quiz .quiz-card:has(#quizEmptyGuide:not([style*="display: none"]):not([style*="display:none"])) .qtb-right{ margin-left:auto !important; }
+html body #view-quiz .quiz-card:has(#quizEmptyGuide:not([style*="display: none"]):not([style*="display:none"])) .quiz-status-bar{ display:none !important; }
+html body #view-quiz #quizEmptyGuide{ zoom:1.5; min-height:300px !important; padding:40px 24px 70px !important; }
+
+/* [K544] 강의실 현황판 목록 — '교수' 직함은 이름보다 작고 옅게 */
+html body .k544-role{ font-size:.72em !important; font-weight:700 !important; color:#64748b !important; margin-left:2px; }
+
+/* [K549] 홈 '통합 교육 현황판' 전경을 실사진으로 (로그인 화면 사진은 그대로) */
+html body .kh2-photo, html.catc-hd body .kh2-photo{ background-image:url('catc_real.webp') !important; background-position:70% 50% !important; }
+
+/* [K550] 로그인 화면 전경을 실사진으로 — 기울임 보정 없이, 현관·깃발이 보이게 오른쪽 기준 */
+html body .lg2-photo{ background:#7fa6c8 !important; }
+html body .lg2-photo.k550-real::after{ transform:none !important; background-position:70% 50% !important; }
+
+/* [K551] 퀴즈 선택 창 — 퀴즈방 실시간 입장 인원 */
+html body .k551-live{ margin:0 0 12px; padding:14px 18px 12px; border-radius:14px; background:#f0f7ff; border:1px solid #cfe0f5; }
+html body .k551-live .k551-row{ display:flex; align-items:baseline; gap:8px; font-size:19px; font-weight:700; color:#334155; }
+html body .k551-live .k551-dot{ width:11px; height:11px; border-radius:50%; background:#22c55e; align-self:center; box-shadow:0 0 0 0 rgba(34,197,94,.6); animation:k551pulse 1.6s infinite; }
+html body .k551-live b#k551In{ font-size:40px; line-height:1; color:#1d4ed8; font-weight:900; }
+html body .k551-live b#k551All{ font-size:26px; line-height:1; color:#0f172a; font-weight:800; }
+html body .k551-live .k551-sep{ font-size:26px; color:#94a3b8; }
+html body .k551-live .k551-lb2, html body .k551-live .k551-u{ font-size:17px; color:#64748b; }
+html body .k551-live .k551-track{ margin-top:10px; height:8px; border-radius:99px; background:#dbe7f5; overflow:hidden; }
+html body .k551-live .k551-track i{ display:block; height:100%; width:0; background:#2563eb; border-radius:99px; transition:width .5s ease; }
+html body .k551-live.k551-full{ background:#ecfdf3; border-color:#bbf7d0; }
+html body .k551-live.k551-full b#k551In{ color:#15803d; }
+html body .k551-live.k551-full .k551-track i{ background:#16a34a; }
+@keyframes k551pulse{ 0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)} 70%{box-shadow:0 0 0 9px rgba(34,197,94,0)} 100%{box-shadow:0 0 0 0 rgba(34,197,94,0)} }
+
+/* [K552] K551 보정 — 인원 상자가 격자 자리를 못 받아 QR 아래로 떨어지던 것: 오른쪽 열 START 바로 위에 두고, START 줄과 한 장의 카드로 잇는다 */
+html body #quizSelectModal .quiz-select-card{ grid-template-rows:auto 1fr auto auto auto !important; }
+html body #quizSelectModal .k533-join{ grid-row:2 / 6 !important; }
+html body #quizSelectModal .k551-live{ grid-column:2; grid-row:3; margin:18px 0 0 !important; padding:18px 22px 16px !important; border-radius:20px 20px 0 0 !important; background:#f1f6ff !important; border:1px solid #d6e4fb !important; border-bottom:0 !important; }
+html body #quizSelectModal .k533-startrow{ grid-row:4 !important; margin:0 0 18px !important; border-radius:0 0 20px 20px !important; border-top:1px dashed #c9d9f2 !important; }
+html body #quizSelectModal .quiz-select-tools{ grid-row:5 !important; }
+html body #quizSelectModal .k551-live .k551-row{ gap:10px; font-size:21px; font-weight:800; color:#1e3a6e; }
+html body #quizSelectModal .k551-live b#k551In{ font-size:46px; margin-left:auto; }
+html body #quizSelectModal .k551-live b#k551All{ font-size:30px; }
+html body #quizSelectModal .k551-live .k551-sep{ font-size:30px; }
+html body #quizSelectModal .k551-live .k551-lb2, html body #quizSelectModal .k551-live .k551-u{ font-size:19px; font-weight:700; }
+html body #quizSelectModal .k551-live .k551-track{ height:10px; background:#d9e5f7; }
+html body #quizSelectModal .k551-live .k551-sub{ margin-top:10px; font-size:17px; font-weight:700; color:#8a6a12; }
+html body #quizSelectModal .k551-live.k551-full{ background:#f1f6ff !important; border-color:#d6e4fb !important; }
+@media (max-width:900px){ html body #quizSelectModal .k551-live{ grid-column:1; grid-row:auto !important; } html body #quizSelectModal .k533-startrow, html body #quizSelectModal .quiz-select-tools{ grid-row:auto !important; } }
+
+/* [K554] 수강생 현황 표 — 머리줄과 아래 칸을 모두 가운데 정렬 (연번·성명·입교 상태·최초 입장시간·관리) */
+html body table.k377-table:has(#studentListTableBody) th,
+html body table.k377-table:has(#studentListTableBody) td{ text-align:center !important; }
+html body table.k377-table:has(#studentListTableBody) td > div{ justify-content:center !important; }
+html body table.k377-table:has(#studentListTableBody) .roster-status{ display:inline-flex !important; justify-content:center !important; align-items:center; }
+html body table.k377-table:has(#studentListTableBody) th.k377-r, html body table.k377-table:has(#studentListTableBody) td:last-child{ padding-right:16px !important; padding-left:16px !important; }
+
+/* [K556] 수강생 현황 표 — 성명 칸: 머리글은 가운데 그대로, 이름은 칸 가운데보다 조금 왼쪽에서 시작해 왼쪽 줄을 맞춘다(● 과 이름 첫 글자가 한 줄로) */
+html body table.k377-table:has(#studentListTableBody) td:nth-child(2) > div{ display:flex !important; width:270px; max-width:100%; margin:0 auto !important; justify-content:flex-start !important; text-align:left; }
+
+/* [K557] 연간 교육운영계획 화면 — 좌우 폭을 넓혀 표가 가로 스크롤 없이 여유 있게 보이게 (위 머리띠·카드도 같은 폭으로 맞춤) */
+html body #view-annual .k461-card, html body #view-annual > .view-header{ width:96% !important; max-width:1560px !important; }
+html body #annualPlanEditorArea table th:nth-child(4){ width:190px !important; min-width:190px !important; }
+html body #annualPlanEditorArea table th:nth-child(5){ width:140px !important; }
+html body #annualPlanEditorArea table th:nth-child(6){ min-width:190px !important; }
+/* 삭제 칸까지 가로 스크롤 없이 한 화면에 — 넓어진 폭은 과정명 칸이 가져간다 */
+html body #view-annual .k461-card.k461-plan{ padding-left:22px !important; padding-right:22px !important; }
+html body #annualPlanEditorArea table td:nth-child(4), html body #annualPlanEditorArea table td:nth-child(4) *{ white-space:nowrap !important; }
+/* [K557] 표를 옆으로 민 상태에서 위로 올리면 머리줄 위 틈으로 아래 줄이 비치던 것 — '상태 색상' 띠가 옆으로 밀려나며 생긴 빈자리. 띠를 왼쪽에도 붙여 항상 머리줄 위를 덮게 */
+html body #annualPlanEditorArea .annual-status-key{ left:0 !important; }
+
+/* [K558] 과정운영현황 띠 — 외출·외박을 끈 과정은 숫자 대신 '해당 없음' */
+html body #k455Stats .k455-s.k558-off{ cursor:default !important; opacity:.62; }
+html body #k455Stats .k455-s.k558-off .k558-na{ font-size:24px !important; font-weight:800 !important; letter-spacing:-.3px; }
+
+/* [K559] 연간계획 — K557은 흰 카드만 넓어지고 표는 그대로였다(카드 안쪽 여백이 커서). 위 남색 머리띠·카드를 화면 가득(최대 2000px) 넓히고, 카드 안쪽 여백을 줄여 표 자체가 넓어지게 */
+html body #view-annual .k461-card, html body #view-annual > .view-header{ width:95% !important; max-width:2000px !important; }
+html body #view-annual .k461-plan .annual-editor{ padding:0 !important; }
+html body #view-annual .k461-plan .annual-editor-body{ padding:22px 24px 8px !important; margin:0 !important; }
+html body #view-annual .k461-plan .annual-editor-footer{ padding:16px 24px !important; margin:0 !important; }
+html body #view-annual .k461-card.k461-plan{ padding-left:0 !important; padding-right:0 !important; }
+html body #annualPlanEditorArea table th{ white-space:nowrap !important; }
+html body #annualPlanEditorArea table th:nth-child(3){ width:250px !important; min-width:250px !important; }
+html body #annualPlanEditorArea table td:nth-child(3) input{ min-width:226px; }
+
+/* [K560] 연간계획 — 주차 구분 줄이 종료 과정 줄(연회색)과 색이 비슷해 구분이 안 되던 것: 조금 진한 하늘색 띠 + 왼쪽 남색 막대 */
+html body #annualPlanEditorArea tr:not(.k472-year) > td[colspan="10"]{ background:#dbe8fb !important; color:#1e3a8a !important; border-top:2px solid #7fa8e6 !important; border-bottom:1px solid #b9cff2 !important; box-shadow:inset 5px 0 0 #2459c9; padding-left:18px !important; font-size:14px !important; }
+
+/* [K561] 연간계획이 안 넓어지던 진짜 원인 — 화면 틀(.full-dashboard) 자체가 최대 1200px로 묶여 있어, 그 안의 머리띠·카드를 아무리 넓혀도 1200px 안에서만 움직였다. 이 화면만 틀의 묶음을 푼다 */
+html body #view-annual.full-dashboard{ max-width:none !important; width:100% !important; }
+
+/* [K562] 연간계획 — 연도 고정 단추 */
+html body #k562Years{ display:inline-flex; align-items:center; gap:6px; margin-left:auto; margin-right:12px; }
+html body #k562Years .k562-lb{ font-size:14px; font-weight:800; color:#475569; margin-right:4px; }
+html body #k562Years button{ height:40px; padding:0 16px; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-size:15px; font-weight:800; cursor:pointer; font-family:inherit; }
+html body #k562Years button.on{ background:#1e3a6e; border-color:#1e3a6e; color:#fff; }
+
+/* [K563] 질문 화면 합반 단추 — 비합반 | 합반 두 칸 알약 */
+html body #view-dashboard #nhQaBtn .qa-merge-button.k563-pill, html body #view-qa .qa-merge-button.k563-pill{ padding:3px !important; gap:2px !important; border-radius:999px !important; background:#e8eef6 !important; border:1px solid #cdd9e8 !important; min-height:0 !important; }
+html body .qa-merge-button.k563-pill .k563-seg{ display:inline-flex; align-items:center; gap:5px; padding:6px 13px; border-radius:999px; font-size:13px; font-weight:800; color:#7b8aa0; line-height:1; white-space:nowrap; }
+html body .qa-merge-button.k563-pill .k563-seg.on{ background:#334155; color:#fff; box-shadow:0 1px 3px rgba(15,23,42,.25); }
+html body .qa-merge-button.k563-pill .k563-seg.k563-m.on{ background:#7c3aed; }
+html body .qa-merge-button.k563-pill .k563-who{ font-style:normal; font-weight:700; }
+html body #view-dashboard #nhQaBtn .qa-merge-button.k563-pill .k563-who{ display:none; }
+
+/* [K564] K563 보정 — 질문 화면 머리띠(k380-tool)의 '첫 칸 18px' 규칙에 눌려 두 칸이 겹쳤다. 알약 칸에는 그 규칙이 안 먹게 한다 */
+html body .qa-merge-button.k563-pill{ display:inline-flex !important; align-items:center !important; width:auto !important; height:auto !important; padding:3px !important; gap:2px !important; border-radius:999px !important; background:#e8eef6 !important; border:1px solid #cdd9e8 !important; }
+html body .qa-merge-button.k563-pill > span.k563-seg{ display:inline-flex !important; align-items:center !important; justify-content:center !important; gap:5px !important; width:auto !important; height:auto !important; min-width:0 !important; margin:0 !important; padding:7px 13px !important; border-radius:999px !important; background:transparent !important; color:#7b8aa0 !important; font-size:13px !important; font-weight:800 !important; line-height:1 !important; white-space:nowrap !important; }
+html body .qa-merge-button.k563-pill > span.k563-seg i{ font-size:12px !important; width:auto !important; height:auto !important; margin:0 !important; line-height:1 !important; color:inherit !important; }
+html body .qa-merge-button.k563-pill > span.k563-seg.on{ background:#334155 !important; color:#fff !important; box-shadow:0 1px 3px rgba(15,23,42,.25); }
+html body .qa-merge-button.k563-pill > span.k563-seg.k563-m.on{ background:#7c3aed !important; }
+
+/* [K565] 연간 교육운영계획 표 — 디자인 정리
+   칸마다 있던 테두리·입력 상자·줄 전체 색칠을 걷어내고, 상태는 왼쪽 색 막대 하나로만 알린다.
+   입력 칸은 평소엔 글자만 보이고, 마우스를 올리거나 누를 때만 상자가 나타난다. 동작은 그대로. */
+html body #annualPlanEditorArea{ border:1px solid #e3e9f1 !important; border-radius:14px !important; background:#fff !important; }
+html body #annualPlanEditorArea table{ border-collapse:separate !important; border-spacing:0 !important; font-size:14px !important; }
+
+/* 상태 설명 줄 — 네모 대신 작은 점 */
+html body #annualPlanEditorArea .annual-status-key{ color:#7a8798 !important; border-bottom:0 !important; gap:16px !important; padding:0 18px !important; }
+html body #annualPlanEditorArea .annual-status-key > span > span{ width:9px !important; height:9px !important; border-radius:50% !important; border:0 !important; margin-right:6px !important; }
+html body #annualPlanEditorArea .annual-status-key > span > span[style*="#dbeafe"]{ background:#3b82f6 !important; }
+html body #annualPlanEditorArea .annual-status-key > span > span[style*="#fce7f3"]{ background:#ec4899 !important; }
+html body #annualPlanEditorArea .annual-status-key > span > span[style*="#dcfce7"]{ background:#22c55e !important; }
+html body #annualPlanEditorArea .annual-status-key > span > span[style*="#f1f5f9"]{ background:#c3ccd8 !important; }
+html body #annualPlanEditorArea .annual-status-key > span > span[style*="#fff1f2"]{ background:#f43f5e !important; }
+
+/* 머리줄 — 흰 바탕에 작은 회색 글자, 아래 줄 하나 */
+html body #annualPlanEditorArea table thead{ background:#fff !important; }
+html body #annualPlanEditorArea table thead th{ background:#fff !important; color:#7a8798 !important; font-size:12.5px !important; font-weight:800 !important; border:0 !important; border-bottom:1.5px solid #dfe6ef !important; padding:11px 10px !important; }
+html body #annualPlanEditorArea table thead th:nth-child(2){ text-align:left !important; padding-left:18px !important; }
+html body #annualPlanEditorArea table thead th:is(:nth-child(4),:nth-child(5),:nth-child(6)){ text-align:left !important; padding-left:17px !important; }
+html body #annualPlanEditorArea table thead th span{ color:#b3bdca !important; font-weight:700 !important; }
+
+/* 과정 줄 — 세로 줄 없음, 아래 가는 줄 하나 */
+html body #annualPlanEditorArea tr[data-plan-row]{ background:#fff !important; }
+html body #annualPlanEditorArea tr[data-plan-row] > td{ border:0 !important; border-bottom:1px solid #eef2f6 !important; padding:5px 6px !important; background:transparent !important; }
+html body #annualPlanEditorArea tr[data-plan-row] > td:first-child{ color:#a3aebc !important; font-size:12.5px !important; font-variant-numeric:tabular-nums; box-shadow:inset 4px 0 0 #e2e8f0; }
+html body #annualPlanEditorArea tr[data-plan-row]:hover{ background:#f6f9fd !important; }
+
+/* 상태 = 왼쪽 막대 (줄 전체 색칠은 진행 중만 아주 옅게) */
+html body #annualPlanEditorArea tr[data-plan-row][style*="#f1f5f9"] > td:first-child{ box-shadow:inset 4px 0 0 #d5dbe3; }
+html body #annualPlanEditorArea tr[data-plan-row][style*="#f1f5f9"] :is(input:not([type=checkbox]), select, td:nth-child(4) button){ color:#8a96a6 !important; }
+html body #annualPlanEditorArea tr[data-plan-row][style*="#dcfce7"] > td:first-child{ box-shadow:inset 4px 0 0 #22c55e; }
+html body #annualPlanEditorArea tr[data-plan-row][style*="#fce7f3"] > td:first-child{ box-shadow:inset 4px 0 0 #ec4899; }
+html body #annualPlanEditorArea tr[data-plan-row][style*="#dbeafe"]{ background:#f1f7ff !important; }
+html body #annualPlanEditorArea tr[data-plan-row][style*="#dbeafe"] > td:first-child{ box-shadow:inset 4px 0 0 #3b82f6; color:#2563eb !important; font-weight:800; }
+html body #annualPlanEditorArea tr[data-plan-row][style*="#fff1f2"]{ background:#fff8f9 !important; }
+html body #annualPlanEditorArea tr[data-plan-row][style*="#fff1f2"] > td:first-child{ box-shadow:inset 4px 0 0 #f43f5e; }
+
+/* 입력 칸 — 평소엔 글자만, 올리면 옅은 상자, 누르면 테두리 */
+html body #annualPlanEditorArea tr[data-plan-row] :is(input:not([type=checkbox]), select, td:nth-child(4) button){ border:1px solid transparent !important; background-color:transparent !important; border-radius:8px !important; padding:8px 10px !important; font-size:14px !important; color:#1e293b; font-family:inherit; transition:background-color .12s, border-color .12s; }
+html body #annualPlanEditorArea tr[data-plan-row] td:nth-child(2) input{ font-weight:800 !important; padding-left:12px !important; }
+html body #annualPlanEditorArea tr[data-plan-row] td:nth-child(3) input{ color:#526072; font-variant-numeric:tabular-nums; }
+html body #annualPlanEditorArea tr[data-plan-row] :is(input:not([type=checkbox]), select, td:nth-child(4) button):hover{ background-color:#edf2f8 !important; }
+html body #annualPlanEditorArea tr[data-plan-row] :is(input:not([type=checkbox]), select):focus{ background-color:#fff !important; border-color:#8fb1ea !important; outline:0 !important; box-shadow:0 0 0 3px rgba(59,130,246,.14); }
+/* 고르는 칸의 화살표는 그 줄에 마우스를 올렸을 때만 */
+html body #annualPlanEditorArea tr[data-plan-row] select{ -webkit-appearance:none !important; appearance:none !important; padding-right:26px !important; background-repeat:no-repeat !important; background-position:right 9px center !important; background-size:10px 10px !important; cursor:pointer; }
+html body #annualPlanEditorArea tr[data-plan-row]:hover select, html body #annualPlanEditorArea tr[data-plan-row] select:focus{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.5 3.5 5 7l3.5-3.5' fill='none' stroke='%2394a3b8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important; }
+
+/* 체크 칸 — 안 켠 것은 흐리게, 켠 것만 또렷하게 */
+html body #annualPlanEditorArea tr[data-plan-row] input[type=checkbox]{ width:17px !important; height:17px !important; opacity:.28; transition:opacity .12s; }
+html body #annualPlanEditorArea tr[data-plan-row] input[type=checkbox]:checked, html body #annualPlanEditorArea tr[data-plan-row]:hover input[type=checkbox]{ opacity:1; }
+/* 삭제 — 평소엔 옅게, 올리면 빨갛게 */
+html body #annualPlanEditorArea tr[data-plan-row] td:last-child button{ color:#d3dae3 !important; width:28px; height:28px; border-radius:8px !important; font-size:14px !important; line-height:1; transition:color .12s, background-color .12s; }
+html body #annualPlanEditorArea tr[data-plan-row]:hover td:last-child button{ color:#9aa6b5 !important; }
+html body #annualPlanEditorArea tr[data-plan-row] td:last-child button:hover{ color:#e11d48 !important; background:#ffe4e9 !important; }
+
+/* 주차 줄 — 굵은 띠 대신 옅은 띠 + 작은 글자 */
+html body #annualPlanEditorArea tr.annual-week-sep:not(.k472-year) > td[colspan="10"]{ background:#f3f6fb !important; color:#3b5b8c !important; font-size:12.5px !important; font-weight:800 !important; letter-spacing:.2px; padding:9px 18px 8px !important; border:0 !important; border-top:1px solid #e3e9f1 !important; border-bottom:1px solid #e9eef5 !important; box-shadow:none !important; }
+
+/* 해 바뀜 — 사선 띠 대신 큰 숫자 하나 */
+html body #annualPlanEditorArea tr.k472-year > td{ background:#fff !important; height:auto !important; padding:26px 18px 12px !important; text-align:left !important; border:0 !important; border-top:2px solid #1e3a6e !important; }
+html body #annualPlanEditorArea tr.k472-year > td span{ background:none !important; box-shadow:none !important; padding:0 !important; border-radius:0 !important; color:#1e3a6e !important; font-size:22px !important; font-weight:900 !important; letter-spacing:0 !important; }
+
+/* [K569] 통합 교육 현황판(홈) — 오른쪽 스크롤 막대를 숨긴다. 휠·터치로 내리는 것은 그대로 된다 */
+html body #view-home.kh2{ scrollbar-width:none !important; -ms-overflow-style:none !important; }
+html body #view-home.kh2::-webkit-scrollbar{ display:none !important; width:0 !important; height:0 !important; }
+html body .content-area:has(#view-home.kh2:not([style*="display: none"]):not([style*="display:none"])){ scrollbar-width:none !important; -ms-overflow-style:none !important; }
+html body .content-area:has(#view-home.kh2:not([style*="display: none"]):not([style*="display:none"]))::-webkit-scrollbar{ display:none !important; width:0 !important; height:0 !important; }
+
+/* [K571] 건물 배치도 단추 — 현황판 아래 줄(유관 시스템 옆) */
+html body #view-home #k571MapBtn{ flex:none; display:flex; align-items:center; gap:7px; padding:8px; margin-left:6px; border:0; border-radius:8px; background:none; color:#1f4677; font:inherit; font-size:14px; font-weight:800; white-space:nowrap; cursor:pointer; }
+html body #view-home #k571MapBtn:hover{ background:#edf4fe; }
+html body #view-home #k571MapBtn i{ color:#2459c9; }
