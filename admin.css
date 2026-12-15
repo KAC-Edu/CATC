@@ -10291,3 +10291,6 @@ html body table.k377-table:has(#studentListTableBody) td{ text-align:center !imp
 html body table.k377-table:has(#studentListTableBody) td > div{ justify-content:center !important; }
 html body table.k377-table:has(#studentListTableBody) .roster-status{ display:inline-flex !important; justify-content:center !important; align-items:center; }
 html body table.k377-table:has(#studentListTableBody) th.k377-r, html body table.k377-table:has(#studentListTableBody) td:last-child{ padding-right:16px !important; padding-left:16px !important; }
+
+/* [K556] 수강생 현황 표 — 성명 칸: 머리글은 가운데 그대로, 이름은 칸 가운데보다 조금 왼쪽에서 시작해 왼쪽 줄을 맞춘다(● 과 이름 첫 글자가 한 줄로) */
+html body table.k377-table:has(#studentListTableBody) td:nth-child(2) > div{ display:flex !important; width:270px; max-width:100%; margin:0 auto !important; justify-content:flex-start !important; text-align:left; }
