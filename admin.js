@@ -3221,6 +3221,16 @@ loadDashboardStats: function() {
 
         // (A-2) 분모(총원)도 함께 재계산 — 학생이 새로 들어와도 즉시 반영
         recalcTotal(data);
+        // [K551] 퀴즈 선택 창: 퀴즈방(카톡 '퀴즈' 버튼)으로 들어와 지금 접속 중인 명단 인원 / 입교 인원
+        try {
+            const _k551r = ui._rosterNames(_expectedNamesCache, data), _k551s = {};
+            _k551r.forEach(function(n){ _k551s[String(n).trim()] = 1; });
+            let _k551in = 0, _k551etc = 0;   // [K552] etc = 퀴즈 버튼이 아닌 길로 들어와 접속 중인 명단 인원(시작하면 이 화면에도 퀴즈가 뜬다)
+            Object.keys(data).forEach(function(k){ const s = data[k];
+                if (!(s && kacIsRealStudent(s, k) && s.isOnline === true && _k551s[String(s.name).trim()])) return;
+                if (s.inQuiz === true) _k551in++; else _k551etc++; });
+            if (window.k551Set) window.k551Set(_k551in, _rosterEntered, _k551etc);
+        } catch(e){}
         
         // (B) 퀴즈 화면 상단 인원 숫자도 함께 업데이트
         const quizJoinCountEl = document.getElementById('currentJoinCount');
@@ -24900,5 +24910,18 @@ window.k548Close=function(){
   try{ var m=document.getElementById('quizSelectModal'); if(m) m.style.display='none'; }catch(e){}
   try{ if(window.k533Reset) window.k533Reset(); }catch(e){}
   try{ if(typeof quizMgr!=='undefined' && quizMgr._hasQuiz && !quizMgr._hasQuiz() && quizMgr.closeQuizMode) quizMgr.closeQuizMode(); }catch(e){}
+};
+/* [K551] 퀴즈 선택 창 실시간 입장 인원 표시 */
+window.k551Set = function(inQ, all, etc){
+    try {
+        var a = document.getElementById('k551In'), b = document.getElementById('k551All'), bar = document.getElementById('k551Bar'), box = document.getElementById('k551Live');
+        if (!a || !b) return;
+        a.textContent = inQ; b.textContent = all;
+        var sub = document.getElementById('k551Sub');
+        if (sub) { sub.textContent = etc > 0 ? ('다른 화면 접속 중 ' + etc + '명 — 시작하면 이 화면에도 퀴즈가 뜹니다') : ''; sub.style.display = etc > 0 ? '' : 'none'; }
+        var pct = all > 0 ? Math.min(100, Math.round(inQ * 100 / all)) : 0;
+        if (bar) bar.style.width = pct + '%';
+        if (box) box.classList.toggle('k551-full', all > 0 && inQ >= all);
+    } catch(e){}
 };
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
