@@ -8651,6 +8651,7 @@ loadFile: function(e) {
             var _maxLen = Math.max.apply(null, opts.map(function(o){ return String(o).length; }));
             // [J52] 보기 기본 크기 상향(기존 34~19 → 46~26) — 뒷자리 가시성. 길수록 자동 축소는 유지
             optBase = _maxLen <= 18 ? 46 : _maxLen <= 32 ? 40 : _maxLen <= 50 ? 34 : _maxLen <= 80 ? 30 : 26;
+            if (opts.length >= 5) optBase = Math.max(22, Math.round(optBase * 4.2 / opts.length));   /* [K537] 보기 5개 이상 — 한 줄씩 아래로 놓되 글자를 줄여 한 화면에 */
         }
         return { qBase: qBase, optBase: optBase };
     },
