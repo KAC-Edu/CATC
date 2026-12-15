@@ -194,6 +194,7 @@ td.date{color:#3b82f6;font-size:12px;white-space:nowrap;}
       </div>
       <div id="preview-area"></div>
       <div class="btn-row">
+        <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;color:#475569;margin-right:auto;cursor:pointer" title="체크하지 않으면 기존 과정은 그대로 두고 새 과정만 이어 붙입니다(겹치는 과정은 물어봅니다)"><input type="checkbox" id="k562Full" style="width:17px;height:17px"> 기존 목록을 모두 지우고 새로 올리기 (완전 갱신)</label>
         <button class="btn btn-green" id="uploadBtn" onclick="uploadToFirebase()">
           <i class="fa-solid fa-cloud-arrow-up"></i> Firebase에 업로드
         </button>
@@ -573,11 +574,43 @@ async function uploadToFirebase() {
             }
         } catch (e) { console.warn('폐강 이월 실패(무시):', e); }
 
-        await firebase.database().ref('system/annualPlan').set(selectedData);
-        const { assigned, skipped } = await assignRooms(selectedData);
+        /* [K562] 기존 목록 뒤에 이어 붙이기 — 전에는 올릴 때마다 목록 전체를 새 엑셀로 갈아 끼워서, 다음 해 계획을 넣으면 올해 과정과 손으로 고친 내용(사전배정·합반·강의실)이 다 사라졌다.
+           과정명+시작일이 같으면 같은 과정으로 보고, 내용이 다른 것은 물어본 뒤 적용한다. [완전 갱신]을 체크하면 예전처럼 통째로 바꾼다. */
+        let finalData = selectedData;
+        const restoreBtn = () => { btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Firebase에 업로드'; btn.disabled = false; };
+        {
+            const k562Full = !!(document.getElementById('k562Full') && document.getElementById('k562Full').checked);
+            let prevList = [];
+            try { const pv = (await firebase.database().ref('system/annualPlan').once('value')).val(); prevList = pv ? (Array.isArray(pv) ? pv : Object.values(pv)).filter(c => c && c.name) : []; } catch (e) { prevList = []; }
+            const k562Key = c => `${String(c.name || '').trim()}|${String(c.startDate || '').trim()}`;
+            if (k562Full) {
+                if (prevList.length && !confirm('완전 갱신 — 지금 있는 ' + prevList.length + '개 과정을 모두 지우고 새 엑셀 ' + selectedData.length + '개로 바꿉니다.\n손으로 고친 사전배정·합반·강의실도 사라집니다.\n\n진행할까요?')) { restoreBtn(); return; }
+            } else if (prevList.length) {
+                const prevMap = new Map(prevList.map(c => [k562Key(c), c]));
+                const fresh = [], diff = []; let same = 0;
+                const LB = { endDate: '종료일', prof: '담임교수', coord: '운영담당' };
+                selectedData.forEach(c => {
+                    const p = prevMap.get(k562Key(c));
+                    if (!p) { fresh.push(c); return; }
+                    const changed = Object.keys(LB).filter(f => String(c[f] || '').trim() && String(p[f] || '').trim() !== String(c[f] || '').trim());
+                    if (changed.length) diff.push({ p, c, changed }); else same++;
+                });
+                let applyDiff = false;
+                if (diff.length) {
+                    const lines = diff.slice(0, 12).map(d => '· ' + d.c.name + ' (' + (d.c.startDate || '미정') + ') — ' + d.changed.map(f => LB[f] + ': ' + (d.p[f] || '없음') + ' → ' + d.c[f]).join(', '));
+                    applyDiff = confirm('이미 있는 과정과 겹치는데 내용이 다른 과정이 ' + diff.length + '개 있습니다.\n\n' + lines.join('\n') + (diff.length > 12 ? '\n… 외 ' + (diff.length - 12) + '개' : '') + '\n\n[확인] 새 엑셀 내용으로 바꿈\n[취소] 지금 내용 그대로 둠');
+                }
+                if (!confirm('기존 ' + prevList.length + '개 과정은 그대로 두고 새 과정 ' + fresh.length + '개를 이어 붙입니다.\n· 겹치고 내용도 같은 과정: ' + same + '개 (그대로)\n· 겹치는데 내용이 다른 과정: ' + diff.length + '개' + (diff.length ? (applyDiff ? ' (새 내용으로 바꿈)' : ' (지금 내용 유지)') : '') + '\n\n진행할까요?')) { restoreBtn(); return; }
+                if (applyDiff) diff.forEach(d => { d.changed.forEach(f => { d.p[f] = d.c[f]; }); if (d.p.startDate && d.p.endDate) d.p.period = d.p.startDate + ' ~ ' + d.p.endDate; });
+                finalData = prevList.concat(fresh);
+                finalData.sort((x, y) => ((x.undated || !x.startDate) ? 1 : 0) - ((y.undated || !y.startDate) ? 1 : 0) || String(x.startDate || '').localeCompare(String(y.startDate || '')));
+            }
+        }
+        await firebase.database().ref('system/annualPlan').set(finalData);
+        const { assigned, skipped } = await assignRooms(finalData);
         document.getElementById('step3-card').style.display = 'block';
         document.getElementById('result-area').innerHTML = `
-            <div class="status-box ok"><i class="fa-solid fa-circle-check"></i><b>${selectedData.length}개</b> 과정 저장 완료</div>
+            <div class="status-box ok"><i class="fa-solid fa-circle-check"></i><b>${finalData.length}개</b> 과정 저장 완료 (이번 엑셀 ${selectedData.length}개)</div>
             <div class="status-box info"><i class="fa-solid fa-calendar-check"></i>이번 주 배치: <b>${assigned.join(' | ')||'해당 주차 과정 없음'}</b></div>
             ${skipped.length ? `<div class="status-box warn"><i class="fa-solid fa-lock"></i>잠금 유지: <b>${skipped.join(' | ')}</b></div>` : ''}`;
         document.getElementById('step3-card').scrollIntoView({behavior:'smooth',block:'start'});
