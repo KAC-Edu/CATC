@@ -3184,6 +3184,21 @@ loadDashboardStats: function() {
     // 5. ★핵심 수정★ 실시간 입교 완료 현황 집계 (온라인 여부 상관없이 전체 카운트)
     //  최신 expected 명단을 캐시해 두고, 학생 입장(actual)·명단(expected) 어느 쪽이 바뀌어도 분모를 다시 계산한다.
     let _expectedNamesCache = [];
+    // [K555] 퀴즈 선택 창 인원 계산 — 수강생이 바뀔 때뿐 아니라 '명단이 늦게 도착했을 때'도 다시 센다(처음 열면 입교 0명으로 보이던 것)
+    //  입장 = 카톡 '퀴즈' 버튼으로 들어와 접속 중인 명단 인원 · 입교 = 명단 중 입교 등록 인원 · etc = 다른 화면으로 접속 중인 명단 인원
+    function _k551Recalc(data){
+        try {
+            data = data || {};
+            const rs = ui._rosterNames(_expectedNamesCache, data), set = {};
+            rs.forEach(function(n){ set[String(n).trim()] = 1; });
+            let entered = 0, inQ = 0, etc = 0;
+            Object.keys(data).forEach(function(k){ const s = data[k];
+                if (!(s && kacIsRealStudent(s, k) && set[String(s.name).trim()])) return;
+                entered++;
+                if (s.isOnline === true) { if (s.inQuiz === true) inQ++; else etc++; } });
+            if (window.k551Set) window.k551Set(inQ, entered, etc);
+        } catch(e){}
+    }
     const recalcTotal = (actualData) => {
         // [K32] 명단(총원) = 예정명단 ∪ '명단 포함' 체크된 명단 외 입교자.  구경꾼(미체크)은 제외.
         const roster = ui._rosterNames(_expectedNamesCache, actualData || {});
@@ -3221,16 +3236,7 @@ loadDashboardStats: function() {
 
         // (A-2) 분모(총원)도 함께 재계산 — 학생이 새로 들어와도 즉시 반영
         recalcTotal(data);
-        // [K551] 퀴즈 선택 창: 퀴즈방(카톡 '퀴즈' 버튼)으로 들어와 지금 접속 중인 명단 인원 / 입교 인원
-        try {
-            const _k551r = ui._rosterNames(_expectedNamesCache, data), _k551s = {};
-            _k551r.forEach(function(n){ _k551s[String(n).trim()] = 1; });
-            let _k551in = 0, _k551etc = 0;   // [K552] etc = 퀴즈 버튼이 아닌 길로 들어와 접속 중인 명단 인원(시작하면 이 화면에도 퀴즈가 뜬다)
-            Object.keys(data).forEach(function(k){ const s = data[k];
-                if (!(s && kacIsRealStudent(s, k) && s.isOnline === true && _k551s[String(s.name).trim()])) return;
-                if (s.inQuiz === true) _k551in++; else _k551etc++; });
-            if (window.k551Set) window.k551Set(_k551in, _rosterEntered, _k551etc);
-        } catch(e){}
+        _k551Recalc(data);   // [K551·K555] 퀴즈 선택 창 실시간 인원
         
         // (B) 퀴즈 화면 상단 인원 숫자도 함께 업데이트
         const quizJoinCountEl = document.getElementById('currentJoinCount');
@@ -3255,7 +3261,7 @@ loadDashboardStats: function() {
         state._dashExpectedCache = _expectedNamesCache;
         ui._syncOpsStuRow(room);
         ui._syncOpsOtpRow(room);
-        firebase.database().ref(`courses/${room}/students`).once('value', snap => { recalcTotal(snap.val() || {}); });
+        firebase.database().ref(`courses/${room}/students`).once('value', snap => { recalcTotal(snap.val() || {}); _k551Recalc(snap.val() || {}); });
         // [분모 정합] 지원부 명단(과정명 매칭)도 합산 → 예정명단이 비어 있어도 전체 인원(분모) 정확 (비동기로 정밀 갱신)
         try { const _rn = await ui._gatherRosterNames(room); if (_rn && _rn.length) _names = Array.from(new Set([..._names, ..._rn])); } catch(e){}
         if (state.room !== room) return;
@@ -3265,6 +3271,7 @@ loadDashboardStats: function() {
         ui._syncOpsOtpRow(room);
         firebase.database().ref(`courses/${room}/students`).once('value', snap => {
             recalcTotal(snap.val() || {});
+            _k551Recalc(snap.val() || {});
         });
     });
 
