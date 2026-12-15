@@ -10294,3 +10294,14 @@ html body table.k377-table:has(#studentListTableBody) th.k377-r, html body table
 
 /* [K556] 수강생 현황 표 — 성명 칸: 머리글은 가운데 그대로, 이름은 칸 가운데보다 조금 왼쪽에서 시작해 왼쪽 줄을 맞춘다(● 과 이름 첫 글자가 한 줄로) */
 html body table.k377-table:has(#studentListTableBody) td:nth-child(2) > div{ display:flex !important; width:270px; max-width:100%; margin:0 auto !important; justify-content:flex-start !important; text-align:left; }
+
+/* [K557] 연간 교육운영계획 화면 — 좌우 폭을 넓혀 표가 가로 스크롤 없이 여유 있게 보이게 (위 머리띠·카드도 같은 폭으로 맞춤) */
+html body #view-annual .k461-card, html body #view-annual > .view-header{ width:96% !important; max-width:1560px !important; }
+html body #annualPlanEditorArea table th:nth-child(4){ width:190px !important; min-width:190px !important; }
+html body #annualPlanEditorArea table th:nth-child(5){ width:140px !important; }
+html body #annualPlanEditorArea table th:nth-child(6){ min-width:190px !important; }
+/* 삭제 칸까지 가로 스크롤 없이 한 화면에 — 넓어진 폭은 과정명 칸이 가져간다 */
+html body #view-annual .k461-card.k461-plan{ padding-left:22px !important; padding-right:22px !important; }
+html body #annualPlanEditorArea table td:nth-child(4), html body #annualPlanEditorArea table td:nth-child(4) *{ white-space:nowrap !important; }
+/* [K557] 표를 옆으로 민 상태에서 위로 올리면 머리줄 위 틈으로 아래 줄이 비치던 것 — '상태 색상' 띠가 옆으로 밀려나며 생긴 빈자리. 띠를 왼쪽에도 붙여 항상 머리줄 위를 덮게 */
+html body #annualPlanEditorArea .annual-status-key{ left:0 !important; }
