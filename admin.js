@@ -25035,4 +25035,43 @@ window.k571Map = function(){
     requestAnimationFrame(function(){ w.style.opacity='1'; });
   }catch(e){ try{ window.open('catc_map.webp','_blank'); }catch(_){ } }
 };
+/* [K575] 현황판 '건물 배치도'·'유관 시스템 바로가기' — 현황판 공통 팝업(homeStatModal: 뒤 흐림 + 머리띠 닫기)으로 연다 */
+(function(){
+  function open(titleHtml, bodyHtml, wide){
+    var modal=document.getElementById('homeStatModal'), title=document.getElementById('homeStatModalTitle'), body=document.getElementById('homeStatModalBody');
+    if(!modal||!title||!body) return null;
+    ui._hsmType='k575';
+    title.innerHTML=titleHtml; body.innerHTML=bodyHtml; body.onclick=null;
+    modal.classList.toggle('k575-wide', !!wide);
+    modal.style.display='flex';
+    return {modal:modal, body:body};
+  }
+  /* 다른 현황 팝업이 같은 창을 쓸 때 넓은 폭이 남지 않게 — 창이 닫히면 표시를 지운다 */
+  try{
+    var m0=document.getElementById('homeStatModal');
+    if(m0) new MutationObserver(function(){ if(m0.style.display==='none') m0.classList.remove('k575-wide'); }).observe(m0,{attributes:true,attributeFilter:['style']});
+  }catch(e){}
+  ui.k575OpenMap = function(){
+    var o=open('<div class="hsm-head"><div class="hsm-title">건물 배치도</div><div class="hsm-date"><i class="fa-solid fa-map-location-dot"></i> 항공기술훈련원</div></div>',
+      '<div class="k575-map"><img src="catc_map.webp" alt="항공기술훈련원 건물 배치도"></div><p class="k575-tip">사진을 누르면 크게 보입니다. 다시 누르면 원래 크기로 돌아옵니다.</p>', true);
+    if(!o) return;
+    var box=o.body.querySelector('.k575-map');
+    if(box) box.onclick=function(){ box.classList.toggle('big'); };
+  };
+  ui.k575OpenFamily = function(){
+    var src=document.getElementById('familySiteMenu');
+    var o=open('<div class="hsm-head"><div class="hsm-title">유관 시스템 바로가기</div><div class="hsm-date"><i class="fa-solid fa-layer-group"></i> 훈련원 운영 시스템</div></div>',
+      '<div class="k575-links"></div>', false);
+    if(!o) return;
+    var box=o.body.querySelector('.k575-links');
+    if(src && box){
+      [].forEach.call(src.querySelectorAll('a'), function(a){
+        var c=a.cloneNode(true);                       /* 주소·onclick 그대로 */
+        var ic=c.querySelector('i'); if(ic) ic.removeAttribute('style');
+        c.addEventListener('click', function(){ setTimeout(function(){ o.modal.style.display='none'; }, 0); });
+        box.appendChild(c);
+      });
+    }
+  };
+})();
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
