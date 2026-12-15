@@ -8409,6 +8409,14 @@ loadFile: function(e) {
                 fileInput.value = ""; 
             });
 
+            /* [K534] 퀴즈 선택 창에서 올린 경우 — 바로 교육생에게 문항을 내보내지 않는다. 목록에 저장만 하고, 강사가 고른 뒤 START를 눌러야 시작 */
+            const _selM = document.getElementById('quizSelectModal');
+            if (_selM && getComputedStyle(_selM).display !== 'none') {
+                state.isExternalFileLoaded = false;
+                try { this.renderScreen(null); } catch(e){}
+                try { firebase.database().ref(`courses/${state.room}/status/quizStep`).set('none'); } catch(e){}
+                return;
+            }
             this.renderMiniList();
             const ctrl = document.getElementById('quizControls');
             if(ctrl) ctrl.style.display = 'flex';
