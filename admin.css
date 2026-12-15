@@ -10243,3 +10243,6 @@ html body #view-quiz .quiz-card:has(#quizEmptyGuide:not([style*="display: none"]
 html body #view-quiz .quiz-card:has(#quizEmptyGuide:not([style*="display: none"]):not([style*="display:none"])) .qtb-right{ margin-left:auto !important; }
 html body #view-quiz .quiz-card:has(#quizEmptyGuide:not([style*="display: none"]):not([style*="display:none"])) .quiz-status-bar{ display:none !important; }
 html body #view-quiz #quizEmptyGuide{ zoom:1.5; min-height:300px !important; padding:40px 24px 70px !important; }
+
+/* [K544] 강의실 현황판 목록 — '교수' 직함은 이름보다 작고 옅게 */
+html body .k544-role{ font-size:.72em !important; font-weight:700 !important; color:#64748b !important; margin-left:2px; }
