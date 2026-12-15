@@ -55,7 +55,7 @@
     <style id="kacWkndCss">.flatpickr-day.kac-wknd:not(.selected):not(.inRange):not(.startRange):not(.endRange):not(.flatpickr-disabled){background:#eef2f7 !important;}.flatpickr-day.kac-wknd:not(.selected):not(.inRange){color:#64748b;}</style>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
-    <link rel="stylesheet" href="admin.css?v=261215K573">
+    <link rel="stylesheet" href="admin.css?v=261215K575">
     <link rel="stylesheet" href="kac-tokens.css?v=20260622">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=b260620c">
     <script>
@@ -2096,9 +2096,9 @@ setTimeout(function(){ try{ if(window._homeStatsReady) return; var b=document.ge
                 <i id="homeWxChevron" class="fa-solid fa-chevron-down" aria-hidden="true"></i>
             </button>
             <!-- [K571] 건물 배치도 — 누르면 뒤가 흐려지고 사진이 뜬다 -->
-            <button type="button" id="k571MapBtn" onclick="k571Map()" title="항공기술훈련원 건물 배치도"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i><span>건물 배치도</span></button>
+            <div id="k575MapSeg"><button type="button" id="k571MapBtn" onclick="ui.k575OpenMap()" title="항공기술훈련원 건물 배치도"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i><span>건물 배치도</span></button></div>
             <div id="familySiteContainer">
-                <button type="button" id="familySiteButton" onclick="ui.toggleFamilySites()" aria-expanded="false" aria-controls="familySiteMenu">
+                <button type="button" id="familySiteButton" onclick="ui.k575OpenFamily()" title="유관 시스템 바로가기">
                     <i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>유관 시스템 바로가기</span><i class="fa-solid fa-chevron-down" id="familyChevron" aria-hidden="true"></i>
                 </button>
                 <div id="familySiteMenu" class="family-site-menu-inline" hidden>
@@ -3440,7 +3440,7 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
 
 
     <script src="cheongju-food.js?v=261214"></script>
-    <script src="admin.js?v=261215K573"></script>
+    <script src="admin.js?v=261215K575"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <script>
 /* 전체화면 버튼의 아이콘을 현재 상태에 맞춘다. */
