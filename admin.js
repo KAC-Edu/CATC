@@ -25053,10 +25053,7 @@ window.k571Map = function(){
   }catch(e){}
   ui.k575OpenMap = function(){
     var o=open('<div class="hsm-head"><div class="hsm-title">건물 배치도</div><div class="hsm-date"><i class="fa-solid fa-map-location-dot"></i> 항공기술훈련원</div></div>',
-      '<div class="k575-map"><img src="catc_map.webp" alt="항공기술훈련원 건물 배치도"></div><p class="k575-tip">사진을 누르면 크게 보입니다. 다시 누르면 원래 크기로 돌아옵니다.</p>', true);
-    if(!o) return;
-    var box=o.body.querySelector('.k575-map');
-    if(box) box.onclick=function(){ box.classList.toggle('big'); };
+      '<div class="k575-map"><img src="catc_map.webp" alt="항공기술훈련원 건물 배치도"></div>', true);
   };
   ui.k575OpenFamily = function(){
     var src=document.getElementById('familySiteMenu');
