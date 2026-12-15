@@ -10505,6 +10505,9 @@ const scheduleMgr = {
         if (!room) return;
         if (!confirm('등록된 시간표를 삭제할까요?\n(직무평가 도구 일정에 연동된 같은 과정 시간표도 함께 지워집니다)')) return;
         this._ttDelete(room);   // [K316] 남겨 두면 다시 불러와지므로 함께 지움
+        /* [K546] 누르는 즉시 화면에서 지움 — 이 PC에 저장해 둔 사본 때문에 삭제 후에도 깨진 사진이 남아 보이던 문제 */
+        try { this._idbDelete(room); } catch(e){}
+        try { this._lastPhotoSrc = null; if (state.room === room) this._renderPhoto(null); } catch(e){}
         // [J16] media 주경로 + 레거시 양쪽 모두 삭제
         // [K104] 교육생용 PDF(R2)도 함께 정리
         firebase.database().ref('media/' + room + '/schedulePdf').once('value').then(s => {
@@ -10512,7 +10515,7 @@ const scheduleMgr = {
             return firebase.database().ref('media/' + room + '/schedulePdf').remove();
         }).catch(() => {});
         firebase.database().ref(kacMedia.path(room, 'scheduleImage')).remove()
-            .then(() => { kacMedia.remove(room, 'scheduleImage'); this._idbDelete(room); ui.showAlert('🗑️ 시간표 사진을 삭제했습니다.'); })
+            .then(() => { kacMedia.remove(room, 'scheduleImage'); this._idbDelete(room); try{ this._lastPhotoSrc = null; if (state.room === room) this._renderPhoto(null); }catch(e){} ui.showAlert('🗑️ 시간표를 삭제했습니다.'); })
             .catch(err => ui.showAlert('삭제 실패: ' + (err && err.message ? err.message : '')));
     },
     openPhotoFullscreen: function() {
