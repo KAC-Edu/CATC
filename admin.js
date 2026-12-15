@@ -15224,6 +15224,8 @@ annualPlanMgr.renderEditor = function(keepIdx) {
     });
     html += `</tbody></table>`;
     area.innerHTML = html;
+    /* [K566] 표 아래 빈 자리 — 다시 그릴 때(칸을 고친 뒤)도 바로 넣어 스크롤 위치가 튀지 않게 */
+    try { const _p = document.createElement('div'); _p.className = 'k566-pad'; _p.setAttribute('aria-hidden', 'true'); _p.style.height = Math.max(0, area.clientHeight - 230) + 'px'; area.appendChild(_p); } catch (e) {}
 
     // 진행 중(없으면 차주/다가오는) 과정 행을 화면 중앙으로 스크롤
     setTimeout(() => {
@@ -15233,7 +15235,20 @@ annualPlanMgr.renderEditor = function(keepIdx) {
             return; // 편집 중인 행 유지 — 자동 스크롤 안 함
         }
         const targetRow = area.querySelector('tr[data-target="1"]') || area.querySelector('tr[data-cur="1"]');
-        if (targetRow && targetRow.scrollIntoView) targetRow.scrollIntoView({ block: 'center' });
+        /* [K566] 진행 중(없으면 다가오는) 과정을 가운데가 아니라 고정된 칸 이름 줄 바로 아래에 붙인다 — 칸 이름과 지금 과정이 한눈에.
+           마지막 쪽 과정도 위까지 올라오도록 표 아래에 빈 자리를 둔다 */
+        try {
+            const key = area.querySelector('.annual-status-key'), th = area.querySelector('thead');
+            const head = (key ? key.offsetHeight : 0) + (th ? th.offsetHeight : 0);
+            let pad = area.querySelector('.k566-pad');
+            if (!pad) { pad = document.createElement('div'); pad.className = 'k566-pad'; pad.setAttribute('aria-hidden', 'true'); area.appendChild(pad); }
+            pad.style.height = Math.max(0, area.clientHeight - head - 150) + 'px';
+            if (targetRow) {
+                let r = targetRow; const prev = targetRow.previousElementSibling;
+                if (prev && prev.classList.contains('annual-week-sep')) r = prev;   // 그 과정의 주차 줄부터 보이게
+                area.scrollTop = Math.max(0, r.getBoundingClientRect().top - area.getBoundingClientRect().top + area.scrollTop - head);
+            }
+        } catch (e) { if (targetRow && targetRow.scrollIntoView) targetRow.scrollIntoView({ block: 'center' }); }
     }, 50);
 };
 
