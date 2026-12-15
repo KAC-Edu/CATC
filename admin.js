@@ -15246,7 +15246,17 @@ annualPlanMgr.renderEditor = function(keepIdx) {
             if (targetRow) {
                 let r = targetRow; const prev = targetRow.previousElementSibling;
                 if (prev && prev.classList.contains('annual-week-sep')) r = prev;   // 그 과정의 주차 줄부터 보이게
-                area.scrollTop = Math.max(0, r.getBoundingClientRect().top - area.getBoundingClientRect().top + area.scrollTop - head);
+                /* [K567] 열자마자 맞추면 8월 줄쯤에서 멈춰 있었다(원인 미확정 — 글꼴·배치가 자리 잡기 전에 위치를 잰 것으로 추정).
+                   한 번에 옮기고, 조금 뒤 두 번 더 다시 재서 맞춘다. 그 사이 사용자가 직접 스크롤했으면 건드리지 않는다 */
+                const put = () => {
+                    const hd = (key ? key.offsetHeight : 0) + (th ? th.offsetHeight : 0);
+                    const top = Math.max(0, Math.round(r.getBoundingClientRect().top - area.getBoundingClientRect().top + area.scrollTop - hd));
+                    const old = area.style.scrollBehavior; area.style.scrollBehavior = 'auto';
+                    area.scrollTop = top; area.style.scrollBehavior = old;
+                    return area.scrollTop;
+                };
+                let last = put();
+                [250, 900].forEach(ms => setTimeout(() => { try { if (!r.isConnected) return; if (Math.abs(area.scrollTop - last) > 3) return; last = put(); } catch (e) {} }, ms));
             }
         } catch (e) { if (targetRow && targetRow.scrollIntoView) targetRow.scrollIntoView({ block: 'center' }); }
     }, 50);
