@@ -10253,3 +10253,34 @@ html body .kh2-photo, html.catc-hd body .kh2-photo{ background-image:url('catc_r
 /* [K550] 로그인 화면 전경을 실사진으로 — 기울임 보정 없이, 현관·깃발이 보이게 오른쪽 기준 */
 html body .lg2-photo{ background:#7fa6c8 !important; }
 html body .lg2-photo.k550-real::after{ transform:none !important; background-position:70% 50% !important; }
+
+/* [K551] 퀴즈 선택 창 — 퀴즈방 실시간 입장 인원 */
+html body .k551-live{ margin:0 0 12px; padding:14px 18px 12px; border-radius:14px; background:#f0f7ff; border:1px solid #cfe0f5; }
+html body .k551-live .k551-row{ display:flex; align-items:baseline; gap:8px; font-size:19px; font-weight:700; color:#334155; }
+html body .k551-live .k551-dot{ width:11px; height:11px; border-radius:50%; background:#22c55e; align-self:center; box-shadow:0 0 0 0 rgba(34,197,94,.6); animation:k551pulse 1.6s infinite; }
+html body .k551-live b#k551In{ font-size:40px; line-height:1; color:#1d4ed8; font-weight:900; }
+html body .k551-live b#k551All{ font-size:26px; line-height:1; color:#0f172a; font-weight:800; }
+html body .k551-live .k551-sep{ font-size:26px; color:#94a3b8; }
+html body .k551-live .k551-lb2, html body .k551-live .k551-u{ font-size:17px; color:#64748b; }
+html body .k551-live .k551-track{ margin-top:10px; height:8px; border-radius:99px; background:#dbe7f5; overflow:hidden; }
+html body .k551-live .k551-track i{ display:block; height:100%; width:0; background:#2563eb; border-radius:99px; transition:width .5s ease; }
+html body .k551-live.k551-full{ background:#ecfdf3; border-color:#bbf7d0; }
+html body .k551-live.k551-full b#k551In{ color:#15803d; }
+html body .k551-live.k551-full .k551-track i{ background:#16a34a; }
+@keyframes k551pulse{ 0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)} 70%{box-shadow:0 0 0 9px rgba(34,197,94,0)} 100%{box-shadow:0 0 0 0 rgba(34,197,94,0)} }
+
+/* [K552] K551 보정 — 인원 상자가 격자 자리를 못 받아 QR 아래로 떨어지던 것: 오른쪽 열 START 바로 위에 두고, START 줄과 한 장의 카드로 잇는다 */
+html body #quizSelectModal .quiz-select-card{ grid-template-rows:auto 1fr auto auto auto !important; }
+html body #quizSelectModal .k533-join{ grid-row:2 / 6 !important; }
+html body #quizSelectModal .k551-live{ grid-column:2; grid-row:3; margin:18px 0 0 !important; padding:18px 22px 16px !important; border-radius:20px 20px 0 0 !important; background:#f1f6ff !important; border:1px solid #d6e4fb !important; border-bottom:0 !important; }
+html body #quizSelectModal .k533-startrow{ grid-row:4 !important; margin:0 0 18px !important; border-radius:0 0 20px 20px !important; border-top:1px dashed #c9d9f2 !important; }
+html body #quizSelectModal .quiz-select-tools{ grid-row:5 !important; }
+html body #quizSelectModal .k551-live .k551-row{ gap:10px; font-size:21px; font-weight:800; color:#1e3a6e; }
+html body #quizSelectModal .k551-live b#k551In{ font-size:46px; margin-left:auto; }
+html body #quizSelectModal .k551-live b#k551All{ font-size:30px; }
+html body #quizSelectModal .k551-live .k551-sep{ font-size:30px; }
+html body #quizSelectModal .k551-live .k551-lb2, html body #quizSelectModal .k551-live .k551-u{ font-size:19px; font-weight:700; }
+html body #quizSelectModal .k551-live .k551-track{ height:10px; background:#d9e5f7; }
+html body #quizSelectModal .k551-live .k551-sub{ margin-top:10px; font-size:17px; font-weight:700; color:#8a6a12; }
+html body #quizSelectModal .k551-live.k551-full{ background:#f1f6ff !important; border-color:#d6e4fb !important; }
+@media (max-width:900px){ html body #quizSelectModal .k551-live{ grid-column:1; grid-row:auto !important; } html body #quizSelectModal .k533-startrow, html body #quizSelectModal .quiz-select-tools{ grid-row:auto !important; } }
