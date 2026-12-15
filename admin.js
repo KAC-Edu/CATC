@@ -18812,7 +18812,7 @@ ui.confirmRouletteLeader = function(){
       var list = box.querySelector('.dqn-list');
       list.innerHTML = visibleNotes(picked).map(function(mode){
         var it = choices.find(function(c){ return c.mode === mode; }); if(!it) return '';
-        return '<button type="button" class="dqn" data-mode="'+esc(it.mode)+'"><i class="fa-solid '+esc(it.icon)+'" aria-hidden="true"></i><span>'+esc(it.label)+'</span></button>';
+        return '<button type="button" class="dqn" data-mode="'+esc(it.mode)+'"><i class="fa-solid '+esc(it.icon)+'" aria-hidden="true"></i><span>'+esc(it.mode==='waiting'?'강의실 현황판':it.label)+'</span></button>';   /* [K526] 바로가기에서는 짧게 */
       }).join('') || '<p>설정에서 바로가기를 선택할 수 있습니다.</p>';
       box.onclick = function(e){
         var b = e.target.closest('.dqn'); if(!b) return;
