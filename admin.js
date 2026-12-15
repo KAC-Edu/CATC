@@ -24935,4 +24935,41 @@ window.k551Set = function(inQ, all, etc){
         if (box) box.classList.toggle('k551-full', all > 0 && inQ >= all);
     } catch(e){}
 };
+/* [K562] 연간계획 표 — 연도 고정: [전체]·[2026년]·[2027년] 단추로 한 해만 보이게 (여러 해가 섞이면 정신없으므로). 고른 연도는 이 PC에 기억 */
+(function(){
+  var KEY='k562Year', busy=false;
+  function yearOf(tr){ var i=tr.querySelector('td:nth-child(3) input'); var m=i && /^(\d{4})-/.exec(i.value||''); return m?m[1]:''; }
+  function apply(){
+    var a=document.getElementById('annualPlanEditorArea'); if(!a) return;
+    var rows=[].slice.call(a.querySelectorAll('tbody > tr')); if(!rows.length) return;
+    var years={}; rows.forEach(function(tr){ if(tr.hasAttribute('data-plan-row')){ var y=yearOf(tr); if(y) years[y]=1; } });
+    var list=Object.keys(years).sort(), pin=''; try{ pin=localStorage.getItem(KEY)||''; }catch(e){}
+    if(pin && !years[pin]) pin='';
+    var tools=document.querySelector('#view-annual .annual-editor-tools') || document.querySelector('.annual-editor-tools');
+    var box=document.getElementById('k562Years');
+    if(tools && !box){
+      box=document.createElement('div'); box.id='k562Years';
+      tools.insertBefore(box, tools.querySelector('.annual-add')||null);
+      box.addEventListener('click',function(e){ var b=e.target.closest('button[data-y]'); if(!b) return; try{ localStorage.setItem(KEY,b.getAttribute('data-y')); }catch(_){ } apply(); });
+    }
+    if(box){
+      var h='<span class="k562-lb">연도 고정</span>'+[''].concat(list).map(function(y){ return '<button type="button" data-y="'+y+'" class="'+(y===pin?'on':'')+'">'+(y?y+'년':'전체')+'</button>'; }).join('');
+      if(box._h!==h){ box._h=h; box.innerHTML=h; }
+      box.style.display = list.length>1 ? '' : 'none';
+    }
+    var sep=null, has=false; function flush(){ if(sep) sep.style.display = has?'':'none'; }
+    rows.forEach(function(tr){
+      if(tr.classList.contains('k472-year')){ tr.style.display = pin?'none':''; return; }
+      if(tr.classList.contains('annual-week-sep')){ flush(); sep=tr; has=false; return; }
+      if(tr.hasAttribute('data-plan-row')){ var y=yearOf(tr), show=!pin || !y || y===pin; tr.style.display = show?'':'none'; if(show) has=true; }
+    });
+    flush();
+  }
+  function start(){
+    var a=document.getElementById('annualPlanEditorArea'); if(!a){ setTimeout(start,1500); return; }
+    new MutationObserver(function(){ if(busy) return; busy=true; setTimeout(function(){ busy=false; try{ apply(); }catch(e){} },60); }).observe(a,{childList:true});
+    try{ apply(); }catch(e){}
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
+})();
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
