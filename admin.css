@@ -10309,3 +10309,16 @@ html body #annualPlanEditorArea .annual-status-key{ left:0 !important; }
 /* [K558] 과정운영현황 띠 — 외출·외박을 끈 과정은 숫자 대신 '해당 없음' */
 html body #k455Stats .k455-s.k558-off{ cursor:default !important; opacity:.62; }
 html body #k455Stats .k455-s.k558-off .k558-na{ font-size:24px !important; font-weight:800 !important; letter-spacing:-.3px; }
+
+/* [K559] 연간계획 — K557은 흰 카드만 넓어지고 표는 그대로였다(카드 안쪽 여백이 커서). 위 남색 머리띠·카드를 화면 가득(최대 2000px) 넓히고, 카드 안쪽 여백을 줄여 표 자체가 넓어지게 */
+html body #view-annual .k461-card, html body #view-annual > .view-header{ width:95% !important; max-width:2000px !important; }
+html body #view-annual .k461-plan .annual-editor{ padding:0 !important; }
+html body #view-annual .k461-plan .annual-editor-body{ padding:22px 24px 8px !important; margin:0 !important; }
+html body #view-annual .k461-plan .annual-editor-footer{ padding:16px 24px !important; margin:0 !important; }
+html body #view-annual .k461-card.k461-plan{ padding-left:0 !important; padding-right:0 !important; }
+html body #annualPlanEditorArea table th{ white-space:nowrap !important; }
+html body #annualPlanEditorArea table th:nth-child(3){ width:250px !important; min-width:250px !important; }
+html body #annualPlanEditorArea table td:nth-child(3) input{ min-width:226px; }
+
+/* [K560] 연간계획 — 주차 구분 줄이 종료 과정 줄(연회색)과 색이 비슷해 구분이 안 되던 것: 조금 진한 하늘색 띠 + 왼쪽 남색 막대 */
+html body #annualPlanEditorArea tr:not(.k472-year) > td[colspan="10"]{ background:#dbe8fb !important; color:#1e3a8a !important; border-top:2px solid #7fa8e6 !important; border-bottom:1px solid #b9cff2 !important; box-shadow:inset 5px 0 0 #2459c9; padding-left:18px !important; font-size:14px !important; }
