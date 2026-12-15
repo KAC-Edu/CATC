@@ -22874,6 +22874,8 @@ window.mergeMgr = {
             this._flag = !!cn && plan.length >= 2 && plan.some(function (c) { return N(c.name) === cn; });
             var m = s.merge || null;
             this._cfg = (m && m.on && m.instructor && this._isToday(m.since)) ? m : null;
+            // [K563] 합반이 켜지면 질문 화면의 출강 강사 칩을 진행 강사로 한 번 맞춘다(그 뒤에는 직접 바꿀 수 있다)
+            try { if (this._cfg && this._autoSel !== this._cfg.since && typeof subjectMgr !== 'undefined') { this._autoSel = this._cfg.since; subjectMgr.setFilter(String(this._cfg.instructor)); } } catch (e) {}
             this._attach();
             this._renderRow();
         } catch (e) { console.warn('[합반] 설정 반영 실패', e); }
@@ -22887,7 +22889,11 @@ window.mergeMgr = {
             button.classList.toggle('merge-on', Boolean(config));
             button.title = title;
             button.setAttribute('aria-label', label + ' · ' + title);
-            button.querySelector('span').textContent = label;
+            // [K563] 비합반 | 합반 두 칸 알약 — 지금 상태 쪽이 채워진다
+            var who563 = config ? String(config.instructor).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }) : '';
+            button.classList.add('k563-pill');
+            button.innerHTML = '<span class="k563-seg' + (config ? '' : ' on') + '"><i class="fa-solid fa-link-slash" aria-hidden="true"></i> 비합반</span>'
+                + '<span class="k563-seg k563-m' + (config ? ' on' : '') + '"><i class="fa-solid fa-link" aria-hidden="true"></i> 합반' + (config ? '<em class="k563-who"> · ' + who563 + '</em>' : '') + '</span>';
         });
     },
     _detach: function () { this._offs.forEach(function (f) { try { f(); } catch (e) {} }); this._offs = []; },
