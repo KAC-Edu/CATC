@@ -10223,7 +10223,25 @@ html.kac-core-screen .input-dock{ flex:0 0 auto !important; }
     if(alert) alert.style.display='none';
     var wait=ensureWaiting();
     wait.style.display='flex';
+    k553Mark();
   };
+  /* [K553] 퀴즈 대기 화면이 뜨는 순간 '퀴즈방 입장'을 직접 기록한다 — 강사 퀴즈 선택 창의 실시간 인원용.
+     (K551은 접속 등록 때만 적어서, 퀴즈 버튼으로 바로 들어온 경우 기록이 빠졌다) 명단에 내 기록이 있을 때만 쓰고, 끊기면 서버가 false로 돌린다. 퀴즈 열고 닫는 동작과는 무관 */
+  function k553Mark(){
+    try{
+      if(window.kacIsGuest && window.kacIsGuest()) return;
+      var t=localStorage.getItem('uToken'), room=(typeof currentRoom!=='undefined')?currentRoom:null;
+      if(!t || !room || !window.firebase) return;
+      var r=firebase.database().ref('courses/'+room+'/students/'+t);
+      r.child('name').once('value').then(function(sn){
+        if(!sn.exists()) return;
+        r.update({ inQuiz:true }); r.child('inQuiz').onDisconnect().set(false);
+      }).catch(function(){});
+      if(!window._k553Conn){ window._k553Conn=true;
+        firebase.database().ref('.info/connected').on('value',function(c){ if(c.val()===true && window._k553On) k553Mark(); }); }
+      window._k553On=true;
+    }catch(e){}
+  }
   window.closeKacQuizWaiting=function(){
     var wait=document.getElementById('kacQuizWaiting');
     if(wait) wait.style.display='none';
