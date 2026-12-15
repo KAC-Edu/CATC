@@ -10503,7 +10503,7 @@ const scheduleMgr = {
         if (state.isObserver) return ui.showAlert("👁️ 옵저버 모드에서는 수정할 수 없습니다.");
         const room = state.room;
         if (!room) return;
-        if (!confirm('등록된 시간표를 삭제할까요?\n(직무평가 도구 일정에 연동된 같은 과정 시간표도 함께 지워집니다)')) return;
+        if (!confirm('등록된 시간표를 삭제할까요?')   /* [K547] 도구 연동 안내 문구는 뺌(다른 교수가 오해할 수 있음) — 동작은 그대로 */) return;
         this._ttDelete(room);   // [K316] 남겨 두면 다시 불러와지므로 함께 지움
         /* [K546] 누르는 즉시 화면에서 지움 — 이 PC에 저장해 둔 사본 때문에 삭제 후에도 깨진 사진이 남아 보이던 문제 */
         try { this._idbDelete(room); } catch(e){}
