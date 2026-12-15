@@ -2775,11 +2775,17 @@ function kacProfAll(st){
     if (!st) return [];
     return kacProfList(st.professorNames && st.professorNames.length ? st.professorNames : st.professorName);
 }
+/* [K542] 담임 이름 전체 — 대표를 맨 앞에, 가운뎃점으로 나열 */
+function kacProfNames(st){
+    var arr = kacProfAll(st); if (!arr.length) return '';
+    var m = kacProfMain(st);
+    return [m].concat(arr.filter(function(n){ return n !== m; })).join(' · ');
+}
 function kacProfLabel(st, suffix){
     var arr = kacProfAll(st);
     if (!arr.length) return '';
-    var rest = arr.length - 1;
-    return kacProfMain(st) + (suffix || '') + (rest > 0 ? (' 외 ' + rest + '명') : '');
+    /* [K543] '외 N명' 대신 담임 이름을 모두 표시 — 대표를 맨 앞에 ("박현일 · 이용철 교수") */
+    return kacProfNames(st) + (suffix || '');
 }
 /* 연간계획 prof 문자열("장두석,박호원") → status 3개 필드 기록. 대표 이름 반환. */
 function kacProfUpdates(updates, room, profRaw){
@@ -13544,7 +13550,7 @@ const kiosk = {
                 _nm.forEach(function(nn){ var _kk=nn.replace(/\s+/g,''); if(_kk && !kiosk._idx[_kk]){ var _o={room:room, course:(s.courseName||'-'), place:_place, num:(_i+1), type:'student', name:nn}; kiosk._idx[_kk]=_o; kiosk._people.push(_o); } });
                 var _pf=String(st.professorName||'').trim(); if(_pf){ var _pk=_pf.replace(/\s+/g,''); if(_pk && !kiosk._idx[_pk]){ var _po={room:room, course:(s.courseName||'-'), place:_place, num:(_i+1), type:'prof', name:_pf}; kiosk._idx[_pk]=_po; kiosk._people.push(_po); } }
             }catch(e){}
-            const prof=kacProfLabel(st);   // [J89] "장두석 외 2명"
+            const prof=kacProfNames(st);   // [K542] 이 목록은 담임 이름을 모두 표시("박현일 · 이용철") — 두 번째 교수도 자기 과정을 찾을 수 있게
             const coordRaw=(s.coordinatorName||'').trim();
             // 과정담당: 직책까지 합본 표시 (등록 명단과 매칭)
             const coord=(typeof coordMgr!=='undefined'&&coordMgr.matchName)?(coordMgr.matchName(coordRaw)||coordRaw):coordRaw;
@@ -14916,7 +14922,7 @@ annualPlanMgr._profCell = function(idx, cur, inpStyle, cancelStyle){
     var esc = this._escapeHtml;
     var arr = kacProfList(cur);
     var label = arr.length
-        ? (esc(arr[0]) + (arr.length > 1 ? ' <b style="color:#b45309;">외 ' + (arr.length - 1) + '명</b>' : ''))
+        ? arr.map(function(n){ return esc(n); }).join(' · ')   /* [K543] 이름 모두 표시 */
         : '<span style="color:#94a3b8;">(선택)</span>';
     return '<button type="button" onclick="annualPlanMgr.openProfPick(' + idx + ')" title="담임 선택 (여러 명 가능)" '
          + 'style="' + inpStyle + ' ' + (cancelStyle||'') + ' cursor:pointer; text-align:left; background:#fff;">' + label + '</button>';
