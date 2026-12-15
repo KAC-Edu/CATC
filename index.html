@@ -3158,7 +3158,7 @@ function setupListeners() {
                 q.options.forEach((opt, i) => {
                     const btn = document.createElement('button');
                     btn.className = 'quiz-opt-btn' + ((i+1)===myLastChoiceIdx?' selected':'');
-                    btn.innerText = `${i+1}. ${opt}`; 
+                    btn.innerText = `${'①②③④⑤⑥⑦⑧⑨⑩'.charAt(i)||(i+1)+')'}  ${opt}`;   /* [K545] 번호를 동그라미 숫자(①②③)로 — '1. 2곳'이 1.2로 읽히지 않게 */ 
                     btn.onclick = () => sendAns(i+1);
                     multArea.appendChild(btn);
                 });
@@ -3204,7 +3204,7 @@ function setupListeners() {
                     const btn=document.createElement('button');
                     btn.className='quiz-opt-btn locked'+((!q.isSurvey && n===q.correct)?' result-correct':'');
                     const label=document.createElement('span');
-                    label.textContent=`${n}. ${opt}`;
+                    label.textContent=`${'①②③④⑤⑥⑦⑧⑨⑩'.charAt(n-1)||n+')'}  ${opt}`;   /* [K545] */
                     const count=document.createElement('b');
                     count.textContent=`${resultCount(n)}명`;
                     btn.append(label,count);
