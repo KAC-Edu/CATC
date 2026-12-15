@@ -15250,10 +15250,13 @@ annualPlanMgr.renderEditor = function(keepIdx) {
                    한 번에 옮기고, 조금 뒤 두 번 더 다시 재서 맞춘다. 그 사이 사용자가 직접 스크롤했으면 건드리지 않는다 */
                 const put = () => {
                     const hd = (key ? key.offsetHeight : 0) + (th ? th.offsetHeight : 0);
-                    /* [K568] 빈 자리 높이를 여기서 매번 다시 잡는다 — 처음 잴 때 화면이 아직 안 보이는 상태면 높이가 0으로 잡혀
-                       더 내려갈 곳이 없어 11월 줄에서 걸렸다 */
-                    if (area.clientHeight > 0) pad.style.height = Math.max(0, area.clientHeight - hd - 60) + 'px';
                     const top = Math.max(0, Math.round(r.getBoundingClientRect().top - area.getBoundingClientRect().top + area.scrollTop - hd));
+                    /* [K570] 빈 자리는 어림하지 않고 '모자란 만큼' 정확히 늘린다 — 내려갈 수 있는 끝(scrollHeight - clientHeight)이
+                       가야 할 위치보다 짧으면 그 차이만큼 빈 자리를 키운다. (K566~K568은 상자 높이로 어림해서 한두 줄이 모자랐다) */
+                    if (area.clientHeight > 0) {
+                        const lack = top - (area.scrollHeight - area.clientHeight);
+                        if (lack > 0) pad.style.height = (pad.offsetHeight + lack + 4) + 'px';
+                    }
                     const old = area.style.scrollBehavior; area.style.scrollBehavior = 'auto';
                     area.scrollTop = top; area.style.scrollBehavior = old;
                     return area.scrollTop;
