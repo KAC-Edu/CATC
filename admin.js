@@ -15250,13 +15250,16 @@ annualPlanMgr.renderEditor = function(keepIdx) {
                    한 번에 옮기고, 조금 뒤 두 번 더 다시 재서 맞춘다. 그 사이 사용자가 직접 스크롤했으면 건드리지 않는다 */
                 const put = () => {
                     const hd = (key ? key.offsetHeight : 0) + (th ? th.offsetHeight : 0);
+                    /* [K568] 빈 자리 높이를 여기서 매번 다시 잡는다 — 처음 잴 때 화면이 아직 안 보이는 상태면 높이가 0으로 잡혀
+                       더 내려갈 곳이 없어 11월 줄에서 걸렸다 */
+                    if (area.clientHeight > 0) pad.style.height = Math.max(0, area.clientHeight - hd - 60) + 'px';
                     const top = Math.max(0, Math.round(r.getBoundingClientRect().top - area.getBoundingClientRect().top + area.scrollTop - hd));
                     const old = area.style.scrollBehavior; area.style.scrollBehavior = 'auto';
                     area.scrollTop = top; area.style.scrollBehavior = old;
                     return area.scrollTop;
                 };
                 let last = put();
-                [250, 900].forEach(ms => setTimeout(() => { try { if (!r.isConnected) return; if (Math.abs(area.scrollTop - last) > 3) return; last = put(); } catch (e) {} }, ms));
+                [250, 900, 2000].forEach(ms => setTimeout(() => { try { if (!r.isConnected) return; if (Math.abs(area.scrollTop - last) > 3) return; last = put(); } catch (e) {} }, ms));
             }
         } catch (e) { if (targetRow && targetRow.scrollIntoView) targetRow.scrollIntoView({ block: 'center' }); }
     }, 50);
