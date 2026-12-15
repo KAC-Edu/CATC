@@ -55,7 +55,7 @@
     <style id="kacWkndCss">.flatpickr-day.kac-wknd:not(.selected):not(.inRange):not(.startRange):not(.endRange):not(.flatpickr-disabled){background:#eef2f7 !important;}.flatpickr-day.kac-wknd:not(.selected):not(.inRange){color:#64748b;}</style>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
-    <link rel="stylesheet" href="admin.css?v=261215K523">
+    <link rel="stylesheet" href="admin.css?v=261215K525">
     <link rel="stylesheet" href="kac-tokens.css?v=20260622">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=b260620c">
     <script>
@@ -1226,7 +1226,7 @@ setInterval(function(){ try{ var t=(document.getElementById('dashCourseTitle')||
         <div class="kh2-bottom dash-shortcuts">
             <section id="dashQuickNotes" aria-label="바로가기">
                 <div class="dqn-head">
-                    <span><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> 바로가기</span>
+                    <span class="k524-hide"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> 바로가기</span>
                     <button type="button" data-dqn-gear onclick="dashboardLayout.open()" aria-label="메뉴 배치 설정" title="메뉴 배치 설정">
                         <i class="fa-solid fa-gear" aria-hidden="true"></i>
                     </button>
@@ -2139,7 +2139,7 @@ setTimeout(function(){ try{ if(window._homeStatsReady) return; var b=document.ge
             </div>
             <div class="k380-r">
                 <button type="button" class="k380-tool" onclick="profMgr.openManageModal()"><i class="fa-solid fa-user-tie" aria-hidden="true"></i> 교수 명단</button>
-                <button type="button" class="k380-tool" onclick="coordMgr.openManage()"><i class="fa-solid fa-id-card-clip" aria-hidden="true"></i> 과정 담당자·서명</button>
+                <button type="button" class="k380-tool" onclick="coordMgr.openManage()"><i class="fa-solid fa-id-card-clip" aria-hidden="true"></i> 과정 담당자</button>
                 <button type="button" class="k380-tool" onclick="ui.setMode('waiting')"><i class="fa-solid fa-table-list" aria-hidden="true"></i> 강의실 현황판</button>
             </div>
         </div>
@@ -2835,7 +2835,7 @@ setInterval(function(){ try{ var m=(window.state&&state.currentMode)||''; var on
 <!-- [우선순위 수정] 교수님 명단 관리 모달 (z-index를 21000으로 상향) -->
 <div id="profManageModal" class="modal-overlay" style="z-index: 21000 !important;">
     <div class="modal-box prof-manage-box" style="width: 600px; max-width: 94vw;">
-        <div class="modal-header"><h3><i class="fa-solid fa-user-tie"></i> 교수님 명단 관리</h3></div>
+        <div class="modal-header"><h3><i class="fa-solid fa-user-tie"></i> 교수 명단</h3><button class="x-close round-close" onclick="document.getElementById('profManageModal').style.display='none'" type="button" aria-label="닫기" title="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
 
         <div class="prof-list-container" id="profListContainer">
             <!-- 리스트가 여기에 생성됨 -->
@@ -2843,7 +2843,7 @@ setInterval(function(){ try{ var m=(window.state&&state.currentMode)||''; var on
 
         <div class="prof-add-row" style="display:flex; gap:8px;">
             <input type="text" id="newProfInput" class="setting-input" placeholder="성함 입력 (예: 홍길동)" onkeyup="if(event.key==='Enter') profMgr.addProf()">
-            <button class="btn-action btn-primary" onclick="profMgr.addProf()" style="width:110px; font-size:16px;">+ 추가</button>
+            <button class="btn-action btn-primary k524-add" onclick="profMgr.addProf()" style="width:110px; font-size:16px;"><i class="fa-solid fa-plus"></i> 추가</button>
         </div>
 
         <div class="modal-actions" style="margin-top:20px; justify-content:center;">
@@ -3344,15 +3344,15 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
 
 <!-- 과정 담당자 및 서명 관리 모달 (강사 플랫폼용) -->
 <div id="coordManageModal" class="modal-overlay" style="z-index: 8000;">
-    <div class="modal-box" style="width: 450px;">
+    <div class="modal-box k524-coord" style="width: 450px;">
         <div class="modal-header">
-            <h3><i class="fa-solid fa-id-card-clip"></i> 담당자 및 서명 관리</h3>
+            <h3><i class="fa-solid fa-id-card-clip"></i> 과정 담당자 명단</h3><button class="x-close round-close" onclick="document.getElementById('coordManageModal').style.display='none'" type="button" aria-label="닫기" title="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
         </div>
         <div id="coordListContainer" style="max-height: 250px; overflow-y: auto; margin-bottom: 15px; border:1px solid #e2e8f0; border-radius:12px; padding:10px; background:#f8fafc;">
             <!-- 담당자 리스트가 여기에 나타남 -->
         </div>
         <div style="padding:15px; background:#fff; border:1px solid #e2e8f0; border-radius:12px;">
-            <label class="setting-label" style="color:#64748b; margin-bottom:8px; display:block;">새 담당자 등록 및 서명</label>
+            <label class="setting-label" style="color:#64748b; margin-bottom:8px; display:block;">새 담당자 등록 · 이름을 누르면 수정</label>
             <div style="display:flex; gap:6px; margin-bottom:8px;">
                 <input type="text" id="newCoordInput" class="setting-input" placeholder="성함 (예: 홍길동)" style="flex:2; margin:0; border:1px solid #cbd5e1; background-color: white !important; color: #1e293b !important;">
                 <select id="newCoordTitle" class="setting-input" style="flex:1; margin:0; border:1px solid #cbd5e1; background-color: white !important; color: #1e293b !important;">
@@ -3367,8 +3367,8 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
             </div>
             <div style="display:flex; gap:5px;">
                 <input type="file" id="coordSignFile" accept="image/*" style="display:none;" onchange="coordMgr.handleFile(this)">
-                <button class="btn-action btn-secondary" style="flex:1; height:40px;" onclick="document.getElementById('coordSignFile').click()"><i class="fa-solid fa-stamp"></i> 서명 선택</button>
-                <button id="coordRegBtn" class="btn-action btn-primary" style="flex:1; height:40px;" onclick="coordMgr.add()">등록</button>
+                <!-- [K524] 서명 기능은 쓰지 않아 버튼을 뺌(저장된 서명 자료는 그대로 둠) -->
+                <button id="coordRegBtn" class="btn-action btn-primary k524-add" style="flex:1; height:40px;" onclick="coordMgr.add()">등록</button>
             </div>
             <div id="signPreviewArea" style="margin-top:10px; text-align:center; display:none; border:1px dashed #ddd; padding:5px;">
                 <span style="font-size:11px; color:#64748b;">선택된 서명 미리보기:</span><br>
@@ -3426,7 +3426,7 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
 
 
     <script src="cheongju-food.js?v=261214"></script>
-    <script src="admin.js?v=261215K523"></script>
+    <script src="admin.js?v=261215K525"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <script>
 /* 전체화면 버튼의 아이콘을 현재 상태에 맞춘다. */
