@@ -10196,3 +10196,9 @@ html body #view-home #homeWxNow::before{ font-size:14px !important; }
 html body #view-home #familySiteButton{ font-size:18px !important; font-weight:800 !important; }
 html body #view-home .kh2-ktxt b{ font-size:22px !important; }
 html body #view-home .kh2-ktxt span{ font-size:17px !important; }
+
+/* [K531] 첫 화면 카카오톡 채널 칸 — 제목이 두 줄로 꺾이지 않게(한 줄 고정, 칸 최소 너비 확보) */
+html body #view-home .kh2-kakao{ width:clamp(350px,24vw,420px) !important; gap:14px !important; }
+html body #view-home .kh2-ktxt b{ font-size:20px !important; white-space:nowrap !important; }
+html body #view-home .kh2-ktxt span{ white-space:nowrap !important; }
+html body #view-home .kh2-kqr{ width:88px !important; height:88px !important; }
