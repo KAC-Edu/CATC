@@ -55,7 +55,7 @@
     <style id="kacWkndCss">.flatpickr-day.kac-wknd:not(.selected):not(.inRange):not(.startRange):not(.endRange):not(.flatpickr-disabled){background:#eef2f7 !important;}.flatpickr-day.kac-wknd:not(.selected):not(.inRange){color:#64748b;}</style>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
-    <link rel="stylesheet" href="admin.css?v=261215K550">
+    <link rel="stylesheet" href="admin.css?v=261215K552">
     <link rel="stylesheet" href="kac-tokens.css?v=20260622">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=b260620c">
     <script>
@@ -2756,6 +2756,8 @@ setInterval(function(){ try{ var m=(window.state&&state.currentMode)||''; var on
             <h4>저장된 퀴즈</h4>
             <div id="savedQuizListContainer" aria-live="polite"><p class="quiz-select-empty">불러오는 중…</p></div>
         </div>
+        <!-- [K551] 퀴즈방 실시간 입장 인원 -->
+        <div class="k551-live" id="k551Live"><div class="k551-row"><span class="k551-dot"></span><span class="k551-lb">퀴즈방 입장</span><b id="k551In">0</b><span class="k551-sep">/</span><span class="k551-lb2">입교</span><b id="k551All">0</b><span class="k551-u">명</span></div><div class="k551-track"><i id="k551Bar"></i></div><div class="k551-sub" id="k551Sub" style="display:none"></div></div>
         <div class="k533-startrow"><span id="k533Name">퀴즈를 먼저 선택해 주세요</span><button type="button" id="k533Start" disabled onclick="window.k533Go&&window.k533Go()"><i class="fa-solid fa-play" aria-hidden="true"></i> START</button></div>
         <div class="quiz-select-tools">
             <button type="button" onclick="document.getElementById('modalQuizInput').click()"><i class="fa-solid fa-upload" aria-hidden="true"></i> 퀴즈 파일 업로드 (.txt)</button>
@@ -3436,7 +3438,7 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
 
 
     <script src="cheongju-food.js?v=261214"></script>
-    <script src="admin.js?v=261215K550"></script>
+    <script src="admin.js?v=261215K552"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <script>
 /* 전체화면 버튼의 아이콘을 현재 상태에 맞춘다. */
