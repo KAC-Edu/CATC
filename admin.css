@@ -10331,3 +10331,11 @@ html body #k562Years{ display:inline-flex; align-items:center; gap:6px; margin-l
 html body #k562Years .k562-lb{ font-size:14px; font-weight:800; color:#475569; margin-right:4px; }
 html body #k562Years button{ height:40px; padding:0 16px; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-size:15px; font-weight:800; cursor:pointer; font-family:inherit; }
 html body #k562Years button.on{ background:#1e3a6e; border-color:#1e3a6e; color:#fff; }
+
+/* [K563] 질문 화면 합반 단추 — 비합반 | 합반 두 칸 알약 */
+html body #view-dashboard #nhQaBtn .qa-merge-button.k563-pill, html body #view-qa .qa-merge-button.k563-pill{ padding:3px !important; gap:2px !important; border-radius:999px !important; background:#e8eef6 !important; border:1px solid #cdd9e8 !important; min-height:0 !important; }
+html body .qa-merge-button.k563-pill .k563-seg{ display:inline-flex; align-items:center; gap:5px; padding:6px 13px; border-radius:999px; font-size:13px; font-weight:800; color:#7b8aa0; line-height:1; white-space:nowrap; }
+html body .qa-merge-button.k563-pill .k563-seg.on{ background:#334155; color:#fff; box-shadow:0 1px 3px rgba(15,23,42,.25); }
+html body .qa-merge-button.k563-pill .k563-seg.k563-m.on{ background:#7c3aed; }
+html body .qa-merge-button.k563-pill .k563-who{ font-style:normal; font-weight:700; }
+html body #view-dashboard #nhQaBtn .qa-merge-button.k563-pill .k563-who{ display:none; }
