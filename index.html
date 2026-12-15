@@ -11958,6 +11958,14 @@ html body .sort-chip.active{ background:#1e3a6e !important; color:#fff !importan
 #quizActiveBox{ padding:0 0 24px !important; overflow:hidden !important; border:1px solid var(--k351-line) !important; border-radius:26px !important; }
 #quizActiveBox::before{ content:"실시간 퀴즈" !important; display:flex !important; align-items:center !important; justify-content:center !important; height:auto !important; margin:0 0 22px !important; padding:20px 22px !important; border-radius:0 !important; background:var(--k351-navy) !important; color:#fff !important; font-size:21px !important; font-weight:900 !important; letter-spacing:0 !important; }
 #quizActiveBox > *{ margin-left:22px !important; margin-right:22px !important; }
+/* [K535] 보기가 5개 이상인 문항 — 스크롤 없이 한 화면에 들어오게 촘촘하게(보기 4개 이하는 그대로) */
+#quizActiveBox:has(#btnGroupMultiple .quiz-opt-btn:nth-child(5))::before{ padding:12px 18px !important; margin-bottom:12px !important; font-size:18px !important; }
+#quizActiveBox:has(#btnGroupMultiple .quiz-opt-btn:nth-child(5)){ padding-bottom:14px !important; }
+#quizActiveBox:has(#btnGroupMultiple .quiz-opt-btn:nth-child(5)) #quizStatusMsg{ margin-bottom:10px !important; }
+#quizActiveBox:has(#btnGroupMultiple .quiz-opt-btn:nth-child(5)) #studentQuizTimerBox{ margin-bottom:8px !important; }
+#btnGroupMultiple:has(.quiz-opt-btn:nth-child(5)){ gap:6px !important; }
+#btnGroupMultiple:has(.quiz-opt-btn:nth-child(5)) .quiz-opt-btn{ min-height:46px !important; padding:8px 14px !important; border-radius:14px !important; font-size:16px !important; }
+#quizActiveBox:has(#btnGroupMultiple .quiz-opt-btn:nth-child(5)) #quizFeedback{ margin-top:8px !important; min-height:0 !important; }
 </style>
 
 </body>
