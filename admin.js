@@ -13561,7 +13561,7 @@ const kiosk = {
                 +'<td style="white-space:nowrap;color:#cbd5e1;">'+esc(s.period||'-')+'</td>'
                 +'<td style="color:#cbd5e1;">'+esc(s.roomDetailName||'-')+'</td>'
                 +'<td style="font-weight:900;color:#34d399;">'+planned+'명</td>'
-                +'<td style="white-space:nowrap;">'+(prof?esc(prof)+' 교수':'-')+'</td>'
+                +'<td style="white-space:nowrap;">'+(prof?esc(prof)+' <small class="k544-role">교수</small>':'-')+'</td>'   /* [K544] 직함은 이름보다 작게 */
                 +'<td style="white-space:nowrap;color:#cbd5e1;">'+esc(coord||'-')+'</td>'
                 +'<td><span style="display:inline-block;padding:5px 16px;border-radius:999px;font-weight:800;font-size:0.78em;color:'+stt.c+';background:'+stt.c+'22;border:1px solid '+stt.c+'66;">'+stt.t+'</span></td>'
             +'</tr>';
