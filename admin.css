@@ -10437,10 +10437,13 @@ html body #view-home #k575MapSeg, html body #view-home #familySiteContainer{ fle
 html body #view-home #familyChevron{ display:none !important; }
 html body #view-home #familySiteMenu{ display:none !important; }
 /* 팝업 내용 */
-/* [K576] 건물 배치도 창 — 화면 높이에 맞춰 최대한 크게(여백 축소), 확대 기능·안내 문구 없음 */
-html body #homeStatModal.k575-wide > div{ max-width:min(96vw, calc((94vh - 196px) * 1.5 + 56px)) !important; width:96% !important; max-height:94vh !important; padding:26px 28px 28px !important; }
-html body #homeStatModal .k575-map{ border-radius:16px; overflow:hidden; background:#0f1b33; }
-html body #homeStatModal .k575-map img{ display:block; width:100%; height:auto; }
+/* [K577] 건물 배치도 창 — 강의장 화면용: 창을 화면에 거의 꽉 차게(크기는 admin.js k575 fit()이 화면에 맞춰 계산), 머리띠는 얇게 */
+html body #homeStatModal.k575-wide > div{ padding:14px !important; overflow:hidden !important; }
+html body #homeStatModal.k575-wide .hsm-head{ padding:10px 14px 10px 22px !important; margin:0 0 12px !important; min-height:0 !important; border-radius:14px !important; }
+html body #homeStatModal.k575-wide .hsm-head .hsm-title{ font-size:26px !important; line-height:1.2 !important; }
+html body #homeStatModal.k575-wide #homeStatModalTitle{ margin:0 !important; padding:0 !important; border:0 !important; }
+html body #homeStatModal .k575-map{ border-radius:12px; overflow:hidden; background:#0f1b33; }
+html body #homeStatModal .k575-map img{ display:block; width:100%; height:auto; aspect-ratio:3/2; }
 html body #homeStatModal .k575-links{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
 html body #homeStatModal .k575-links a{ display:flex; align-items:center; gap:14px; padding:20px 22px; border:1px solid #dfe7f2; border-radius:16px; background:#fff; color:#142f50; font-size:19px; font-weight:800; text-decoration:none; transition:background-color .12s, border-color .12s, transform .12s; }
 html body #homeStatModal .k575-links a:hover{ background:#f1f6ff; border-color:#b9cdf3; transform:translateY(-1px); }
