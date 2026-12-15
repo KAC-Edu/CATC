@@ -8099,22 +8099,26 @@ resetShuttleRequests: function() {
             title.innerHTML='<div class="hsm-head"><div class="hsm-eyebrow">항공기술훈련원</div>'
                 +'<div class="hsm-title">운영 과정 현황</div>'
                 +'<div class="hsm-date"><i class="fa-regular fa-calendar"></i> '+_wkRange+'</div></div>';
+            try{ const _bx=modal.querySelector('div'); if(_bx){ _bx.style.width='95%'; _bx.style.maxWidth='1560px'; } }catch(_){}   /* [K578] 창을 더 넓게 */
             const rows=_act.map(([room,r])=>{
                 const prof=kacProfLabel(r.status||{})||'-', course=(r.settings||{}).courseName||'-';   // [J89]
                 const _isOnline=/온라인|zoom/i.test(String((r.settings||{}).roomDetailName||''));
+                /* [K578] 아직 시작 전인데 방에 미리 배정된 과정 — '사전' 꼬리표 */
+                const _pre=(function(){ var m=String((r.settings||{}).period||'').match(/(\d{4})-(\d{2})-(\d{2})/); if(!m) return false; var s=new Date(+m[1],+m[2]-1,+m[3]), n=new Date(); n.setHours(0,0,0,0); return s.getTime()>n.getTime(); })();
+                const _preTag=_pre?' <span class="hsm-ctag k578-pre" title="교육 시작 전에 미리 배정한 과정">사전</span>':'';
                 const _mode=_isOnline
                     ? '<span class="hsm-mode hsm-mode-on" title="비대면(온라인·Zoom) 과정"><i class="fa-solid fa-video"></i>비대면</span>'
                     : '<span class="hsm-mode" title="대면(집합) 과정"><i class="fa-solid fa-chalkboard-user"></i>대면</span>';
                 return `<div class="hsm-row" role="button" tabindex="0" onclick="ui.enterHomeCourse('${room}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ui.enterHomeCourse('${room}');}" title="클릭하면 이 과정으로 입장합니다">
                     <div class="hsm-c-room"><span class="hsm-room">Room #${esc(room)}</span></div>
-                    <div class="hsm-c-course">${(function(){ var m=String(course).match(/^(.*?)\s*\(([^)]{1,8})\)\s*$/); if(!m) return esc(course); var t=m[2], cls=/안전/.test(t)?'gr':(/일반/.test(t)?'bl':'gy'); return esc(m[1])+' <span class="hsm-ctag '+cls+'">'+esc(t)+'</span>'; })()}</div>
+                    <div class="hsm-c-course">${(function(){ var m=String(course).match(/^(.*?)\s*\(([^)]{1,8})\)\s*$/); if(!m) return esc(course); var t=m[2], cls=/안전/.test(t)?'gr':(/일반/.test(t)?'bl':'gy'); return esc(m[1])+' <span class="hsm-ctag '+cls+'">'+esc(t)+'</span>'; })()}${_preTag}</div>
                     <div class="hsm-c-mode">${_mode}</div>
                     <div class="hsm-c-prof"><span class="hsm-ptag"><i class="fa-solid fa-user-tie"></i>${esc(prof)} 교수</span></div>
                     <div class="hsm-c-go"><span class="hsm-go">과정 열기 <i class="fa-solid fa-chevron-right"></i></span></div>
                 </div>`;
             }).join('');
             body.innerHTML=rows
-                ? '<div class="hsm-table">'+rows+'</div>'   /* [K421] 'N개 과정' 글자·표 머리줄 없앰 */
+                ? '<div class="hsm-table k578-big">'+rows+'</div>'   /* [K578] 큰 블록 · [K421] 'N개 과정' 글자·표 머리줄 없앰 */
                 : '<p style="color:#94a3b8;text-align:center;padding:36px;font-size:20px;">이번 주 강의 중인 과정이 없습니다.</p>';
         } else if(type==='students'){
             title.innerHTML='<div class="hsm-head"><div class="hsm-eyebrow">항공기술훈련원</div><div class="hsm-title">교육생 현황</div><div class="hsm-date"><i class="fa-regular fa-calendar"></i> '+_wkRange+'</div></div>';   /* [K330] */
