@@ -10322,3 +10322,6 @@ html body #annualPlanEditorArea table td:nth-child(3) input{ min-width:226px; }
 
 /* [K560] 연간계획 — 주차 구분 줄이 종료 과정 줄(연회색)과 색이 비슷해 구분이 안 되던 것: 조금 진한 하늘색 띠 + 왼쪽 남색 막대 */
 html body #annualPlanEditorArea tr:not(.k472-year) > td[colspan="10"]{ background:#dbe8fb !important; color:#1e3a8a !important; border-top:2px solid #7fa8e6 !important; border-bottom:1px solid #b9cff2 !important; box-shadow:inset 5px 0 0 #2459c9; padding-left:18px !important; font-size:14px !important; }
+
+/* [K561] 연간계획이 안 넓어지던 진짜 원인 — 화면 틀(.full-dashboard) 자체가 최대 1200px로 묶여 있어, 그 안의 머리띠·카드를 아무리 넓혀도 1200px 안에서만 움직였다. 이 화면만 틀의 묶음을 푼다 */
+html body #view-annual.full-dashboard{ max-width:none !important; width:100% !important; }
