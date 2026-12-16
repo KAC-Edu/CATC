@@ -10523,3 +10523,23 @@ html body #changePwModal .k588-fields{ gap:18px !important; margin:24px 0 28px !
 html body #changePwModal .k588-f > span{ font-size:16px !important; }
 html body #changePwModal .k588-f input{ height:58px !important; padding:0 18px !important; font-size:18px !important; border-radius:14px !important; }
 html body #changePwModal .k588-act button{ height:56px !important; min-width:130px !important; font-size:17px !important; border-radius:14px !important; }
+/* [K590] 상단바 내 계정 메뉴 */
+html body .k590-acct{ position:relative; display:inline-flex; }
+html body .k590-menu{ position:absolute; top:calc(100% + 10px); right:0; z-index:30000; min-width:210px; padding:8px; border-radius:14px; background:#fff; border:1px solid #e2e8f0; box-shadow:0 18px 44px rgba(15,23,42,.22); text-align:left; }
+html body .k590-menu[hidden]{ display:none !important; }
+html body .k590-menu .k590-h{ padding:8px 12px 6px; color:#94a3b8; font-size:12.5px; font-weight:800; }
+html body .k590-menu button{ display:flex; align-items:center; gap:10px; width:100%; padding:12px 12px; border:0; border-radius:10px; background:none; color:#1e293b; font-family:inherit; font-size:15px; font-weight:800; cursor:pointer; text-align:left; white-space:nowrap; }
+html body .k590-menu button i{ width:18px; text-align:center; color:#64748b; }
+html body .k590-menu button:hover{ background:#f1f5f9; }
+html body .k590-menu .k590-sep{ height:1px; margin:6px 4px; background:#eef2f7; }
+html body .k590-menu button.k590-out{ color:#dc2626; }
+html body .k590-menu button.k590-out i{ color:#dc2626; }
+html body .k590-menu button.k590-out:hover{ background:#fef2f2; }
+
+/* [K591] 개발자 표기 — 오른쪽 아래 버전 글자와 같은 색, 클릭 가능(바닥띠가 클릭을 막고 있었음) */
+html body .course-footer #k580Dev{ pointer-events:auto !important; opacity:1 !important; color:rgba(148,163,184,.55) !important; }
+html body .course-footer #k580Dev:hover, html body .course-footer #k580Dev:focus-visible{ color:rgba(203,213,225,.9) !important; }
+/* [K591] 상단 시계 — 날짜·요일도 시간과 같은 크기 */
+html body #headerDateTime .clock-date, html body #headerDateTime .clock-day{ font-size:33px !important; font-weight:800 !important; font-family:'Consolas','Roboto Mono','SF Mono',monospace !important; letter-spacing:-.5px !important; line-height:1 !important; }
+html body #headerDateTime .clock-date{ opacity:.8 !important; }
+html body #headerDateTime .clock-day{ opacity:.7 !important; }
