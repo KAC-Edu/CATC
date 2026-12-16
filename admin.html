@@ -55,7 +55,7 @@
     <style id="kacWkndCss">.flatpickr-day.kac-wknd:not(.selected):not(.inRange):not(.startRange):not(.endRange):not(.flatpickr-disabled){background:#eef2f7 !important;}.flatpickr-day.kac-wknd:not(.selected):not(.inRange){color:#64748b;}</style>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
-    <link rel="stylesheet" href="admin.css?v=261216K589">
+    <link rel="stylesheet" href="admin.css?v=261216K591">
     <link rel="stylesheet" href="kac-tokens.css?v=20260622">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=b260620c">
     <script>
@@ -241,7 +241,7 @@ setInterval(function(){ try{ var t=(document.getElementById('dashCourseTitle')||
         <div class="entry-choice-card k588-pw" role="dialog" aria-modal="true" aria-labelledby="k588PwTitle">
             <header class="entry-choice-head">
                 <span class="entry-choice-icon"><i class="fa-solid fa-key" aria-hidden="true"></i></span>
-                <div><h3 id="k588PwTitle">비밀번호 변경</h3><span>이 강의실의 입장 비밀번호를 바꿉니다</span></div>
+                <div><h3 id="k588PwTitle">비밀번호 변경</h3><span>강사플랫폼 로그인 비밀번호를 바꿉니다</span></div>
                 <button class="entry-choice-close" type="button" onclick="ui.closePwModal()" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             </header>
             <div class="k588-fields">
@@ -581,8 +581,17 @@ setInterval(function(){ try{ var t=(document.getElementById('dashCourseTitle')||
                 #bgmIconBtn.bgm-playing i { animation: bgmIconPulse 1.1s ease-in-out infinite; }
             </style>
             <!-- [J78] 강사플랫폼 로그인 비밀번호 변경 -->
-            <div class="control-icon-btn" onclick="ui.openPwModal()" title="로그인 비밀번호 변경">
-                <i class="fa-solid fa-key"></i>
+            <!-- [K590] 내 계정 메뉴 — 비밀번호 변경 · 로그아웃 -->
+            <div class="k590-acct" id="k590Acct">
+                <div class="control-icon-btn" onclick="window.k590Menu&&window.k590Menu(event)" title="내 계정 (비밀번호 변경 · 로그아웃)" aria-haspopup="menu" aria-expanded="false" id="k590Btn">
+                    <i class="fa-solid fa-user-gear"></i>
+                </div>
+                <div class="k590-menu" id="k590Menu" role="menu" hidden>
+                    <div class="k590-h">내 계정</div>
+                    <button type="button" role="menuitem" onclick="window.k590Menu(false); ui.openPwModal();"><i class="fa-solid fa-key"></i> 비밀번호 변경</button>
+                    <div class="k590-sep"></div>
+                    <button type="button" role="menuitem" class="k590-out" onclick="window.k590Menu(false); authMgr.logout();"><i class="fa-solid fa-right-from-bracket"></i> 로그아웃</button>
+                </div>
             </div>
             <!-- 전체화면 버튼 (주야간 버튼 제거) -->
             <div class="control-icon-btn" onclick="ui.toggleFullScreen()" title="Full Screen">
@@ -3444,7 +3453,7 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
 
 
     <script src="cheongju-food.js?v=261214"></script>
-    <script src="admin.js?v=261216K589"></script>
+    <script src="admin.js?v=261216K591"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <script>
 /* 전체화면 버튼의 아이콘을 현재 상태에 맞춘다. */
