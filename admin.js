@@ -4524,7 +4524,7 @@ const tableBody = document.getElementById('statusTableBody');
                 const _e468 = x => String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
                 row.className = 'k468-row';
                 row.innerHTML = `
-                    <td class="k468-no">${rowNumCell}</td>
+                    <td class="k468-no">${(function(){ /* [K581] 시작일이 아직 안 된 사전배정 과정 — 줄 위에 꼬리표 */ var m=String(settings.period||'').match(/(\d{4})-(\d{2})-(\d{2})/); if(!m||_ended) return ''; var n=new Date(); n.setHours(0,0,0,0); if(new Date(+m[1],+m[2]-1,+m[3]).getTime()<=n.getTime()) return ''; return '<span class="k581-pre" title="교육 시작 전에 미리 배정한 과정"><i class="fa-regular fa-clock"></i> 사전배정 · '+(+m[2])+'.'+(+m[3])+' 시작</span>'; })()}${rowNumCell}</td>
                     <td class="k468-course"><span class="k468-room">Room #${c}</span><b title="${_e468(courseName)}">${_e468(courseName)}</b>${_ended?'<span class="k468-end">종료</span>':''}</td>
                     <td class="k468-prof"><span><i class="fa-solid fa-user-tie"></i> ${_e468(profName)}${profName!=='-'?' 교수':''}</span></td>
                     <td class="k468-cnt"><b>${userCount}</b>명</td>
@@ -8105,7 +8105,7 @@ resetShuttleRequests: function() {
                 const _isOnline=/온라인|zoom/i.test(String((r.settings||{}).roomDetailName||''));
                 /* [K578] 아직 시작 전인데 방에 미리 배정된 과정 — '사전' 꼬리표 */
                 const _pre=(function(){ var m=String((r.settings||{}).period||'').match(/(\d{4})-(\d{2})-(\d{2})/); if(!m) return false; var s=new Date(+m[1],+m[2]-1,+m[3]), n=new Date(); n.setHours(0,0,0,0); return s.getTime()>n.getTime(); })();
-                const _preTag=_pre?' <span class="hsm-ctag k578-pre" title="교육 시작 전에 미리 배정한 과정">사전</span>':'';
+                const _preTag=_pre?' <span class="hsm-ctag k578-pre" title="교육 시작 전에 미리 배정한 과정">사전배정</span>':'';
                 const _mode=_isOnline
                     ? '<span class="hsm-mode hsm-mode-on" title="비대면(온라인·Zoom) 과정"><i class="fa-solid fa-video"></i>비대면</span>'
                     : '<span class="hsm-mode" title="대면(집합) 과정"><i class="fa-solid fa-chalkboard-user"></i>대면</span>';
@@ -11014,6 +11014,8 @@ init: function() {
             guideMgr._loadingOff();       // [J79] 이미 받아둔 PDF → 로딩 화면 없이 바로 표시
             guideMgr.renderPage(slot.pageNum || 1);
         } else {
+            /* [K580] 같은 PDF를 이미 받는 중이면 다시 받지 않는다 — 받는 도중 화면이 한 번 더 새로 열리면 진행률이 0으로 돌아가고 처음부터 다시 받던 문제 */
+            if (guideMgr._k580Busy === wantUrl + '|' + guideMgr._room()) return;
             guideMgr._loadingOn('잠시만 기다려 주세요…');   // [J79] 빈 화면 대신 로딩 화면부터 띄운다
             guideMgr._clearStaleView();   // [J12.3] 같은 방에서 대면↔비대면 변형이 바뀐 경우도 즉시 비움
             slot.pdfDoc = null;
@@ -11679,6 +11681,7 @@ init: function() {
         guideMgr._loadingOn('잠시만 기다려 주세요…');
         // 로드 시작 시점의 방을 고정 (비동기 완료 전 방이 바뀌어도 안전)
         const targetRoom = guideMgr._room();
+        const _k580Key = url + '|' + targetRoom; guideMgr._k580Busy = _k580Key;   // [K580] 받는 중 표시
         const badge = document.getElementById('guideStatusBadge');
         if (badge) { badge.innerText = "⏳ 불러오는 중..."; badge.style.color = "#f59e0b"; }
         guideMgr.isRendering = false;
@@ -11738,7 +11741,9 @@ init: function() {
                 await guideMgr.renderPage(1);
             }
             guideMgr._loadingOff();   // [J79] 첫 페이지가 실제로 그려진 뒤에 로딩 화면 제거
+            if (guideMgr._k580Busy === _k580Key) guideMgr._k580Busy = null;
         } catch (err) {
+            if (guideMgr._k580Busy === _k580Key) guideMgr._k580Busy = null;
             console.error("PDF 로딩 실패:", err);
             guideMgr.isRendering = false;
             if (badge) { badge.innerText = "❌ PDF 로드 실패 (운영부 문의)"; badge.style.color = "#ef4444"; }
@@ -25093,4 +25098,10 @@ window.k571Map = function(){
     }
   };
 })();
+/* [K580] 화면 왼쪽 아래 개발자 표기 — 누르면 메일 주소 복사 */
+window.k580CopyDev=function(el){ try{
+  var mail='jds0616@gmail.com', done=function(){ if(!el) return; var t=el.getAttribute('data-t')||el.textContent; el.setAttribute('data-t',t); el.textContent='메일 주소를 복사했습니다'; clearTimeout(el._k580); el._k580=setTimeout(function(){ el.textContent=t; },1500); };
+  var old=function(){ try{ var ta=document.createElement('textarea'); ta.value=mail; ta.style.cssText='position:fixed;left:-999px;top:0;opacity:0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); done(); }catch(_){ } };
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(mail).then(done,old); else old();
+}catch(e){} };
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
