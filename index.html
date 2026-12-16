@@ -3038,6 +3038,7 @@ function setupListeners() {
         }
 
         // [C] 강사 상태 체크 및 퀴즈 모드 제어
+        try{ if(window.k597Invite) window.k597Invite(false); }catch(e){}   /* [K597] 퀴즈 입장 안내는 아래 '선택 중'일 때만 다시 띄운다 */
         if (st.roomStatus !== 'active') {
             forceCloseQuiz();
             return;
@@ -3067,6 +3068,8 @@ function setupListeners() {
             } else {
                 // 'none' = 강사가 퀴즈를 고르는 중 → 교육생은 평소 화면 유지(문항 노출 금지)
                 forceCloseQuiz();
+                /* [K597] 퀴즈 메뉴가 아닌 화면(QR로 들어온 홈·출결 화면)이면 '퀴즈 입장하기' 큰 단추를 띄운다 */
+                try{ if(String(new URLSearchParams(location.search).get('menu')||'').toLowerCase()!=='quiz' && window.k597Invite) window.k597Invite(true); }catch(e){}
                 try{
                     if(String(new URLSearchParams(location.search).get('menu')||'').toLowerCase()==='quiz' &&
                        typeof window.openKacQuizWaiting==='function'){
@@ -12024,6 +12027,42 @@ window.k571Map = function(){
     requestAnimationFrame(function(){ w.style.opacity='1'; });
   }catch(e){ try{ window.open('catc_map.webp','_blank'); }catch(_){ } }
 };
+</script>
+<script>
+/* [K597] 강사가 퀴즈 선택 창을 열어 둔 동안(mode=quiz, quizStep=none) 교육생 앱을 열면
+   홈·출결 화면 위에 '퀴즈가 곧 시작됩니다 · 입장하기' 큰 단추를 띄운다. 누르면 카카오 채널 [퀴즈] 버튼과 같은 주소(?room=…&menu=quiz)로 이동.
+   강사가 퀴즈 창을 닫으면 사라지고 평소 화면 그대로. QR 주소·퀴즈 열고 닫는 시점은 건드리지 않음 */
+(function(){
+  var dismissed=false;
+  window.k597Invite=function(show){
+    try{
+      var w=document.getElementById('k597Invite');
+      if(!show){ dismissed=false; if(w) w.style.display='none'; return; }
+      if(dismissed) return;
+      if(window.kacCoreAllowed && !window.kacCoreAllowed()) return;   /* 입교등록 전이면 등록 화면이 먼저 */
+      if(!w){
+        w=document.createElement('div'); w.id='k597Invite';
+        w.style.cssText='position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(15,23,42,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);box-sizing:border-box;';
+        w.innerHTML='<div style="width:100%;max-width:380px;background:#fff;border-radius:24px;padding:30px 22px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.3);box-sizing:border-box;">'
+          +'<div style="width:74px;height:74px;margin:0 auto 14px;border-radius:22px;background:linear-gradient(135deg,#f59e0b,#f97316);display:flex;align-items:center;justify-content:center;color:#fff;font-size:34px;"><i class="fa-solid fa-trophy"></i></div>'
+          +'<div style="font-size:24px;font-weight:900;color:#0f172a;line-height:1.35;word-break:keep-all;">퀴즈가 곧 시작됩니다</div>'
+          +'<div style="margin-top:8px;font-size:15px;font-weight:700;color:#64748b;line-height:1.5;word-break:keep-all;">아래 버튼을 눌러 퀴즈방에 들어가 주세요</div>'
+          +'<button type="button" id="k597Go" style="margin-top:22px;width:100%;padding:20px 10px;border:none;border-radius:18px;background:linear-gradient(135deg,#f59e0b,#f97316);color:#fff;font:inherit;font-size:22px;font-weight:900;cursor:pointer;box-shadow:0 10px 24px rgba(245,158,11,.35);"><i class="fa-solid fa-right-to-bracket" style="margin-right:8px;"></i>퀴즈 입장하기</button>'
+          +'<button type="button" id="k597Later" style="margin-top:12px;border:none;background:none;color:#94a3b8;font:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:8px;">나중에</button>'
+          +'</div>';
+        document.body.appendChild(w);
+        w.querySelector('#k597Go').onclick=function(){
+          this.disabled=true; this.style.opacity='.7';
+          var room=(typeof currentRoom!=='undefined'&&currentRoom)?currentRoom:(localStorage.getItem('kac_room')||'');
+          try{ var u=new URL(location.href); u.search=''; u.hash=''; u.searchParams.set('room',room); u.searchParams.set('menu','quiz'); location.href=u.toString(); }
+          catch(e){ location.href='index.html?room='+encodeURIComponent(room)+'&menu=quiz'; }
+        };
+        w.querySelector('#k597Later').onclick=function(){ dismissed=true; w.style.display='none'; };
+      }
+      w.style.display='flex';
+    }catch(e){}
+  };
+})();
 </script>
 </body>
 </html>
