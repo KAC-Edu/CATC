@@ -7675,11 +7675,11 @@ resetShuttleRequests: function() {
               + '<div class="prof-swap-head"><h3><i class="fa-solid fa-user-pen"></i> 담임교수 배정</h3>'
               + '<button class="prof-swap-close" onclick="document.getElementById(\'profSwapModal\').remove();" aria-label="닫기"><i class="fa-solid fa-xmark"></i></button></div>'
               + '<p class="prof-swap-desc">담임을 <b>여러 명</b> 고를 수 있습니다. 체크한 뒤 <b>★</b> 로 대표를 정하세요. '
-              + '대표 교수님이 프로필·입교안내·교육생 앱에 표시되며, <b>연간교육계획에도 함께 반영</b>됩니다.</p>'
+              + '대표 교수님이 프로필·입교안내·교육생 앱에 표시되며, <b>연간교육계획에도 함께 반영</b>됩니다.<br>교수님 프로필을 고치려면 이름 옆 <b style="color:#1d4ed8">✎ 프로필 수정</b>을 누르세요.</p>'
               + '<div class="prof-swap-list" id="profSwapList"></div>'
               + '<div class="prof-swap-foot">'
               + '<span id="profSwapSum" class="prof-swap-sum"></span>'
-              + (ui._profSwap.main ? '<button type="button" class="prof-swap-profile"><i class="fa-solid fa-user-pen" aria-hidden="true"></i> 프로필</button>' : '')
+              + (ui._profSwap.main ? '<button type="button" class="prof-swap-profile"><i class="fa-solid fa-user-pen" aria-hidden="true"></i> 대표 교수 프로필 수정</button>' : '')
               + '<button class="prof-swap-save" onclick="ui._profSwapSave()"><i class="fa-solid fa-check"></i> 저장</button>'
               + '</div>'
               + '</div>';
@@ -7732,7 +7732,7 @@ resetShuttleRequests: function() {
                  + (on && !isMain
                      ? '<button class="prof-swap-star" onclick="ui._profSwapMain(\''+q+'\')" title="대표로 지정">☆ 대표로</button>'
                      : '')
-                 + '<button class="prof-swap-edit" onclick="var m=document.getElementById(\'profSwapModal\'); if(m) m.remove(); ui._openProfFromSearch(\''+q+'\');" title="프로필 편집">프로필</button>'
+                 + '<button class="prof-swap-edit" onclick="var m=document.getElementById(\'profSwapModal\'); if(m) m.remove(); ui._openProfFromSearch(\''+q+'\');" title="이 교수님 프로필 수정"><i class="fa-solid fa-pen"></i> 프로필 수정</button>'
                  + '</div>';
         }).join('');
 
