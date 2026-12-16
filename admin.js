@@ -4543,6 +4543,7 @@ const tableBody = document.getElementById('statusTableBody');
                     row.classList.add('is-my-room');
                 }
 
+                if (row.querySelector('.k581-pre')) { const _sp = document.createElement('tr'); _sp.className = 'k581-gap'; _sp.setAttribute('aria-hidden','true'); _sp.innerHTML = '<td colspan="6"></td>'; tableBody.appendChild(_sp); }   /* [K582] 꼬리표가 윗줄에 붙지 않게 */
                 tableBody.appendChild(row);
                 } // [필터] 운용 중 방만 표출 끝
             }
@@ -8104,14 +8105,14 @@ resetShuttleRequests: function() {
                 const prof=kacProfLabel(r.status||{})||'-', course=(r.settings||{}).courseName||'-';   // [J89]
                 const _isOnline=/온라인|zoom/i.test(String((r.settings||{}).roomDetailName||''));
                 /* [K578] 아직 시작 전인데 방에 미리 배정된 과정 — '사전' 꼬리표 */
-                const _pre=(function(){ var m=String((r.settings||{}).period||'').match(/(\d{4})-(\d{2})-(\d{2})/); if(!m) return false; var s=new Date(+m[1],+m[2]-1,+m[3]), n=new Date(); n.setHours(0,0,0,0); return s.getTime()>n.getTime(); })();
-                const _preTag=_pre?' <span class="hsm-ctag k578-pre" title="교육 시작 전에 미리 배정한 과정">사전배정</span>':'';
+                const _pre=(function(){ var m=String((r.settings||{}).period||'').match(/(\d{4})-(\d{2})-(\d{2})/); if(!m) return ''; var s=new Date(+m[1],+m[2]-1,+m[3]), n=new Date(); n.setHours(0,0,0,0); return s.getTime()>n.getTime() ? (+m[2])+'.'+(+m[3]) : ''; })();
+                const _preTag=_pre?'<span class="k581-pre" title="교육 시작 전에 미리 배정한 과정"><i class="fa-regular fa-clock"></i> 사전배정 · '+_pre+' 시작</span>':'';   /* [K582] 줄 왼쪽 위에 걸친 꼬리표 */
                 const _mode=_isOnline
                     ? '<span class="hsm-mode hsm-mode-on" title="비대면(온라인·Zoom) 과정"><i class="fa-solid fa-video"></i>비대면</span>'
                     : '<span class="hsm-mode" title="대면(집합) 과정"><i class="fa-solid fa-chalkboard-user"></i>대면</span>';
-                return `<div class="hsm-row" role="button" tabindex="0" onclick="ui.enterHomeCourse('${room}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ui.enterHomeCourse('${room}');}" title="클릭하면 이 과정으로 입장합니다">
+                return `<div class="hsm-row${_pre?' k581-has':''}" role="button" tabindex="0" onclick="ui.enterHomeCourse('${room}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ui.enterHomeCourse('${room}');}" title="클릭하면 이 과정으로 입장합니다">${_preTag}
                     <div class="hsm-c-room"><span class="hsm-room">Room #${esc(room)}</span></div>
-                    <div class="hsm-c-course">${(function(){ var m=String(course).match(/^(.*?)\s*\(([^)]{1,8})\)\s*$/); if(!m) return esc(course); var t=m[2], cls=/안전/.test(t)?'gr':(/일반/.test(t)?'bl':'gy'); return esc(m[1])+' <span class="hsm-ctag '+cls+'">'+esc(t)+'</span>'; })()}${_preTag}</div>
+                    <div class="hsm-c-course">${(function(){ var m=String(course).match(/^(.*?)\s*\(([^)]{1,8})\)\s*$/); if(!m) return esc(course); var t=m[2], cls=/안전/.test(t)?'gr':(/일반/.test(t)?'bl':'gy'); return esc(m[1])+' <span class="hsm-ctag '+cls+'">'+esc(t)+'</span>'; })()}</div>
                     <div class="hsm-c-mode">${_mode}</div>
                     <div class="hsm-c-prof"><span class="hsm-ptag"><i class="fa-solid fa-user-tie"></i>${esc(prof)} 교수</span></div>
                     <div class="hsm-c-go"><span class="hsm-go">과정 열기 <i class="fa-solid fa-chevron-right"></i></span></div>
@@ -15148,7 +15149,7 @@ annualPlanMgr.renderEditor = function(keepIdx) {
         return 'background:#dcfce7;';                                       // 그 외 예정(연그린)
     };
     const cellStyle = "padding:4px; border:1px solid #e2e8f0;";
-    const inpStyle  = "width:100%; border:1px solid transparent; background:transparent; padding:6px; font-size:13px; box-sizing:border-box;";
+    let inpStyle  = "width:100%; border:1px solid transparent; background:transparent; padding:6px; font-size:13px; box-sizing:border-box;";
     const weekLabelOf = (key) => {
         if (!key) return '주차 미정';
         const d = new Date(key + 'T00:00:00');
@@ -15156,82 +15157,86 @@ annualPlanMgr.renderEditor = function(keepIdx) {
         const e = new Date(d); e.setDate(e.getDate() + 4);
         return `${d.getMonth()+1}/${d.getDate()} ~ ${e.getMonth()+1}/${e.getDate()}`;
     };
+    /* [K582] 연간계획표 새 디자인 — 연도 탭 · 숫자 요약 한 줄 · '시작 주' 칸(같은 주는 한 칸으로 묶음) · 상태 알약 · 줄 사이만 구분선.
+       칸을 고치는 동작(이름·기간·교수·운영담당·강의실·폐강·사전배정·합반·삭제)은 그대로다. */
+    const _today = this._today();
+    const _yrOf = c => String(c.startDate || c.endDate || '').slice(0, 4);
+    const _years = Array.from(new Set(this.currentEditingData.map(_yrOf).filter(Boolean))).sort();
+    if (this._k582Year == null) this._k582Year = _years.indexOf(_today.slice(0, 4)) >= 0 ? _today.slice(0, 4) : 'all';
+    if (keepIdx != null && this.currentEditingData[keepIdx]) { const _ky = _yrOf(this.currentEditingData[keepIdx]); if (_ky && this._k582Year !== 'all' && _ky !== this._k582Year) this._k582Year = _ky; }   // 방금 고친·추가한 과정이 다른 해면 그 해로
+    if (this._k582Year !== 'all' && _years.indexOf(this._k582Year) < 0) this._k582Year = 'all';
+    const _fy = this._k582Year;
+    const _show = c => _fy === 'all' || !_yrOf(c) || _yrOf(c) === _fy;
+    try {
+        const sm = document.getElementById('annualPlanSummary');
+        if (sm) {
+            const all = this.currentEditingData.filter(c => _fy === 'all' ? true : _yrOf(c) === _fy);
+            const can = all.filter(c => c.cancelled), run = all.filter(c => !c.cancelled);
+            const done = run.filter(c => c.endDate && c.endDate < _today).length, now = run.filter(c => c.startDate && c.endDate && c.startDate <= _today && c.endDate >= _today).length, plan = run.length - done - now;
+            const st = (lab, n, cls) => `<span class="k582-st ${cls || ''}">${lab} <b>${n}</b></span>`;
+            sm.innerHTML = `<div class="k582-stats">${st((_fy === 'all' ? '전체' : _fy + '년') + ' 전체 과정', all.length, 'tot')}<i></i>${st('운영', run.length)}${st('폐강', can.length, 'red')}<i></i>${st('종료', done)}${st('진행 중', now, 'blue')}${st('예정', plan)}</div>`
+                + `<div class="k582-tabs" role="tablist">${['all'].concat(_years).map(y => `<button type="button" role="tab" class="${y === _fy ? 'on' : ''}" onclick="annualPlanMgr.k582SetYear('${y}')">${y === 'all' ? '전체' : y + '년'}</button>`).join('')}</div>`;
+        }
+    } catch (e) {}
+    const _md = s => { const p = String(s || '').split('-'); return p.length === 3 ? p[1] + '.' + p[2] : ''; };
+    const _wkLabel = key => { if (!key) return '주차 미정'; const d = new Date(key + 'T00:00:00'); if (isNaN(d.getTime())) return '주차 미정'; const e = new Date(d); e.setDate(e.getDate() + 4); const f = x => String(x.getMonth() + 1).padStart(2, '0') + '.' + String(x.getDate()).padStart(2, '0'); return f(d) + ' – ' + f(e); };
+    const _state = c => {
+        if (c.cancelled) return ['cancel', '폐강'];
+        if (!c.startDate || !c.endDate) return ['none', '미정'];
+        if (c.endDate < _today) return ['end', '종료'];
+        if (c.startDate <= _today && c.endDate >= _today) return ['cur', '진행 중'];
+        if (this._getMondayOf(c.startDate) === nextMon) return ['next', '다음 주'];
+        return ['plan', '예정'];
+    };
+    // 스크롤 대상 결정: ① 진행 중 과정 → 없으면 ② 시작일이 오늘 이후인 가장 가까운 과정 (지금 보이는 해 안에서)
+    let _targetIdx = -1;
+    this.currentEditingData.forEach((c, idx) => { if (_targetIdx === -1 && _show(c) && c.startDate && c.endDate && c.startDate <= _today && c.endDate >= _today) _targetIdx = idx; });
+    if (_targetIdx === -1) {
+        let best = null;
+        this.currentEditingData.forEach((c, idx) => { if (_show(c) && c.startDate && c.startDate > _today && (best === null || c.startDate < this.currentEditingData[best].startDate)) best = idx; });
+        if (best !== null) _targetIdx = best;
+    }
+    inpStyle = "width:100%; border:1px solid transparent; background:transparent; padding:6px; font-size:inherit; box-sizing:border-box;";
+    // 같은 '시작 주'가 이어지는 과정끼리 묶는다
+    const _vis = []; this.currentEditingData.forEach((c, idx) => { if (_show(c)) _vis.push({ c, idx, wk: c.startDate ? this._getMondayOf(c.startDate) : (c.endDate ? this._getMondayOf(c.endDate) : '') }); });
+    for (let i = 0; i < _vis.length; ) { let j = i; while (j + 1 < _vis.length && _vis[j + 1].wk === _vis[i].wk) j++; _vis[i].span = j - i + 1; _vis[i].wkCur = _vis.slice(i, j + 1).some(v => _state(v.c)[0] === 'cur'); i = j + 1; }
     let html = `
-        <div class="annual-status-key" style="position:sticky; top:0; z-index:11; display:flex; gap:14px; padding:0 12px; height:37px; box-sizing:border-box; font-size:12px; color:#475569; align-items:center; background:#fff; border-bottom:1px solid #e2e8f0;">
-            <span style="font-weight:800;">상태 색상:</span>
-            <span><span style="display:inline-block; width:12px; height:12px; border-radius:3px; background:#dbeafe; vertical-align:middle; margin-right:4px;"></span>진행 중</span>
-            <span><span style="display:inline-block; width:12px; height:12px; border-radius:3px; background:#fce7f3; vertical-align:middle; margin-right:4px;"></span>차주 진행 예정</span>
-            <span><span style="display:inline-block; width:12px; height:12px; border-radius:3px; background:#dcfce7; vertical-align:middle; margin-right:4px;"></span>예정</span>
-            <span><span style="display:inline-block; width:12px; height:12px; border-radius:3px; background:#f1f5f9; vertical-align:middle; margin-right:4px;"></span>종료</span>
-            <span><span style="display:inline-block; width:12px; height:12px; border-radius:3px; background:#fff1f2; vertical-align:middle; margin-right:4px; border:1px solid #fecdd3;"></span>폐강</span>
-        </div>
-        <table style="width:100%; border-collapse:collapse; font-size:13px;">
-            <thead style="position:sticky; top:37px; background:#f8fafc; z-index:10;">
+        <table class="k582">
+            <thead>
                 <tr>
-                    <th style="width:48px; padding:10px; border:1px solid #e2e8f0;">No</th>
-                    <th style="padding:10px; border:1px solid #e2e8f0; min-width:220px;">과정명</th>
-                    <th style="width:240px; padding:10px; border:1px solid #e2e8f0;">기간 <span style="font-weight:600; color:#94a3b8;">(클릭→달력)</span></th>
-                    <th style="width:110px; padding:10px; border:1px solid #e2e8f0;">담임교수</th>
-                    <th style="width:120px; padding:10px; border:1px solid #e2e8f0;">운영담당</th>
-                    <th style="min-width:170px; padding:10px; border:1px solid #e2e8f0;">강의실</th>
-                    <th style="width:72px; padding:10px; border:1px solid #e2e8f0;" title="체크하면 자동 배정과 운영 노출에서 제외됩니다.">폐강</th>
-                    <th style="width:92px; padding:10px; border:1px solid #e2e8f0;" title="체크하면 기간과 무관하게 저장 즉시 방에 배정됩니다">사전배정</th>
-                    <th style="width:72px; padding:10px; border:1px solid #e2e8f0;" title="2개 이상 체크하면 그 과정들이 합반이 됩니다 — 강사 화면 '오늘의 운영'에 합반 스위치가 생기고, 켜면 지정한 강사 앞으로 두 반 질문이 함께 모입니다">합반</th>
-                    <th style="width:50px; padding:10px; border:1px solid #e2e8f0;">삭제</th>
+                    <th class="k582-c-wk">시작 주</th>
+                    <th class="k582-c-no">번호</th>
+                    <th class="k582-c-name">과정명</th>
+                    <th class="k582-c-st">상태</th>
+                    <th class="k582-c-period" title="칸을 누르면 달력이 열립니다">교육 기간</th>
+                    <th class="k582-c-prof">담임교수</th>
+                    <th class="k582-c-coord">운영담당</th>
+                    <th class="k582-c-room">강의실</th>
+                    <th class="k582-c-chk" title="체크하면 자동 배정과 운영 노출에서 제외됩니다.">폐강</th>
+                    <th class="k582-c-chk" title="체크하면 기간과 무관하게 저장 즉시 방에 배정됩니다">사전배정</th>
+                    <th class="k582-c-chk" title="2개 이상 체크하면 그 과정들이 합반이 됩니다 — 강사 화면 '오늘의 운영'에 합반 스위치가 생기고, 켜면 지정한 강사 앞으로 두 반 질문이 함께 모입니다">합반</th>
+                    <th class="k582-c-del">삭제</th>
                 </tr>
             </thead>
             <tbody>`;
-    const _today = this._today();
-    // 스크롤 대상 결정: ① 진행 중 과정 → 없으면 ② 시작일이 오늘 이후인 가장 가까운 과정
-    let _targetIdx = -1;
-    this.currentEditingData.forEach((c, idx) => {
-        if (c.startDate && c.endDate && c.startDate <= _today && c.endDate >= _today) {
-            if (_targetIdx === -1) _targetIdx = idx;  // 진행 중 (최우선)
-        }
-    });
-    if (_targetIdx === -1) {
-        // 진행 중 없음 → 다가오는(미래) 과정 중 시작일이 가장 빠른 것
-        let best = null;
-        this.currentEditingData.forEach((c, idx) => {
-            if (c.startDate && c.startDate > _today) {
-                if (best === null || c.startDate < this.currentEditingData[best].startDate) best = idx;
-            }
-        });
-        if (best !== null) _targetIdx = best;
-    }
-
-    let _prevWeekKey = '';
-    this.currentEditingData.forEach((c, idx) => {
-        const isCur = c.startDate && c.endDate && c.startDate <= _today && c.endDate >= _today;
-        const cancelled = !!c.cancelled;
+    if (!_vis.length) html += `<tr><td colspan="12" class="k582-empty">이 해에 등록된 과정이 없습니다.</td></tr>`;
+    _vis.forEach(v => {
+        const c = v.c, idx = v.idx, st = _state(c), isCur = st[0] === 'cur', cancelled = !!c.cancelled;
         const cancelStyle = cancelled ? 'opacity:.58; text-decoration:line-through;' : '';
-        const wk = c.startDate ? this._getMondayOf(c.startDate) : (c.endDate ? this._getMondayOf(c.endDate) : '');
-        if (wk !== _prevWeekKey) {
-            /* [K472] 해가 바뀌는 곳에 사선 띠 + 'OOOO년' 표시 — 26년·27년 경계가 한눈에 */
-            const _yr = String(wk || '').slice(0, 4);
-            if (_yr && this._k472PrevYear && _yr !== this._k472PrevYear) {
-                html += `
-            <tr class="k472-year"><td colspan="10"><span>${_yr}년</span></td></tr>`;
-            }
-            if (_yr) this._k472PrevYear = _yr;
-            _prevWeekKey = wk;
-            html += `
-            <tr class="annual-week-sep">
-                <td colspan="10" style="padding:10px 12px 8px; border-top:2px dashed #93c5fd; border-bottom:1px solid #dbeafe; background:#f8fbff; color:#1d4ed8; font-size:13px; font-weight:900;">${weekLabelOf(wk)} 주차</td>
-            </tr>`;
-        }
         html += `
-            <tr data-plan-row="${idx}" data-cur="${isCur ? '1' : '0'}" data-target="${idx === _targetIdx ? '1' : '0'}" style="${rowBg(c)} ${cancelled ? 'background:#fff1f2;' : ''}">
-                <td style="${cellStyle} text-align:center; color:#64748b;">${idx + 1}</td>
-                <td style="${cellStyle}"><input type="text" value="${esc(c.name)}" onchange="annualPlanMgr.updateLocalData(${idx},'name',this.value)" style="${inpStyle} font-weight:700; ${cancelStyle}"></td>
-                <td style="${cellStyle}"><input type="text" readonly data-idx="${idx}" value="${(c.startDate&&c.endDate)?esc(c.startDate+' ~ '+c.endDate):''}" placeholder="기간 선택" onclick="annualPlanMgr._openPeriodPicker(${idx}, this)" style="${inpStyle} cursor:pointer; background:#fff; text-align:center; ${cancelStyle}"></td>
-                <td style="${cellStyle}">${annualPlanMgr._profCell(idx, c.prof || '', inpStyle, cancelStyle)}</td>
-                <td style="${cellStyle}"><select onchange="annualPlanMgr.updateLocalData(${idx},'coord',this.value)" style="${inpStyle} cursor:pointer; background:#fff; ${cancelStyle}">${annualPlanMgr._coordOptions(c.coord)}</select></td>
-                <td style="${cellStyle}">${classroomDetailSelectHtmlInstructor(c.roomDetail || '', "annualPlanMgr.onRoomPick(" + idx + ",this)", inpStyle + cancelStyle, annualPlanMgr._roomsInUse(idx))}</td>
-                <td style="${cellStyle} text-align:center;"><input type="checkbox" ${cancelled ? 'checked' : ''} onchange="annualPlanMgr.updateLocalData(${idx},'cancelled',this.checked); annualPlanMgr.renderEditor(${idx});" title="폐강 처리: 자동 배정과 운영 노출에서 제외" style="width:18px; height:18px; cursor:pointer; accent-color:#ef4444;"></td>
-                <td style="${cellStyle} text-align:center;"><input type="checkbox" ${c.preAssign ? 'checked' : ''} onchange="annualPlanMgr.updateLocalData(${idx},'preAssign',this.checked)" title="체크하면 기간과 무관하게 저장 즉시 방에 배정됩니다" style="width:18px; height:18px; cursor:pointer; accent-color:#2563eb;"></td>
-                <td style="${cellStyle} text-align:center;"><input type="checkbox" ${c.merge ? 'checked' : ''} onchange="annualPlanMgr.updateLocalData(${idx},'merge',this.checked)" title="2개 이상 체크하면 합반 — 강사 화면에서 합반을 켜면 질문이 한 강사 앞으로 함께 모입니다" style="width:18px; height:18px; cursor:pointer; accent-color:#7c3aed;"></td>
-                <td style="${cellStyle} text-align:center;"><button onclick="annualPlanMgr.deleteRow(${idx})" title="삭제" style="color:#ef4444; border:none; background:none; cursor:pointer; font-size:16px; font-weight:800;">✕</button></td>
+            <tr class="k582-row is-${st[0]}${v.span ? ' k582-first' : ''}" data-plan-row="${idx}" data-cur="${isCur ? '1' : '0'}" data-target="${idx === _targetIdx ? '1' : '0'}">
+                ${v.span ? `<td class="k582-wk${v.wkCur ? ' has-cur' : ''}" rowspan="${v.span}">${_wkLabel(v.wk)}</td>` : ''}
+                <td class="k582-no">${idx + 1}</td>
+                <td class="k582-name"><input type="text" value="${esc(c.name)}" onchange="annualPlanMgr.updateLocalData(${idx},'name',this.value)" style="${inpStyle} ${cancelStyle}"></td>
+                <td class="k582-st-c"><span class="k582-pill ${st[0]}">${st[1]}</span></td>
+                <td class="k582-period"><input type="text" readonly data-idx="${idx}" value="${(c.startDate && c.endDate) ? _md(c.startDate) + ' – ' + _md(c.endDate) : ''}" placeholder="기간 선택" title="${(c.startDate && c.endDate) ? esc(c.startDate + ' ~ ' + c.endDate) : ''}" onclick="annualPlanMgr._openPeriodPicker(${idx}, this)" style="${inpStyle} cursor:pointer; ${cancelStyle}"></td>
+                <td class="k582-prof">${annualPlanMgr._profCell(idx, c.prof || '', inpStyle, cancelStyle)}</td>
+                <td class="k582-coord"><select onchange="annualPlanMgr.updateLocalData(${idx},'coord',this.value)" style="${inpStyle} cursor:pointer; ${cancelStyle}">${annualPlanMgr._coordOptions(c.coord)}</select></td>
+                <td class="k582-room">${classroomDetailSelectHtmlInstructor(c.roomDetail || '', "annualPlanMgr.onRoomPick(" + idx + ",this)", inpStyle + cancelStyle, annualPlanMgr._roomsInUse(idx))}</td>
+                <td class="k582-chk"><input type="checkbox" ${cancelled ? 'checked' : ''} onchange="annualPlanMgr.updateLocalData(${idx},'cancelled',this.checked); annualPlanMgr.renderEditor(${idx});" title="폐강 처리: 자동 배정과 운영 노출에서 제외" style="accent-color:#ef4444;"></td>
+                <td class="k582-chk"><input type="checkbox" ${c.preAssign ? 'checked' : ''} onchange="annualPlanMgr.updateLocalData(${idx},'preAssign',this.checked)" title="체크하면 기간과 무관하게 저장 즉시 방에 배정됩니다" style="accent-color:#2563eb;"></td>
+                <td class="k582-chk"><input type="checkbox" ${c.merge ? 'checked' : ''} onchange="annualPlanMgr.updateLocalData(${idx},'merge',this.checked)" title="2개 이상 체크하면 합반 — 강사 화면에서 합반을 켜면 질문이 한 강사 앞으로 함께 모입니다" style="accent-color:#2563eb;"></td>
+                <td class="k582-del"><button type="button" onclick="annualPlanMgr.deleteRow(${idx})" title="삭제" aria-label="삭제"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button></td>
             </tr>`;
     });
     html += `</tbody></table>`;
@@ -25104,4 +25109,6 @@ window.k580CopyDev=function(el){ try{
   var old=function(){ try{ var ta=document.createElement('textarea'); ta.value=mail; ta.style.cssText='position:fixed;left:-999px;top:0;opacity:0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); done(); }catch(_){ } };
   if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(mail).then(done,old); else old();
 }catch(e){} };
+/* [K582] 연간계획표 연도 탭 */
+annualPlanMgr.k582SetYear = function(y){ try{ this._k582Year = y; this.renderEditor(); var a = document.getElementById('annualPlanEditorArea'); if (a) a.scrollTop = 0; }catch(e){} };
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
