@@ -25194,4 +25194,13 @@ annualPlanMgr.k582SetYear = function(y){ try{ this._k582Year = y; this.renderEdi
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', addBtns); else addBtns();
 })();
+/* [K590] 상단바 '내 계정' 메뉴 열고 닫기 — 바깥을 누르거나 Esc면 닫힘 */
+window.k590Menu = function(ev){ try{
+  var m=document.getElementById('k590Menu'), b=document.getElementById('k590Btn'); if(!m) return;
+  var open = (ev===false) ? false : (ev===true ? true : m.hidden);
+  if(ev && ev.stopPropagation) ev.stopPropagation();
+  m.hidden=!open; if(b) b.setAttribute('aria-expanded', open?'true':'false');
+}catch(e){} };
+document.addEventListener('click', function(e){ try{ var w=document.getElementById('k590Acct'); if(w && !w.contains(e.target)) window.k590Menu(false); }catch(_){ } });
+document.addEventListener('keydown', function(e){ if(e.key==='Escape') try{ window.k590Menu(false); }catch(_){ } });
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
