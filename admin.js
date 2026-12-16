@@ -5497,11 +5497,11 @@ renderQaList: function(f) {
             }
 
             return `
-            <div class="q-card ${cls} ${isNew ? 'is-new' : ''}" data-qa-id="${ui._esc(i.id)}" onclick="ui.openQaModal('${i.id}')">
+            <div class="q-card ${cls} ${isNew ? 'is-new' : ''} ${(targetName !== '공통질문' && targetName !== '일반') ? 'k594-lect' : ''}" data-qa-id="${ui._esc(i.id)}" onclick="ui.openQaModal('${i.id}')">
                 <div class="q-content" style="flex:1; min-width:0;">
                     <span style="display:inline-flex; align-items:center; gap:4px;">
                         ${newBadge}
-                        <span style="background:#eff6ff; color:#3b82f6; font-size:10px; padding:2px 7px; border-radius:4px; border:1px solid #dbeafe; font-weight:800; white-space:nowrap;">To. ${displayName}</span>
+                        <span class="k594-to" style="background:#eff6ff; color:#3b82f6; font-size:10px; padding:2px 7px; border-radius:4px; border:1px solid #dbeafe; font-weight:800; white-space:nowrap;">To. ${displayName}</span>
                     </span>
                     <div style="margin-top:5px; word-break:break-word; ${isDone ? 'text-decoration:line-through; opacity:0.6;' : ''}">
                         ${icon}<span style="white-space:normal; word-break:break-word;">${ui._esc(String(i.text||'').replace(/\s*\n+\s*/g,' ').replace(/[ \t]{2,}/g,' ').trim())}</span>
@@ -23876,6 +23876,19 @@ ui._planInfo = function(r, dormList){
     var fri=new Date(p.s); fri.setDate(fri.getDate()+((5-fri.getDay()+7)%7));   // 첫 주 금요일
     return { w1:ymd(fri), w2:ymd(p.e), twoWeeks:true };
   }
+  /* [K595] 장기 과정은 주마다 그 주 것만 입력 — 이번 주(토·일이면 다음 주) 금요일, 과정 기간 안으로 맞춤. 몇 주차인지도 계산 */
+  function thisWeek(){
+    var p=period(), now=new Date(); now.setHours(0,0,0,0);
+    var fri=new Date(now); fri.setDate(fri.getDate()+((5-fri.getDay()+7)%7));   // 오늘~이번 금요일(토·일이면 다음 금요일)
+    if(!p || !Number.isFinite(+p.s) || !Number.isFinite(+p.e) || p.e<p.s) return { date:ymd(fri), label:'이번 주', n:0 };
+    var days=(Date.parse(ymd(p.e))-Date.parse(ymd(p.s)))/86400000+1;
+    if(days<=7) return { date:ymd(p.e), label:'퇴교일', n:1, one:true };
+    var d=fri; if(d<p.s){ d=new Date(p.s); d.setDate(d.getDate()+((5-d.getDay()+7)%7)); }
+    if(d>p.e) d=new Date(p.e);
+    var mon=function(x){ var y=new Date(x); y.setDate(y.getDate()-((y.getDay()+6)%7)); return y; };
+    var n=Math.round((mon(d)-mon(p.s))/(7*86400000))+1;
+    return { date:ymd(d), label:n+'주차', n:n, last:ymd(d)===ymd(p.e) };
+  }
   function validDepartureTime(time){ return /^(?:1[3-6]:[0-5]0|17:00)$/.test(time); }
   function timeOptions(values,selected,suffix){
     return values.map(function(n){
@@ -23886,8 +23899,10 @@ ui._planInfo = function(r, dormList){
   ui.k417DepEdit = function(){
     if(typeof state==='undefined' || !state.room) return;
     if(state.isObserver) return ui.showAlert('👁️ 옵저버는 출발시간을 설정할 수 없습니다.');
-    var dep=state._lastDep||{}, plan=dep.plan||{}, df=defaults();
-    var w1=plan.w1||(dep.date?{date:dep.date,time:dep.time}:{}), w2=plan.w2||{};
+    var dep=state._lastDep||{}, plan=dep.plan||{}, tw=thisWeek();
+    /* [K595] 이번 주 날짜에 이미 넣어 둔 시간이 있으면 그것을 보여 준다(없으면 빈칸) */
+    var w1=[plan.w1,plan.w2,(dep.date?{date:dep.date,time:dep.time}:null)].filter(function(x){ return x && x.date===tw.date && x.time; })[0] || {date:tw.date};
+    ui._k595Label=tw.label;
     function row(k,label,v,dd){
       var saved=String(v.time||''), valid=validDepartureTime(saved);
       var hour=valid?saved.slice(0,2):'', minute=valid?saved.slice(3):'00';
@@ -23905,9 +23920,9 @@ ui._planInfo = function(r, dormList){
     var o=document.createElement('div'); o.id='k391Pop'; o.className='k391m';
     o.innerHTML='<div class="k391-box" role="dialog"><div class="k391-head"><span><i class="fa-solid fa-bus"></i> 퇴교 차량 출발 시간 공지</span>'
       +'<button type="button" class="k391-x x-close round-close" onclick="ui.k391Close()" title="닫기" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>'
-      +'<div class="k391-body">'+row('W1','1주차',w1,df.w1)+(df.twoWeeks?row('W2','2주차',w2,df.w2):'')
+      +'<div class="k391-body">'+row('W1',tw.label,w1,tw.date)
       +'<p class="k417-n">출발 시간은 13:00~17:00 사이에서 10분 단위로 선택할 수 있습니다.<br>'
-      +(df.twoWeeks?'2주차는 미리 넣어 두면 <b>2주차가 되는 주에 그 시간으로 자동 공지</b>됩니다.<br>':'')
+      +(tw.one?'':'<b>이번 주('+E(tw.label)+') 퇴교 차량만</b> 입력합니다. 다음 주가 되면 이 창이 그 주 날짜로 바뀌어 나옵니다.<br>')
       +'공지는 교육생 플랫폼 퇴교 차량 화면과 기사님 화면에 표시됩니다.'
       +(state._autoDep && state._autoDep.departTime ? '<br><b>지원부 시간표로 자동 판정된 출발 시간('+E(state._autoDep.departTime)+')이 있으면 그 시간이 먼저 표시됩니다.</b>' : '')+'</p></div>'
       +'<div class="k391-foot">'+(dep.time?'<button type="button" class="k391-b1 k417-clr" onclick="ui.k417DepClear()">공지 지우기</button>':'')
@@ -23932,24 +23947,25 @@ ui._planInfo = function(r, dormList){
   }
   ui.k417DepSave = function(){
     var plan={}, d1=val('k419W1D'), t1=departureValue('W1'), d2=val('k419W2D'), t2=departureValue('W2');
-    if(t1&&!validDepartureTime(t1)) return ui.showAlert('1주차 출발 시간은 13:00~17:00 사이에서 10분 단위로 선택해 주세요.');
+    var _lb=ui._k595Label||'1주차';
+    if(t1&&!validDepartureTime(t1)) return ui.showAlert(_lb+' 출발 시간은 13:00~17:00 사이에서 10분 단위로 선택해 주세요.');
     if(t2&&!validDepartureTime(t2)) return ui.showAlert('2주차 출발 시간은 13:00~17:00 사이에서 10분 단위로 선택해 주세요.');
-    if(d1&&t1) plan.w1={date:d1,time:t1}; else if(t1&&!d1) return ui.showAlert('1주차 날짜를 넣어 주세요.');
+    if(d1&&t1) plan.w1={date:d1,time:t1}; else if(t1&&!d1) return ui.showAlert(_lb+' 날짜를 넣어 주세요.');
     if(d2&&t2) plan.w2={date:d2,time:t2}; else if(t2&&!d2) return ui.showAlert('2주차 날짜를 넣어 주세요.');
-    if(!plan.w1 && !plan.w2) return ui.showAlert('1주차 또는 2주차의 날짜와 시간을 넣어 주세요.');
+    if(!plan.w1 && !plan.w2) return ui.showAlert(_lb+' 날짜와 출발 시간을 넣어 주세요.');
     var cur=pick(plan);
     firebase.database().ref('courses/'+state.room+'/shuttle/departure').set({ date:cur.date, time:cur.time, plan:plan })
       .then(function(){
         ui.k391Close();
         var msg='✅ 퇴교 차량 출발 시간을 공지했습니다.';
-        if(plan.w1) msg+='\n1주차 '+plan.w1.date+' '+plan.w1.time;
+        if(plan.w1) msg+='\n'+_lb+' '+plan.w1.date+' '+plan.w1.time;
         if(plan.w2) msg+='\n2주차 '+plan.w2.date+' '+plan.w2.time+' (그 주가 되면 자동 공지)';
         ui.showAlert(msg);
       })
       .catch(function(){ ui.showAlert('저장하지 못했습니다. 잠시 후 다시 해 주세요.'); });
   };
   ui.k417DepClear = function(){
-    if(!confirm('출발 시간 공지(1·2주차 모두)를 지울까요?')) return;
+    if(!confirm('퇴교 차량 출발 시간 공지를 지울까요?')) return;
     firebase.database().ref('courses/'+state.room+'/shuttle/departure').set(null).then(function(){ ui.k391Close(); });
   };
   /* 주가 바뀌면(1주차 날짜가 지나면) 공지 중인 시간을 2주차 값으로 바꿔 둔다 — 기사님 화면도 같은 값을 보도록 */
