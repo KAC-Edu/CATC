@@ -23105,6 +23105,13 @@ ui.openScheduleView = function(){
   document.body.appendChild(ov);
   var split = false;   // [K319] 신입사원 과정: 왼쪽 시간표 + 오른쪽 전달 사항
   try{ split = /신입사원/.test((document.getElementById('dashCourseTitle')||{}).innerText || '') && !!ui._gtfNotesHTML; }catch(e){}
+  /* [K599] 일반 과정도 입교안내에서 시간표를 열면 좌우(오른쪽 전달 사항) — 내용은 과정별 저장, 없으면 '특이사항 없음' */
+  ui._gtfNb = split; ui._gtfCustom = null; ui._gtfDraft = null;
+  /* [K600] 신입사원도 반별로 따로 저장·따로 기본 문구 (안전직 / 일반직 — 안내 장소가 다름) */
+  try{ var _tt = (document.getElementById('dashCourseTitle')||{}).innerText || ''; ui._gtfKind = /안전/.test(_tt) ? 'safe' : (/일반/.test(_tt) ? 'gen' : ''); }catch(e){ ui._gtfKind = ''; }
+  if(!ui._gtfNotesBase) ui._gtfNotesBase = ui._gtfNotes;
+  ui._gtfNotes = (split && ui._gtfNotesBy && ui._gtfNotesBy[ui._gtfKind]) || ui._gtfNotesBase;
+  if(!split){ try{ split = !!ui._gtfNotesHTML && window.state && state.currentMode === 'guide'; }catch(e){} }
   if(split){
     ov.style.justifyContent = 'flex-start'; ov.style.alignItems = 'stretch';
     var stg = document.createElement('div'); stg.id = 'gtfStage';
@@ -23298,17 +23305,56 @@ ui._gtfNotes = {
     ['fa-bus', '퇴교차량은 <B>오송역 방향</B>, <B>청주터미널 방향</B>으로 각각 운행합니다. (약 <R>30분</R>)<br>청주공항 신청자는 두 차량 중 하나가 <b>경유</b>해 공항으로 이동합니다. (약 <R>1시간</R>)']
   ],
   w1: { title: '1주차', items: [
-    ['fa-utensils', '월요일 <b>환영만찬</b>(<R>18시</R>) — <B>국제동 로비</B>에서 진행'],
+    ['fa-utensils', '월요일 <b>환영만찬</b> — <B>경화대반점</B> (버스 <R>17:40</R> 출발)'],
     ['fa-people-group', '팀빌딩① <b>모두의 서바이벌</b> — <B>국제동</B>에서 진행'],
     ['fa-person-running', '팀빌딩② <b>온앤오프 체육대회</b> — <B>문의초 체육관</B>으로 이동해 진행'],
-    ['fa-house', '금요일 <R>14시 퇴교</R> 예정']
+    ['fa-house', '금요일 <R>14:10</R> 퇴교차량 출발']
   ]},
   w2: { title: '2주차', items: [
     ['fa-plane', '<b>김포공항 견학</b> — 아침 일찍(<R>08시경 출발</R> 예정) <B>본사·김포공항</B> 견학 후 <b>당일 복귀</b>'],
-    ['fa-house', '금요일 수료식 후 <R>15시 퇴교</R> 예정']
+    ['fa-house', '금요일 수료식 후 <R>15:10</R> 퇴교차량 출발']
   ]},
   foot: '※ 시간표와 일정은 변동될 수 있습니다.'
 };
+/* [K600] 신입사원 반별 기본 전달 사항 — 78기 세부 시간표(2027.1.11~1.22) 기준 */
+ui._gtfNotesBy = (function(){
+  var otp = ['fa-clock', '매일 <R>08:50</R> 강의장 화면에 <B>OTP</B>가 뜹니다. 출결 후 자리에서 <b>수업을 준비</b>해 주세요.'];
+  var bus = ['fa-bus', '퇴교차량은 <B>오송역 방향</B>, <B>청주터미널 방향</B>으로 각각 운행합니다. (약 <R>30분</R>)<br>청주공항 신청자는 두 차량 중 하나가 <b>경유</b>해 공항으로 이동합니다. (약 <R>1시간</R>)'];
+  var w1c = [
+    ['fa-utensils', '월요일 <b>환영만찬</b> — <B>경화대반점</B> (버스 <R>17:40</R> 출발)'],
+    ['fa-people-group', '팀빌딩① <b>모두의 서바이벌</b> — <B>국제동 로비</B>에서 조별 착석'],
+    ['fa-person-running', '팀빌딩② <b>온앤오프 체육대회</b> — <B>문의초 체육관</B> (버스 <R>15:00</R>부터 4개 조씩 출발)']
+  ];
+  var w2c = ['fa-plane', '<b>김포공항 견학</b> — 버스 <R>08:30</R> 출발, <B>본사·김포공항</B> 견학과 CEO 특강 후 <b>당일 복귀</b>'];
+  var foot = '※ 시간표와 일정은 변동될 수 있습니다.';
+  return {
+    safe: {
+      common: [ otp, ['fa-video', '<B>일반직</B>과 동시에 진행되어, 일부 과목은 <B>Zoom</B>으로 <B>하늘관 강당 스크린</B>을 통해 수강합니다.'], bus ],
+      w1: { title: '1주차', items: w1c.concat([
+        ['fa-user-tie', '<b>인사부 면담</b> — <B>하늘관 A·C 강의실</B>'],
+        ['fa-house', '금요일 <R>14:10</R> 퇴교차량 출발'] ]) },
+      w2: { title: '2주차', items: [ w2c,
+        ['fa-comments', '<b>선배와의 대화</b> — <B>하늘관 강당</B>(전체) 후 직렬별 <B>하늘관 강의장 4곳</B>, 끝나고 간식 제공'],
+        ['fa-pen-to-square', '<b>필기평가</b> — <B>하늘관 강당, D·F 강의실</B>'],
+        ['fa-award', '<b>수료식</b> — 강의장에서 영상 시청 (<b>수상자만 국제동</b>으로 이동)'],
+        ['fa-house', '금요일 수료식 후 <R>15:10</R> 퇴교차량 출발'] ] },
+      foot: foot
+    },
+    gen: {
+      common: [ otp, ['fa-video', '<B>안전직</B>과 동시에 진행되어, 일부 과목은 <B>Zoom</B>으로 <B>국제동 세미나홀 스크린</B>을 통해 수강합니다.'], bus ],
+      w1: { title: '1주차', items: w1c.concat([
+        ['fa-user-tie', '<b>인사부 면담</b> — <B>국제동 A·B 강의실</B>'],
+        ['fa-house', '금요일 <R>14:10</R> 퇴교차량 출발'] ]) },
+      w2: { title: '2주차', items: [ w2c,
+        ['fa-laptop', '<b>AI 활용 강의</b> — <b>노트북 충전</b>해서 지참 (태블릿 대여 가능)'],
+        ['fa-comments', '<b>선배와의 대화</b> — <B>국제동 세미나홀</B>(전체) 후 직렬별 <B>국제동 B·하늘관 강의실</B>, 끝나고 간식 제공'],
+        ['fa-pen-to-square', '<b>필기평가</b> — <B>국제동 세미나홀, A·B 강의실</B>'],
+        ['fa-award', '<b>수료식</b> — <B>국제동 세미나홀</B>'],
+        ['fa-house', '금요일 수료식 후 <R>15:10</R> 퇴교차량 출발'] ] },
+      foot: foot
+    }
+  };
+})();
 ui._gtfNotesHTML = function(week){
   var N = ui._gtfNotes, h = '';
   var fx = function(t){ return String(t).replace(/<R>/g, '<b style="color:#dc2626;">').replace(/<\/R>/g, '</b>').replace(/<B>/g, '<b style="color:#1d4ed8;">').replace(/<\/B>/g, '</b>'); };
@@ -23410,10 +23456,28 @@ ui._gtfItems = function(html){
     } finally { ui._gtfNotes = keep; }
   };
 })();
+ui._gtfPath = function(){ return 'courses/' + state.room + '/settings/ttNotes'; };   // [K599] 과정별 · [K600] 신입사원도 반별(안전직·일반직 서로 영향 없음)
+ui._gtfEmptyData = function(){ return { common: '', w1: '', w2: '', foot: ui._gtfNotes.foot }; };
+(function(){   /* [K599] 일반 과정: 적은 내용이 없으면 '특이사항 없음', 비어 있는 칸도 '특이사항 없음' */
+  var _o = ui._gtfNotesHTML;
+  ui._gtfNotesHTML = function(week){
+    if(ui._gtfNb) return _o(week);
+    var data = ui._gtfDraft || ui._gtfCustom || ui._gtfEmptyData();
+    var has = function(h){ try{ return ui._gtfItems(h || '').length > 0; }catch(e){ return false; } };
+    var NONE = '<div><span style="color:#64748b">특이사항 없음</span></div>';
+    if(!has(data.common) && !has(data.w1) && !has(data.w2)){
+      return '<div style="font-size:clamp(20px,1.8vw,32px);font-weight:900;color:#0e2252;margin:0 0 16px;"><i class="fa-solid fa-bullhorn" style="color:#2563eb;margin-right:10px;"></i>전달 사항</div>'
+        + '<div style="margin:24px 0;padding:40px 20px;border-radius:16px;background:#fff;border:2px dashed #cbd5e1;text-align:center;font-size:clamp(18px,1.6vw,28px);font-weight:900;color:#64748b;"><i class="fa-solid fa-circle-check" style="color:#16a34a;margin-right:10px;"></i>특이사항 없음</div>';
+    }
+    var keepD = ui._gtfDraft;
+    try{ ui._gtfDraft = { common: has(data.common) ? data.common : NONE, w1: has(data.w1) ? data.w1 : NONE, w2: has(data.w2) ? data.w2 : NONE, foot: data.foot }; return _o(week); }
+    finally{ ui._gtfDraft = keepD; }
+  };
+})();
 ui._gtfRefresh = function(){ var np = document.getElementById('gtfNotes'); if(np) np.innerHTML = ui._gtfNotesHTML(ui._gtfWeek || 0); };
 ui._gtfLoadCustom = function(){
   try{
-    firebase.database().ref('system/sharedGuide/newhireTtNotes').once('value').then(function(s){
+    firebase.database().ref(ui._gtfPath()).once('value').then(function(s){
       var v = s.val(); ui._gtfCustom = (v && (v.common || v.w1 || v.w2)) ? v : null; ui._gtfRefresh();
     }).catch(function(){});
   }catch(e){}
@@ -23422,7 +23486,7 @@ ui._gtfOpenEditor = function(){
   if(window.state && state.isObserver){ alert('옵저버 모드에서는 수정할 수 없습니다.'); return; }
   var ov = document.getElementById('guideTtFs'); if(!ov) return;
   var old = document.getElementById('gtfEd'); if(old) old.remove();
-  var base = ui._gtfCustom || ui._gtfDefaultData();
+  var base = ui._gtfCustom || (ui._gtfNb ? ui._gtfDefaultData() : ui._gtfEmptyData());
   var ed = document.createElement('div'); ed.id = 'gtfEd';
   ed.style.cssText = 'position:fixed;left:0;top:0;bottom:0;right:36vw;z-index:6;background:#f1f5f9;display:flex;flex-direction:column;font-family:inherit;';
   var sw = function(c, t){ return '<button type="button" data-col="' + c + '" title="' + t + '" style="width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #cbd5e1;background:' + c + ';cursor:pointer;"></button>'; };
@@ -23489,11 +23553,11 @@ ui._gtfOpenEditor = function(){
   ed.addEventListener('input', preview);
   var close = function(){ ui._gtfDraft = null; var e2 = document.getElementById('gtfEd'); if(e2) e2.remove(); ui._gtfRefresh(); };
   ed.querySelector('#gtfEdCancel').addEventListener('click', close);
-  ed.querySelector('#gtfEdReset').addEventListener('click', function(){ if(confirm('기본 문구로 되돌릴까요? (저장을 눌러야 반영됩니다)')){ fill(ui._gtfDefaultData()); preview(); } });
+  ed.querySelector('#gtfEdReset').addEventListener('click', function(){ if(confirm('기본 문구로 되돌릴까요? (저장을 눌러야 반영됩니다)')){ fill(ui._gtfNb ? ui._gtfDefaultData() : ui._gtfEmptyData()); preview(); } });
   ed.querySelector('#gtfEdSave').addEventListener('click', function(){
     var d = collect(); d.at = Date.now();
     var btn = ed.querySelector('#gtfEdSave'); btn.disabled = true; btn.textContent = '저장 중…';
-    firebase.database().ref('system/sharedGuide/newhireTtNotes').set(d).then(function(){
+    firebase.database().ref(ui._gtfPath()).set(d).then(function(){
       ui._gtfCustom = d; close();
     }).catch(function(e){ btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> 저장'; alert('저장하지 못했습니다: ' + (e && e.message || e)); });
   });
