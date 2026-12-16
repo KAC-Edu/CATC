@@ -10476,3 +10476,14 @@ html body #annualPlanEditorArea table.k582 th.k582-c-wk{ width:140px !important;
 html body #annualPlanEditorArea table.k582 td.k582-prof, html body #annualPlanEditorArea table.k582 td.k582-prof *{ white-space:nowrap !important; overflow:hidden; text-overflow:ellipsis; }
 html body #annualPlanEditorArea table.k582 td.k582-prof :is(input, select, span, div){ letter-spacing:-.2px; }
 html body #annualPlanEditorArea table.k582{ min-width:1480px !important; }
+/* [K584] 연간계획표 정렬 — 담임교수·운영담당·강의실 칸 안의 단추·선택칸이 칸 폭을 다 쓰고 왼쪽에 붙게(운영담당이 가운데로 밀려 '전은'처럼 잘리던 것) */
+html body #annualPlanEditorArea table.k582 td:is(.k582-prof,.k582-coord,.k582-room,.k582-period,.k582-name) > :is(input,select,button){ display:block !important; width:100% !important; max-width:none !important; min-width:0 !important; margin:0 !important; text-align:left !important; text-align-last:left !important; box-sizing:border-box !important; }
+html body #annualPlanEditorArea table.k582 td.k582-prof > button{ border:1px solid transparent !important; background:transparent !important; padding:7px 8px !important; font-size:14.5px !important; color:#334155 !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; }
+html body #annualPlanEditorArea table.k582 td.k582-prof > button:hover{ border-color:#cbd5e1 !important; background:#fff !important; }
+html body #annualPlanEditorArea table.k582 th.k582-c-prof{ width:210px !important; }
+html body #annualPlanEditorArea table.k582 th.k582-c-coord{ width:118px !important; }
+html body #annualPlanEditorArea table.k582 th.k582-c-room{ width:196px !important; }
+html body #annualPlanEditorArea table.k582 th.k582-c-chk{ width:66px !important; }
+html body #annualPlanEditorArea table.k582{ min-width:1340px !important; }
+html body #annualPlanEditorArea table.k582 thead th:nth-child(n){ padding-left:20px !important; }
+html body #annualPlanEditorArea table.k582 thead th:is(.k582-c-wk,.k582-c-no,.k582-c-chk,.k582-c-del){ padding-left:12px !important; }
