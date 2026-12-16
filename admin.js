@@ -25122,74 +25122,74 @@ window.k580CopyDev=function(el){ try{
 }catch(e){} };
 /* [K582] 연간계획표 연도 탭 */
 annualPlanMgr.k582SetYear = function(y){ try{ this._k582Year = y; this.renderEditor(); var a = document.getElementById('annualPlanEditorArea'); if (a) a.scrollTop = 0; }catch(e){} };
-/* [K586] 연간 교육운영계획 — ① 저장 안 한 채 다른 화면으로 가면 저장할지 묻기 ② 거기서 연 강의실 현황판의 뒤로가기는 연간계획으로
-   ③ 머리띠에 [교육운영계획 변환기]·[저장 및 즉시 적용] 단추 (아래쪽 단추는 이 화면에서 숨김) */
+/* [K587] 연간 교육운영계획 — ① 고친 내용은 1.5초 뒤 자동으로 '저장 및 즉시 적용' (단추를 안 눌러도 됨)
+   ② 연간계획에서 연 강의실 현황판 → 뒤로(화면 단추·상단 과정명·브라우저 뒤로 모두) 가면 연간계획으로
+   ③ 머리띠에 [교육운영계획 변환기]·[저장 및 즉시 적용] 단추 (K586을 대체) */
 (function(){
   if (typeof annualPlanMgr === 'undefined' || typeof ui === 'undefined') return;
   var M = annualPlanMgr;
+  var vis = function(id){ var e=document.getElementById(id); return !!(e && e.style.display!=='none' && e.offsetParent!==null); };
+  var onAnnual = function(){ return state.currentMode==='annual' || vis('view-annual'); };
+  var onWaiting = function(){ return state.currentMode==='waiting' || vis('view-waiting'); };
   function sig(){ try{ return JSON.stringify((M.currentEditingData||[]).map(function(c){ var o={}; Object.keys(c||{}).sort().forEach(function(k){ if(k.charAt(0)!=='_') o[k]=c[k]; }); return o; })); }catch(e){ return ''; } }
   M.k586Dirty = function(){ return !!M._k586Arr && M._k586Arr === M.currentEditingData && M._k586Snap != null && sig() !== M._k586Snap; };
-  function paint(){ try{ var b=document.getElementById('k586Save'); if(b) b.classList.toggle('dirty', M.k586Dirty()); }catch(e){} }
-  /* 불러온 직후(배열이 새로 생긴 때)의 내용을 기준으로 삼는다 */
+  var saving=false, timer=null, lastAt='';
+  function btn(){ return document.getElementById('k586Save'); }
+  function paint(){
+    var b=btn(); if(!b) return; var d=M.k586Dirty();
+    b.classList.toggle('dirty', d && !saving); b.classList.toggle('saving', saving);
+    b.innerHTML = saving ? '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> 저장 중…'
+      : d ? '<i class="fa-solid fa-rotate" aria-hidden="true"></i> 저장 및 즉시 적용'
+      : '<i class="fa-solid fa-circle-check" aria-hidden="true"></i> ' + (lastAt ? '자동 저장됨 ' + lastAt : '저장 및 즉시 적용');
+  }
+  function schedule(){ clearTimeout(timer); if(M.k586Dirty()) timer=setTimeout(function(){ autoSave(); }, 1500); paint(); }
   var _re = M.renderEditor;
-  M.renderEditor = function(){ var r=_re.apply(this, arguments); if(this.currentEditingData!==this._k586Arr){ this._k586Arr=this.currentEditingData; this._k586Snap=sig(); } paint(); return r; };
+  M.renderEditor = function(){ var r=_re.apply(this, arguments); if(this.currentEditingData!==this._k586Arr){ this._k586Arr=this.currentEditingData; this._k586Snap=sig(); } schedule(); return r; };
   var _up = M.updateLocalData;
-  M.updateLocalData = function(){ var r=_up.apply(this, arguments); paint(); return r; };
-  /* 저장: 성공 문구(✅)가 뜨면 지금 내용을 새 기준으로 */
+  M.updateLocalData = function(){ var r=_up.apply(this, arguments); schedule(); return r; };
+  /* 저장: opt.noConfirm = 확인 창 없이, opt.quiet = 로딩 화면·완료 알림 없이(경고·오류는 보임) */
   var _save = M.saveAndSync;
   M.saveAndSync = async function(opt){
-    var ok=false, _al=ui.showAlert, _cf=window.confirm;
-    ui.showAlert=function(m){ if(/^\s*✅/.test(String(m||''))) ok=true; return _al.apply(ui, arguments); };
+    var ok=false, _al=ui.showAlert, _cf=window.confirm, _sl=ui.showLoading, _hl=ui.hideLoading, q=!!(opt&&opt.quiet);
+    ui.showAlert=function(m){ var s=String(m||''); if(/^\s*✅/.test(s)) { ok=true; if(q && !/⚠/.test(s)) return; } return _al.apply(ui, arguments); };
     if(opt && opt.noConfirm) window.confirm=function(){ return true; };
-    try{ await _save.apply(this, arguments); } finally { ui.showAlert=_al; window.confirm=_cf; }
-    if(ok){ this._k586Snap=sig(); this._k586Arr=this.currentEditingData; }
+    if(q){ ui.showLoading=function(){}; ui.hideLoading=function(){}; }
+    saving=true; paint();
+    try{ await _save.apply(this, arguments); } finally { ui.showAlert=_al; window.confirm=_cf; ui.showLoading=_sl; ui.hideLoading=_hl; saving=false; }
+    if(ok){ this._k586Snap=sig(); this._k586Arr=this.currentEditingData; var d=new Date(); lastAt=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
     paint(); return ok;
   };
-  /* 나가기 전에 묻는 창 */
-  function ask(go){
-    var o=document.createElement('div');
-    o.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px';
-    o.innerHTML='<div style="background:#fff;border-radius:18px;padding:26px 28px;width:100%;max-width:460px;box-shadow:0 24px 60px rgba(0,0,0,.25)">'
-      +'<div style="font-size:19px;font-weight:900;color:#0f172a"><i class="fa-solid fa-floppy-disk" style="color:#0f8a63"></i> 저장하지 않은 변경 사항이 있습니다</div>'
-      +'<div style="margin:10px 0 20px;font-size:14.5px;color:#475569;font-weight:600;line-height:1.55">연간 교육운영계획에서 고친 내용이 아직 저장되지 않았습니다.<br>저장하고 이동할까요?</div>'
-      +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
-      +'<button data-k="save" style="flex:2;min-width:160px;padding:13px;border:0;border-radius:11px;background:#0f8a63;color:#fff;font-size:15px;font-weight:900;cursor:pointer"><i class="fa-solid fa-rotate"></i> 저장 및 즉시 적용</button>'
-      +'<button data-k="drop" style="flex:1;padding:13px;border:1px solid #fecaca;border-radius:11px;background:#fff;color:#b91c1c;font-size:14px;font-weight:800;cursor:pointer">저장 안 함</button>'
-      +'<button data-k="stay" style="flex:1;padding:13px;border:0;border-radius:11px;background:#f1f5f9;color:#475569;font-size:14px;font-weight:800;cursor:pointer">계속 편집</button>'
-      +'</div></div>';
-    document.body.appendChild(o);
-    o.addEventListener('click', async function(e){
-      var b=e.target.closest('button[data-k]'); if(!b) { if(e.target===o) o.remove(); return; }
-      var k=b.getAttribute('data-k'); o.remove();
-      if(k==='stay') return;
-      if(k==='save'){ var ok=await M.saveAndSync({ noConfirm:true }); if(!ok) return; }
-      else { M._k586Snap=sig(); }   // 버리기 — 다음에 열면 저장된 내용으로 다시 불러온다
-      go();
-    });
-  }
-  function guard(fn){ return function(){ var self=this, a=arguments; if(state.currentMode==='annual' && M.k586Dirty()){ ask(function(){ fn.apply(self, a); }); return; } return fn.apply(self, a); }; }
-  /* ② 연간계획에서 연 현황판 → 뒤로가기는 연간계획으로 */
+  async function autoSave(){ if(saving){ schedule(); return; } if(!M.k586Dirty()) return; await M.saveAndSync({ noConfirm:true, quiet:true }); }
+  /* 화면을 떠날 때 저장 안 된 게 있으면 바로 저장하고 이동 */
+  function flushThen(go){ clearTimeout(timer); if(onAnnual() && M.k586Dirty()){ M.saveAndSync({ noConfirm:true, quiet:true }).then(function(ok){ if(ok) go(); }); return true; } return false; }
+  /* 현황판 → 뒤로 = 연간계획 */
+  var back=false, backRoom=null;
+  var toAnnual = function(){ back=false; return ui.setMode('annual'); };
   var _set = ui.setMode;
   ui.setMode = function(mode){
-    var from = state.currentMode, self=this, a=arguments;
-    var run = function(){ var r=_set.apply(self, a); ui._k586Back = (mode==='waiting' && from==='annual') ? 'annual' : ((mode==='waiting' && from==='waiting') ? ui._k586Back : null); return r; };
-    if(from==='annual' && mode!=='annual' && M.k586Dirty()){ ask(run); return; }
+    var self=this, a=arguments;
+    if(back && onWaiting() && (mode==='dashboard' || mode==='home') && state.room===backRoom){ return toAnnual(); }
+    var fromAnnual = onAnnual();
+    var run = function(){ var r=_set.apply(self, a); if(mode==='waiting' && fromAnnual){ back=true; backRoom=state.room; } else if(mode!=='waiting'){ back=false; } return r; };
+    if(fromAnnual && mode!=='annual' && flushThen(run)) return;
     return run();
   };
-  var _gh = ui.goHomeSmart;
-  ui.goHomeSmart = function(){
-    if(state.currentMode==='waiting' && ui._k586Back==='annual'){ ui._k586Back=null; return ui.setMode('annual'); }
-    return guard(_gh).apply(this, arguments);
-  };
-  if(typeof ui.goHomePortal==='function') ui.goHomePortal = guard(ui.goHomePortal);
-  window.addEventListener('beforeunload', function(e){ if(state.currentMode==='annual' && M.k586Dirty()){ e.preventDefault(); e.returnValue=''; } });
-  /* ③ 머리띠 단추 */
+  ['goHomeSmart','goBackStep','goHomePortal'].forEach(function(fn){
+    var f=ui[fn]; if(typeof f!=='function') return;
+    ui[fn]=function(){ var self=this, a=arguments;
+      if(back && onWaiting()) return toAnnual();
+      if(flushThen(function(){ f.apply(self, a); })) return;
+      return f.apply(self, a); };
+  });
+  try{ if(typeof dataMgr!=='undefined' && typeof dataMgr.switchRoomAttempt==='function'){ var _sw=dataMgr.switchRoomAttempt; dataMgr.switchRoomAttempt=function(){ back=false; return _sw.apply(this, arguments); }; } }catch(e){}
+  window.addEventListener('beforeunload', function(e){ if(onAnnual() && M.k586Dirty()){ e.preventDefault(); e.returnValue=''; } });
+  /* 머리띠 단추 */
   function addBtns(){
-    var r=document.querySelector('#view-annual .k380-r'); if(!r || document.getElementById('k586Save')) return;
+    var r=document.querySelector('#view-annual .k380-r'); if(!r || btn()) return;
     var c=document.createElement('button'); c.type='button'; c.className='k380-tool k586-conv'; c.innerHTML='<i class="fa-solid fa-file-excel" aria-hidden="true"></i> 교육운영계획 변환기';
     c.title='과정을 여러 건 등록하거나 수정할 때 엑셀을 JSON으로 변환합니다'; c.onclick=function(){ window.open('plan_converter.html','_blank'); };
-    var s=document.createElement('button'); s.type='button'; s.id='k586Save'; s.className='k380-tool k586-save'; s.innerHTML='<i class="fa-solid fa-rotate" aria-hidden="true"></i> 저장 및 즉시 적용';
-    s.title='저장하면 잠금 해제된 운영 중 강의실에 즉시 반영됩니다'; s.onclick=function(){ M.saveAndSync(); };
+    var s=document.createElement('button'); s.type='button'; s.id='k586Save'; s.className='k380-tool k586-save';
+    s.title='고친 내용은 자동으로 저장·적용됩니다. 바로 저장하려면 누르세요.'; s.onclick=function(){ clearTimeout(timer); M.saveAndSync({ noConfirm:true }); };
     r.appendChild(c); r.appendChild(s); paint();
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', addBtns); else addBtns();
