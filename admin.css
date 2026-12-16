@@ -10556,3 +10556,25 @@ html body #qaModal .k437-x i, html body #qaModal .k437-x:hover i{ transform:none
 /* [K594] 특정 강사에게 온 질문 — 보라색으로 구분(공통질문은 그대로 파랑) */
 html body #qaList .q-card.k594-lect:not(.status-pin):not(.status-later):not(.status-done){ border-left-color:#7c3aed !important; background:#faf5ff !important; }
 html body .q-card.k594-lect .k594-to{ background:#7c3aed !important; color:#fff !important; border-color:#7c3aed !important; }
+
+/* 교수용 과정 대시보드 하단 공항 실루엣 */
+@media screen {
+    body[data-mode="dashboard"]:not(.night-mode) .main-stage > .content-area {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' color='%23002554' fill='currentColor' width='2560' height='340' viewBox='0 0 2560 340'%3E%3Cdefs%3E%3ClinearGradient id='fade'%3E%3Cstop stop-color='white'/%3E%3Cstop offset='.38' stop-color='white' stop-opacity='0'/%3E%3Cstop offset='.58' stop-color='white' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='white'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect width='2560' height='340' fill='url(%23fade)'/%3E%3C/mask%3E%3Cg id='lamp'%3E%3Cpath d='M-2 0L-1 -54H1L2 0ZM-10 -54H10V-58H-10Z'/%3E%3C/g%3E%3Cg id='plane'%3E%3Cpath d='M0 -35C3 -35 4 -28 4 -22L4 -9L30 9V14L4 5L3 24L12 31V34L0 31L-12 34V31L-3 24L-4 5L-30 14V9L-4 -9L-4 -22Q-4 -35 0 -35M12 -6H16V2H12ZM-12 -6H-16V2H-12Z'/%3E%3C/g%3E%3C/defs%3E%3Cg opacity='.05'%3E%3Cpath d='M0 293H118V275H160V266H210V286H298V275H350V287H546V271H599V281H705V292H760V296H0Z'/%3E%3Cpath fill-rule='evenodd' d='M367 289L378 155H414L425 289ZM378 280H382L391 166H387ZM357 150H435V157H357ZM362 145L345 108H447L430 145ZM368 137H380L377 115H358ZM384 137H394V115H381ZM398 137H408L411 115H398ZM412 137H424L434 115H415ZM341 105V99L372 90H420L451 99V105ZM379 90V80H413V90ZM394 80V37H398V80ZM375 90V60H377V90ZM421 95V68H424V95ZM348 156H444V160H348Z'/%3E%3Cpath d='M0 241Q122 197 267 247L294 255H0ZM0 261H269V292H0ZM464 260Q524 212 584 260ZM465 264H584V291H465Z' fill-rule='evenodd'/%3E%3Cpath d='M0 296H884L0 314ZM0 327L852 299L578 340H463L756 305L0 338ZM2560 300L1700 296L2560 328ZM2560 340H2198L1750 302Z'/%3E%3Cpath d='M1925 292H2020V282H2092V271H2176V258H2244V270H2310V239H2400V257H2460V224H2560V296H1925Z'/%3E%3Cpath d='M2110 254Q2180 199 2250 254ZM2260 236Q2352 167 2444 236ZM2434 220Q2510 152 2590 220Z'/%3E%3Cuse href='%23lamp' transform='translate(79 292) scale(1.4129411764705881)'/%3E%3Cuse href='%23lamp' transform='translate(313 292) scale(1.1376470588235295)'/%3E%3Cuse href='%23lamp' transform='translate(630 292) scale(0.7647058823529411)'/%3E%3Cuse href='%23lamp' transform='translate(713 292) scale(0.6670588235294118)'/%3E%3Cuse href='%23lamp' transform='translate(1910 292) scale(0.7411764705882353)'/%3E%3Cuse href='%23lamp' transform='translate(2040 292) scale(0.8941176470588236)'/%3E%3Cuse href='%23lamp' transform='translate(2260 292) scale(1.1529411764705881)'/%3E%3Cuse href='%23lamp' transform='translate(2420 292) scale(1.3411764705882352)'/%3E%3Cpath d='M554 232C848 125 1070 173 1432 164S1880 204 2110 86' fill='none' stroke='currentColor' stroke-width='4' stroke-linecap='round' stroke-dasharray='10 14'/%3E%3Cuse href='%23plane' transform='translate(2150 64) rotate(60) scale(1.2)'/%3E%3Ctext x='1280' y='257' font-family='Arial' font-weight='bold' font-size='25' letter-spacing='6' text-anchor='middle'%3EKOREA AIRPORTS CORPORATION%3C/text%3E%3C/g%3E%3Cg opacity='.03' mask='url(%23m)'%3E%3Cpath d='M0 280L213 263L473 285L761 278L1110 295H0ZM2560 290L2200 266L1890 289L1500 295H2560Z'/%3E%3C/g%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: center bottom;
+        background-size: contain;
+        background-attachment: local;
+    }
+}
+
+/* 통합 교육 현황판 하단 비행경로 */
+@media screen {
+    body[data-mode="home"]:not(.night-mode) .main-stage > .content-area {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' color='%23002554' fill='currentColor' width='2560' height='340' viewBox='0 0 2560 340'%3E%3Cdefs%3E%3Cg id='plane'%3E%3Cpath d='M0 -35C3 -35 4 -28 4 -22L4 -9L30 9V14L4 5L3 24L12 31V34L0 31L-12 34V31L-3 24L-4 5L-30 14V9L-4 -9L-4 -22Q-4 -35 0 -35M12 -6H16V2H12ZM-12 -6H-16V2H-12Z'/%3E%3C/g%3E%3C/defs%3E%3Cg opacity='.05'%3E%3Cpath d='M-20 184C220 58 400 280 958 253M1602 253C2120 273 2110 222 2294 91' fill='none' stroke='currentColor' stroke-width='4' stroke-linecap='round' stroke-dasharray='10 14'/%3E%3Cuse href='%23plane' transform='translate(2330 65) rotate(53) scale(1.15)'/%3E%3Ctext x='1280' y='260' font-family='Arial' font-weight='bold' font-size='25' letter-spacing='6' text-anchor='middle'%3EKOREA AIRPORTS CORPORATION%3C/text%3E%3C/g%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: center bottom;
+        background-size: contain;
+        background-attachment: local;
+    }
+}
