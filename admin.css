@@ -10487,3 +10487,10 @@ html body #annualPlanEditorArea table.k582 th.k582-c-chk{ width:66px !important;
 html body #annualPlanEditorArea table.k582{ min-width:1340px !important; }
 html body #annualPlanEditorArea table.k582 thead th:nth-child(n){ padding-left:20px !important; }
 html body #annualPlanEditorArea table.k582 thead th:is(.k582-c-wk,.k582-c-no,.k582-c-chk,.k582-c-del){ padding-left:12px !important; }
+/* [K586] 연간 교육운영계획 머리띠 — 변환기·저장 단추 (아래쪽 단추 줄은 이 화면에서 숨김) */
+html body #view-annual .k380-r .k586-save{ background:#0f8a63 !important; border-color:#0f8a63 !important; color:#fff !important; font-weight:900 !important; position:relative; }
+html body #view-annual .k380-r .k586-save:hover{ background:#0c7654 !important; }
+html body #view-annual .k380-r .k586-save.dirty{ background:#ea7a0c !important; border-color:#ea7a0c !important; box-shadow:0 0 0 4px rgba(234,122,12,.28); animation:k586pulse 1.6s ease-in-out infinite; }
+html body #view-annual .k380-r .k586-save.dirty::after{ content:'저장 안 됨'; position:absolute; top:-9px; right:-6px; padding:2px 7px; border-radius:999px; background:#dc2626; color:#fff; font-size:11px; font-weight:900; line-height:1.4; }
+@keyframes k586pulse{ 0%,100%{ box-shadow:0 0 0 3px rgba(234,122,12,.22); } 50%{ box-shadow:0 0 0 7px rgba(234,122,12,.08); } }
+html body #view-annual .k461-plan .annual-editor-footer{ display:none !important; }
