@@ -10494,3 +10494,32 @@ html body #view-annual .k380-r .k586-save.dirty{ background:#ea7a0c !important; 
 html body #view-annual .k380-r .k586-save.dirty::after{ content:'저장 안 됨'; position:absolute; top:-9px; right:-6px; padding:2px 7px; border-radius:999px; background:#dc2626; color:#fff; font-size:11px; font-weight:900; line-height:1.4; }
 @keyframes k586pulse{ 0%,100%{ box-shadow:0 0 0 3px rgba(234,122,12,.22); } 50%{ box-shadow:0 0 0 7px rgba(234,122,12,.08); } }
 html body #view-annual .k461-plan .annual-editor-footer{ display:none !important; }
+/* [K587] 자동 저장 중 표시 */
+html body #view-annual .k380-r .k586-save.saving{ background:#64748b !important; border-color:#64748b !important; animation:none; }
+html body #view-annual .k380-r .k586-save.dirty::after{ content:'저장 대기' !important; }
+
+/* [K588] 비밀번호 변경 창 — 옵저버·입장 창과 같은 카드 디자인 / 창 닫기(X) 단추 — 돌아가는 효과·번짐 없이 회색 동그라미, 올리면 빨강 */
+html body #changePwModal .k588-pw{ width:min(460px, 92vw); text-align:left; }
+html body #changePwModal .k588-pw .entry-choice-head span:not(.entry-choice-icon){ display:block; margin-top:3px; color:#64748b; font-size:13.5px; font-weight:600; }
+html body #changePwModal .k588-fields{ display:flex; flex-direction:column; gap:14px; margin:18px 0 22px; }
+html body #changePwModal .k588-f{ display:flex; flex-direction:column; gap:7px; }
+html body #changePwModal .k588-f > span{ color:#334155; font-size:14px; font-weight:800; }
+html body #changePwModal .k588-f input{ width:100%; box-sizing:border-box; height:48px; padding:0 14px; border:1.5px solid #d5deea; border-radius:12px; background:#f8fafc; font-size:15.5px; color:#0f172a; transition:border-color .15s, box-shadow .15s, background .15s; }
+html body #changePwModal .k588-f input:focus{ outline:none; border-color:#2459c9; background:#fff; box-shadow:0 0 0 4px rgba(36,89,201,.14); }
+html body #changePwModal .k588-act{ display:flex; justify-content:flex-end; gap:10px; }
+html body #changePwModal .k588-act button{ min-width:110px; height:48px; padding:0 20px; border:0; border-radius:12px; font-size:15px; font-weight:800; cursor:pointer; }
+html body #changePwModal .k588-act button:first-child{ background:#eef2f7; color:#475569; }
+html body #changePwModal .k588-act button:first-child:hover{ background:#e2e8f0; }
+html body #changePwModal .k588-act button:last-child{ background:#2459c9; color:#fff; }
+html body #changePwModal .k588-act button:last-child:hover{ background:#1d4aa8; }
+html body .entry-choice-close{ background:#f1f5f9 !important; color:#475569 !important; border:0 !important; box-shadow:none !important; filter:none !important; transform:none !important; transition:background-color .15s, color .15s !important; }
+html body .entry-choice-close:hover, html body .entry-choice-close:focus-visible{ background:#dc2626 !important; color:#fff !important; transform:none !important; outline:none; }
+html body .entry-choice-close i{ transform:none !important; }
+/* [K588] 비밀번호 변경 창 — 더 크게 */
+html body #changePwModal .k588-pw{ width:min(580px, 94vw) !important; padding:34px 36px 30px !important; }
+html body #changePwModal .k588-pw .entry-choice-head h3{ font-size:24px !important; }
+html body #changePwModal .k588-pw .entry-choice-head span:not(.entry-choice-icon){ font-size:15px !important; }
+html body #changePwModal .k588-fields{ gap:18px !important; margin:24px 0 28px !important; }
+html body #changePwModal .k588-f > span{ font-size:16px !important; }
+html body #changePwModal .k588-f input{ height:58px !important; padding:0 18px !important; font-size:18px !important; border-radius:14px !important; }
+html body #changePwModal .k588-act button{ height:56px !important; min-width:130px !important; font-size:17px !important; border-radius:14px !important; }
