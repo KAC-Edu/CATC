@@ -10578,3 +10578,11 @@ html body .q-card.k594-lect .k594-to{ background:#7c3aed !important; color:#fff 
         background-attachment: local;
     }
 }
+
+/* [K596] 홈 날씨 칸 — 현재 날씨 글자가 길어도 옆 '건물 배치도' 칸을 침범하지 않게(넘치면 … 처리) */
+html body #view-home .home-weather-row > .home-weather-toggle{ overflow:hidden !important; }
+html body #view-home .home-weather-toggle > .kh2-ico, html body #view-home .home-weather-toggle > b, html body #view-home .home-weather-toggle > #homeWxChevron{ flex:0 0 auto !important; }
+html body #view-home .home-weather-toggle > #homeWxNow{ flex:0 1 auto !important; min-width:0 !important; max-width:100% !important; overflow:hidden !important; white-space:nowrap !important; text-overflow:ellipsis !important; }
+html body #view-home .home-weather-toggle > #homeWxNow > *{ flex-shrink:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+html body #view-home .home-weather-toggle > #homeWxNow > :first-child{ flex-shrink:0; overflow:visible; }
+html body #view-home .home-weather-row > #k575MapSeg, html body #view-home .home-weather-row > #familySiteContainer{ flex:0 0 auto !important; }
