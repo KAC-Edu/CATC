@@ -10586,3 +10586,8 @@ html body #view-home .home-weather-toggle > #homeWxNow{ flex:0 1 auto !important
 html body #view-home .home-weather-toggle > #homeWxNow > *{ flex-shrink:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 html body #view-home .home-weather-toggle > #homeWxNow > :first-child{ flex-shrink:0; overflow:visible; }
 html body #view-home .home-weather-row > #k575MapSeg, html body #view-home .home-weather-row > #familySiteContainer{ flex:0 0 auto !important; }
+
+/* [K598] 날씨 '현재' 알약 글자(이슬비 등)가 잘리지 않게 — 알약은 줄이지 않고, 옆 '갱신 · ECMWF' 글자가 대신 줄어든다 */
+html body #view-home .home-weather-toggle > #homeWxNow{ flex:0 0 auto !important; max-width:none !important; overflow:visible !important; }
+html body #view-home .home-weather-toggle > #homeWxNow > *{ flex-shrink:0; overflow:visible; }
+html body #view-home .home-weather-toggle > #homeWxUpdated{ flex:1 1 auto !important; min-width:0 !important; overflow:hidden !important; white-space:nowrap !important; text-overflow:ellipsis !important; }
