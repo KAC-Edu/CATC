@@ -10549,3 +10549,10 @@ html body .prof-swap-close:hover, html body .prof-swap-close:focus-visible{ back
 html body .prof-swap-item > .prof-swap-edit{ background:#eff6ff !important; border:1px solid #bfdbfe !important; color:#1d4ed8 !important; font-weight:800 !important; }
 html body .prof-swap-item > .prof-swap-edit i{ font-size:11px; margin-right:3px; }
 html body .prof-swap-item > .prof-swap-edit:hover{ background:#2563eb !important; border-color:#2563eb !important; color:#fff !important; }
+/* [K594] 질문 상세 창 닫기(X) — 남색 머리띠 안에 반투명 흰 원, 마우스 올리면 빨강(회전 없음) */
+html body #qaModal .k437-x{ width:36px !important; height:36px !important; border-radius:50% !important; background:rgba(255,255,255,.18) !important; color:#fff !important; border:0 !important; box-shadow:none !important; transform:none !important; font-size:16px !important; }
+html body #qaModal .k437-x:hover, html body #qaModal .k437-x:focus-visible{ background:#dc2626 !important; color:#fff !important; outline:none !important; }
+html body #qaModal .k437-x i, html body #qaModal .k437-x:hover i{ transform:none !important; }
+/* [K594] 특정 강사에게 온 질문 — 보라색으로 구분(공통질문은 그대로 파랑) */
+html body #qaList .q-card.k594-lect:not(.status-pin):not(.status-later):not(.status-done){ border-left-color:#7c3aed !important; background:#faf5ff !important; }
+html body .q-card.k594-lect .k594-to{ background:#7c3aed !important; color:#fff !important; border-color:#7c3aed !important; }
