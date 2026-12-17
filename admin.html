@@ -63,15 +63,15 @@
     /* [PC 화면 밀도 보정 2026-06-26]
        강사 플랫폼은 과거 브라우저 75% 줌 기준으로 UI를 맞춘 이력이 있어,
        PC 100% 줌에서도 같은 작업 밀도로 보이도록 문서 배율을 자동 보정한다.
-       [K614 2026-12-17] 창을 줄여도 배치가 바뀌지 않게 — 창 폭이 기준(DESIGN_W)보다 좁으면
-       화면 전체를 같은 비율로 축소만 하고, 폭 기준 @media 규칙은 '기준 폭' 화면인 것처럼 판정한다.
-       (카드가 2줄로 접히거나 글자가 눌리는 일 없음. 휴대폰·태블릿은 예전 그대로) */
+       [K614 2026-12-17] 네이버·다음처럼 — 창을 줄여도 화면 크기·배치는 그대로, 창만 작아지고 가로 스크롤이 생긴다.
+       창 폭이 기준(DESIGN_W)보다 좁으면 문서 최소 폭을 기준 폭으로 고정하고,
+       폭 기준 @media 규칙은 '기준 폭' 화면인 것처럼 판정한다(카드 접힘·글자 눌림 없음). 휴대폰·태블릿은 예전 그대로 */
     (function(){
       window.__catcDensityFitActive = true;
       var BASE_ZOOM = 0.75, DESIGN_W = 1501;
       var MOBILE = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
       var timer, orig = (typeof WeakMap !== 'undefined') ? new WeakMap() : null, lastV = -1, lastN = -1;
-      function curZoom(){ return MOBILE ? BASE_ZOOM : BASE_ZOOM * Math.min(1, window.innerWidth / DESIGN_W); }
+      function curZoom(){ return BASE_ZOOM; }
       function virtW(){ return MOBILE ? window.innerWidth : Math.max(window.innerWidth, DESIGN_W); }
       function evalBranch(b, V){
         var ok = true;
@@ -105,6 +105,12 @@
         var el = document.documentElement, z = curZoom();
         el.style.zoom = String(z);
         el.style.setProperty('--app-h', (window.innerHeight / z) + 'px');
+        if (!MOBILE){
+          var narrow = window.innerWidth < DESIGN_W;
+          el.style.minWidth = narrow ? Math.ceil(DESIGN_W / z) + 'px' : '';
+          el.style.overflowX = narrow ? 'auto' : '';
+          if (document.body){ document.body.style.minWidth = narrow ? Math.ceil(DESIGN_W / z) + 'px' : ''; document.body.style.overflowX = narrow ? 'visible' : ''; }
+        }
         try { fixMedia(); } catch(e){}
       }
       function soon(){ clearTimeout(timer); timer=setTimeout(fit, 80); }
