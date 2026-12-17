@@ -68,9 +68,12 @@
        폭 기준 @media 규칙은 '기준 폭' 화면인 것처럼 판정한다(카드 접힘·글자 눌림 없음). 휴대폰·태블릿은 예전 그대로 */
     (function(){
       window.__catcDensityFitActive = true;
-      var BASE_ZOOM = 0.75, DESIGN_W = 1501;
+      var BASE_ZOOM = 0.75;
+      /* 기준 폭 = 이 모니터에서 창을 최대화했을 때의 폭 → 창을 줄이면 '최대화했을 때 모습' 그대로 + 가로 스크롤 */
+      var DESIGN_W = 1501;
+      try { var sw = (screen.availWidth || screen.width || 0) - 20; if (sw >= 1000) DESIGN_W = sw; } catch(e){}
       var MOBILE = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
-      var timer, orig = (typeof WeakMap !== 'undefined') ? new WeakMap() : null, lastV = -1, lastN = -1;
+      var timer, orig = (typeof WeakMap !== 'undefined') ? new WeakMap() : null, vwOrig = orig ? new WeakMap() : null, lastV = -1, lastN = -1, narrowNow = false;
       function curZoom(){ return BASE_ZOOM; }
       function virtW(){ return MOBILE ? window.innerWidth : Math.max(window.innerWidth, DESIGN_W); }
       function evalBranch(b, V){
@@ -80,9 +83,25 @@
         rest = rest.replace(/\band\s+and\b/gi, 'and').replace(/^\s*and\b|\band\s*$/gi, '').replace(/\b(only\s+)?(screen|all)\s+and\s*$/i, '$2').trim();
         return rest || 'all';
       }
+      /* 글자 크기 등에 쓰인 vw(창 폭 비례) 단위 → 좁은 창에선 '기준 폭일 때의 크기'로 고정 */
+      function fixVw(r){
+        var st = r.style; if (!st) return;
+        var o = vwOrig.get(r);
+        if (o === undefined){
+          o = null;
+          for (var k = 0; k < st.length; k++){ var nm = st[k], v = st.getPropertyValue(nm); if (/[\d.]vw\b/.test(v)){ (o || (o = [])).push([nm, v, st.getPropertyPriority(nm)]); } }
+          vwOrig.set(r, o);
+        }
+        if (!o) return;
+        for (var j = 0; j < o.length; j++){
+          var val = narrowNow ? o[j][1].replace(/(-?[\d.]+)vw\b/g, 'calc($1 * var(--kvw))') : o[j][1];
+          if (st.getPropertyValue(o[j][0]) !== val){ try { st.setProperty(o[j][0], val, o[j][2]); } catch(e){} }
+        }
+      }
       function walk(rules, V){
         for (var i = 0; i < rules.length; i++){
           var r = rules[i];
+          if (r.style) fixVw(r);
           if (r.media && r.cssRules && typeof CSSMediaRule !== 'undefined' && r instanceof CSSMediaRule){
             var o = orig.get(r); if (o === undefined){ o = r.media.mediaText; orig.set(r, o); }
             if (/(min|max)-width/i.test(o)){
@@ -91,13 +110,25 @@
               if (r.media.mediaText !== t){ try { r.media.mediaText = t; } catch(e){} }
             }
             walk(r.cssRules, V);
-          }
+          } else if (r.cssRules && r.cssRules.length) walk(r.cssRules, V);
         }
+      }
+      function setKvw(){
+        try {   // 기준 폭(DESIGN_W)일 때 1vw가 몇 CSS px인지
+            var pr = document.createElement('div'), pq = document.createElement('div');
+            pr.style.cssText = pq.style.cssText = 'position:absolute;visibility:hidden;height:0;left:0;top:0';
+            pr.style.width = '100vw'; pq.style.width = '100px';
+            document.body.appendChild(pr); document.body.appendChild(pq);
+            var ratio = pr.getBoundingClientRect().width / pq.getBoundingClientRect().width;   // 1vw = ratio px (줌과 무관)
+            pr.remove(); pq.remove();
+            document.documentElement.style.setProperty('--kvw', (ratio * DESIGN_W / window.innerWidth).toFixed(4) + 'px');
+          } catch(e){}
       }
       function fixMedia(force){
         if (MOBILE || !orig) return;
-        var V = virtW(), sheets = document.styleSheets;
-        if (!force && V === lastV && sheets.length === lastN) return;
+        var V = virtW(), sheets = document.styleSheets, nw = window.innerWidth < DESIGN_W;
+        if (!force && V === lastV && sheets.length === lastN && nw === narrowNow) return;
+        narrowNow = nw;
         lastV = V; lastN = sheets.length;
         for (var i = 0; i < sheets.length; i++){ var rs = null; try { rs = sheets[i].cssRules; } catch(e){} if (rs) walk(rs, V); }
       }
@@ -111,6 +142,7 @@
           el.style.overflowX = narrow ? 'auto' : '';
           if (document.body){ document.body.style.minWidth = narrow ? Math.ceil(DESIGN_W / z) + 'px' : ''; document.body.style.overflowX = narrow ? 'visible' : ''; }
         }
+        try { if (document.body) setKvw(); } catch(e){}
         try { fixMedia(); } catch(e){}
       }
       function soon(){ clearTimeout(timer); timer=setTimeout(fit, 80); }
