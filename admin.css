@@ -10608,3 +10608,6 @@ html body .entry-choice-close:focus:not(:focus-visible){ outline:none !important
 html body button[aria-label="닫기"][style*="border-radius:50%"]:hover,
 html body .prof-editor-close:hover,
 html body .k386-x:hover{ background:#dc2626 !important; color:#fff !important; }
+
+/* [K611] 자체 출결 미완료자 팝업 — 아래 닫기줄을 숨긴 뒤 표가 상자 밑에 딱 붙어 잘려 보이던 것: 아래 여백 확보 */
+html body #missingAttendanceModal .k386-list{ margin-bottom:26px !important; }
