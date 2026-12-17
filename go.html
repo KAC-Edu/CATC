@@ -31,30 +31,47 @@ body{ display:flex; align-items:center; justify-content:center; padding:16px; bo
 .kl-bar{ position:relative; width:min(200px,60%); height:5px; margin-top:28px; border-radius:99px; background:#e2e9f4; overflow:hidden; }
 .kl-bar i{ position:absolute; top:0; bottom:0; width:35%; border-radius:99px; background:#2459c9; animation:klbar 1.3s ease-in-out infinite; }
 @keyframes klbar{ 0%{ left:-35%; } 100%{ left:100%; } }
-.kl-note{ margin-top:22px; padding:12px 16px; border-radius:14px; background:#f1f5fb; border:1px solid #dce6f3; font-size:14px; font-weight:700; color:#2459c9; line-height:1.55; }
-.kl-note.err{ background:#fff5f5; border-color:#fecaca; color:#b91c1c; }
-.kl-wifi{ margin-top:12px; width:100%; max-width:320px; text-align:left; font-size:13.5px; font-weight:700; color:#14284b; }
-.kl-wifi div{ display:flex; gap:8px; padding:7px 10px; font-size:13px; letter-spacing:-.2px; border-bottom:1px solid #e6edf6; }
-.kl-wifi div:last-child{ border-bottom:0; }
-.kl-wifi span{ flex:0 0 44px; color:#64748b; font-weight:700; }
-.kl-wifi .no{ color:#b91c1c; }
-.kl-retry{ display:none; margin-top:18px; padding:13px 26px; border-radius:14px; background:#2459c9; color:#fff; font-size:16px; font-weight:800; text-decoration:none; }
+.kl-ic{ width:76px; height:76px; border-radius:24px; display:flex; align-items:center; justify-content:center; background:#e8f0fe; color:#2459c9; margin-bottom:22px; }
+.kl-ic svg{ width:40px; height:40px; }
+.kl-ic .off{ display:none; }
+.kl-wifi{ margin-top:26px; width:100%; max-width:330px; display:flex; flex-direction:column; gap:10px; text-align:left; }
+.kl-wifi-h{ font-size:13px; font-weight:800; color:#64748b; letter-spacing:-.1px; padding-left:2px; }
+.kl-ap{ display:flex; align-items:center; gap:12px; padding:13px 14px; border-radius:16px; background:#fff; border:1.5px solid #dce6f3; box-shadow:0 2px 8px rgba(20,40,75,.04); }
+.kl-ap .bd{ flex:0 0 auto; width:40px; height:40px; border-radius:12px; background:#f1f5fb; color:#2459c9; display:flex; align-items:center; justify-content:center; }
+.kl-ap .bd svg{ width:22px; height:22px; }
+.kl-ap .tx{ min-width:0; }
+.kl-ap .pl{ font-size:12.5px; font-weight:700; color:#64748b; }
+.kl-ap .ss{ margin-top:2px; font-size:16px; font-weight:900; color:#14284b; letter-spacing:-.2px; }
+.kl-ap .ss em{ font-style:normal; font-weight:700; color:#94a3b8; font-size:13.5px; margin-left:4px; }
+.kl-hint{ margin-top:14px; font-size:13px; font-weight:600; color:#94a3b8; line-height:1.55; }
+.kl-retry{ display:none; width:100%; max-width:330px; margin-top:20px; padding:16px; border-radius:16px; background:#2459c9; color:#fff; font-size:17px; font-weight:800; text-decoration:none; box-shadow:0 8px 20px rgba(36,89,201,.22); box-sizing:border-box; }
+.kl-retry:active{ transform:scale(.98); }
 .kl-foot{ padding:18px 22px 22px; font-size:14px; font-weight:600; color:#64748b; }
+/* 연결 실패 상태 */
+.kl-card.err .kl-ic{ background:#fff1f2; color:#e11d48; }
+.kl-card.err .kl-ic .on{ display:none; } .kl-card.err .kl-ic .off{ display:block; }
+.kl-card.err .kl-bar{ display:none; }
+.kl-card.err .kl-title{ font-size:clamp(24px,7vw,30px); }
+.kl-card.err .kl-ap{ border-color:#bfd3f5; }
+.kl-card.err .kl-retry{ display:block; }
+.kl-card.err .kl-body{ justify-content:flex-start; padding-top:34px; overflow:auto; }
 </style>
 </head>
 <body>
 <div class="kl-card">
   <div class="kl-head"><span class="kl-kac">KAC</span><b>항공기술훈련원</b></div>
   <div class="kl-body">
+    <div class="kl-ic"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="2" x2="22" y2="22"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></div>
     <div class="kl-title" id="t">강의장 연결</div>
     <div class="kl-sub" id="s">강의장 서버로 연결하고 있어요</div>
     <div class="kl-bar" id="bar"><i></i></div>
-    <div class="kl-note" id="note">강의장 와이파이에 연결되어 있어야 해요<br>(LTE·5G 데이터로는 열리지 않아요)</div>
     <div class="kl-wifi" id="wifi">
-      <div><span>하늘관</span>CATC_Hall · CATC_Hall_5G</div>
-      <div><span>국제동</span>CATC_Seminar · CATC_Seminar_5G</div>
+      <div class="kl-wifi-h" id="wh">강의장 와이파이에 연결되어 있어야 해요</div>
+      <div class="kl-ap"><div class="bd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg></div><div class="tx"><div class="pl">하늘관 1층 홀</div><div class="ss">CATC_Hall<em>/ _5G</em></div></div></div>
+      <div class="kl-ap"><div class="bd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg></div><div class="tx"><div class="pl">국제동 세미나홀</div><div class="ss">CATC_Seminar<em>/ _5G</em></div></div></div>
     </div>
     <a class="kl-retry" id="retry" href="#">다시 연결하기</a>
+    <div class="kl-hint" id="hint">LTE·5G 데이터로는 열리지 않아요</div>
   </div>
   <div class="kl-foot">한국공항공사 · 항공기술훈련원</div>
 </div>
@@ -67,12 +84,12 @@ body{ display:flex; align-items:center; justify-content:center; padding:16px; bo
   p.delete('to');
   var qs = p.toString(); qs = qs ? '?' + qs : '';
   function fail(msg){
+    document.querySelector('.kl-card').classList.add('err');
     document.getElementById('t').textContent = '연결할 수 없어요';
     document.getElementById('s').innerHTML = msg;
-    document.getElementById('bar').style.display = 'none';
-    var n = document.getElementById('note'); n.className = 'kl-note err';
-    n.innerHTML = '아래 강의장 와이파이에 연결했는지 확인해 주세요';
-    var r = document.getElementById('retry'); r.style.display = 'inline-block'; r.href = location.href;
+    document.getElementById('wh').textContent = '아래 와이파이 중 하나에 연결해 주세요';
+    document.getElementById('hint').innerHTML = '설정 → Wi-Fi에서 연결한 뒤<br>[다시 연결하기]를 눌러 주세요';
+    var r = document.getElementById('retry'); r.href = location.href;
   }
   // 내부 서버에서 직접 열었으면 같은 서버의 화면으로 바로
   if (window.__KAC_LOCAL_SERVER__) { location.replace(to + qs); return; }
