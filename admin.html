@@ -58,6 +58,7 @@
     <link rel="stylesheet" href="admin.css?v=261217K611">
     <link rel="stylesheet" href="kac-tokens.css?v=20260622">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=b260620c">
+    <link rel="manifest" href="admin.manifest.json">   <!-- [K612] 바탕화면에 앱으로 설치(주소창 없는 창) -->
     <script>
     /* [PC 화면 밀도 보정 2026-06-26]
        강사 플랫폼은 과거 브라우저 75% 줌 기준으로 UI를 맞춘 이력이 있어,
@@ -590,6 +591,7 @@ setInterval(function(){ try{ var t=(document.getElementById('dashCourseTitle')||
                 </div>
                 <div class="k590-menu" id="k590Menu" role="menu" hidden>
                     <div class="k590-h">내 계정</div>
+                    <button type="button" role="menuitem" id="k612Install" onclick="window.k590Menu(false); window.k612Install&&window.k612Install();"><i class="fa-solid fa-display"></i> 바탕화면에 설치</button>
                     <button type="button" role="menuitem" onclick="window.k590Menu(false); ui.openPwModal();"><i class="fa-solid fa-key"></i> 비밀번호 변경</button>
                     <div class="k590-sep"></div>
                     <button type="button" role="menuitem" class="k590-out" onclick="window.k590Menu(false); authMgr.logout();"><i class="fa-solid fa-right-from-bracket"></i> 로그아웃</button>
@@ -3455,7 +3457,7 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
 
 
     <script src="cheongju-food.js?v=261214"></script>
-    <script src="admin.js?v=261217K610"></script>
+    <script src="admin.js?v=261217K612"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <script>
 /* 전체화면 버튼의 아이콘을 현재 상태에 맞춘다. */
