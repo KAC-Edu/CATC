@@ -17706,6 +17706,8 @@ ui.openScheduleQrUpload = function(){
     + '<div style="font-size:13.5px;color:#64748b;font-weight:700;line-height:1.65;margin-bottom:18px;">담당 교수님 <b>휴대폰 카메라로 아래 QR을 스캔</b>한 뒤<br>시간표를 <b>촬영</b>하거나 <b>앨범에서 선택</b>해 업로드하세요.</div>'
     + '<div id="guideSchedUploadQr" style="display:inline-block;padding:14px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;"></div>'
     + '<div id="guideSchedUploadWait" style="margin-top:16px;font-size:13px;font-weight:800;color:#94a3b8;"><i class="fa-solid fa-circle-notch fa-spin"></i> 업로드 대기 중… 사진이 올라오면 자동으로 표시됩니다.</div>'
+    /* [K605] 휴대폰 대신 이 PC에서 PDF·사진을 바로 올리기 */
+    + '<div style="margin-top:14px;padding-top:14px;border-top:1px dashed #e2e8f0;"><button id="guideSchedUploadPc" type="button" style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;border-radius:12px;padding:12px 20px;font-weight:900;font-size:14.5px;cursor:pointer;"><i class="fa-solid fa-file-pdf" style="margin-right:6px;"></i>이 PC에서 PDF·사진 올리기</button><div style="margin-top:6px;font-size:12px;color:#94a3b8;font-weight:700;">PDF는 여러 쪽이면 주차별로 넘겨 봅니다</div></div>'
     + '<button id="guideSchedUploadClose" style="margin-top:18px;background:#f1f5f9;color:#475569;border:none;border-radius:12px;padding:11px 24px;font-weight:800;font-size:14px;cursor:pointer;" class="x-close round-close" type="button" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>'
     + '</div>';
   // PDF 페이지가 뒤에서 넘어가지 않도록 전파 차단
@@ -17735,6 +17737,8 @@ ui.openScheduleQrUpload = function(){
   ref.on('value', onTs);
   refLegacy.on('value', onLegacyTs);
   var cbtn = document.getElementById('guideSchedUploadClose'); if(cbtn) cbtn.addEventListener('click', closeUp);
+  var pbtn = document.getElementById('guideSchedUploadPc');   // [K605]
+  if(pbtn) pbtn.addEventListener('click', function(e){ e.stopPropagation(); try{ if(scheduleMgr._ttSkip) delete scheduleMgr._ttSkip[room]; }catch(_){} if(typeof scheduleMgr !== 'undefined' && scheduleMgr.pickFromPC) scheduleMgr.pickFromPC(); });
 };
 // 입교안내 삽입 페이지(프로필·오픈톡방QR·채널안내·교육과정안내) 위치 수동 설정
 ui.openGuidePageSettings = function(){
