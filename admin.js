@@ -25316,4 +25316,29 @@ window.k590Menu = function(ev){ try{
 }catch(e){} };
 document.addEventListener('click', function(e){ try{ var w=document.getElementById('k590Acct'); if(w && !w.contains(e.target)) window.k590Menu(false); }catch(_){ } });
 document.addEventListener('keydown', function(e){ if(e.key==='Escape') try{ window.k590Menu(false); }catch(_){ } });
+/* [K612] '바탕화면에 설치' — 크롬이 강사 플랫폼을 앱으로 설치(바탕화면 아이콘 · 주소창 없는 창).
+   크롬이 설치를 허락하면 설치 창을 바로 띄우고, 아니면 '바로가기 만들기 → 창으로 열기' 안내를 보여 준다. */
+(function(){
+  var deferred=null;
+  window.addEventListener('beforeinstallprompt', function(e){ try{ e.preventDefault(); deferred=e; }catch(_){ } });
+  window.addEventListener('appinstalled', function(){ deferred=null; try{ ui.showAlert('바탕화면에 설치되었습니다.\n이제 바탕화면의 [강사 플랫폼] 아이콘으로 여세요.'); }catch(_){ } });
+  function standalone(){ try{ return window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: window-controls-overlay)').matches; }catch(_){ return false; } }
+  function hideIfApp(){ try{ if(standalone()){ var b=document.getElementById('k612Install'); if(b) b.style.display='none'; } }catch(_){ } }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', hideIfApp); else hideIfApp();
+  window.k612Install=function(){
+    if(standalone()){ try{ ui.showAlert('지금 이미 설치된 앱 창에서 쓰고 계십니다.'); }catch(_){ } return; }
+    if(deferred){
+      var p=deferred; deferred=null;
+      try{ p.prompt(); }catch(_){ }
+      return;
+    }
+    var msg='이 컴퓨터에서는 자동 설치 창을 띄울 수 없습니다. 아래처럼 한 번만 해 주세요.\n\n'
+      +'1. 크롬 오른쪽 위 ⋮ 누르기\n'
+      +'2. [전송, 저장, 공유] → [바로가기 만들기…]\n'
+      +'3. [창으로 열기]에 체크 → [만들기]\n\n'
+      +'바탕화면에 생긴 아이콘으로 열면 주소창 없이 강사 플랫폼만 보입니다.\n'
+      +'(이미 설치했다면 ⋮ 메뉴에 [강사 플랫폼 열기]가 보입니다)';
+    try{ ui.showAlert(msg); }catch(_){ alert(msg); }
+  };
+})();
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
