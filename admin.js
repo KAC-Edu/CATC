@@ -10099,7 +10099,7 @@ const scheduleMgr = {
             if (data._cached) tsStr += ' · 이 PC에 저장됨';
             block.innerHTML = `
                 <div style="display:flex; flex-direction:column; align-items:center; gap:14px;">
-                    <img src="${data.dataUrl}" alt="교육 시간표 사진" onclick="scheduleMgr.openPhotoFullscreen()" title="클릭하면 전체화면으로 크게 봅니다" style="max-height:calc(100vh - 230px); width:auto; max-width:100%; border-radius:14px; border:1px solid #e2e8f0; box-shadow:0 6px 18px rgba(15,23,42,.08); cursor:zoom-in;">
+                    <img src="${data.dataUrl}" alt="교육 시간표 사진" onerror="this.onerror=null; var b=this.closest('#schedulePhotoBlock')||this.parentNode; if(b) b.innerHTML='<div style=&quot;padding:40px 10px;text-align:center;color:#64748b;font-weight:800;font-size:15px;&quot;><i class=&quot;fa-solid fa-circle-exclamation&quot; style=&quot;color:#f59e0b;margin-right:6px;&quot;></i>시간표 파일을 찾을 수 없습니다. 지워졌거나 아직 올라가지 않았습니다.<br><span style=&quot;font-size:13px;color:#94a3b8;&quot;>[PC에서 교체] 또는 [QR로 교체]로 다시 올려 주세요.</span></div>'; scheduleMgr._lastPhotoSrc=null; try{ scheduleMgr._idbDelete(state.room); }catch(e){}" onclick="scheduleMgr.openPhotoFullscreen()" title="클릭하면 전체화면으로 크게 봅니다" style="max-height:calc(100vh - 230px); width:auto; max-width:100%; border-radius:14px; border:1px solid #e2e8f0; box-shadow:0 6px 18px rgba(15,23,42,.08); cursor:zoom-in;">
                     <div style="font-size:12px; color:#94a3b8; font-weight:700;"><i class="fa-solid fa-magnifying-glass-plus"></i> 사진을 클릭하면 전체화면으로 볼 수 있습니다</div>
                     <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:center;">
                         ${tsStr ? `<span style="font-size:13px; color:#94a3b8; font-weight:700;">마지막 업로드: ${tsStr}</span>` : ''}
@@ -10148,6 +10148,7 @@ const scheduleMgr = {
             const room = state.room; if (!room || typeof pdfjsLib === 'undefined') return;
             const rec = (await firebase.database().ref('media/' + room + '/schedulePdf').once('value')).val();
             if (!rec || !rec.key || (ts && Math.abs(Number(rec.updatedAt || 0) - ts) > 120000)) return;   // 같은 업로드의 PDF 일 때만
+            if (this._ttSkip && this._ttSkip[room] && Number(rec.updatedAt || 0) < this._ttSkip[room]) return;   // [K602] 지우기 전 PDF 가 늦게 그려지던 문제
             if (state.room !== room) return;
             try { pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js'; } catch (e) {}
             const url = window.kacMaterials.fileUrl({ key: rec.key }) + '?view=1&v=2';
@@ -10344,6 +10345,7 @@ const scheduleMgr = {
     _ttCheck: async function(room, curTs) {
         try {
             if (state.isObserver) return;
+            if (this._ttSkip && this._ttSkip[room]) return;   // [K602] 방금 지운 방은 다시 걸지 않음
             const c = await this._ttCourse(room); if (!c || state.room !== room) return;
             const it = (await this._ttList(false)).find(t => this._ttSame(t, c));
             if (!it || state.room !== room) return;
@@ -10526,6 +10528,7 @@ const scheduleMgr = {
         const room = state.room;
         if (!room) return;
         if (!confirm('등록된 시간표를 삭제할까요?')   /* [K547] 도구 연동 안내 문구는 뺌(다른 교수가 오해할 수 있음) — 동작은 그대로 */) return;
+        this._ttSkip = this._ttSkip || {}; this._ttSkip[room] = Date.now();   // [K602] 지운 직후 도구 쪽 시간표를 다시 걸어 깨진 사진이 뜨던 문제 — 이 창에서는 다시 걸지 않음
         this._ttDelete(room);   // [K316] 남겨 두면 다시 불러와지므로 함께 지움
         /* [K546] 누르는 즉시 화면에서 지움 — 이 PC에 저장해 둔 사본 때문에 삭제 후에도 깨진 사진이 남아 보이던 문제 */
         try { this._idbDelete(room); } catch(e){}
