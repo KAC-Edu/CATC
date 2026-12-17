@@ -17700,15 +17700,26 @@ ui.openScheduleQrUpload = function(){
   var url = (typeof scheduleMgr!=='undefined' && scheduleMgr._photoUploadUrl) ? scheduleMgr._photoUploadUrl() : ('schedule_photo.html?room='+encodeURIComponent(room));
   var modal = document.createElement('div'); modal.id = 'guideScheduleUploadModal';
   modal.setAttribute('style','position:fixed;inset:0;z-index:9700;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,.82);padding:2.5vh 2.5vw;');
+  /* [K606] 업로드 창 디자인 정리 — 왼쪽 '휴대폰으로(QR)', 오른쪽 '이 PC에서(PDF·사진)' 두 가지를 나란히 */
   modal.innerHTML =
-      '<div style="background:#fff;border-radius:20px;padding:30px 34px;max-width:440px;width:92vw;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.4);box-sizing:border-box;">'
-    + '<div style="font-size:21px;font-weight:900;color:#0f172a;margin-bottom:6px;"><i class="fa-solid fa-camera" style="color:#d97706;margin-right:8px;"></i>교육 시간표 업로드</div>'
-    + '<div style="font-size:13.5px;color:#64748b;font-weight:700;line-height:1.65;margin-bottom:18px;">담당 교수님 <b>휴대폰 카메라로 아래 QR을 스캔</b>한 뒤<br>시간표를 <b>촬영</b>하거나 <b>앨범에서 선택</b>해 업로드하세요.</div>'
-    + '<div id="guideSchedUploadQr" style="display:inline-block;padding:14px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;"></div>'
-    + '<div id="guideSchedUploadWait" style="margin-top:16px;font-size:13px;font-weight:800;color:#94a3b8;"><i class="fa-solid fa-circle-notch fa-spin"></i> 업로드 대기 중… 사진이 올라오면 자동으로 표시됩니다.</div>'
-    /* [K605] 휴대폰 대신 이 PC에서 PDF·사진을 바로 올리기 */
-    + '<div style="margin-top:14px;padding-top:14px;border-top:1px dashed #e2e8f0;"><button id="guideSchedUploadPc" type="button" style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;border-radius:12px;padding:12px 20px;font-weight:900;font-size:14.5px;cursor:pointer;"><i class="fa-solid fa-file-pdf" style="margin-right:6px;"></i>이 PC에서 PDF·사진 올리기</button><div style="margin-top:6px;font-size:12px;color:#94a3b8;font-weight:700;">PDF는 여러 쪽이면 주차별로 넘겨 봅니다</div></div>'
-    + '<button id="guideSchedUploadClose" style="margin-top:18px;background:#f1f5f9;color:#475569;border:none;border-radius:12px;padding:11px 24px;font-weight:800;font-size:14px;cursor:pointer;" class="x-close round-close" type="button" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>'
+      '<div style="background:#fff;border-radius:22px;padding:28px 30px 22px;max-width:720px;width:94vw;box-shadow:0 24px 70px rgba(0,0,0,.4);box-sizing:border-box;position:relative;">'
+    + '<button id="guideSchedUploadClose" class="x-close round-close" type="button" aria-label="닫기" style="position:absolute;top:16px;right:16px;width:42px;height:42px;border:none;border-radius:50%;background:#f1f5f9;color:#475569;font-size:17px;cursor:pointer;"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>'
+    + '<div style="display:flex;align-items:center;gap:12px;margin:0 0 6px;"><span style="width:44px;height:44px;border-radius:12px;background:#fff7ed;color:#d97706;display:inline-flex;align-items:center;justify-content:center;font-size:20px;"><i class="fa-solid fa-calendar-days"></i></span>'
+    +   '<div><div style="font-size:22px;font-weight:900;color:#0f172a;">교육 시간표 올리기</div><div style="font-size:13px;color:#64748b;font-weight:700;">편한 방법 하나를 고르세요. 올라가면 바로 화면에 표시됩니다.</div></div></div>'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px;">'
+    +   '<div style="border:1.5px solid #e2e8f0;border-radius:18px;padding:18px 16px;text-align:center;background:#f8fafc;">'
+    +     '<div style="font-size:15px;font-weight:900;color:#1e3a8a;margin-bottom:4px;"><i class="fa-solid fa-mobile-screen-button" style="margin-right:6px;"></i>휴대폰으로</div>'
+    +     '<div style="font-size:12.5px;color:#64748b;font-weight:700;line-height:1.5;margin-bottom:12px;">카메라로 QR을 스캔한 뒤<br>시간표를 촬영하거나 앨범에서 선택</div>'
+    +     '<div id="guideSchedUploadQr" style="display:inline-block;padding:10px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;"></div>'
+    +   '</div>'
+    +   '<div style="border:1.5px solid #a7f3d0;border-radius:18px;padding:18px 16px;text-align:center;background:#f0fdf4;display:flex;flex-direction:column;align-items:center;justify-content:center;">'
+    +     '<div style="font-size:15px;font-weight:900;color:#047857;margin-bottom:4px;"><i class="fa-solid fa-desktop" style="margin-right:6px;"></i>이 PC에서</div>'
+    +     '<div style="font-size:12.5px;color:#64748b;font-weight:700;line-height:1.5;margin-bottom:16px;">PDF 또는 사진 파일을 바로 올립니다<br>여러 쪽 PDF는 주차별로 넘겨 봅니다</div>'
+    +     '<button id="guideSchedUploadPc" type="button" style="width:118px;height:118px;border:2px dashed #34d399;border-radius:20px;background:#fff;color:#047857;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:14px;"><i class="fa-solid fa-file-arrow-up" style="font-size:34px;"></i>파일 선택</button>'
+    +     '<div style="margin-top:10px;font-size:11.5px;color:#94a3b8;font-weight:700;">PDF · JPG · PNG</div>'
+    +   '</div>'
+    + '</div>'
+    + '<div id="guideSchedUploadWait" style="margin-top:16px;text-align:center;font-size:13px;font-weight:800;color:#94a3b8;"><i class="fa-solid fa-circle-notch fa-spin"></i> 업로드 기다리는 중…</div>'
     + '</div>';
   // PDF 페이지가 뒤에서 넘어가지 않도록 전파 차단
   modal.addEventListener('click', function(e){ e.stopPropagation(); if(e.target === modal) closeUp(); });
