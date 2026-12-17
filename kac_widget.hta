@@ -1,7 +1,9 @@
 ﻿<!DOCTYPE html>
 <html>
 <!-- ═══════════════════════════════════════════════════════════════
-     KAC 강사플랫폼 위젯 (미니)   VERSION: M3 | 2026.12.17
+     KAC 강사플랫폼 위젯 (미니)   VERSION: M5 | 2026.12.17
+     M5: ① 예전 위젯 끄기·자동실행 해제·아이콘 정리를 켤 때마다 확인(정리된 뒤 예전 위젯이 다시 깔려도 정리) ② 이미 열린 강사 플랫폼 창이 있으면 새로 열지 않고 그 창을 앞으로
+     M4: 듀얼 모니터에서 강사 플랫폼이 엉뚱한 화면에 열리던 것 → 위젯이 있는 모니터에 최대화로 열림
      M3: 강사 플랫폼을 go.html?to=admin.html 로 연다 → 강의장 내부 서버(IP가 바뀌어도 자동)로 연결
      M2: ① 설치 때 예전 위젯(KAC 종합플랫폼·바로가기 위젯)을 끄고 정리 — 파일은 지우지 않고 %APPDATA%\KAC\_이전위젯 으로 옮김
          ② 스스로 업데이트 — 켤 때·6시간마다 kac_widget_ver.txt 를 보고 새 판이면 받아서 바꿔 켬
@@ -37,7 +39,7 @@ body.moving #x{ display:block; }
 #msg{ display:none; position:absolute; left:0; right:0; bottom:0; padding:3px 2px; background:#166534; color:#fff; font-size:11px; text-align:center; }
 </style>
 <script>
-var VER=3;   /* M3 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
+var VER=6;   /* M6 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
 var BASE="https://kac-edu.github.io/CATC/";
 var URL_ADMIN=BASE+"go.html?to=admin.html";   /* [M3] 내부 서버로 넘겨 주는 고정 주소 */
 var HOLD_MS=3000;
@@ -98,8 +100,8 @@ function cleanupOld(){
   if(!fso||!sh) return;
   try{ if(fso.FolderExists("D:\\30_플랫폼\\36_바로가기 위젯")) return; }catch(e){}
   var flag=appDir()+"\\정리완료.txt";
-  try{ if(fso.FileExists(flag)) return; }catch(e){}
-  function isOld(t){ t=String(t||"").toLowerCase(); return t.indexOf("kac_강사")<0 && (t.indexOf("\\kac\\")>-1 || t.indexOf("바로가기_위젯")>-1 || t.indexOf("종합플랫폼")>-1); }
+  var done1=false; try{ done1=fso.FileExists(flag); }catch(e){}   /* [M5] ①~③은 켤 때마다, ④ 파일 옮기기만 한 번 */
+  function isOld(t){ t=String(t||"").toLowerCase(); return t.indexOf("kac_강사")<0 && t.indexOf("강사플랫폼_위젯")<0 && t.indexOf("kac_widget")<0 && (t.indexOf("\\kac\\")>-1 || t.indexOf("바로가기")>-1 || t.indexOf("종합플랫폼")>-1); }
   /* ① 실행 중인 예전 위젯 끄기 */
   try{
     var wmi=GetObject("winmgmts:\\\\.\\root\\cimv2");
@@ -108,6 +110,7 @@ function cleanupOld(){
   }catch(e){}
   /* ② 자동 실행 끄기 */
   try{ sh.RegDelete("HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\KAC바로가기"); }catch(e){}
+  try{ var su=sh.SpecialFolders("Startup"), se=new Enumerator(fso.GetFolder(su).Files); for(;!se.atEnd();se.moveNext()){ var sf=se.item(); try{ if(/\.lnk$/i.test(sf.Name)){ var sk=sh.CreateShortcut(sf.Path); if(isOld(sk.TargetPath+" "+sk.Arguments)) sf.Delete(true); } }catch(e){} } }catch(e){}
   /* ③ 예전 위젯 바로가기 아이콘 정리 (바탕화면·시작 메뉴) */
   var dirs=[]; try{ dirs.push(sh.SpecialFolders("Desktop")); dirs.push(sh.SpecialFolders("Programs")); dirs.push(sh.SpecialFolders("AllUsersDesktop")); }catch(e){}
   for(var d=0; d<dirs.length; d++){
@@ -121,7 +124,8 @@ function cleanupOld(){
       }
     }catch(e){}
   }
-  /* ④ 예전 위젯 파일은 _이전위젯 폴더로 옮겨 둔다(삭제 안 함) */
+  /* ④ 예전 위젯 파일은 _이전위젯 폴더로 옮겨 둔다(삭제 안 함) — 한 번만 */
+  if(done1) return;
   try{
     var kd=sh.ExpandEnvironmentStrings("%APPDATA%")+"\\KAC";
     if(fso.FolderExists(kd)){
@@ -159,11 +163,23 @@ function checkUpdate(manual){
   }catch(e){ if(manual) say("업데이트 확인 실패 — 인터넷 연결을 확인하세요",3000); }
 }
 
+/* [M6] 강사 플랫폼 창을 찾아 최대화(크롬이 예전 창 크기를 기억해 반쪽으로 열리던 문제) */
+var MAXPS="JABjAD0AQAAnAAoAdQBzAGkAbgBnACAAUwB5AHMAdABlAG0AOwB1AHMAaQBuAGcAIABTAHkAcwB0AGUAbQAuAFQAZQB4AHQAOwB1AHMAaQBuAGcAIABTAHkAcwB0AGUAbQAuAFIAdQBuAHQAaQBtAGUALgBJAG4AdABlAHIAbwBwAFMAZQByAHYAaQBjAGUAcwA7AAoAcAB1AGIAbABpAGMAIABjAGwAYQBzAHMAIABLAFcAewAKACAAcAB1AGIAbABpAGMAIABkAGUAbABlAGcAYQB0AGUAIABiAG8AbwBsACAARQBQACgASQBuAHQAUAB0AHIAIABoACwASQBuAHQAUAB0AHIAIABsACkAOwAKACAAWwBEAGwAbABJAG0AcABvAHIAdAAoACIAdQBzAGUAcgAzADIALgBkAGwAbAAiACkAXQAgAHAAdQBiAGwAaQBjACAAcwB0AGEAdABpAGMAIABlAHgAdABlAHIAbgAgAGIAbwBvAGwAIABFAG4AdQBtAFcAaQBuAGQAbwB3AHMAKABFAFAAIABmACwASQBuAHQAUAB0AHIAIABsACkAOwAKACAAWwBEAGwAbABJAG0AcABvAHIAdAAoACIAdQBzAGUAcgAzADIALgBkAGwAbAAiACkAXQAgAHAAdQBiAGwAaQBjACAAcwB0AGEAdABpAGMAIABlAHgAdABlAHIAbgAgAGIAbwBvAGwAIABJAHMAVwBpAG4AZABvAHcAVgBpAHMAaQBiAGwAZQAoAEkAbgB0AFAAdAByACAAaAApADsACgAgAFsARABsAGwASQBtAHAAbwByAHQAKAAiAHUAcwBlAHIAMwAyAC4AZABsAGwAIgApAF0AIABwAHUAYgBsAGkAYwAgAHMAdABhAHQAaQBjACAAZQB4AHQAZQByAG4AIABiAG8AbwBsACAASQBzAFoAbwBvAG0AZQBkACgASQBuAHQAUAB0AHIAIABoACkAOwAKACAAWwBEAGwAbABJAG0AcABvAHIAdAAoACIAdQBzAGUAcgAzADIALgBkAGwAbAAiACkAXQAgAHAAdQBiAGwAaQBjACAAcwB0AGEAdABpAGMAIABlAHgAdABlAHIAbgAgAGIAbwBvAGwAIABTAGgAbwB3AFcAaQBuAGQAbwB3ACgASQBuAHQAUAB0AHIAIABoACwAaQBuAHQAIABjACkAOwAKACAAWwBEAGwAbABJAG0AcABvAHIAdAAoACIAdQBzAGUAcgAzADIALgBkAGwAbAAiACwAQwBoAGEAcgBTAGUAdAA9AEMAaABhAHIAUwBlAHQALgBVAG4AaQBjAG8AZABlACkAXQAgAHAAdQBiAGwAaQBjACAAcwB0AGEAdABpAGMAIABlAHgAdABlAHIAbgAgAGkAbgB0ACAARwBlAHQAVwBpAG4AZABvAHcAVABlAHgAdAAoAEkAbgB0AFAAdAByACAAaAAsAFMAdAByAGkAbgBnAEIAdQBpAGwAZABlAHIAIABzACwAaQBuAHQAIABuACkAOwAKACAAWwBEAGwAbABJAG0AcABvAHIAdAAoACIAdQBzAGUAcgAzADIALgBkAGwAbAAiACwAQwBoAGEAcgBTAGUAdAA9AEMAaABhAHIAUwBlAHQALgBVAG4AaQBjAG8AZABlACkAXQAgAHAAdQBiAGwAaQBjACAAcwB0AGEAdABpAGMAIABlAHgAdABlAHIAbgAgAGkAbgB0ACAARwBlAHQAQwBsAGEAcwBzAE4AYQBtAGUAKABJAG4AdABQAHQAcgAgAGgALABTAHQAcgBpAG4AZwBCAHUAaQBsAGQAZQByACAAcwAsAGkAbgB0ACAAbgApADsACgAgAHAAdQBiAGwAaQBjACAAcwB0AGEAdABpAGMAIABpAG4AdAAgAE0AYQB4ACgAKQB7ACAAaQBuAHQAIABuAD0AMAA7ACAARQBuAHUAbQBXAGkAbgBkAG8AdwBzACgAZABlAGwAZQBnAGEAdABlACgASQBuAHQAUAB0AHIAIABoACwASQBuAHQAUAB0AHIAIABsACkAewAKACAAIAAgAGkAZgAoACEASQBzAFcAaQBuAGQAbwB3AFYAaQBzAGkAYgBsAGUAKABoACkAKQAgAHIAZQB0AHUAcgBuACAAdAByAHUAZQA7AAoAIAAgACAAdgBhAHIAIABjAD0AbgBlAHcAIABTAHQAcgBpAG4AZwBCAHUAaQBsAGQAZQByACgAMgA1ADYAKQA7ACAARwBlAHQAQwBsAGEAcwBzAE4AYQBtAGUAKABoACwAYwAsADIANQA2ACkAOwAgAGkAZgAoAGMALgBUAG8AUwB0AHIAaQBuAGcAKAApACEAPQAiAEMAaAByAG8AbQBlAF8AVwBpAGQAZwBlAHQAVwBpAG4AXwAxACIAKQAgAHIAZQB0AHUAcgBuACAAdAByAHUAZQA7AAoAIAAgACAAdgBhAHIAIAB0AD0AbgBlAHcAIABTAHQAcgBpAG4AZwBCAHUAaQBsAGQAZQByACgANQAxADIAKQA7ACAARwBlAHQAVwBpAG4AZABvAHcAVABlAHgAdAAoAGgALAB0ACwANQAxADIAKQA7ACAAdgBhAHIAIABzAD0AdAAuAFQAbwBTAHQAcgBpAG4AZwAoACkAOwAKACAAIAAgAGkAZgAoAHMALgBDAG8AbgB0AGEAaQBuAHMAKAAiAFCtGMIEyKnGIAAVrFjHIAAM1au3/NMiACkAfAB8AHMALgBDAG8AbgB0AGEAaQBuAHMAKAAiAEkAbgBzAHQAcgB1AGMAdABvAHIAIABMAG8AZwBpAG4AIgApAHwAfABzAC4AQwBvAG4AdABhAGkAbgBzACgAIgBLAEEAQwAgAFQAcgBhAGkAbgBpAG4AZwAgAFAAbABhAHQAZgBvAHIAbQAiACkAKQB7ACAAaQBmACgAIQBJAHMAWgBvAG8AbQBlAGQAKABoACkAKQAgAFMAaABvAHcAVwBpAG4AZABvAHcAKABoACwAMwApADsAIABuACsAKwA7ACAAfQAKACAAIAAgAHIAZQB0AHUAcgBuACAAdAByAHUAZQA7ACAAfQAsAEkAbgB0AFAAdAByAC4AWgBlAHIAbwApADsAIAByAGUAdAB1AHIAbgAgAG4AOwAgAH0ACgB9AAoAJwBAAAoAQQBkAGQALQBUAHkAcABlACAALQBUAHkAcABlAEQAZQBmAGkAbgBpAHQAaQBvAG4AIAAkAGMACgBmAG8AcgAoACQAaQA9ADAAOwAkAGkAIAAtAGwAdAAgADQAMAA7ACQAaQArACsAKQB7ACAAaQBmACgAWwBLAFcAXQA6ADoATQBhAHgAKAApACAALQBnAHQAIAAwACkAewAgAFMAdABhAHIAdAAtAFMAbABlAGUAcAAgAC0ATQBpAGwAbABpAHMAZQBjAG8AbgBkAHMAIAAxADUAMAAwADsAIABbAEsAVwBdADoAOgBNAGEAeAAoACkAfABPAHUAdAAtAE4AdQBsAGwAOwAgAGIAcgBlAGEAawAgAH0AOwAgAFMAdABhAHIAdAAtAFMAbABlAGUAcAAgAC0ATQBpAGwAbABpAHMAZQBjAG8AbgBkAHMAIAA1ADAAMAAgAH0A";
+function maximizeAdmin(){ try{ sh.Run('powershell -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -EncodedCommand '+MAXPS,0,false); }catch(e){} }
+
 /* ── 강사 플랫폼 열기: 크롬 앱 창(주소창 없음) · 크롬 없으면 기본 브라우저 ── */
 function openAdmin(){
+  /* [M5] 이미 열린 강사 플랫폼 창이 있으면 그 창만 앞으로(새 창을 또 열지 않음) */
+  try{ if(sh.AppActivate("교수전용 강의 플랫폼")){ maximizeAdmin(); say("열려 있는 창으로",1200); return; } }catch(e){}
   var cx=chromeExe();
   try{
-    if(cx){ sh.Run('"'+cx+'" --app="'+URL_ADMIN+'" --start-maximized',1,false); }
+    if(cx){
+      /* [M4] 위젯 한가운데를 중심으로 작은 창을 놓고 최대화 → 위젯이 있는 모니터에 열린다 */
+      var px=0, py=0;
+      try{ px=window.screenLeft+Math.round(W/2)-100; py=window.screenTop+Math.round(H/2)-100; }catch(e){}
+      sh.Run('"'+cx+'" --app="'+URL_ADMIN+'" --window-position='+px+','+py+' --window-size=200,200 --start-maximized',1,false);
+      maximizeAdmin();
+    }
     else  { sh.Run('"'+URL_ADMIN+'"',1,false); }
     say("여는 중…",1500);
   }catch(e){ try{ window.open(URL_ADMIN); }catch(e2){} }
