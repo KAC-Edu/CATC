@@ -19882,8 +19882,8 @@ ui.matRemoveSelected = function(){
 ui._matBulkRun = async function(destroy){
     var ids = ui._matBulkIds || []; if(!ids.length) return;
     var byId = {}; (ui._matAll||[]).forEach(function(m){ byId[m.id]=m; });
-    if(destroy && !confirm('자료실에서 ' + ids.length + '건을 휴지통으로 옮길까요?\n3일 뒤 자동으로 삭제되며, 그 전에는 되돌릴 수 있습니다.')) return;
-    if(destroy && !(await ui._matToolGuard(ids.map(function(id){ return byId[id]; })))) return;   // 20261210
+    if(destroy && !(await ui._matToolGuard(ids.map(function(id){ return byId[id]; })))) return;   // 20261210 · [K601] 비밀번호를 먼저 묻고
+    if(destroy && !confirm('자료실에서 ' + ids.length + '건을 휴지통으로 옮길까요?\n3일 뒤 자동으로 삭제되며, 그 전에는 되돌릴 수 있습니다.')) return;   // 그다음 삭제 확인
 
     var pb = document.getElementById('matProgress');
     var show = function(msg, bg){
