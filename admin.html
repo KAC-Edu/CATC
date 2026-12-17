@@ -55,7 +55,7 @@
     <style id="kacWkndCss">.flatpickr-day.kac-wknd:not(.selected):not(.inRange):not(.startRange):not(.endRange):not(.flatpickr-disabled){background:#eef2f7 !important;}.flatpickr-day.kac-wknd:not(.selected):not(.inRange){color:#64748b;}</style>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
-    <link rel="stylesheet" href="admin.css?v=261216K598">
+    <link rel="stylesheet" href="admin.css?v=261217K608">
     <link rel="stylesheet" href="kac-tokens.css?v=20260622">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=b260620c">
     <script>
@@ -539,6 +539,8 @@ setInterval(function(){ try{ var t=(document.getElementById('dashCourseTitle')||
     </div>
     <div id="headerDateTime" class="header-clock-large"></div>
     <div class="header-controls">
+        <!-- [K608] 과정 안에서는 왼쪽 로고 대신 과정명이 나오므로, 오른쪽 아이콘 앞에 작은 KAC 로고 -->
+        <img id="kacHdrLogoR" src="logo.png" alt="한국공항공사" onclick="ui.goHomePortal()" title="통합 교육 현황판으로 이동" onerror="this.style.display='none'">
         <div class="icon-btn-group">
             <!-- [K490] 통합 검색 — 돋보기(과정 안에서만 보임). 누르면 현재 화면 위에 검색 페이지가 크게 열림 -->
             <div class="control-icon-btn k490-btn" onclick="ui.k479Open()" title="통합 검색 (교수·교육생)">
