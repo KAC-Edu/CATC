@@ -62,21 +62,57 @@
     <script>
     /* [PC 화면 밀도 보정 2026-06-26]
        강사 플랫폼은 과거 브라우저 75% 줌 기준으로 UI를 맞춘 이력이 있어,
-       PC 100% 줌에서도 같은 작업 밀도로 보이도록 문서 배율을 자동 보정한다. */
+       PC 100% 줌에서도 같은 작업 밀도로 보이도록 문서 배율을 자동 보정한다.
+       [K614 2026-12-17] 창을 줄여도 배치가 바뀌지 않게 — 창 폭이 기준(DESIGN_W)보다 좁으면
+       화면 전체를 같은 비율로 축소만 하고, 폭 기준 @media 규칙은 '기준 폭' 화면인 것처럼 판정한다.
+       (카드가 2줄로 접히거나 글자가 눌리는 일 없음. 휴대폰·태블릿은 예전 그대로) */
     (function(){
       window.__catcDensityFitActive = true;
-      var BASE_ZOOM = 0.75;
-      var timer;
+      var BASE_ZOOM = 0.75, DESIGN_W = 1501;
+      var MOBILE = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
+      var timer, orig = (typeof WeakMap !== 'undefined') ? new WeakMap() : null, lastV = -1, lastN = -1;
+      function curZoom(){ return MOBILE ? BASE_ZOOM : BASE_ZOOM * Math.min(1, window.innerWidth / DESIGN_W); }
+      function virtW(){ return MOBILE ? window.innerWidth : Math.max(window.innerWidth, DESIGN_W); }
+      function evalBranch(b, V){
+        var ok = true;
+        var rest = b.replace(/\(\s*(min|max)-width\s*:\s*([\d.]+)px\s*\)/gi, function(_, mm, n){ n = parseFloat(n); if (mm.toLowerCase() === 'min' ? V < n : V > n) ok = false; return ''; });
+        if (!ok) return null;
+        rest = rest.replace(/\band\s+and\b/gi, 'and').replace(/^\s*and\b|\band\s*$/gi, '').replace(/\b(only\s+)?(screen|all)\s+and\s*$/i, '$2').trim();
+        return rest || 'all';
+      }
+      function walk(rules, V){
+        for (var i = 0; i < rules.length; i++){
+          var r = rules[i];
+          if (r.media && r.cssRules && typeof CSSMediaRule !== 'undefined' && r instanceof CSSMediaRule){
+            var o = orig.get(r); if (o === undefined){ o = r.media.mediaText; orig.set(r, o); }
+            if (/(min|max)-width/i.test(o)){
+              var out = o.split(',').map(function(b){ return evalBranch(b, V); }).filter(function(x){ return x !== null; });
+              var t = out.length ? out.join(', ') : 'not all';
+              if (r.media.mediaText !== t){ try { r.media.mediaText = t; } catch(e){} }
+            }
+            walk(r.cssRules, V);
+          }
+        }
+      }
+      function fixMedia(force){
+        if (MOBILE || !orig) return;
+        var V = virtW(), sheets = document.styleSheets;
+        if (!force && V === lastV && sheets.length === lastN) return;
+        lastV = V; lastN = sheets.length;
+        for (var i = 0; i < sheets.length; i++){ var rs = null; try { rs = sheets[i].cssRules; } catch(e){} if (rs) walk(rs, V); }
+      }
       function fit(){
-        var el = document.documentElement;
-        el.style.zoom = String(BASE_ZOOM);
-        el.style.setProperty('--app-h', (window.innerHeight / BASE_ZOOM) + 'px');
+        var el = document.documentElement, z = curZoom();
+        el.style.zoom = String(z);
+        el.style.setProperty('--app-h', (window.innerHeight / z) + 'px');
+        try { fixMedia(); } catch(e){}
       }
       function soon(){ clearTimeout(timer); timer=setTimeout(fit, 80); }
       window.addEventListener('resize', soon);
-      window.addEventListener('load', fit);
+      window.addEventListener('load', function(){ fit(); try { fixMedia(true); } catch(e){} });
       document.addEventListener('DOMContentLoaded', fit);
-      [250,900,1800,3200].forEach(function(ms){ setTimeout(fit, ms); });
+      [250,900,1800,3200,6000].forEach(function(ms){ setTimeout(function(){ fit(); try { fixMedia(true); } catch(e){} }, ms); });
+      setInterval(function(){ try { fixMedia(); } catch(e){} }, 2000);   // 나중에 붙는 <style>도 같은 기준으로
     })();
     </script>
 <style>/* [K322] 입교안내 '교육과정 안내' 가상 페이지 — 다른 쪽처럼 카드형으로 */
