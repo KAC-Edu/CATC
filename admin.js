@@ -13923,7 +13923,7 @@ const bgmPlayer = {
     _audio: null,
     _currentNum: -1,   // 현재 재생 중인 트랙 번호
     /* [K318] 곡 이름 — 플레이어에 '배경음 8번' 대신 곡명으로 보인다(없으면 번호) */
-    _TITLES: { 1:'Airport Lounge', 2:'Backbay Lounge', 3:'Bossa Antigua', 4:'Dispersion Relation', 5:'Easy Lemon', 6:'George Street Shuffle', 7:'Lobby Time', 8:'Off to Osaka', 9:'Poppers and Prosecco', 10:'Sidewalk Shade', 11:'Vivacity' },
+    _TITLES: {},   // [K610] 곡을 새로 넣으면서 옛 곡 이름표가 엉뚱하게 붙던 것 제거 — 번호로 표시
     _title: function(n){ return this._TITLES[n] || ('배경음 ' + n + '번'); },
     _prevNum: -1,       // 중복 방지용 이전 번호
     _panelOpen: false,
@@ -13936,8 +13936,8 @@ const bgmPlayer = {
     _BASE_URL: 'https://raw.githubusercontent.com/kac-edu/CATC/main/',
     _LS_VOL: 'kac_bgm_vol',
     _SS_STATE: 'kac_bgm_state',     // sessionStorage: 새로고침 시 이어듣기용
-    _LS_TRACKS: 'kac_bgm_tracks_v261211',   // localStorage: 음원 목록 캐시 — [K317] 배경음 전면 교체로 이름을 바꿔 옛 목록(6시간 캐시)을 버림
-    _TRACKS_TTL: 6 * 60 * 60 * 1000,// 캐시 유효시간 6시간
+    _LS_TRACKS: 'kac_bgm_tracks_v261217',   // [K610] 옛 목록(1~11번) 버림   // localStorage: 음원 목록 캐시 — [K317] 배경음 전면 교체로 이름을 바꿔 옛 목록(6시간 캐시)을 버림
+    _TRACKS_TTL: 10 * 60 * 1000,   // [K610] 6시간 → 10분: 새 곡 넣으면 금방 반영// 캐시 유효시간 6시간
     _AUDIO_EXT: ['mp3','m4a','aac','ogg','oga','wav','opus','flac'],
 
     _nums: [],          // 재생 가능한 트랙 번호 목록 (예: [1,2,...,15,16,17])
@@ -14065,6 +14065,17 @@ const bgmPlayer = {
         this._discover();     // GitHub에서 최신 음원 목록 자동 갱신(비동기, 실패해도 무방)
         this._audio = new Audio();
         this._audio.loop = false;  // 곡이 끝나면 onended로 다음 랜덤 곡 재생
+        // [K610] 목록에 남은 옛 번호(지운 곡)라 재생이 안 되면 → 목록을 새로 받아 다른 곡으로
+        this._errN = 0;
+        this._audio.addEventListener('error', async () => {
+            if (!this._audio.src || this._errN >= 3) return;
+            this._errN++;
+            try { localStorage.removeItem(this._LS_TRACKS); sessionStorage.removeItem(this._SS_STATE); } catch (e) {}
+            try { await this._discover(); } catch (e) {}
+            this._currentNum = -1;
+            this.playRandom();
+        });
+        this._audio.addEventListener('playing', () => { this._errN = 0; });
 
         // 볼륨 복원
         const savedVol = parseFloat(localStorage.getItem(this._LS_VOL) ?? '0.4');
