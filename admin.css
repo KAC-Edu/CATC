@@ -10591,3 +10591,10 @@ html body #view-home .home-weather-row > #k575MapSeg, html body #view-home .home
 html body #view-home .home-weather-toggle > #homeWxNow{ flex:0 0 auto !important; max-width:none !important; overflow:visible !important; }
 html body #view-home .home-weather-toggle > #homeWxNow > *{ flex-shrink:0; overflow:visible; }
 html body #view-home .home-weather-toggle > #homeWxUpdated{ flex:1 1 auto !important; min-width:0 !important; overflow:hidden !important; white-space:nowrap !important; text-overflow:ellipsis !important; }
+
+
+/* [K608] 과정 화면 상단바 — 오른쪽 아이콘 묶음 앞에 작은 KAC 로고 (첫 화면은 왼쪽 로고 그대로) */
+#kacHdrLogoR{ display:none; }
+html body.in-course .header-controls{ display:flex; align-items:center; }
+html body.in-course #kacHdrLogoR{ display:block; height:30px; width:auto; margin-right:16px; opacity:.95; cursor:pointer; flex-shrink:0; }
+html body.in-course #kacHdrLogoR:hover{ opacity:1; }
