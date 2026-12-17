@@ -1,0 +1,256 @@
+﻿<!DOCTYPE html>
+<html>
+<!-- ═══════════════════════════════════════════════════════════════
+     KAC 강사플랫폼 위젯 (미니)   VERSION: M3 | 2026.12.17
+     M3: 강사 플랫폼을 go.html?to=admin.html 로 연다 → 강의장 내부 서버(IP가 바뀌어도 자동)로 연결
+     M2: ① 설치 때 예전 위젯(KAC 종합플랫폼·바로가기 위젯)을 끄고 정리 — 파일은 지우지 않고 %APPDATA%\KAC\_이전위젯 으로 옮김
+         ② 스스로 업데이트 — 켤 때·6시간마다 kac_widget_ver.txt 를 보고 새 판이면 받아서 바꿔 켬
+         ③ 이동 모드에서 ↻ = 지금 바로 업데이트 확인
+     ▶ 처음 한 번 : 내려받아 실행만 하면 끝 — 자동으로
+                    ① %APPDATA%\KAC_강사 에 자기 복사
+                    ② 윈도우 시작 시 자동 실행 등록
+                    ③ 바탕화면에 '강사 플랫폼 위젯' 아이콘 생성
+     ▶ 누르기    : 크롬 앱 창(주소창 없음)으로 강사 플랫폼 열기
+     ▶ 3초 꾹    : 이동 모드 → 끌어서 놓으면 위치 저장 · ↻ 업데이트 확인 · ✕ 위젯 닫기
+     ═══════════════════════════════════════════════════════════════ -->
+<head>
+<hta:application id="kacMini"
+  applicationname="KAC강사플랫폼위젯"
+  border="none" caption="no" sysmenu="no"
+  maximizebutton="no" minimizebutton="no"
+  showintaskbar="no" singleinstance="yes"
+  contextmenu="no" selection="no" scroll="no" innerborder="no" />
+<meta http-equiv="x-ua-compatible" content="IE=9">
+<meta charset="utf-8">
+<title>강사 플랫폼</title>
+<style>
+html,body{ margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#0b1d3a; font-family:'맑은 고딕','Malgun Gothic',sans-serif; cursor:pointer; }
+#card{ position:absolute; left:0; top:0; right:0; bottom:0; border:2px solid #1e3a6b; text-align:center; }
+#ball{ width:58px; height:58px; line-height:58px; margin:12px auto 6px; border-radius:50%; background:#1d4ed8; color:#fff; font-size:19px; font-weight:bold; }
+#lab{ color:#e2e8f0; font-size:13px; font-weight:bold; letter-spacing:-1px; }
+body.moving #card{ border-color:#facc15; background:#1e293b; cursor:move; }
+body.moving #lab{ color:#facc15; }
+#u{ display:none; position:absolute; left:3px; top:3px; width:22px; height:22px; line-height:20px; border-radius:50%; background:#2563eb; color:#fff; font-size:14px; font-weight:bold; text-align:center; cursor:pointer; }
+body.moving #u{ display:block; }
+#x{ display:none; position:absolute; right:3px; top:3px; width:22px; height:22px; line-height:20px; border-radius:50%; background:#dc2626; color:#fff; font-size:14px; font-weight:bold; text-align:center; cursor:pointer; }
+body.moving #x{ display:block; }
+#msg{ display:none; position:absolute; left:0; right:0; bottom:0; padding:3px 2px; background:#166534; color:#fff; font-size:11px; text-align:center; }
+</style>
+<script>
+var VER=3;   /* M3 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
+var BASE="https://kac-edu.github.io/CATC/";
+var URL_ADMIN=BASE+"go.html?to=admin.html";   /* [M3] 내부 서버로 넘겨 주는 고정 주소 */
+var HOLD_MS=3000;
+var W=116, H=116;
+var fso=null, sh=null;
+try{ fso=new ActiveXObject("Scripting.FileSystemObject"); sh=new ActiveXObject("WScript.Shell"); }catch(e){}
+var RUNKEY="HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\KAC강사플랫폼위젯";
+function appDir(){ try{ return sh.ExpandEnvironmentStrings("%APPDATA%")+"\\KAC_강사"; }catch(e){ return ""; } }
+function tgtPath(){ return appDir()+"\\강사플랫폼_위젯.hta"; }
+function cfgPath(){ return appDir()+"\\위치.txt"; }
+function selfPath(){
+  try{ var m=String(kacMini.commandLine).match(/"([^"]+\.hta)"/i); if(m) return m[1]; }catch(e){}
+  try{ return decodeURIComponent(String(location.pathname).replace(/^\/+/,"")).replace(/\//g,"\\"); }catch(e){}
+  return "";
+}
+function chromeExe(){
+  try{
+    var la=sh.ExpandEnvironmentStrings("%LOCALAPPDATA%");
+    var c=["C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe","C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",la+"\\Google\\Chrome\\Application\\chrome.exe"];
+    for(var i=0;i<c.length;i++) if(fso.FileExists(c[i])) return c[i];
+  }catch(e){}
+  return "";
+}
+function say(t,ms){
+  var m=document.getElementById("msg"); if(!m) return;
+  m.innerText=t; m.style.display="block";
+  if(ms) setTimeout(function(){ m.style.display="none"; }, ms);
+}
+
+/* ── 자가 설치: 안전 폴더 복사 · 자동 실행 · 바탕화면 아이콘 ── */
+function install(){
+  if(!fso||!sh) return false;
+  var dir=appDir(), tgt=tgtPath(), src=selfPath();
+  try{ if(!fso.FolderExists(dir)) fso.CreateFolder(dir); }catch(e){ return false; }
+  var moved=false;
+  if(src && fso.FileExists(src) && src.toLowerCase()!==tgt.toLowerCase()){
+    try{ fso.CopyFile(src,tgt,true); moved=true; }catch(e){}
+  }
+  try{ sh.RegWrite(RUNKEY,'mshta.exe "'+tgt+'"',"REG_SZ"); }catch(e){}
+  try{
+    var lnk=sh.SpecialFolders("Desktop")+"\\강사 플랫폼 위젯.lnk";
+    if(!fso.FileExists(lnk)){
+      var s=sh.CreateShortcut(lnk);
+      s.TargetPath=sh.ExpandEnvironmentStrings("%SystemRoot%")+"\\System32\\mshta.exe";
+      s.Arguments='"'+tgt+'"';
+      s.WorkingDirectory=dir;
+      var cx=chromeExe(); s.IconLocation=(cx?cx:s.TargetPath)+",0";
+      s.Description="KAC 강사 플랫폼 위젯";
+      s.Save();
+    }
+  }catch(e){}
+  return moved;
+}
+
+/* ── 예전 위젯 정리 (한 번만) — 지우지 않고 끄고·옮기기 ──
+   개발자 PC(D:\30_플랫폼\36_바로가기 위젯 이 있는 PC)는 큰 위젯을 쓰므로 건드리지 않는다 */
+function cleanupOld(){
+  if(!fso||!sh) return;
+  try{ if(fso.FolderExists("D:\\30_플랫폼\\36_바로가기 위젯")) return; }catch(e){}
+  var flag=appDir()+"\\정리완료.txt";
+  try{ if(fso.FileExists(flag)) return; }catch(e){}
+  function isOld(t){ t=String(t||"").toLowerCase(); return t.indexOf("kac_강사")<0 && (t.indexOf("\\kac\\")>-1 || t.indexOf("바로가기_위젯")>-1 || t.indexOf("종합플랫폼")>-1); }
+  /* ① 실행 중인 예전 위젯 끄기 */
+  try{
+    var wmi=GetObject("winmgmts:\\\\.\\root\\cimv2");
+    var ps=new Enumerator(wmi.ExecQuery("SELECT * FROM Win32_Process WHERE Name='mshta.exe'"));
+    for(;!ps.atEnd();ps.moveNext()){ var pr=ps.item(); try{ if(isOld(pr.CommandLine)) pr.Terminate(); }catch(e){} }
+  }catch(e){}
+  /* ② 자동 실행 끄기 */
+  try{ sh.RegDelete("HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\KAC바로가기"); }catch(e){}
+  /* ③ 예전 위젯 바로가기 아이콘 정리 (바탕화면·시작 메뉴) */
+  var dirs=[]; try{ dirs.push(sh.SpecialFolders("Desktop")); dirs.push(sh.SpecialFolders("Programs")); dirs.push(sh.SpecialFolders("AllUsersDesktop")); }catch(e){}
+  for(var d=0; d<dirs.length; d++){
+    try{
+      var fe=new Enumerator(fso.GetFolder(dirs[d]).Files);
+      for(;!fe.atEnd();fe.moveNext()){
+        var f=fe.item(), nm=String(f.Name).toLowerCase();
+        try{
+          if(/\.lnk$/.test(nm)){ var k=sh.CreateShortcut(f.Path); if(isOld(k.TargetPath+" "+k.Arguments) || nm.indexOf("kac 종합플랫폼")>-1) f.Delete(true); }
+        }catch(e){}
+      }
+    }catch(e){}
+  }
+  /* ④ 예전 위젯 파일은 _이전위젯 폴더로 옮겨 둔다(삭제 안 함) */
+  try{
+    var kd=sh.ExpandEnvironmentStrings("%APPDATA%")+"\\KAC";
+    if(fso.FolderExists(kd)){
+      var bk=kd+"\\_이전위젯"; if(!fso.FolderExists(bk)) fso.CreateFolder(bk);
+      var ke=new Enumerator(fso.GetFolder(kd).Files);
+      for(;!ke.atEnd();ke.moveNext()){ var kf=ke.item(); try{ if(/\.hta$/i.test(kf.Name)) fso.MoveFile(kf.Path, bk+"\\"+kf.Name+"."+(new Date().getTime())); }catch(e){} }
+    }
+  }catch(e){}
+  try{ var ff=fso.CreateTextFile(flag,true); ff.Write(String(new Date())); ff.Close(); }catch(e){}
+}
+
+/* ── 스스로 업데이트 ── */
+function httpGet(u,bin){
+  var x=new ActiveXObject("MSXML2.ServerXMLHTTP.6.0");
+  try{ x.setTimeouts(5000,5000,10000,20000); }catch(e){}
+  x.open("GET",u+(u.indexOf("?")<0?"?":"&")+"t="+(new Date().getTime()),false);
+  x.send();
+  if(x.status!==200) throw new Error("HTTP "+x.status);
+  return bin? x.responseBody : x.responseText;
+}
+function checkUpdate(manual){
+  try{
+    var r=parseInt(String(httpGet(BASE+"kac_widget_ver.txt",false)).replace(/[^0-9]/g,""),10);
+    if(isNaN(r) || r<=VER){ if(manual) say("최신판입니다 (M"+VER+")",2000); return; }
+    say("새 판 M"+r+" 받는 중…",0);
+    var body=httpGet(BASE+"kac_widget.hta",true);
+    var tgt=tgtPath(), tmp=tgt+".new";
+    var st=new ActiveXObject("ADODB.Stream"); st.Type=1; st.Open(); st.Write(body); st.SaveToFile(tmp,2); st.Close();
+    if(fso.GetFile(tmp).Size<2000) throw new Error("받은 파일이 너무 작음");
+    try{ if(fso.FileExists(tgt+".bak")) fso.DeleteFile(tgt+".bak",true); }catch(e){}
+    try{ fso.MoveFile(tgt,tgt+".bak"); }catch(e){}
+    fso.MoveFile(tmp,tgt);
+    sh.Run('cmd /c ping -n 2 127.0.0.1 >nul & start "" mshta.exe "'+tgt+'"',0,false);
+    window.close();
+  }catch(e){ if(manual) say("업데이트 확인 실패 — 인터넷 연결을 확인하세요",3000); }
+}
+
+/* ── 강사 플랫폼 열기: 크롬 앱 창(주소창 없음) · 크롬 없으면 기본 브라우저 ── */
+function openAdmin(){
+  var cx=chromeExe();
+  try{
+    if(cx){ sh.Run('"'+cx+'" --app="'+URL_ADMIN+'" --start-maximized',1,false); }
+    else  { sh.Run('"'+URL_ADMIN+'"',1,false); }
+    say("여는 중…",1500);
+  }catch(e){ try{ window.open(URL_ADMIN); }catch(e2){} }
+}
+
+/* ── 위치 저장·복원 ── */
+function loadPos(){
+  var sw=1280, sh2=720;
+  try{ sw=screen.availWidth||1280; sh2=screen.availHeight||720; }catch(e){}
+  var x=sw-W-24, y=120;
+  try{
+    if(fso.FileExists(cfgPath())){
+      var t=fso.OpenTextFile(cfgPath(),1).ReadAll().split(",");
+      var a=parseInt(t[0],10), b=parseInt(t[1],10);
+      if(!isNaN(a)&&!isNaN(b)&&a>-sw&&a<sw*3&&b>-40&&b<sh2*2){ x=a; y=b; }
+    }
+  }catch(e){}
+  try{ window.moveTo(x,y); }catch(e){}
+}
+function savePos(){
+  try{ var f=fso.CreateTextFile(cfgPath(),true); f.Write(window.screenLeft+","+window.screenTop); f.Close(); }catch(e){}
+}
+
+/* ── 누르기 / 3초 꾹 → 이동 ── */
+var moving=false, timer=null, start=null, dragged=false;
+function down(e){
+  e=e||window.event;
+  start={x:e.clientX,y:e.clientY}; dragged=false;
+  if(moving) return;
+  if(timer) clearTimeout(timer);
+  timer=setTimeout(function(){
+    timer=null; moving=true; document.body.className="moving";
+    say("이동 모드 — 끌어서 놓기",0);
+  },HOLD_MS);
+}
+function move(e){
+  e=e||window.event; if(!start) return;
+  if(!moving){
+    if(Math.abs(e.clientX-start.x)>8||Math.abs(e.clientY-start.y)>8){ if(timer){ clearTimeout(timer); timer=null; } }
+    return;
+  }
+  dragged=true;
+  try{ window.moveTo(window.screenLeft+(e.clientX-start.x), window.screenTop+(e.clientY-start.y)); }catch(x){}
+}
+function up(){
+  var wasTimer=!!timer;
+  if(timer){ clearTimeout(timer); timer=null; }
+  if(moving){
+    if(dragged){ savePos(); moving=false; document.body.className=""; say("위치 저장",1200); }
+    start=null; dragged=false; return;
+  }
+  if(wasTimer && start) openAdmin();
+  start=null;
+}
+function closeMe(e){ e=e||window.event; if(e) e.cancelBubble=true; savePos(); window.close(); }
+
+window.onload=function(){
+  try{ window.resizeTo(W,H); }catch(e){}
+  var moved=install();
+  cleanupOld();
+  if(moved){
+    /* 내려받은 곳에서 실행됨 → 설치본으로 다시 켜고 이 창은 닫는다 */
+    /* 같은 위젯은 하나만 뜨므로(singleinstance) 이 창이 닫힌 뒤 1초 후에 켠다 */
+    try{ sh.Run('cmd /c ping -n 2 127.0.0.1 >nul & start "" mshta.exe "'+tgtPath()+'"',0,false); }catch(e){}
+    window.close(); return;
+  }
+  loadPos();
+  document.onmousedown=down;
+  document.onmousemove=move;
+  document.onmouseup=up;
+  window.onblur=function(){ if(timer){ clearTimeout(timer); timer=null; } start=null; };
+  document.getElementById("x").onmousedown=function(e){ e=e||window.event; e.cancelBubble=true; };
+  document.getElementById("x").onmouseup=closeMe;
+  document.getElementById("u").onmousedown=function(e){ e=e||window.event; e.cancelBubble=true; };
+  document.getElementById("u").onmouseup=function(e){ e=e||window.event; e.cancelBubble=true; moving=false; document.body.className=""; start=null; checkUpdate(true); };
+  setTimeout(function(){ checkUpdate(false); },5000);
+  setInterval(function(){ checkUpdate(false); },6*60*60*1000);
+};
+</script>
+</head>
+<body>
+<div id="card" title="강사 플랫폼 열기 · 3초 꾹 누르면 이동">
+  <div id="ball">강사</div>
+  <div id="lab">강사 플랫폼</div>
+</div>
+<div id="u" title="지금 업데이트 확인">↻</div>
+<div id="x" title="위젯 닫기">✕</div>
+<div id="msg"></div>
+</body>
+</html>
