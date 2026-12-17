@@ -10598,3 +10598,13 @@ html body #view-home .home-weather-toggle > #homeWxUpdated{ flex:1 1 auto !impor
 html body.in-course .header-controls{ display:flex; align-items:center; }
 html body.in-course #kacHdrLogoR{ display:block; order:99; height:30px; width:auto; margin-left:16px; margin-right:0; opacity:.95; cursor:pointer; flex-shrink:0; }   /* [K609] 아이콘 묶음 오른쪽(맨 끝)으로 */
 html body.in-course #kacHdrLogoR:hover{ opacity:1; }
+
+/* [K610] 닫기(X) 버튼 정리 — 동그라미가 타원으로 찌그러지던 것(flex-basis 36px vs 높이 50px) 바로잡고,
+   키보드 포커스만으로 빨갛게 빛나던 것 없앰(빨강은 마우스 올렸을 때만). 마우스 대도 안 변하던 X들도 빨강으로 통일 */
+html body .entry-choice-card .entry-choice-close,
+html body .entry-choice-card:not(.dashboard-choice) .entry-choice-close{ flex:0 0 46px !important; width:46px !important; height:46px !important; min-width:46px !important; padding:0 !important; border-radius:50% !important; font-size:19px !important; }
+html body .entry-choice-close:focus-visible:not(:hover){ background:#f1f5f9 !important; color:#475569 !important; outline:2px solid #94a3b8 !important; outline-offset:2px; box-shadow:none !important; }
+html body .entry-choice-close:focus:not(:focus-visible){ outline:none !important; }
+html body button[aria-label="닫기"][style*="border-radius:50%"]:hover,
+html body .prof-editor-close:hover,
+html body .k386-x:hover{ background:#dc2626 !important; color:#fff !important; }
