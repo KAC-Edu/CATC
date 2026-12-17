@@ -23129,6 +23129,21 @@ ui.openScheduleView = function(){
     np.style.cssText = 'flex:0 0 36vw;height:100%;overflow:auto;background:#f8fafc;border-left:4px solid #1e3a8a;padding:30px 30px 90px;box-sizing:border-box;';
     np.innerHTML = ui._gtfNotesHTML(0);
     ov.appendChild(np);
+    /* [K604] 전달 사항이 길어도 스크롤 없이 한 화면에 — 넘치면 글자를 줄여 맞춘다(발표 중 드래그 불필요) */
+    ui._gtfFit = function(){
+      var p = document.getElementById('gtfNotes'); if(!p) return;
+      var kids = Array.prototype.slice.call(p.children); if(!kids.length) return;
+      var box = p.querySelector(':scope > .gtf-fit');
+      if(!box){ box = document.createElement('div'); box.className = 'gtf-fit'; kids.forEach(function(k){ box.appendChild(k); }); p.appendChild(box); }
+      box.style.zoom = '1';
+      var cs = getComputedStyle(p), avail = p.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      var h = box.scrollHeight;
+      if(h > avail && avail > 50){ var z = Math.max(0.5, avail / h); box.style.zoom = String(z); if(box.scrollHeight * z > avail) box.style.zoom = String(Math.max(0.5, z * avail / (box.scrollHeight * z))); }
+    };
+    np.style.overflow = 'hidden'; np.style.paddingBottom = '24px';
+    try{ new MutationObserver(function(){ clearTimeout(ui._gtfFitT); ui._gtfFitT = setTimeout(ui._gtfFit, 30); }).observe(np, { childList: true }); }catch(e){}
+    window.addEventListener('resize', function(){ if(document.getElementById('gtfNotes')) ui._gtfFit(); });
+    setTimeout(ui._gtfFit, 50);
     var eb = document.createElement('button'); eb.id = 'gtfEditBtn'; eb.type = 'button'; eb.title = '전달 사항 내용 수정';   // [K325]
     eb.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> 내용 수정';
     eb.style.cssText = 'position:fixed;top:26px;right:88px;z-index:5;height:46px;padding:0 18px;border:none;border-radius:999px;background:#1d4ed8;color:#fff;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 4px 14px rgba(29,78,216,.3);';
@@ -23145,7 +23160,9 @@ ui.openScheduleView = function(){
   }catch(e){}
   try{   /* [K324] 쪽 넘김(◀ 1/2 ▶)은 시간표를 가리지 않게 오른쪽 아래로 */
     var gn = ov.querySelector('#gtfNav');
-    if(gn){ ov.appendChild(gn); gn.style.position = 'fixed'; gn.style.left = 'auto'; gn.style.right = '22px'; gn.style.bottom = '22px'; gn.style.transform = 'none'; gn.style.zIndex = '5'; }
+    var _stg = ov.querySelector('#gtfStage');   // [K604] 좌우 화면이면 시간표 칸 오른쪽 아래(전달 사항을 가리지 않게)
+    if(gn && _stg){ _stg.appendChild(gn); gn.style.position = 'absolute'; gn.style.left = 'auto'; gn.style.right = '22px'; gn.style.bottom = '22px'; gn.style.transform = 'none'; gn.style.zIndex = '5'; }
+    else if(gn){ ov.appendChild(gn); gn.style.position = 'fixed'; gn.style.left = 'auto'; gn.style.right = '22px'; gn.style.bottom = '22px'; gn.style.transform = 'none'; gn.style.zIndex = '5'; }
   }catch(e){}
   try{ ui._undoPageZoom && ui._undoPageZoom(ov); }catch(e){}
   try{ var rf = ov.requestFullscreen || ov.webkitRequestFullscreen; if(rf){ var p = rf.call(ov); if(p && p.catch) p.catch(function(){}); } }catch(e){}
@@ -23320,42 +23337,24 @@ ui._gtfNotes = {
   foot: '※ 시간표와 일정은 변동될 수 있습니다.'
 };
 /* [K600] 신입사원 반별 기본 전달 사항 — 78기 세부 시간표(2027.1.11~1.22) 기준 */
-ui._gtfNotesBy = (function(){
-  var otp = ['fa-clock', '매일 <R>08:50</R> 강의장 화면에 <B>OTP</B>가 뜹니다. 출결 후 자리에서 <b>수업을 준비</b>해 주세요.'];
-  var bus = ['fa-bus', '퇴교차량은 <B>오송역 방향</B>, <B>청주터미널 방향</B>으로 각각 운행합니다. (약 <R>30분</R>)<br>청주공항 신청자는 두 차량 중 하나가 <b>경유</b>해 공항으로 이동합니다. (약 <R>1시간</R>)'];
-  var w1c = [
-    ['fa-utensils', '월요일 <b>환영만찬</b> — <B>경화대반점</B> (버스 <R>17:40</R> 출발)'],
-    ['fa-people-group', '팀빌딩① <b>모두의 서바이벌</b> — <B>국제동 로비</B>에서 조별 착석'],
-    ['fa-person-running', '팀빌딩② <b>온앤오프 체육대회</b> — <B>문의초 체육관</B> (버스 <R>15:00</R>부터 4개 조씩 출발)']
-  ];
-  var w2c = ['fa-plane', '<b>김포공항 견학</b> — 버스 <R>08:30</R> 출발, <B>본사·김포공항</B> 견학과 CEO 특강 후 <b>당일 복귀</b>'];
-  var foot = '※ 시간표와 일정은 변동될 수 있습니다.';
+ui._gtfNotesBy = (function(){   /* [K600·K604] 신입사원 반별 기본 전달 사항 — 장소·세부는 시간표에 있으므로 꼭 알아야 할 것만 간략히 */
+  var otp = ['fa-clock', '매일 <R>08:50</R> 강의장 화면 <B>OTP</B>로 출결'];
+  var bus = ['fa-bus', '퇴교차량: <B>오송역</B>·<B>청주터미널</B> 방향 (청주공항은 경유)'];
+  var foot = '※ 장소·세부 일정은 시간표를 확인하세요.';
+  var mk = function(zoom){ return {
+    common: [ otp, ['fa-video', zoom], bus ],
+    w1: { title: '1주차', items: [
+      ['fa-utensils', '월 환영만찬 — 버스 <R>17:40</R> 출발'],
+      ['fa-person-running', '목 체육대회 — 버스 <R>15:00</R>부터 출발'],
+      ['fa-house', '금 <R>14:10</R> 퇴교차량 출발'] ] },
+    w2: { title: '2주차', items: [
+      ['fa-plane', '화 김포공항 견학 — 버스 <R>08:30</R> 출발'],
+      ['fa-award', '금 수료식 <R>14:00</R> · 근무지 발표 <R>14:40</R>'],
+      ['fa-house', '금 <R>15:10</R> 퇴교차량 출발'] ] },
+    foot: foot }; };
   return {
-    safe: {
-      common: [ otp, ['fa-video', '<B>일반직</B>과 동시에 진행되어, 일부 과목은 <B>Zoom</B>으로 <B>하늘관 강당 스크린</B>을 통해 수강합니다.'], bus ],
-      w1: { title: '1주차', items: w1c.concat([
-        ['fa-user-tie', '<b>인사부 면담</b> — <B>하늘관 A·C 강의실</B>'],
-        ['fa-house', '금요일 <R>14:10</R> 퇴교차량 출발'] ]) },
-      w2: { title: '2주차', items: [ w2c,
-        ['fa-comments', '<b>선배와의 대화</b> — <B>하늘관 강당</B>(전체) 후 직렬별 <B>하늘관 강의장 4곳</B>, 끝나고 간식 제공'],
-        ['fa-pen-to-square', '<b>필기평가</b> — <B>하늘관 강당, D·F 강의실</B>'],
-        ['fa-award', '<b>수료식</b> — 강의장에서 영상 시청 (<b>수상자만 국제동</b>으로 이동)'],
-        ['fa-house', '금요일 수료식 후 <R>15:10</R> 퇴교차량 출발'] ] },
-      foot: foot
-    },
-    gen: {
-      common: [ otp, ['fa-video', '<B>안전직</B>과 동시에 진행되어, 일부 과목은 <B>Zoom</B>으로 <B>국제동 세미나홀 스크린</B>을 통해 수강합니다.'], bus ],
-      w1: { title: '1주차', items: w1c.concat([
-        ['fa-user-tie', '<b>인사부 면담</b> — <B>국제동 A·B 강의실</B>'],
-        ['fa-house', '금요일 <R>14:10</R> 퇴교차량 출발'] ]) },
-      w2: { title: '2주차', items: [ w2c,
-        ['fa-laptop', '<b>AI 활용 강의</b> — <b>노트북 충전</b>해서 지참 (태블릿 대여 가능)'],
-        ['fa-comments', '<b>선배와의 대화</b> — <B>국제동 세미나홀</B>(전체) 후 직렬별 <B>국제동 B·하늘관 강의실</B>, 끝나고 간식 제공'],
-        ['fa-pen-to-square', '<b>필기평가</b> — <B>국제동 세미나홀, A·B 강의실</B>'],
-        ['fa-award', '<b>수료식</b> — <B>국제동 세미나홀</B>'],
-        ['fa-house', '금요일 수료식 후 <R>15:10</R> 퇴교차량 출발'] ] },
-      foot: foot
-    }
+    safe: mk('<B>Zoom 시청</B> 표시 과목은 하늘관 강당 스크린으로 수강'),
+    gen:  mk('<B>Zoom 시청</B> 표시 과목은 국제동 세미나홀 스크린으로 수강')
   };
 })();
 ui._gtfNotesHTML = function(week){
