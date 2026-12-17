@@ -25341,4 +25341,17 @@ document.addEventListener('keydown', function(e){ if(e.key==='Escape') try{ wind
     try{ ui.showAlert(msg); }catch(_){ alert(msg); }
   };
 })();
+/* [K613] '바탕화면 위젯 받기' — 강사 플랫폼 버튼 하나짜리 위젯(zip) 내려받기 + 설치 안내.
+   위젯은 처음 실행 때 예전 위젯(KAC 종합플랫폼·바로가기 위젯)을 끄고 정리하며, 이후 스스로 업데이트한다. */
+window.k613Widget=function(){
+  try{ var a=document.createElement('a'); a.href='KAC_강사플랫폼_위젯.zip?v='+Date.now(); a.download='KAC_강사플랫폼_위젯.zip'; document.body.appendChild(a); a.click(); a.remove(); }catch(_){ }
+  var msg='위젯을 내려받았습니다. 한 번만 설치하면 됩니다.\n\n'
+    +'1. 내려받은 [KAC_강사플랫폼_위젯.zip]을 열기\n'
+    +'2. 안의 [강사플랫폼_위젯]을 두 번 눌러 실행 (보안 경고가 뜨면 [열기]/[실행])\n'
+    +'3. 끝 — 바탕화면에 위젯이 뜨고, 예전 위젯은 자동으로 정리됩니다\n\n'
+    +'· 위젯을 누르면 주소창 없는 창으로 강사 플랫폼이 열립니다\n'
+    +'· 3초 꾹 누르면 위치를 옮길 수 있습니다 (↻ 업데이트 확인 · ✕ 닫기)\n'
+    +'· 새 판이 나오면 위젯이 스스로 업데이트합니다';
+  try{ ui.showAlert(msg); }catch(_){ alert(msg); }
+};
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
