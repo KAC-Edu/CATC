@@ -23124,7 +23124,7 @@ ui.openScheduleView = function(){
   var split = false;   // [K319] 신입사원 과정: 왼쪽 시간표 + 오른쪽 전달 사항
   try{ split = /신입사원/.test((document.getElementById('dashCourseTitle')||{}).innerText || '') && !!ui._gtfNotesHTML; }catch(e){}
   /* [K599] 일반 과정도 입교안내에서 시간표를 열면 좌우(오른쪽 전달 사항) — 내용은 과정별 저장, 없으면 '특이사항 없음' */
-  ui._gtfNb = split; ui._gtfCustom = null; ui._gtfDraft = null;
+  ui._gtfNb = split; ui._gtfCustom = null; ui._gtfDraft = null; ui._gtfPages = 1; ui._gtfWeek = 0;   // [K607] PDF 를 읽으면 장수로 바뀜
   /* [K600] 신입사원도 반별로 따로 저장·따로 기본 문구 (안전직 / 일반직 — 안내 장소가 다름) */
   try{ var _tt = (document.getElementById('dashCourseTitle')||{}).innerText || ''; ui._gtfKind = /안전/.test(_tt) ? 'safe' : (/일반/.test(_tt) ? 'gen' : ''); }catch(e){ ui._gtfKind = ''; }
   if(!ui._gtfNotesBase) ui._gtfNotesBase = ui._gtfNotes;
@@ -23202,9 +23202,9 @@ ui.openScheduleView = function(){
     cv.style.width = Math.floor(cv.width * r) + 'px'; cv.style.height = Math.floor(cv.height * r) + 'px';
     cur = n;
     if(split){
-      var wk = (pdf.numPages >= 2 && n <= 2) ? n : 0; ui._gtfWeek = wk;
+      ui._gtfPages = pdf.numPages; var wk = n; ui._gtfWeek = wk;   // [K607] 1쪽=1주차 … N쪽=N주차
       var npx = document.getElementById('gtfNotes'); if(npx){ npx.innerHTML = ui._gtfNotesHTML(wk); npx.scrollTop = 0; }
-      var bd = document.getElementById('gtfWeek'); if(bd){ bd.style.display = wk ? 'flex' : 'none'; bd.innerHTML = '<span style="display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;border-radius:50%;background:#fff;color:' + (wk === 2 ? '#c2410c' : '#1d4ed8') + ';margin-right:.4em;">' + wk + '</span>주차'; bd.style.background = wk === 2 ? '#ea580c' : '#2563eb'; }
+      var bd = document.getElementById('gtfWeek'); if(bd){ bd.style.display = wk ? 'flex' : 'none'; bd.innerHTML = '<span style="display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;border-radius:50%;background:#fff;color:' + ui._gtfCol(wk) + ';margin-right:.4em;">' + wk + '</span>주차'; bd.style.background = ui._gtfCol(wk); if(pdf.numPages < 2) bd.style.display = 'none'; }
     }
     var no = document.getElementById('gtfNo'); if(no) no.textContent = n + ' / ' + pdf.numPages;
   };
@@ -23372,28 +23372,35 @@ ui._gtfNotesBy = (function(){   /* [K600·K604] 신입사원 반별 기본 전�
     gen:  mk('<B>Zoom 시청</B> 표시 과목은 국제동 세미나홀 스크린으로 수강')
   };
 })();
-ui._gtfNotesHTML = function(week){
-  var N = ui._gtfNotes, h = '';
+ui._gtfNotesHTML = function(week){   /* [K607] 주차 수 = 시간표 PDF 장수 (1장=1주, 2장=2주, 3장=3주…) */
+  var N = ui._gtfNotes, h = '', W = Math.max(1, ui._gtfPages || 1);
   var fx = function(t){ return String(t).replace(/<R>/g, '<b style="color:#dc2626;">').replace(/<\/R>/g, '</b>').replace(/<B>/g, '<b style="color:#1d4ed8;">').replace(/<\/B>/g, '</b>'); };
   var li = function(it){ return '<div style="display:flex;gap:14px;align-items:flex-start;margin:0 0 16px;font-size:clamp(15px,1.25vw,22px);line-height:1.55;color:#1e293b;font-weight:600;"><i class="fa-solid ' + it[0] + '" style="flex:0 0 26px;margin-top:5px;color:#2563eb;text-align:center;"></i><div>' + fx(it[1]) + '</div></div>'; };
-  var col = function(n){ return n === 2 ? '#ea580c' : '#2563eb'; };
+  var col = ui._gtfCol;
   var sec = function(t, items, hl, n){
     var head = n ? '<span style="display:inline-flex;align-items:center;justify-content:center;width:1.6em;height:1.6em;border-radius:50%;background:' + col(n) + ';color:#fff;margin-right:.45em;">' + n + '</span>' + t : t;
-    return '<div style="margin:0 0 22px;padding:18px 20px 4px;border-radius:16px;' + (hl ? 'background:#fff;box-shadow:0 4px 14px rgba(15,23,42,.08);border:2px solid ' + col(n) + ';' : '') + '"><div style="display:flex;align-items:center;font-size:clamp(18px,1.6vw,28px);font-weight:900;color:#0e2252;margin:0 0 14px;">' + head + '</div>' + items.map(li).join('') + '</div>';
+    return '<div style="margin:0 0 22px;padding:18px 20px 4px;border-radius:16px;' + (hl ? 'background:#fff;box-shadow:0 4px 14px rgba(15,23,42,.08);border:2px solid ' + col(n) + ';' : '') + '"><div style="display:flex;align-items:center;font-size:clamp(18px,1.6vw,28px);font-weight:900;color:#0e2252;margin:0 0 14px;">' + head + '</div>' + (items || []).map(li).join('') + '</div>';
   };
   h += '<div style="font-size:clamp(20px,1.8vw,32px);font-weight:900;color:#0e2252;margin:0 0 16px;"><i class="fa-solid fa-bullhorn" style="color:#2563eb;margin-right:10px;"></i>전달 사항</div>';
-  if(week){   /* 지금 몇 주차인지 한눈에: ● 1주차 ─ ○ 2주차 */
+  if(week && W > 1){   /* 지금 몇 주차인지 한눈에: ● 1주차 ─ ○ 2주차 ─ ○ 3주차 */
     var st = function(n){ var on = week === n; return '<div style="display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;font-weight:900;font-size:clamp(15px,1.25vw,22px);' + (on ? 'background:' + col(n) + ';color:#fff;' : 'background:#e2e8f0;color:#94a3b8;') + '">' + n + '주차</div>'; };
-    h += '<div style="display:flex;align-items:center;gap:10px;margin:0 0 22px;">' + st(1) + '<div style="flex:0 0 28px;height:3px;background:#cbd5e1;border-radius:2px;"></div>' + st(2) + '</div>';
+    var line = '<div style="flex:0 0 22px;height:3px;background:#cbd5e1;border-radius:2px;"></div>', chips = [];
+    for(var k = 1; k <= W; k++) chips.push(st(k));
+    h += '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 22px;">' + chips.join(line) + '</div>';
   }
   h += sec('공통', N.common, false, 0);
-  if(week === 0 || week === 1) h += sec(N.w1.title, N.w1.items, week === 1, 1);
-  if(week === 0 || week === 2) h += sec(N.w2.title, N.w2.items, week === 2, 2);
-  if(week === 1) h += '<div style="font-size:clamp(13px,1vw,17px);color:#64748b;font-weight:700;margin:4px 0 14px;"><i class="fa-solid fa-computer-mouse"></i> 시간표를 클릭하거나 왼쪽으로 끌면 2주차</div>';
-  if(week === 2) h += '<div style="font-size:clamp(13px,1vw,17px);color:#64748b;font-weight:700;margin:4px 0 14px;"><i class="fa-solid fa-computer-mouse"></i> 오른쪽 클릭하거나 오른쪽으로 끌면 1주차</div>';
+  for(var w = 1; w <= W; w++){
+    if(week && week !== w) continue;
+    var S = N['w' + w] || { title: w + '주차', items: [] };
+    h += sec(S.title || (w + '주차'), S.items, week === w && W > 1, w);
+  }
+  if(week && week < W) h += '<div style="font-size:clamp(13px,1vw,17px);color:#64748b;font-weight:700;margin:4px 0 14px;"><i class="fa-solid fa-computer-mouse"></i> 시간표를 클릭하거나 왼쪽으로 끌면 ' + (week + 1) + '주차</div>';
+  else if(week && W > 1) h += '<div style="font-size:clamp(13px,1vw,17px);color:#64748b;font-weight:700;margin:4px 0 14px;"><i class="fa-solid fa-computer-mouse"></i> 오른쪽 클릭하거나 오른쪽으로 끌면 앞 주차</div>';
   h += '<div style="font-size:clamp(13px,1vw,17px);color:#94a3b8;font-weight:700;">' + N.foot + '</div>';
   return h;
 };
+ui._gtfCol = function(n){ return ['#2563eb', '#ea580c', '#16a34a', '#7c3aed', '#0891b2'][(Math.max(1, n) - 1) % 5]; };
+ui._gtfWeeks = function(){ var a = []; for(var k = 1; k <= Math.max(1, ui._gtfPages || 1); k++) a.push('w' + k); return a; };
 /* [K325] 신입사원 시간표 '전달 사항' 직접 수정 — 시간표 화면의 [내용 수정] → 공통/1주차/2주차 칸에 입력(굵게·색·크기·형광펜),
    입력하는 동안 오른쪽에 실제 화면 그대로 미리보기, [저장]하면 system/sharedGuide/newhireTtNotes 에 저장(신입 반 전체 공통). */
 ui._gtfCustom = null; ui._gtfDraft = null; ui._gtfWeek = 0;
@@ -23463,18 +23470,14 @@ ui._gtfItems = function(html){
     if(!data) return _orig(week);
     var keep = ui._gtfNotes;
     try{
-      ui._gtfNotes = {
-        common: ui._gtfItems(data.common),
-        w1: { title: '1주차', items: ui._gtfItems(data.w1) },
-        w2: { title: '2주차', items: ui._gtfItems(data.w2) },
-        foot: String(data.foot == null ? keep.foot : data.foot).replace(/[<>]/g, '')
-      };
+      ui._gtfNotes = { common: ui._gtfItems(data.common), foot: String(data.foot == null ? keep.foot : data.foot).replace(/[<>]/g, '') };
+      ui._gtfWeeks().forEach(function(k){ ui._gtfNotes[k] = { title: k.slice(1) + '주차', items: ui._gtfItems(data[k]) }; });   // [K607]
       return _orig(week);
     } finally { ui._gtfNotes = keep; }
   };
 })();
 ui._gtfPath = function(){ return 'courses/' + state.room + '/settings/ttNotes'; };   // [K599] 과정별 · [K600] 신입사원도 반별(안전직·일반직 서로 영향 없음)
-ui._gtfEmptyData = function(){ return { common: '', w1: '', w2: '', foot: ui._gtfNotes.foot }; };
+ui._gtfEmptyData = function(){ var d = { common: '', foot: ui._gtfNotes.foot }; ui._gtfWeeks().forEach(function(k){ d[k] = ''; }); return d; };
 (function(){   /* [K599] 일반 과정: 적은 내용이 없으면 '특이사항 없음', 비어 있는 칸도 '특이사항 없음' */
   var _o = ui._gtfNotesHTML;
   ui._gtfNotesHTML = function(week){
@@ -23482,12 +23485,14 @@ ui._gtfEmptyData = function(){ return { common: '', w1: '', w2: '', foot: ui._gt
     var data = ui._gtfDraft || ui._gtfCustom || ui._gtfEmptyData();
     var has = function(h){ try{ return ui._gtfItems(h || '').length > 0; }catch(e){ return false; } };
     var NONE = '<div><span style="color:#64748b">특이사항 없음</span></div>';
-    if(!has(data.common) && !has(data.w1) && !has(data.w2)){
+    var any = has(data.common); ui._gtfWeeks().forEach(function(k){ if(has(data[k])) any = true; });
+    if(!any){
       return '<div style="font-size:clamp(20px,1.8vw,32px);font-weight:900;color:#0e2252;margin:0 0 16px;"><i class="fa-solid fa-bullhorn" style="color:#2563eb;margin-right:10px;"></i>전달 사항</div>'
         + '<div style="margin:24px 0;padding:40px 20px;border-radius:16px;background:#fff;border:2px dashed #cbd5e1;text-align:center;font-size:clamp(18px,1.6vw,28px);font-weight:900;color:#64748b;"><i class="fa-solid fa-circle-check" style="color:#16a34a;margin-right:10px;"></i>특이사항 없음</div>';
     }
     var keepD = ui._gtfDraft;
-    try{ ui._gtfDraft = { common: has(data.common) ? data.common : NONE, w1: has(data.w1) ? data.w1 : NONE, w2: has(data.w2) ? data.w2 : NONE, foot: data.foot }; return _o(week); }
+    var dd = { common: has(data.common) ? data.common : NONE, foot: data.foot }; ui._gtfWeeks().forEach(function(k){ dd[k] = has(data[k]) ? data[k] : NONE; });
+    try{ ui._gtfDraft = dd; return _o(week); }
     finally{ ui._gtfDraft = keepD; }
   };
 })();
@@ -23495,7 +23500,7 @@ ui._gtfRefresh = function(){ var np = document.getElementById('gtfNotes'); if(np
 ui._gtfLoadCustom = function(){
   try{
     firebase.database().ref(ui._gtfPath()).once('value').then(function(s){
-      var v = s.val(); ui._gtfCustom = (v && (v.common || v.w1 || v.w2)) ? v : null; ui._gtfRefresh();
+      var v = s.val(); ui._gtfCustom = (v && Object.keys(v).some(function(k){ return k === 'common' || /^w\d+$/.test(k); })) ? v : null; ui._gtfRefresh();
     }).catch(function(){});
   }catch(e){}
 };
@@ -23518,7 +23523,7 @@ ui._gtfOpenEditor = function(){
     + '</div>'
     + '<div style="flex:1 1 auto;overflow:auto;padding:18px 22px;">'
     +   '<div style="font-size:14px;color:#475569;font-weight:700;margin:0 0 14px;"><i class="fa-solid fa-eye"></i> 고치는 대로 오른쪽에 실제 화면이 바로 보입니다. 글자를 드래그해 고른 뒤 위 버튼으로 꾸미세요.</div>'
-    +   field('common', '공통') + field('w1', '1주차') + field('w2', '2주차')
+    +   field('common', '공통') + ui._gtfWeeks().map(function(k){ return field(k, k.slice(1) + '주차'); }).join('')   // [K607] PDF 장수만큼
     +   '<div style="font-size:15px;font-weight:900;color:#0e2252;margin:0 0 6px;">맨 아래 안내 문구</div><input id="gtfFoot" type="text" style="width:100%;box-sizing:border-box;height:44px;border:2px solid #cbd5e1;border-radius:12px;padding:0 14px;font-size:16px;font-family:inherit;">'
     + '</div>'
     + '<div style="display:flex;gap:10px;justify-content:flex-end;padding:12px 20px;background:#fff;border-top:1px solid #e2e8f0;">'
