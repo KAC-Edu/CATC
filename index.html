@@ -11972,6 +11972,8 @@ html body #shuttleModal #shuttleCancelArea{ padding:0 !important; border:0 !impo
 .shuttle-receipt-details > div + div{ border-top:1px solid var(--k339-line); }
 .shuttle-receipt-details dt{ color:#526784; font-weight:700; }
 .shuttle-receipt-details dd{ margin:0; font-weight:750; text-align:right; overflow-wrap:anywhere; }
+/* [K-R1 2026-12-17] 신청 완료 화면: 바깥 틀(#shuttleCancelArea)의 overflow:hidden 이 [신청 취소] 버튼 아래 모서리·테두리를 잘라 라운딩이 깨져 보이던 것 → 틀은 자르지 않게(카드는 자기 라운딩 유지) */
+#shuttleModal #shuttleCancelArea{ overflow:visible !important; }
 #shuttleModal #shuttleCancelArea > .shuttle-cancel-button{
   width:100% !important; min-height:46px; margin:10px 0 0 !important; border:1px solid #f4c7c7 !important; border-radius:13px;
   background:#fff !important; color:#b91c1c !important; font:inherit; font-size:14px; font-weight:800; cursor:pointer;
