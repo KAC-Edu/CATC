@@ -2280,7 +2280,7 @@ setTimeout(function(){ try{ if(window._homeStatsReady) return; var b=document.ge
             <div style="display:flex; gap:8px; flex-shrink:0;">
                 <!-- [K161] 강사 사전조사(강의 가능 일정) 결과 -->
                 <button class="mode-btn" onclick="ui.setMode('presurvey')" style="display:none !important; height:44px; white-space:nowrap; background:#fff7ed; color:#c2410c; border-color:#fed7aa;"><i class="fa-solid fa-user-clock"></i> 강사 사전조사 <span id="psvCnt" style="display:none; margin-left:4px; padding:1px 8px; border-radius:999px; background:#ea580c; color:#fff; font-size:12px;"></span></button>
-                <button class="mode-btn" onclick="scheduleMgr.load()" style="height:44px; white-space:nowrap;"><i class="fa-solid fa-rotate"></i> 새로고침</button>
+                <button class="mode-btn" onclick="Promise.resolve(scheduleMgr._idbDelete &amp;&amp; scheduleMgr._idbDelete(state.room)).catch(function(){}).then(function(){ scheduleMgr.load(); })" style="height:44px; white-space:nowrap;"><i class="fa-solid fa-rotate"></i> 새로고침</button>
                 <button class="mode-btn" onclick="ui.openScheduleView()" title="전체화면으로 보기" style="height:44px; width:44px; padding:0; justify-content:center;"><i class="fa-solid fa-expand"></i></button>
             </div>
         </div>
@@ -3453,7 +3453,7 @@ body[data-mode="shuttle"] #floatingHomeBtn{ display:none !important; }
 
 
     <script src="cheongju-food.js?v=261214"></script>
-    <script src="admin.js?v=261217K601"></script>
+    <script src="admin.js?v=261217K603"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <script>
 /* 전체화면 버튼의 아이콘을 현재 상태에 맞춘다. */
