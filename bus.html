@@ -181,7 +181,6 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #2a3f63;backgr
           var e=b[c]; if(extra==='시각') ex=e?hm(e.at)+(hv[c+'|'+(e.k||'')]==='manual'?' ✍':''):'';
           return '<tr data-c="'+esc(c)+'"><td>'+esc(s.g)+'</td><td style="font-size:18px">'+s.n+'</td>'+(extra?'<td>'+esc(ex)+'</td>':'')+'</tr>'; }).join('')+'</tbody></table>'; }
       app.innerHTML = (DEMO?'<div class="card" style="background:#3b2f0b;border-color:#a16207;color:#fde68a;font-weight:800;text-align:center">👀 미리보기 — 예시 화면입니다.<br><span style="font-weight:600;font-size:12.5px">오늘 등록된 탑승 명단이 없어 가짜 코드로 보여 줍니다. 신입사원 과정 기간에는 실제 명단이 나옵니다.</span></div>':'')
-        + (!DEMO && info.title==='시험 운행' ? '<div class="card" style="background:#1e1b4b;border-color:#6366f1;color:#e0e7ff;font-weight:800;text-align:center">🧪 시험 모드 — 시험용 코드(일반-1~10, 안전-1~5)<br><span style="font-weight:600;font-size:12.5px">다른 폰 카메라로 아래 QR을 찍고 코드(예: 일반-3)를 넣으면 탑승됩니다. 실제로 저장되며 자정에 지워집니다.</span></div>' : '')
         + '<div class="card" style="text-align:center"><div class="sub">'+esc(info.title||'버스 탑승 확인')+'</div>'
         + '<h1 style="font-size:24px;margin-top:4px">'+dayLabel(DAY)+' · <span style="color:#facc15">'+N+'호차</span></h1>'
         + (qrImg?'<div class="qr"><img src="'+qrImg+'" alt="'+N+'호차 탑승 QR"></div><div class="muted">교육생이 이 QR을 찍으면 탑승 처리됩니다 · 화면 밝기를 올려 주세요</div>':'')
@@ -195,20 +194,34 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #2a3f63;backgr
         + (other.length?'<details id="dOt"'+(openO?' open':'')+'><summary>▸ 다른 호차 탑승 '+other.length+'명</summary>'+tbl(other,'호차')+'</details>':'')
         + (bad.length?'<div class="muted bad" style="margin-top:8px">확인 안 된 기록(남의 코드로 찍은 것 등) '+bad.length+'건 — 제외함: '+bad.map(esc).join(', ')+'</div>':'')
         + '</div>'
+        + (SIM ? '<div class="card" style="background:#1e1b4b;border-color:#6366f1;color:#e0e7ff;font-weight:800;text-align:center">🧪 테스트 중 — 화면에서만 가짜로 채우는 중입니다 (저장 안 됨)</div>' : '')
         + '<button class="btn b3" id="doneBtn">✅ 탑승 완료 (출발)</button>'
+        + '<button class="btn b2" id="simBtn">'+(SIM?'⏹ 테스트 끝내기 (원래 화면으로)':'🧪 테스트 — 탑승이 채워지는 모습 보기')+'</button>'
         + '<div class="muted" style="margin-top:10px;text-align:center">휴게소: 내리는 교육생은 [잠깐 내리기]를 누르고, 다시 탈 때 QR을 찍습니다.<br>기록은 자정에 자동으로 지워집니다.</div>';
       var dOn=document.getElementById('dOn'); if(dOn) dOn.ontoggle=function(){ openT=dOn.open; };
       var dOt=document.getElementById('dOt'); if(dOt) dOt.ontoggle=function(){ openO=dOt.open; };
       [].forEach.call(document.querySelectorAll('#tMiss tr[data-c]'), function(tr){ tr.style.cursor='pointer'; tr.onclick=function(){
-        var c=tr.getAttribute('data-c'); if(DEMO){ alert('미리보기에서는 저장되지 않습니다'); return; } if(!confirm(c+' 을(를) '+N+'호차 탑승으로 직접 처리할까요?')) return;
+        var c=tr.getAttribute('data-c'); if(SIM){ alert('테스트 중에는 저장되지 않습니다'); return; } if(DEMO){ alert('미리보기에서는 저장되지 않습니다'); return; } if(!confirm(c+' 을(를) '+N+'호차 탑승으로 직접 처리할까요?')) return;
         db().ref('bus/'+DAY+'/board/'+c).set({ b:N, at: firebase.database.ServerValue.TIMESTAMP, k:'', off:false, by:'lead' }); }; });
+      document.getElementById('simBtn').onclick=function(){ if (SIM) simStop(); else simStart(); };
       document.getElementById('doneBtn').onclick=function(){
+        if (SIM) { alert('테스트 중에는 저장되지 않습니다'); return; }
         if (DEMO) { alert('미리보기에서는 저장되지 않습니다'); return; }
         if (notOn.length && !confirm('미탑승 '+notOn.length+'명이 있습니다. 그래도 출발 확인할까요?')) return;
         db().ref('bus/'+DAY+'/done/'+N).set({ at: firebase.database.ServerValue.TIMESTAMP, miss: notOn.length }); };
     }
     var got=false; makeQR().then(function(){ if(got) draw(); });
-    var DEMO=false;
+    var DEMO=false, SIM=null, real=null;
+    function simStart(){   // 🧪 화면 안에서만 가짜로 채워 본다(저장 안 함)
+      real = data; var codes=Object.keys(real.roster||{}).sort(function(){return Math.random()-.5;}), b={}, i=0, t0=Date.now();
+      data = { info:real.info, roster:real.roster, board:b, done:{} };
+      SIM = setInterval(function(){
+        if (i >= codes.length - Math.max(1, Math.round(codes.length*0.08))) { clearInterval(SIM); SIM=-1; draw(); return; }
+        var c=codes[i++], x=Math.random(), car = x<0.12 ? ((N%4)+1) : N;
+        b[c]={ b:car, at:t0+i*7000, k:'', off: x>0.94 }; hv[c+'|']='ok'; draw();
+      }, 350); draw();
+    }
+    function simStop(){ if (SIM>0) clearInterval(SIM); SIM=null; if (real) data=real; real=null; for (var k in hv) if (/\|$/.test(k)) delete hv[k]; if (DEMO) for (var c in data.board) hv[c+'|']='manual'; draw(); }
     function demo(){   // 명단이 아직 없을 때 화면 모양을 보여 주는 예시(가짜 코드, 저장 안 함)
       var r={}, b={}, t=Date.now()-20*60000;
       for(var i=1;i<=22;i++){ r['일반-'+i]={h:'',c:0}; if(i%7) b['일반-'+i]={b:(i%4)+1,at:t+i*20000,k:'',off:false}; }
@@ -217,7 +230,9 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #2a3f63;backgr
     }
     db().ref('bus/'+DAY).on('value', function(s){ var v=s.val()||{};
       got=true; DEMO = !v.roster || !Object.keys(v.roster).length;
-      data = DEMO ? demo() : { info:v.info||null, roster:v.roster||{}, board:v.board||{}, done:v.done||{} };
+      var nd = DEMO ? demo() : { info:v.info||null, roster:v.roster||{}, board:v.board||{}, done:v.done||{} };
+      if (SIM) { real = nd; return; }
+      data = nd;
       if (DEMO) { for (var c in data.board) hv[c+'|']='manual'; draw(); } else verify(); },
       function(e){ got=true; DEMO=true; data=demo(); for (var c in data.board) hv[c+'|']='manual'; draw(); });
   }
