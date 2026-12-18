@@ -181,6 +181,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #2a3f63;backgr
           var e=b[c]; if(extra==='시각') ex=e?hm(e.at)+(hv[c+'|'+(e.k||'')]==='manual'?' ✍':''):'';
           return '<tr data-c="'+esc(c)+'"><td>'+esc(s.g)+'</td><td style="font-size:18px">'+s.n+'</td>'+(extra?'<td>'+esc(ex)+'</td>':'')+'</tr>'; }).join('')+'</tbody></table>'; }
       app.innerHTML = (DEMO?'<div class="card" style="background:#3b2f0b;border-color:#a16207;color:#fde68a;font-weight:800;text-align:center">👀 미리보기 — 예시 화면입니다.<br><span style="font-weight:600;font-size:12.5px">오늘 등록된 탑승 명단이 없어 가짜 코드로 보여 줍니다. 신입사원 과정 기간에는 실제 명단이 나옵니다.</span></div>':'')
+        + (!DEMO && info.title==='시험 운행' ? '<div class="card" style="background:#1e1b4b;border-color:#6366f1;color:#e0e7ff;font-weight:800;text-align:center">🧪 시험 모드 — 시험용 코드(일반-1~10, 안전-1~5)<br><span style="font-weight:600;font-size:12.5px">다른 폰 카메라로 아래 QR을 찍고 코드(예: 일반-3)를 넣으면 탑승됩니다. 실제로 저장되며 자정에 지워집니다.</span></div>' : '')
         + '<div class="card" style="text-align:center"><div class="sub">'+esc(info.title||'버스 탑승 확인')+'</div>'
         + '<h1 style="font-size:24px;margin-top:4px">'+dayLabel(DAY)+' · <span style="color:#facc15">'+N+'호차</span></h1>'
         + (qrImg?'<div class="qr"><img src="'+qrImg+'" alt="'+N+'호차 탑승 QR"></div><div class="muted">교육생이 이 QR을 찍으면 탑승 처리됩니다 · 화면 밝기를 올려 주세요</div>':'')
