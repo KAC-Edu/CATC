@@ -230,14 +230,14 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #2a3f63;backgr
         if (i >= codes.length - Math.max(1, Math.round(codes.length*0.08))) { clearInterval(SIM); SIM=-1; draw(); return; }
         var c=codes[i++], x=Math.random(), car = x<0.12 ? ((N%4)+1) : N;
         b[c]={ b:car, at:t0+i*7000, k:'', off: x>0.94 }; hv[c+'|']='ok'; draw();
-      }, 350); draw();
+      }, codes.length>60 ? 90 : 350); draw();
     }
     function simStop(){ if (SIM>0) clearInterval(SIM); SIM=null; if (real) data=real; real=null; for (var k in hv) if (/\|$/.test(k)) delete hv[k]; if (DEMO) for (var c in data.board) hv[c+'|']='manual'; draw(); }
     function demo(){   // 명단이 아직 없을 때 화면 모양을 보여 주는 예시(가짜 코드, 저장 안 함)
       var r={}, b={}, t=Date.now()-20*60000;
-      for(var i=1;i<=22;i++){ r['일반-'+i]={h:'',c:0}; if(i%7) b['일반-'+i]={b:(i%4)+1,at:t+i*20000,k:'',off:false}; }
-      for(var j=1;j<=12;j++){ r['안전-'+j]={h:'',c:0}; if(j!==5) b['안전-'+j]={b:(j%4)+1,at:t+j*25000,k:'',off:j===9}; }
-      return { info:{title:'78기 신입사원 과정 (예시)'}, roster:r, board:b, done:{} };
+      for(var i=1;i<=89;i++){ r['일반-'+i]={h:'',c:0}; if(i%7) b['일반-'+i]={b:(i%4)+1,at:t+i*20000,k:'',off:false}; }
+      for(var j=1;j<=51;j++){ r['안전-'+j]={h:'',c:0}; if(j!==5) b['안전-'+j]={b:(j%4)+1,at:t+j*25000,k:'',off:j===9}; }
+      return { info:{title:'78기 신입사원 과정 (예시 140명)'}, roster:r, board:b, done:{} };
     }
     db().ref('bus/'+DAY).on('value', function(s){ var v=s.val()||{};
       got=true; DEMO = !v.info && (!v.roster || !Object.keys(v.roster).length);   // 서버가 아직 아무것도 안 올렸을 때만 미리보기
