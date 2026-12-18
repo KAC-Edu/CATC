@@ -1,7 +1,8 @@
 ﻿<!DOCTYPE html>
 <html>
 <!-- ═══════════════════════════════════════════════════════════════
-     KAC 강사플랫폼 위젯 (미니)   VERSION: M31 | 2026.12.18
+     KAC 강사플랫폼 위젯 (미니)   VERSION: M32 | 2026.12.18
+     M32: 모니터 버튼이 겹쳐 4개로 나오던 것(같은 화면 중복 제거) · 관리 메뉴가 열리면 진행 막대 글씨 숨김
      M31: 서버 모니터에 이 위젯의 판이 보이게(판 번호를 같이 알림)
      M30: 일괄 업데이트 — 1분마다 서버 판을 확인해 새 판이면 바로 바꿈
      M29: 3초 꾹 누르는 동안 노란 진행 막대가 차오름(다 차면 관리 메뉴)
@@ -60,6 +61,7 @@ html,body{ margin:0; padding:0; width:100%; height:100%; overflow:hidden; backgr
 #go .mn{ display:none; }
 body.moving #go .ar{ display:none; } body.moving #go .mn{ display:block; }
 body.moving #card{ border-color:#facc15; }
+body.moving #hold, body.moving #holdT{ display:none !important; }
 #hold{ position:absolute; left:0; right:0; bottom:0; height:4px; background:#1e3358; display:none; } #hold i{ display:block; height:4px; width:0; background:#facc15; }
 #holdT{ position:absolute; right:8px; bottom:6px; font-size:10px; font-weight:bold; color:#facc15; display:none; }
 #card.press{ background:#1b3566; border-color:#4f9bff; } #card.press #ic{ top:16px; left:16px; width:60px; height:60px; } #card.press #ic img{ width:60px; height:60px; }
@@ -73,12 +75,12 @@ body.moving #bar{ display:block; }
 .bt:hover{ background:#f1f5f9; }
 #mon{ display:none; position:absolute; left:0; right:0; top:139px; height:42px; background:#f8fafc; border:1px solid #2a3f63; border-top:1px solid #e2e8f0; box-sizing:border-box; padding:7px 8px 0; font-size:12.5px; color:#64748b; font-weight:bold; }
 body.moving.multi #mon{ display:block; }
-#mon .mb{ display:inline-block; margin-left:6px; padding:4px 10px; border-radius:8px; background:#e2e8f0; color:#1e293b; cursor:pointer; }
+#mon .mb{ display:inline-block; margin-left:4px; padding:4px 8px; white-space:nowrap; border-radius:8px; background:#e2e8f0; color:#1e293b; cursor:pointer; }
 #mon .mb.on{ background:#2563eb; color:#fff; }
 #msg{ display:none; position:absolute; left:0; right:0; bottom:0; padding:4px 2px; background:#166534; color:#fff; font-size:12px; text-align:center; z-index:5; }
 </style>
 <script>
-var VER=31;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
+var VER=32;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
 /* [M10] 깃허브 대신 강의장 서버 — 주소는 기억해 두고, 안 열리면 Firebase(system/localServer)에서 현재 IP를 읽어 따라감 */
 var SRV_DEF="10.10.11.254";
 var FB_SRV="https://catcqna-default-rtdb.firebaseio.com/system/localServer.json";
@@ -396,6 +398,8 @@ function readMonitors(){
     for(var i=0;i<t.length;i++){ var a=t[i].split(","); if(a.length<6) continue;
       mons.push({x:+a[0],y:+a[1],w:+a[2],h:+a[3],pri:/true/i.test(a[4]),bw:+a[5]}); }
   }catch(e){}
+  /* [M32] 같은 화면이 여러 번 잡히는 PC(복제 출력·프로젝터)가 있어서 위치·크기가 같은 화면은 하나로 */
+  var uq=[], seen={}; for(var u=0;u<mons.length;u++){ var kk=mons[u].x+","+mons[u].y+","+mons[u].w+","+mons[u].h; if(seen[kk]){ if(mons[u].pri) seen[kk].pri=true; continue; } seen[kk]=mons[u]; uq.push(mons[u]); } mons=uq;
   /* 왼쪽부터 1, 2 … (윈도우 '디스플레이 설정'과 같은 순서) */
   mons.sort(function(a,b){ return a.x-b.x || a.y-b.y; });
   /* 화면 배율이 다르면 위젯 좌표로 맞춤 */
