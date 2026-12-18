@@ -89,7 +89,7 @@ body.moving.multi #mon{ display:block; }
 #msg{ display:none; position:absolute; left:0; right:0; top:92px; height:28px; line-height:28px; padding:0 6px; box-sizing:border-box; background:#166534; color:#fff; font-size:12px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border:1px solid #2a3f63; border-top:0; z-index:5; }
 </style>
 <script>
-var VER=43;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
+var VER=44;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
 /* [M10] 깃허브 대신 강의장 서버 — 주소는 기억해 두고, 안 열리면 Firebase(system/localServer)에서 현재 IP를 읽어 따라감 */
 var SRV_DEF="10.10.11.254";
 var FB_SRV="https://catcqna-default-rtdb.firebaseio.com/system/localServer.json";
@@ -408,19 +408,25 @@ function move(e){
   try{ window.moveTo(window.screenLeft+(e.clientX-start.x), window.screenTop+(e.clientY-start.y)); }catch(x){}
 }
 function up(){
-  var wasTimer=!!timer;
-  if(timer){ clearTimeout(timer); timer=null; }
-  holdShow(false);
-  try{ document.getElementById("card").className=""; }catch(x){}
   if(moving){
+    if(timer){ clearTimeout(timer); timer=null; }
+    holdShow(false);
+    try{ document.getElementById("card").className=""; }catch(x){}
     if(dragged){ savePos(); markMonitor(); say("위치 저장",1200); }
     start=null; dragged=false; return;
   }
-  try{ document.getElementById("card").className=""; }catch(x){}
-  /* [M34] 0.8초 넘게 누른 것은 '누르기'가 아님 — 3초 꾹(관리 메뉴)과 강사 플랫폼 열기가 절대 같이 일어나지 않게 */
   var dur=start?(new Date().getTime()-(start.t||0)):9999;
-  if(start && !far && !moving && dur<800 && new Date().getTime()-heldAt>1500 && heldAt<=(start.t||0)) openAdmin();
-  start=null;
+  if(dur<800){
+    /* 짧게 톡 = 강사 플랫폼 열기. 대기 중이던 3초 메뉴는 취소 */
+    if(timer){ clearTimeout(timer); timer=null; }
+    holdShow(false);
+    try{ document.getElementById("card").className=""; }catch(x){}
+    if(start && !far && new Date().getTime()-heldAt>1500 && heldAt<=(start.t||0)) openAdmin();
+    start=null;
+  } else {
+    /* [M44] 0.8초 넘게 눌렀다 떼면(터치 꾹=우클릭 제스처로 손이 떼진 경우 포함) 3초 타이머와 진행바는 그대로 둔다 → 3초가 되면 손을 떼도 메뉴가 내려온다 */
+    start=null;
+  }
 }
 /* [M7] 모니터 목록 — 윈도우에 물어봄(숨김 PowerShell, 관리 메뉴 열 때 한 번) */
 var mons=[];
@@ -513,7 +519,7 @@ window.onload=function(){
   try{ var ims=document.getElementsByTagName("img"); for(var ii=0;ii<ims.length;ii++){ ims[ii].ondragstart=function(){ return false; }; ims[ii].setAttribute("unselectable","on"); ims[ii].setAttribute("galleryimg","no"); } }catch(e){}
   /* [M27] 혹시 누르기가 빠져도 '클릭'으로 한 번 더 받음(3초 안 중복은 openAdmin이 막음) */
   document.onclick=function(e){ e=e||window.event; var t=e.srcElement||e.target; if(moving || new Date().getTime()-heldAt<4000 || new Date().getTime()-lastDownT>800) return; try{ var n=t; while(n){ if(n.id==="bar"||n.id==="mon") return; n=n.parentNode; } }catch(x){} openAdmin(); };
-  window.onblur=function(){ if(timer){ clearTimeout(timer); timer=null; } start=null; };
+  window.onblur=function(){ start=null; };   /* [M44] 홀드 중 포커스가 잠깐 바뀌어도 3초 타이머는 살려 둔다 */
   /* [M43] 홀드 중 커서가 위젯 밖으로 완전히 나갈 때만 취소(안에서의 손떨림은 유지) */
   document.onmouseout=function(e){ e=e||window.event; var to=e.toElement||e.relatedTarget; if(to) return; if(!moving && timer){ clearTimeout(timer); timer=null; holdShow(false); try{ document.getElementById("card").className=""; }catch(x){} start=null; } };
   document.getElementById("bX").onmousedown=stop;
