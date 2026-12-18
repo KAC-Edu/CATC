@@ -80,9 +80,13 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #2a3f63;backgr
   function student(qBus, qDay){
     var me = mine();
     if (!me || !me.code) { askCode(qBus, qDay); return; }
-    var cur = null;
-    db().ref('bus/'+DAY+'/board/'+me.code).on('value', function(s){ cur = s.val(); draw(); });
-    db().ref('bus/'+DAY+'/info').once('value').then(function(s){ var i=s.val(); var t=document.getElementById('ttl'); if(t&&i&&i.title) t.textContent=i.title; });
+    var cur = null, offT = null;
+    /* 140명이 동시에 붙어 있지 않게: 교육생 화면은 계속 연결하지 않고, 읽기·쓰기 할 때만 잠깐 붙었다가 15초 뒤 끊는다 */
+    function online(){ try{ firebase.database().goOnline(); }catch(e){} clearTimeout(offT); offT=setTimeout(function(){ try{ firebase.database().goOffline(); }catch(e){} }, 15000); }
+    function refresh(){ online(); db().ref('bus/'+DAY+'/board/'+me.code).once('value').then(function(s){ cur = s.val(); draw(); }).catch(function(){}); }
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) refresh(); });
+    refresh();
+    online(); db().ref('bus/'+DAY+'/info').once('value').then(function(s){ var i=s.val(); var t=document.getElementById('ttl'); if(t&&i&&i.title) t.textContent=i.title; });
     function draw(msg){
       var on = cur && !cur.off;
       app.innerHTML = '<div class="card"><h1>🚌 버스 탑승 확인</h1><div class="sub" id="ttl">'+dayLabel(DAY)+'</div></div>'
@@ -94,13 +98,13 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #2a3f63;backgr
         + (on ? '<button class="btn b2" id="off">🚶 잠깐 내리기 (휴게소)</button>' : '')
         + '<div class="muted" style="margin-top:14px;text-align:center">코드가 내 것이 아니면 <a href="#" id="reset" style="color:#8fbaff">다시 입력</a></div>';
       document.getElementById('scan').onclick = function(){ scan(function(b,d){ board(b,d); }); };
-      var o=document.getElementById('off'); if(o) o.onclick = function(){ if(!confirm('하차로 바꿀까요? 다시 탈 때 QR을 찍어야 합니다.')) return; db().ref('bus/'+DAY+'/board/'+me.code).update({ off:true, at: firebase.database.ServerValue.TIMESTAMP }); };
+      var o=document.getElementById('off'); if(o) o.onclick = function(){ if(!confirm('하차로 바꿀까요? 다시 탈 때 QR을 찍어야 합니다.')) return; online(); db().ref('bus/'+DAY+'/board/'+me.code).update({ off:true, at: firebase.database.ServerValue.TIMESTAMP }).then(refresh); };
       document.getElementById('reset').onclick = function(e){ e.preventDefault(); if(confirm('저장된 탑승코드를 지우고 다시 입력할까요?')){ ls('kac_bus',null); location.replace('bus.html'); } };
     }
     function board(b, d){
       if (d && d !== DAY) { draw('오늘 버스 QR이 아닙니다'); return; }
-      db().ref('bus/'+DAY+'/board/'+me.code).set({ b: b, at: firebase.database.ServerValue.TIMESTAMP, k: me.k || '', off: false })
-        .catch(function(){ draw('저장하지 못했습니다. 인터넷을 확인해 주세요.'); });
+      online(); db().ref('bus/'+DAY+'/board/'+me.code).set({ b: b, at: firebase.database.ServerValue.TIMESTAMP, k: me.k || '', off: false })
+        .then(refresh).catch(function(){ draw('저장하지 못했습니다. 인터넷을 확인해 주세요.'); });
     }
     draw();
     if (qBus) board(qBus, qDay);
