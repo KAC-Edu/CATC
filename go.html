@@ -2,6 +2,106 @@
 <html lang="ko">
 <head>
 <script>/* [K616] 위젯(주소창 없는 앱 창)으로 열리면 지금 모니터 전체 크기로 */(function(){try{var app=(window.toolbar&&window.toolbar.visible===false)||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);if(!app)return;var f=function(){try{var L=screen.availLeft||0,T=screen.availTop||0,W=screen.availWidth,H=screen.availHeight;if(window.outerWidth<W-8||window.outerHeight<H-8){window.moveTo(L,T);window.resizeTo(W,H);}}catch(e){}};f();setTimeout(f,200);setTimeout(f,800);window.addEventListener('load',f);}catch(e){}})();</script>
+<script>
+/* [K620 2026-12-18] CEO와의 대화 — 무기명 질문 받기
+   go.html?menu=ceo  : 질문 보내기(폰) — 와이파이·LTE 모두 됨, 이름·번호·기기 정보 저장 안 함
+   go.html?view=ceo  : 질문 보기(전자교탁) — 보기 번호 입력 후 실시간 목록
+   저장 칸: Firebase ceoTalk/q (이 칸만 열림, 다른 자료와 무관) */
+window.__kacCeo = function(isView){
+  var VIEW_HASH = '3514cd851a6b99d4a8277687b598c0dea88f87b7e5015ec556d8f63be7f9084a';
+  var SDK = ['https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js','https://www.gstatic.com/firebasejs/8.10.1/firebase-app-check.js','https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js','config.js'];
+  var dbp = null;
+  function db(){ if(dbp) return dbp; dbp = new Promise(function(ok,no){ var i=0; (function nx(){ if(i>=SDK.length){ try{ ok(firebase.database()); }catch(e){ no(e); } return; } var sc=document.createElement('script'); sc.src=SDK[i++]; sc.onload=nx; sc.onerror=no; document.head.appendChild(sc); })(); }); return dbp; }
+  function esc(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function sha(t){ return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function(b){ return Array.prototype.map.call(new Uint8Array(b), function(x){ return ('0'+x.toString(16)).slice(-2); }).join(''); }); }
+  var css = document.createElement('style');
+  css.textContent = ''
+   +'.ceo-card .kl-body{ justify-content:flex-start; padding:26px 22px; text-align:left; }'
+   +'.ceo-h{ font-size:28px; font-weight:900; letter-spacing:-.03em; color:#14284b; }'
+   +'.ceo-s{ margin-top:6px; font-size:15px; font-weight:600; color:#475569; line-height:1.55; }'
+   +'.ceo-tag{ display:inline-flex; align-items:center; gap:6px; margin-top:14px; padding:6px 11px; border-radius:999px; background:#e3f6ec; color:#0f6b3a; font-size:13px; font-weight:800; }'
+   +'.ceo-ta{ width:100%; box-sizing:border-box; margin-top:18px; min-height:170px; padding:14px; border:1.5px solid #cbd8ea; border-radius:16px; font:inherit; font-size:17px; line-height:1.55; color:#14284b; resize:vertical; outline:none; background:#fff; }'
+   +'.ceo-ta:focus{ border-color:#2459c9; box-shadow:0 0 0 3px rgba(36,89,201,.12); }'
+   +'.ceo-cnt{ text-align:right; font-size:12.5px; color:#94a3b8; margin-top:6px; }'
+   +'.ceo-btn{ width:100%; height:54px; margin-top:14px; border:0; border-radius:15px; background:#2459c9; color:#fff; font:inherit; font-size:17px; font-weight:800; cursor:pointer; }'
+   +'.ceo-btn:disabled{ background:#94a3b8; }'
+   +'.ceo-btn.sub{ background:#eef3fa; color:#2459c9; }'
+   +'.ceo-msg{ margin-top:12px; font-size:14px; font-weight:700; color:#b91c1c; min-height:20px; }'
+   +'.ceo-done{ text-align:center; padding-top:40px; }'
+   +'.ceo-done .ok{ width:72px; height:72px; margin:0 auto 18px; border-radius:50%; background:#e3f6ec; display:flex; align-items:center; justify-content:center; font-size:36px; color:#0f7a44; font-weight:900; }'
+   /* 보기 화면 */
+   +'body.ceo-view{ display:block; padding:0; background:#0b1730; color:#e8eefb; }'
+   +'.cv-top{ display:flex; align-items:center; justify-content:space-between; padding:22px 40px; border-bottom:1px solid #1f3256; }'
+   +'.cv-top b{ font-size:30px; font-weight:900; letter-spacing:-.02em; } .cv-top span{ font-size:18px; color:#8fb3ff; font-weight:700; }'
+   +'.cv-list{ padding:26px 40px 60px; display:flex; flex-direction:column; gap:16px; }'
+   +'.cv-q{ background:#13254a; border:1px solid #23396a; border-radius:18px; padding:20px 26px; display:flex; gap:20px; align-items:flex-start; cursor:pointer; }'
+   +'.cv-q .n{ flex:none; min-width:46px; height:46px; border-radius:12px; background:#2459c9; color:#fff; font-size:20px; font-weight:900; display:flex; align-items:center; justify-content:center; }'
+   +'.cv-q .t{ flex:1; font-size:26px; line-height:1.5; font-weight:600; white-space:pre-wrap; word-break:keep-all; overflow-wrap:anywhere; }'
+   +'.cv-q .tm{ flex:none; font-size:15px; color:#7f95bd; margin-top:6px; }'
+   +'.cv-q .x{ flex:none; font-size:14px; color:#7f95bd; border:1px solid #2c4475; border-radius:9px; padding:6px 10px; margin-top:4px; }'
+   +'.cv-q.big{ background:#fff; color:#0f1f3d; border-color:#fff; } .cv-q.big .t{ font-size:38px; font-weight:800; } .cv-q.big .tm{ color:#64748b; }'
+   +'.cv-empty{ text-align:center; color:#7f95bd; font-size:22px; padding:80px 0; }'
+   +'.cv-lock{ max-width:360px; margin:18vh auto 0; text-align:center; } .cv-lock input{ width:100%; box-sizing:border-box; height:58px; border-radius:14px; border:0; font-size:26px; text-align:center; letter-spacing:8px; margin-top:22px; }'
+   +'.cv-lock button{ width:100%; height:54px; margin-top:12px; border:0; border-radius:14px; background:#2459c9; color:#fff; font-size:18px; font-weight:800; cursor:pointer; } .cv-lock p{ color:#fca5a5; min-height:22px; font-weight:700; }';
+  function start(){
+    document.head.appendChild(css);
+    document.title = isView ? 'CEO와의 대화 · 질문 보기' : 'CEO와의 대화';
+    if (isView) return view();
+    var card = document.querySelector('.kl-card'); card.classList.add('ceo-card');
+    var body = card.querySelector('.kl-body');
+    function form(){
+      body.innerHTML = '<div class="ceo-h">CEO와의 대화</div>'
+        + '<div class="ceo-s">궁금한 점을 자유롭게 적어 주세요.</div>'
+        + '<div class="ceo-tag">✓ 이름 없이 전달돼요</div>'
+        + '<textarea class="ceo-ta" id="cq" maxlength="500" placeholder="질문을 입력해 주세요"></textarea>'
+        + '<div class="ceo-cnt"><span id="cc">0</span> / 500</div>'
+        + '<button class="ceo-btn" id="cb">질문 보내기</button><div class="ceo-msg" id="cm"></div>';
+      var ta=document.getElementById('cq'), bt=document.getElementById('cb'), m=document.getElementById('cm');
+      ta.oninput=function(){ document.getElementById('cc').textContent=ta.value.length; };
+      bt.onclick=function(){
+        var t=ta.value.trim(); if(!t){ m.textContent='질문을 입력해 주세요'; return; }
+        var last=+(sessionStorage.getItem('ceo_last')||0); if(Date.now()-last<10000){ m.textContent='잠시 후 다시 보내 주세요'; return; }
+        bt.disabled=true; bt.textContent='보내는 중…'; m.textContent='';
+        db().then(function(d){ return d.ref('ceoTalk/q').push({ t:t, at:firebase.database.ServerValue.TIMESTAMP }); })
+          .then(function(){ sessionStorage.setItem('ceo_last',Date.now()); done(); })
+          .catch(function(){ bt.disabled=false; bt.textContent='질문 보내기'; m.textContent='보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요'; });
+      };
+    }
+    function done(){
+      body.innerHTML = '<div class="ceo-done"><div class="ok">✓</div><div class="ceo-h">질문이 전달되었어요</div><div class="ceo-s">이름 없이 전달되었습니다.</div><button class="ceo-btn sub" id="ca">다른 질문하기</button></div>';
+      document.getElementById('ca').onclick=form;
+    }
+    form();
+  }
+  function view(){
+    document.body.className='ceo-view';
+    document.body.innerHTML='<div class="cv-lock"><div style="font-size:30px;font-weight:900">CEO와의 대화 · 질문 보기</div><input id="pw" type="password" inputmode="numeric" maxlength="12" autofocus><button id="go">열기</button><p id="pe"></p></div>';
+    var pw=document.getElementById('pw');
+    function tryOpen(){ sha('kac-ceo:'+pw.value).then(function(h){ if(h===VIEW_HASH){ sessionStorage.setItem('ceo_ok','1'); board(); } else { document.getElementById('pe').textContent='번호가 맞지 않아요'; pw.value=''; } }); }
+    document.getElementById('go').onclick=tryOpen; pw.onkeydown=function(e){ if(e.key==='Enter') tryOpen(); };
+    if(sessionStorage.getItem('ceo_ok')==='1') board();
+  }
+  function board(){
+    var hidden={}; try{ hidden=JSON.parse(localStorage.getItem('ceo_hidden')||'{}'); }catch(e){}
+    var big=null, items=[];
+    document.body.innerHTML='<div class="cv-top"><b>CEO와의 대화</b><span id="cnt">질문 0개</span></div><div class="cv-list" id="cl"><div class="cv-empty">질문을 기다리는 중이에요</div></div>';
+    function draw(){
+      var L=document.getElementById('cl'), vis=items.filter(function(x){ return !hidden[x.k]; });
+      document.getElementById('cnt').textContent='질문 '+vis.length+'개';
+      if(!vis.length){ L.innerHTML='<div class="cv-empty">질문을 기다리는 중이에요</div>'; return; }
+      L.innerHTML=vis.map(function(x,i){ var d=new Date(x.at||0), tm=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+        return '<div class="cv-q'+(big===x.k?' big':'')+'" data-k="'+x.k+'"><div class="n">'+(i+1)+'</div><div class="t">'+esc(x.t)+'</div><div class="tm">'+tm+'</div><div class="x" data-h="'+x.k+'">숨기기</div></div>'; }).join('');
+    }
+    document.getElementById('cl').onclick=function(e){
+      var h=e.target.getAttribute('data-h'); if(h){ hidden[h]=1; try{ localStorage.setItem('ceo_hidden',JSON.stringify(hidden)); }catch(_){} draw(); return; }
+      var q=e.target.closest('.cv-q'); if(q){ var k=q.getAttribute('data-k'); big=(big===k)?null:k; draw(); }
+    };
+    db().then(function(d){ d.ref('ceoTalk/q').on('value', function(s){ var v=s.val()||{}; items=Object.keys(v).map(function(k){ return { k:k, t:v[k].t, at:v[k].at }; }).sort(function(a,b){ return (a.at||0)-(b.at||0); }); draw(); }); })
+      .catch(function(){ document.getElementById('cl').innerHTML='<div class="cv-empty">연결하지 못했어요. 인터넷 연결을 확인해 주세요</div>'; });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+};
+</script>
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -81,6 +181,7 @@ body{ display:flex; align-items:center; justify-content:center; padding:16px; bo
 (function(){
   var T0 = Date.now();
   var p = new URLSearchParams(location.search);
+  if (p.get('menu') === 'ceo' || p.get('view') === 'ceo') { window.__kacCeo(p.get('view') === 'ceo'); return; }   // [K620] CEO와의 대화 — 와이파이 없이도 열림
   var to = String(p.get('to') || '');
   if (!/^[A-Za-z0-9_\-]+\.html$/.test(to)) to = 'index.html';     // 같은 폴더의 화면만
   p.delete('to');
