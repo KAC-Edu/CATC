@@ -1,7 +1,8 @@
 ﻿<!DOCTYPE html>
 <html>
 <!-- ═══════════════════════════════════════════════════════════════
-     KAC 강사플랫폼 위젯 (미니)   VERSION: M11 | 2026.12.18
+     KAC 강사플랫폼 위젯 (미니)   VERSION: M12 | 2026.12.18
+     M12: 묶음 번호 맞춤(위젯 기능 변경 없음) — 같은 묶음에 CEO와의 대화 화면(go.html) 포함
      M11: 작업표시줄 비행기 아이콘 — 설치 폴더의 아이콘 전체 경로를 위젯 파일에 적음(이 경로로 실제 PC에서 확인됨)
      M10: 깃허브 안 씀 — 강의장 서버(10.10.11.254)를 바로 열고, 안 되면 서버가 Firebase에 적어 둔 현재 IP로 따라감. 새 판·아이콘도 서버에서 받음
      M9: ① 강사 플랫폼이 작은 창으로 먼저 떴다가 커지던 것 → 처음부터 위젯이 있는 모니터 크기로 열림 ② 작업표시줄에 경로 대신 "강사 플랫폼" ③ 업데이트 실패 때 '받는 중'이 계속 남던 것
@@ -59,7 +60,7 @@ body.moving.multi #mon{ display:block; }
 #msg{ display:none; position:absolute; left:0; right:0; bottom:0; padding:4px 2px; background:#166534; color:#fff; font-size:12px; text-align:center; z-index:5; }
 </style>
 <script>
-var VER=11;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
+var VER=12;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
 /* [M10] 깃허브 대신 강의장 서버 — 주소는 기억해 두고, 안 열리면 Firebase(system/localServer)에서 현재 IP를 읽어 따라감 */
 var SRV_DEF="10.10.11.254";
 var FB_SRV="https://catcqna-default-rtdb.firebaseio.com/system/localServer.json";
