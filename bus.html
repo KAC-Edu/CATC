@@ -1,3 +1,225 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>버스 탑승 확인</title>
-<style>body{margin:0;font-family:'Malgun Gothic',sans-serif;background:#0b1a33;color:#e2e8f0;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center}b{font-size:22px}</style></head>
-<body><div><div style="font-size:48px">🚌</div><b>버스 탑승 확인</b><p>준비 중입니다.</p></div></body></html>
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>버스 탑승 확인</title>
+<!-- [S23] 버스 탑승 확인 — 이름은 다루지 않는다. 코드(일반-3)·호차·시각만 Firebase bus/날짜 에 오간다.
+     교육생: bus.html (카메라로 버스 QR 찍기) / bus.html?bus=N&d=날짜 (QR 링크) / bus.html?save=코드&k=열쇠&back=주소 (입교등록 때 한 번)
+     인솔자: bus.html?lead=N -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app-check.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script src="config.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:#0b1a33;color:#e2e8f0;font-family:'Pretendard','맑은 고딕','Malgun Gothic',sans-serif;min-height:100%}
+body{padding:16px 14px calc(24px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto}
+.card{background:#10223f;border:1px solid #223a63;border-radius:16px;padding:16px;margin-bottom:12px}
+h1{font-size:20px;font-weight:900;letter-spacing:-.3px}
+.sub{color:#8fbaff;font-size:13px;font-weight:700;margin-top:3px}
+.big{font-size:40px;font-weight:900;letter-spacing:-1px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font:inherit;font-size:17px;font-weight:900;cursor:pointer;margin-top:10px}
+.b1{background:#facc15;color:#1e293b}.b2{background:#223a63;color:#fff}.b3{background:#16a34a;color:#fff}.b4{background:#dc2626;color:#fff}
+.muted{color:#7f95bd;font-size:12.5px;line-height:1.5}
+table{width:100%;border-collapse:collapse;font-size:16px;margin-top:8px}
+th{color:#8fbaff;font-size:13px;font-weight:800;padding:6px;border-bottom:1px solid #2a3f63}
+td{text-align:center;padding:9px 6px;border-bottom:1px solid #1a2d50;font-weight:800}
+.ok{color:#4ade80}.bad{color:#f87171}.mid{color:#fbbf24}
+.qr{background:#fff;border-radius:14px;padding:14px;display:flex;justify-content:center;margin:12px auto 6px;max-width:300px}
+.qr img,.qr canvas{width:100%;height:auto;image-rendering:pixelated}
+details{margin-top:10px}summary{cursor:pointer;font-weight:900;font-size:15px;padding:10px 4px;list-style:none}
+summary::-webkit-details-marker{display:none}
+input{width:100%;padding:14px;border-radius:12px;border:1px solid #2a3f63;background:#0b1a33;color:#fff;font:inherit;font-size:20px;text-align:center;margin-top:10px}
+#cam{position:fixed;inset:0;background:#000;z-index:50;display:none;flex-direction:column}
+#cam video{flex:1;width:100%;object-fit:cover}
+#cam .frame{position:absolute;left:50%;top:45%;width:68vw;height:68vw;max-width:340px;max-height:340px;transform:translate(-50%,-50%);border:4px solid #facc15;border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+#cam .bar{position:absolute;left:0;right:0;bottom:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.8));text-align:center}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:900;background:#223a63;color:#cfe0ff}
+</style>
+</head><body>
+<div id="app"><div class="card" style="text-align:center;padding:40px 16px"><div style="font-size:44px">🚌</div><b>불러오는 중…</b></div></div>
+<div id="cam"><video id="vid" playsinline muted></video><div class="frame"></div>
+  <div class="bar"><div style="font-weight:900;font-size:16px;margin-bottom:10px">버스(인솔자 화면)의 QR을 노란 칸에 맞춰 주세요</div><button class="btn b2" id="camClose" style="margin:0">닫기</button></div></div>
+<script>
+(function(){
+  var Q = new URLSearchParams(location.search);
+  var app = document.getElementById('app');
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function kstDay(){ return new Date(Date.now()+9*3600e3).toISOString().slice(0,10).replace(/-/g,''); }
+  function dayLabel(d){ var y=+d.slice(0,4), m=+d.slice(4,6), dd=+d.slice(6,8), w='일월화수목금토'[new Date(y,m-1,dd).getDay()]; return m+'.'+dd+'('+w+')'; }
+  function hm(t){ if(!t) return ''; var d=new Date(t); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
+  function norm(c){ c=String(c||'').replace(/\s+/g,''); var m=c.match(/^(일반|안전|[A-Za-z가-힣]{1,6})직?-?(\d{1,4})$/); return m? m[1]+'-'+(+m[2]) : ''; }
+  function split(c){ var i=c.lastIndexOf('-'); return {g:c.slice(0,i), n:+c.slice(i+1)}; }
+  function sortCodes(a,b){ var x=split(a), y=split(b); return x.g.localeCompare(y.g)||x.n-y.n; }
+  function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){ return null; } }
+  async function sha16(s){ var b=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return Array.from(new Uint8Array(b)).map(function(x){return ('0'+x.toString(16)).slice(-2);}).join('').slice(0,16); }
+  var DAY = kstDay();
+  function db(){ return firebase.database(); }
+
+  /* ── 입교등록 때 한 번: 코드 저장 후 돌아가기 ── */
+  if (Q.get('save')) {
+    var code = norm(Q.get('save')), k = String(Q.get('k')||'').replace(/[^0-9a-f]/gi,'').slice(0,32), back = Q.get('back')||'';
+    if (code) { ls('kac_bus', JSON.stringify({ code: code, k: k, at: Date.now() })); }
+    var okBack = /^https?:\/\/(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)[\d.]+(:\d+)?\//.test(back) || back.indexOf('https://kac-edu.github.io/')===0;
+    app.innerHTML = '<div class="card" style="text-align:center;padding:34px 16px"><div style="font-size:44px">🚌</div><div class="sub">내 버스 탑승코드</div><div class="big" style="margin:6px 0">'+esc(code||'-')+'</div><div class="muted">저장했습니다. 버스 탈 때 이 코드로 확인합니다.</div></div>';
+    setTimeout(function(){ if (okBack) location.replace(back); }, 1800);
+    return;
+  }
+
+  /* ── 인솔자 화면 ── */
+  if (Q.get('lead')==='0' || Q.has('none')) { app.innerHTML='<div class="card" style="text-align:center;padding:40px 16px"><div style="font-size:44px">🚌</div><b>해당 없음</b><div class="muted" style="margin-top:6px">이번 이동은 1~4호차만 운영합니다.</div></div>'; return; }
+  var LEAD = +Q.get('lead') || 0;
+  if (LEAD) { lead(LEAD); return; }
+
+  /* ── 교육생 화면 ── */
+  student(+Q.get('bus')||0, Q.get('d')||'');
+
+  function mine(){ try{ return JSON.parse(ls('kac_bus')||'null'); }catch(e){ return null; } }
+
+  function student(qBus, qDay){
+    var me = mine();
+    if (!me || !me.code) { askCode(qBus, qDay); return; }
+    var cur = null;
+    db().ref('bus/'+DAY+'/board/'+me.code).on('value', function(s){ cur = s.val(); draw(); });
+    db().ref('bus/'+DAY+'/info').once('value').then(function(s){ var i=s.val(); var t=document.getElementById('ttl'); if(t&&i&&i.title) t.textContent=i.title; });
+    function draw(msg){
+      var on = cur && !cur.off;
+      app.innerHTML = '<div class="card"><h1>🚌 버스 탑승 확인</h1><div class="sub" id="ttl">'+dayLabel(DAY)+'</div></div>'
+        + '<div class="card" style="text-align:center"><div class="muted">내 탑승코드</div><div class="big">'+esc(me.code)+'</div>'
+        + '<div style="margin-top:10px;font-size:20px;font-weight:900" class="'+(on?'ok':(cur&&cur.off?'mid':'muted'))+'">'
+        + (on ? '✅ '+cur.b+'호차 탑승 ('+hm(cur.at)+')' : cur&&cur.off ? '⏸ '+cur.b+'호차 하차 중 ('+hm(cur.at)+')' : '아직 탑승 전') + '</div>'
+        + (msg?'<div style="margin-top:8px" class="bad">'+esc(msg)+'</div>':'') + '</div>'
+        + '<button class="btn b1" id="scan">📷 버스 QR 찍고 탑승</button>'
+        + (on ? '<button class="btn b2" id="off">🚶 잠깐 내리기 (휴게소)</button>' : '')
+        + '<div class="muted" style="margin-top:14px;text-align:center">코드가 내 것이 아니면 <a href="#" id="reset" style="color:#8fbaff">다시 입력</a></div>';
+      document.getElementById('scan').onclick = function(){ scan(function(b,d){ board(b,d); }); };
+      var o=document.getElementById('off'); if(o) o.onclick = function(){ if(!confirm('하차로 바꿀까요? 다시 탈 때 QR을 찍어야 합니다.')) return; db().ref('bus/'+DAY+'/board/'+me.code).update({ off:true, at: firebase.database.ServerValue.TIMESTAMP }); };
+      document.getElementById('reset').onclick = function(e){ e.preventDefault(); if(confirm('저장된 탑승코드를 지우고 다시 입력할까요?')){ ls('kac_bus',null); location.replace('bus.html'); } };
+    }
+    function board(b, d){
+      if (d && d !== DAY) { draw('오늘 버스 QR이 아닙니다'); return; }
+      db().ref('bus/'+DAY+'/board/'+me.code).set({ b: b, at: firebase.database.ServerValue.TIMESTAMP, k: me.k || '', off: false })
+        .catch(function(){ draw('저장하지 못했습니다. 인터넷을 확인해 주세요.'); });
+    }
+    draw();
+    if (qBus) board(qBus, qDay);
+  }
+
+  function askCode(qBus, qDay){
+    app.innerHTML = '<div class="card"><h1>🚌 버스 탑승 확인</h1><div class="sub">'+dayLabel(DAY)+'</div></div>'
+      + '<div class="card"><b>내 탑승코드를 넣어 주세요</b><div class="muted" style="margin-top:4px">입교등록 때 받은 코드입니다 (예: 일반-12, 안전-5). 모르면 인솔자에게 물어보세요.</div>'
+      + '<input id="code" placeholder="일반-12" autocomplete="off"><div id="err" class="bad" style="margin-top:6px;min-height:18px"></div>'
+      + '<button class="btn b1" id="go">저장</button></div>';
+    document.getElementById('go').onclick = function(){
+      var c = norm(document.getElementById('code').value);
+      if (!c) { document.getElementById('err').textContent = '예: 일반-12 처럼 넣어 주세요'; return; }
+      ls('kac_bus', JSON.stringify({ code: c, k: '', at: Date.now() }));
+      student(qBus, qDay);
+    };
+  }
+
+  /* ── 카메라 QR 읽기 (jsQR) ── */
+  var jsqrP = null;
+  function loadJsQR(){ if (window.jsQR) return Promise.resolve(); if (jsqrP) return jsqrP;
+    jsqrP = new Promise(function(ok,no){ var s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js'; s.onload=ok; s.onerror=no; document.head.appendChild(s); }); return jsqrP; }
+  function scan(cb){
+    var cam=document.getElementById('cam'), v=document.getElementById('vid'), stream=null, stop=false;
+    function end(){ stop=true; cam.style.display='none'; try{ stream.getTracks().forEach(function(t){t.stop();}); }catch(e){} }
+    document.getElementById('camClose').onclick = end;
+    cam.style.display='flex';
+    loadJsQR().then(function(){ return navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }); })
+    .then(function(s){ stream=s; v.srcObject=s; return v.play(); })
+    .then(function(){
+      var c=document.createElement('canvas'), x=c.getContext('2d',{willReadFrequently:true});
+      (function tick(){ if(stop) return;
+        if (v.readyState >= 2 && v.videoWidth) {
+          var w=Math.min(640,v.videoWidth), h=Math.round(v.videoHeight*w/v.videoWidth); c.width=w; c.height=h; x.drawImage(v,0,0,w,h);
+          var r = window.jsQR(x.getImageData(0,0,w,h).data, w, h, { inversionAttempts:'dontInvert' });
+          if (r && r.data) { var m=String(r.data).match(/[?&]bus=(\d+)/), d=String(r.data).match(/[?&]d=(\d{8})/);
+            if (m) { end(); if (navigator.vibrate) try{navigator.vibrate(80);}catch(e){} cb(+m[1], d?d[1]:''); return; } }
+        }
+        requestAnimationFrame(tick); })();
+    }).catch(function(e){ end(); alert('카메라를 열 수 없습니다. 카메라 권한을 허용하거나, 휴대폰 카메라로 QR을 찍어 주세요.'); });
+  }
+
+  /* ── 인솔자 ── */
+  function lead(N){
+    var url = location.origin + location.pathname + '?bus=' + N + '&d=' + DAY;
+    var data = { info:null, roster:{}, board:{}, done:{} }, hv = {}, openT = false, openO = false;
+    try{ if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function(){}); }catch(e){}
+    document.addEventListener('visibilitychange', function(){ try{ if(!document.hidden && navigator.wakeLock) navigator.wakeLock.request('screen').catch(function(){}); }catch(e){} });
+    var qrImg = '';
+    function makeQR(){ return new Promise(function(ok){ if(window.qrcode) return ok();
+      var s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'; s.onload=ok; s.onerror=ok; document.head.appendChild(s); })
+      .then(function(){ try{ var q=qrcode(0,'M'); q.addData(url); q.make(); qrImg=q.createDataURL(8,2); }catch(e){ qrImg=''; } }); }
+    async function verify(){   // board 의 열쇠를 roster 지문과 맞춰 본다(남의 코드로 찍기 방지)
+      var b=data.board||{}, r=data.roster||{};
+      for (var c in b){ var e=b[c]; if(!e) continue; var key=c+'|'+(e.k||'');
+        if (hv[key]===undefined){ hv[key] = !e.k ? 'manual' : (r[c] && (await sha16(e.k))===r[c].h ? 'ok' : 'bad'); } }
+      draw();
+    }
+    function draw(){
+      var info=data.info||{}, r=data.roster||{}, b=data.board||{}, codes=Object.keys(r).sort(sortCodes);
+      var assigned = codes.some(function(c){ return (r[c]||{}).c>0; });
+      function st(c){ var e=b[c]; if(!e) return null; var v=hv[c+'|'+(e.k||'')]; if(v==='bad') return null; return e; }
+      var onHere=[], other=[], missing=[], offList=[], bad=[];
+      codes.forEach(function(c){
+        var e=st(c), mineC = assigned ? ((r[c]||{}).c===N) : true;
+        if (b[c] && hv[c+'|'+(b[c].k||'')]==='bad') bad.push(c);
+        if (e && !e.off && e.b===N) onHere.push(c);
+        if (assigned && mineC && e && !e.off && e.b!==N) other.push([c,e.b]);
+        if (!assigned && e && !e.off && e.b!==N) return;   // 다른 버스에 탔음 → 미탑승 아님
+        if (mineC && (!e || e.off)) { (e && e.off ? offList : missing).push(c); }
+      });
+      if (assigned) codes.forEach(function(c){ var e=st(c); if(e && !e.off && e.b===N && (r[c]||{}).c!==N) other.push([c,'→'+N]); });
+      var total = assigned ? codes.filter(function(c){ return (r[c]||{}).c===N; }).length : codes.length;
+      var notOn = missing.concat(offList).sort(sortCodes);
+      var done = (data.done||{})[N];
+      function tbl(list, extra){ if(!list.length) return '<div class="muted" style="padding:10px 4px">없음</div>';
+        return '<table><thead><tr><th>구분</th><th>연번</th>'+(extra?'<th>'+extra+'</th>':'')+'</tr></thead><tbody>'+list.map(function(x){ var c=Array.isArray(x)?x[0]:x, s=split(c), ex=Array.isArray(x)?x[1]:(extra==='상태'?'하차':'');
+          var e=b[c]; if(extra==='시각') ex=e?hm(e.at)+(hv[c+'|'+(e.k||'')]==='manual'?' ✍':''):'';
+          return '<tr data-c="'+esc(c)+'"><td>'+esc(s.g)+'</td><td style="font-size:18px">'+s.n+'</td>'+(extra?'<td>'+esc(ex)+'</td>':'')+'</tr>'; }).join('')+'</tbody></table>'; }
+      app.innerHTML = (DEMO?'<div class="card" style="background:#3b2f0b;border-color:#a16207;color:#fde68a;font-weight:800;text-align:center">👀 미리보기 — 예시 화면입니다.<br><span style="font-weight:600;font-size:12.5px">오늘 등록된 탑승 명단이 없어 가짜 코드로 보여 줍니다. 신입사원 과정 기간에는 실제 명단이 나옵니다.</span></div>':'')
+        + '<div class="card" style="text-align:center"><div class="sub">'+esc(info.title||'버스 탑승 확인')+'</div>'
+        + '<h1 style="font-size:24px;margin-top:4px">'+dayLabel(DAY)+' · <span style="color:#facc15">'+N+'호차</span></h1>'
+        + (qrImg?'<div class="qr"><img src="'+qrImg+'" alt="'+N+'호차 탑승 QR"></div><div class="muted">교육생이 이 QR을 찍으면 탑승 처리됩니다 · 화면 밝기를 올려 주세요</div>':'')
+        + '<div style="margin-top:12px"><span class="big '+(notOn.length?'':'ok')+'">'+onHere.length+'</span><span style="font-size:22px;font-weight:900;color:#8fbaff"> / '+total+'</span><div class="muted">'+(assigned?N+'호차 배정 인원 기준':'이 버스 탑승 / 전체 인원 (호차 배정 없음)')+'</div></div>'
+        + (done?'<div style="margin-top:8px" class="tag">출발 확인 '+hm(done.at)+'</div>':'') + '</div>'
+
+        + '<div class="card"><div style="font-weight:900;font-size:17px">'+(assigned?'미탑승':'전체 미탑승')+' <span class="'+(notOn.length?'bad':'ok')+'">'+notOn.length+'명</span></div>'
+        + '<div class="muted">줄을 누르면 직접 탑승 처리할 수 있습니다 (폰을 잃어버린 경우 등)</div>'
+        + '<div id="tMiss">'+tbl(notOn.map(function(c){ return [c, b[c]&&b[c].off?'하차':'']; }),'상태')+'</div></div>'
+        + '<div class="card"><details id="dOn"'+(openT?' open':'')+'><summary>▸ 탑승 '+onHere.length+'명 (누르면 표)</summary>'+tbl(onHere,'시각')+'</details>'
+        + (other.length?'<details id="dOt"'+(openO?' open':'')+'><summary>▸ 다른 호차 탑승 '+other.length+'명</summary>'+tbl(other,'호차')+'</details>':'')
+        + (bad.length?'<div class="muted bad" style="margin-top:8px">확인 안 된 기록(남의 코드로 찍은 것 등) '+bad.length+'건 — 제외함: '+bad.map(esc).join(', ')+'</div>':'')
+        + '</div>'
+        + '<button class="btn b3" id="doneBtn">✅ 탑승 완료 (출발)</button>'
+        + '<div class="muted" style="margin-top:10px;text-align:center">휴게소: 내리는 교육생은 [잠깐 내리기]를 누르고, 다시 탈 때 QR을 찍습니다.<br>기록은 자정에 자동으로 지워집니다.</div>';
+      var dOn=document.getElementById('dOn'); if(dOn) dOn.ontoggle=function(){ openT=dOn.open; };
+      var dOt=document.getElementById('dOt'); if(dOt) dOt.ontoggle=function(){ openO=dOt.open; };
+      [].forEach.call(document.querySelectorAll('#tMiss tr[data-c]'), function(tr){ tr.style.cursor='pointer'; tr.onclick=function(){
+        var c=tr.getAttribute('data-c'); if(DEMO){ alert('미리보기에서는 저장되지 않습니다'); return; } if(!confirm(c+' 을(를) '+N+'호차 탑승으로 직접 처리할까요?')) return;
+        db().ref('bus/'+DAY+'/board/'+c).set({ b:N, at: firebase.database.ServerValue.TIMESTAMP, k:'', off:false, by:'lead' }); }; });
+      document.getElementById('doneBtn').onclick=function(){
+        if (DEMO) { alert('미리보기에서는 저장되지 않습니다'); return; }
+        if (notOn.length && !confirm('미탑승 '+notOn.length+'명이 있습니다. 그래도 출발 확인할까요?')) return;
+        db().ref('bus/'+DAY+'/done/'+N).set({ at: firebase.database.ServerValue.TIMESTAMP, miss: notOn.length }); };
+    }
+    makeQR().then(draw);
+    var DEMO=false;
+    function demo(){   // 명단이 아직 없을 때 화면 모양을 보여 주는 예시(가짜 코드, 저장 안 함)
+      var r={}, b={}, t=Date.now()-20*60000;
+      for(var i=1;i<=22;i++){ r['일반-'+i]={h:'',c:0}; if(i%7) b['일반-'+i]={b:(i%4)+1,at:t+i*20000,k:'',off:false}; }
+      for(var j=1;j<=12;j++){ r['안전-'+j]={h:'',c:0}; if(j!==5) b['안전-'+j]={b:(j%4)+1,at:t+j*25000,k:'',off:j===9}; }
+      return { info:{title:'78기 신입사원 과정 (예시)'}, roster:r, board:b, done:{} };
+    }
+    db().ref('bus/'+DAY).on('value', function(s){ var v=s.val()||{};
+      DEMO = !v.roster || !Object.keys(v.roster).length;
+      data = DEMO ? demo() : { info:v.info||null, roster:v.roster||{}, board:v.board||{}, done:v.done||{} };
+      if (DEMO) { for (var c in data.board) hv[c+'|']='manual'; draw(); } else verify(); },
+      function(e){ DEMO=true; data=demo(); for (var c in data.board) hv[c+'|']='manual'; draw(); });
+  }
+})();
+</script>
+</body></html>
