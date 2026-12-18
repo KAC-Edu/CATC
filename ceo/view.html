@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="ko" style="--kacLogoW: 158px; zoom: 0.75; --app-h: 1440px; --kvw: 19.0000px;"><head>
-<!-- [M18] 강사플랫폼 질문 및 답변(Q&A) 화면을 그대로 떠서 만든 CEO 질문 보기 화면 -->
+<!-- [M19] 강사플랫폼 질문 및 답변(Q&A) 화면을 그대로 떠서 만든 CEO 질문 보기 화면 -->
 
 
 
@@ -23,6 +23,103 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CEO와의 대화 · 질문 보기</title>
+<script>/* [K616] 위젯(주소창 없는 앱 창)으로 열리면 지금 모니터 전체 크기로 */(function(){try{var app=(window.toolbar&&window.toolbar.visible===false)||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);if(!app)return;var f=function(){try{var L=screen.availLeft||0,T=screen.availTop||0,W=screen.availWidth,H=screen.availHeight;if(window.outerWidth<W-8||window.outerHeight<H-8||window.screenY>T+4||window.screenX!==L){window.moveTo(L,T);window.resizeTo(W,H);window.moveTo(L,T);}}catch(e){}};f();setTimeout(f,200);setTimeout(f,800);window.addEventListener('load',f);}catch(e){}})();</script>
+    <script>
+    /* [PC 화면 밀도 보정 2026-06-26]
+       강사 플랫폼은 과거 브라우저 75% 줌 기준으로 UI를 맞춘 이력이 있어,
+       PC 100% 줌에서도 같은 작업 밀도로 보이도록 문서 배율을 자동 보정한다.
+       [K614 2026-12-17] 네이버·다음처럼 — 창을 줄여도 화면 크기·배치는 그대로, 창만 작아지고 가로 스크롤이 생긴다.
+       창 폭이 기준(DESIGN_W)보다 좁으면 문서 최소 폭을 기준 폭으로 고정하고,
+       폭 기준 @media 규칙은 '기준 폭' 화면인 것처럼 판정한다(카드 접힘·글자 눌림 없음). 휴대폰·태블릿은 예전 그대로 */
+    (function(){
+      window.__catcDensityFitActive = true;
+      var BASE_ZOOM = 0.75;
+      /* 기준 폭 = 이 모니터에서 창을 최대화했을 때의 폭 → 창을 줄이면 '최대화했을 때 모습' 그대로 + 가로 스크롤 */
+      var DESIGN_W = 1501;
+      try { var sw = (screen.availWidth || screen.width || 0) - 20; if (sw >= 1000) DESIGN_W = sw; } catch(e){}
+      var MOBILE = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
+      var timer, orig = (typeof WeakMap !== 'undefined') ? new WeakMap() : null, vwOrig = orig ? new WeakMap() : null, lastV = -1, lastN = -1, narrowNow = false;
+      function curZoom(){ return BASE_ZOOM; }
+      function virtW(){ return MOBILE ? window.innerWidth : Math.max(window.innerWidth, DESIGN_W); }
+      function evalBranch(b, V){
+        var ok = true;
+        var rest = b.replace(/\(\s*(min|max)-width\s*:\s*([\d.]+)px\s*\)/gi, function(_, mm, n){ n = parseFloat(n); if (mm.toLowerCase() === 'min' ? V < n : V > n) ok = false; return ''; });
+        if (!ok) return null;
+        rest = rest.replace(/\band\s+and\b/gi, 'and').replace(/^\s*and\b|\band\s*$/gi, '').replace(/\b(only\s+)?(screen|all)\s+and\s*$/i, '$2').trim();
+        return rest || 'all';
+      }
+      /* 글자 크기 등에 쓰인 vw(창 폭 비례) 단위 → 좁은 창에선 '기준 폭일 때의 크기'로 고정 */
+      function fixVw(r){
+        var st = r.style; if (!st) return;
+        var o = vwOrig.get(r);
+        if (o === undefined){
+          o = null;
+          for (var k = 0; k < st.length; k++){ var nm = st[k], v = st.getPropertyValue(nm); if (/[\d.]vw\b/.test(v)){ (o || (o = [])).push([nm, v, st.getPropertyPriority(nm)]); } }
+          vwOrig.set(r, o);
+        }
+        if (!o) return;
+        for (var j = 0; j < o.length; j++){
+          var val = narrowNow ? o[j][1].replace(/(-?[\d.]+)vw\b/g, 'calc($1 * var(--kvw))') : o[j][1];
+          if (st.getPropertyValue(o[j][0]) !== val){ try { st.setProperty(o[j][0], val, o[j][2]); } catch(e){} }
+        }
+      }
+      function walk(rules, V){
+        for (var i = 0; i < rules.length; i++){
+          var r = rules[i];
+          if (r.style) fixVw(r);
+          if (r.media && r.cssRules && typeof CSSMediaRule !== 'undefined' && r instanceof CSSMediaRule){
+            var o = orig.get(r); if (o === undefined){ o = r.media.mediaText; orig.set(r, o); }
+            if (/(min|max)-width/i.test(o)){
+              var out = o.split(',').map(function(b){ return evalBranch(b, V); }).filter(function(x){ return x !== null; });
+              var t = out.length ? out.join(', ') : 'not all';
+              if (r.media.mediaText !== t){ try { r.media.mediaText = t; } catch(e){} }
+            }
+            walk(r.cssRules, V);
+          } else if (r.cssRules && r.cssRules.length) walk(r.cssRules, V);
+        }
+      }
+      function setKvw(){
+        try {   // 기준 폭(DESIGN_W)일 때 1vw가 몇 CSS px인지
+            var pr = document.createElement('div'), pq = document.createElement('div');
+            pr.style.cssText = pq.style.cssText = 'position:absolute;visibility:hidden;height:0;left:0;top:0';
+            pr.style.width = '100vw'; pq.style.width = '100px';
+            document.body.appendChild(pr); document.body.appendChild(pq);
+            var ratio = pr.getBoundingClientRect().width / pq.getBoundingClientRect().width;   // 1vw = ratio px (줌과 무관)
+            pr.remove(); pq.remove();
+            document.documentElement.style.setProperty('--kvw', (ratio * DESIGN_W / window.innerWidth).toFixed(4) + 'px');
+          } catch(e){}
+      }
+      function fixMedia(force){
+        if (MOBILE || !orig) return;
+        var V = virtW(), sheets = document.styleSheets, nw = window.innerWidth < DESIGN_W;
+        if (!force && V === lastV && sheets.length === lastN && nw === narrowNow) return;
+        narrowNow = nw;
+        lastV = V; lastN = sheets.length;
+        for (var i = 0; i < sheets.length; i++){ var rs = null; try { rs = sheets[i].cssRules; } catch(e){} if (rs) walk(rs, V); }
+      }
+      function fit(){
+        var el = document.documentElement, z = curZoom();
+        el.style.zoom = String(z);
+        el.style.setProperty('--app-h', (window.innerHeight / z) + 'px');
+        if (!MOBILE){
+          var narrow = window.innerWidth < DESIGN_W;
+          el.style.minWidth = narrow ? Math.ceil(DESIGN_W / z) + 'px' : '';
+          el.style.overflowX = narrow ? 'auto' : '';
+          if (document.body){ document.body.style.minWidth = narrow ? Math.ceil(DESIGN_W / z) + 'px' : ''; document.body.style.overflowX = narrow ? 'visible' : ''; }
+        }
+        try { if (document.body) setKvw(); } catch(e){}
+        try { fixMedia(); } catch(e){}
+      }
+      function soon(){ clearTimeout(timer); timer=setTimeout(fit, 80); }
+      window.addEventListener('resize', soon);
+      window.addEventListener('load', function(){ fit(); try { fixMedia(true); } catch(e){} });
+      document.addEventListener('DOMContentLoaded', fit);
+      [250,900,1800,3200,6000].forEach(function(ms){ setTimeout(function(){ fit(); try { fixMedia(true); } catch(e){} }, ms); });
+      setInterval(function(){ try { fixMedia(); } catch(e){} }, 2000);   // 나중에 붙는 <style>도 같은 기준으로
+    })();
+    </script>
+<link rel="manifest" href="manifest.json">
+
     
     
     
