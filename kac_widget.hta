@@ -1,7 +1,8 @@
 ﻿<!DOCTYPE html>
 <html>
 <!-- ═══════════════════════════════════════════════════════════════
-     KAC 강사플랫폼 위젯 (미니)   VERSION: M30 | 2026.12.18
+     KAC 강사플랫폼 위젯 (미니)   VERSION: M31 | 2026.12.18
+     M31: 서버 모니터에 이 위젯의 판이 보이게(판 번호를 같이 알림)
      M30: 일괄 업데이트 — 1분마다 서버 판을 확인해 새 판이면 바로 바꿈
      M29: 3초 꾹 누르는 동안 노란 진행 막대가 차오름(다 차면 관리 메뉴)
      M28: 서버 판과 같으면(최신) 오른쪽 화살표 버튼이 초록, 다르면 어두운 색 · 새 판 확인 30분마다
@@ -77,7 +78,7 @@ body.moving.multi #mon{ display:block; }
 #msg{ display:none; position:absolute; left:0; right:0; bottom:0; padding:4px 2px; background:#166534; color:#fff; font-size:12px; text-align:center; z-index:5; }
 </style>
 <script>
-var VER=30;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
+var VER=31;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
 /* [M10] 깃허브 대신 강의장 서버 — 주소는 기억해 두고, 안 열리면 Firebase(system/localServer)에서 현재 IP를 읽어 따라감 */
 var SRV_DEF="10.10.11.254";
 var FB_SRV="https://catcqna-default-rtdb.firebaseio.com/system/localServer.json";
@@ -240,7 +241,7 @@ function markLatest(ok,sv){ try{ var im=document.getElementById("arImg"); if(!im
 function checkUpdate(manual){
   try{
     if(!findServer()){ markLatest(false,0); if(manual) say("강의장 서버를 찾을 수 없어요 — 강의장 와이파이 확인",3000); return; }
-    var r=parseInt(String(httpGet(BASE+"kac_widget_ver.txt",false)).replace(/[^0-9]/g,""),10);
+    var r=parseInt(String(httpGet(BASE+"kac_widget_ver.txt?w="+VER,false)).replace(/[^0-9]/g,""),10);
     markLatest(!isNaN(r) && r<=VER, isNaN(r)?0:r);
     if(isNaN(r) || r<=VER){ if(manual) say("최신판입니다 (M"+VER+")",2000); return; }
     say("새 판 M"+r+" 받는 중…",0);
