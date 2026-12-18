@@ -2,7 +2,7 @@
 <html>
 <!-- ═══════════════════════════════════════════════════════════════
      KAC 강사플랫폼 위젯 (미니)   VERSION: M9 | 2026.12.18
-     M9: 강사 플랫폼이 작은 창으로 먼저 떴다가 커지던 것 → 처음부터 위젯이 있는 모니터 크기로 열림
+     M9: ① 강사 플랫폼이 작은 창으로 먼저 떴다가 커지던 것 → 처음부터 위젯이 있는 모니터 크기로 열림 ② 작업표시줄에 경로 대신 "강사 플랫폼"
      M8: ① 반쪽으로 나오던 창(제목줄이 보임) 고침 — IE=9 모드로 ② 닫기 버튼 없앰(꺼지면 못 찾음) → 접기 ③ 작업표시줄에 보이고 시작 메뉴에도 등록, 비행기 아이콘
      M7: 새 디자인 · 처음엔 주 모니터 우측 상단 · 관리 메뉴에서 모니터 1/2 고르면 그 모니터 우측 상단으로 — 비행기 아이콘 카드 + 3초 꾹 누르면 관리 메뉴(이동·새로고침·닫기)
      M6: 강사 플랫폼 창을 최대화로
@@ -320,6 +320,7 @@ function stop(e){ e=e||window.event; if(e) e.cancelBubble=true; }
 function closeMe(e){ e=e||window.event; if(e) e.cancelBubble=true; savePos(); window.close(); }
 
 window.onload=function(){
+  try{ document.title="강사 플랫폼"; }catch(e){}   /* [M9] 작업표시줄에 파일 경로 대신 이름 */
   try{ window.resizeTo(W,H); }catch(e){}
   var moved=install();
   cleanupOld();
