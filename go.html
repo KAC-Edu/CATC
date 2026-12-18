@@ -13,10 +13,7 @@
            go.html?to=admin.html                   → 그 화면(같은 폴더의 .html 만 허용)
      로딩 화면은 교육생 플랫폼의 [K372] 로딩 카드와 같은 모양 -->
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app-check.js"></script>
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-<script src="config.js"></script>
+<!-- [K619] Firebase 라이브러리는 미리 안 읽음 — 주소만 바로 읽고, 안 될 때만 불러옴 -->
 <style>
 html,body{ margin:0; height:100%; }
 body{ display:flex; align-items:center; justify-content:center; padding:16px; box-sizing:border-box; background:#eef3fa;
@@ -97,21 +94,27 @@ body{ display:flex; align-items:center; justify-content:center; padding:16px; bo
     var r = document.getElementById('retry'); r.href = location.href;
   }
   // 내부 서버에서 직접 열었으면 같은 서버의 화면으로 바로
-  if (window.__KAC_LOCAL_SERVER__) { location.replace(to + qs); return; }
+  if (window.__KAC_LOCAL_SERVER__ || /^[0-9.]+$/.test(location.hostname) || location.hostname === 'localhost') { location.replace(to + qs); return; }
   var done = false;
   var timer = setTimeout(function(){ if(!done){ done = true; fail('인터넷 연결을 확인한 뒤<br>다시 눌러 주세요'); } }, 10000);
   try{
-    firebase.database().ref('system/localServer').once('value').then(function(s){
+    // [K619] Firebase 라이브러리 대신 주소 한 줄만 바로 읽음(더 빠름)
+    var viaRest = fetch('https://catcqna-default-rtdb.firebaseio.com/system/localServer.json', { cache: 'no-store' }).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(v){ if(!v || !v.ip) throw 0; return v; });
+    var viaSdk = function(){ return new Promise(function(ok, no){
+      var L = ['https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js','https://www.gstatic.com/firebasejs/8.10.1/firebase-app-check.js','https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js','config.js'], i = 0;
+      (function nx(){ if(i >= L.length){ try{ firebase.database().ref('system/localServer').once('value').then(function(s){ ok(s.val()); }, no); }catch(e){ no(e); } return; }
+        var sc = document.createElement('script'); sc.src = L[i++]; sc.onload = nx; sc.onerror = no; document.head.appendChild(sc); })();
+    }); };
+    viaRest.catch(viaSdk).then(function(v){
       if(done) return; done = true; clearTimeout(timer);
-      var v = s.val() || {};
+      v = v || {};
       if(!v.ip){ fail('강의장 서버가 아직 준비되지 않았어요<br>담당 교수님께 알려 주세요'); return; }
       if(v.updatedAt && Date.now() - v.updatedAt > 40*60*1000){ fail('강의장 서버가 꺼져 있어요<br>담당 교수님께 알려 주세요'); return; }
       var host = v.ip + (v.port && v.port !== 80 ? ':' + v.port : '');
       // 휴대폰 데이터(LTE·5G)로 접속 중인 게 확실하면 넘기지 않고 와이파이 안내(안드로이드에서만 알 수 있음)
       try{ var c = navigator.connection; if (c && c.type === 'cellular') { fail('지금 휴대폰 데이터(LTE·5G)로 접속 중이에요<br>와이파이를 켜고 다시 눌러 주세요'); return; } }catch(e){}
-      // 와이파이 안내를 읽을 수 있게 잠깐 보여 준 뒤 넘김(처음 연 뒤 3초가 지나야)
-      var wait = Math.max(0, 3000 - (Date.now() - T0));
-      setTimeout(function(){ location.replace('http://' + host + '/' + to + qs); }, wait);
+      // [K619] 기다리지 않고 바로 넘김(예전: 와이파이 안내를 읽게 3초 대기). 연결이 안 되면 그때 안내가 보임
+      location.replace('http://' + host + '/' + to + qs);
     }, function(){ if(done) return; done = true; clearTimeout(timer); fail('서버 주소를 불러오지 못했어요<br>잠시 후 다시 눌러 주세요'); });
   }catch(e){ done = true; clearTimeout(timer); fail('잠시 후 다시 눌러 주세요'); }
 })();
