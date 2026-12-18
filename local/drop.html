@@ -117,6 +117,8 @@ select{width:100%;padding:8px 10px;border-radius:10px;border:1px solid #2a3f63;b
   ['dragleave','drop'].forEach(function(ev){ document.addEventListener(ev,function(e){ e.preventDefault(); if(ev==='drop'||e.target===z) z.className=''; }); });
   document.addEventListener('drop',function(e){ if(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length) files(e.dataTransfer.files); });
   $('closeBtn').onclick=function(){ try{ window.close(); }catch(e){} };
+  /* [S19] 교재 창은 하나만 — 새 창이 뜨면 먼저 있던 창이 스스로 닫힘(여러 번 눌러도 안 쌓이게) */
+  try{ if(window.BroadcastChannel){ var _me=Date.now()+Math.random(), _bc=new BroadcastChannel('kac-drop-app'); _bc.onmessage=function(e){ var d=e.data||{}; if(d.t==='hi'&&d.id!==_me){ try{_bc.close();}catch(_){} try{window.close();}catch(_){} } }; _bc.postMessage({t:'hi',id:_me}); } }catch(e){}
   /* [S18] 창이 화면 밖(오른쪽/아래)으로 나가지 않게 스스로 맞춘다. 아래로 넘치면 '높이만' 줄여 위젯과 겹치지 않게 */
   (function(){ function place(){ try{
     var L=(screen.availLeft||0), T=(screen.availTop||0), R=L+screen.availWidth, B=T+screen.availHeight;
