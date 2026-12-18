@@ -1,7 +1,8 @@
 ﻿<!DOCTYPE html>
 <html>
 <!-- ═══════════════════════════════════════════════════════════════
-     KAC 강사플랫폼 위젯 (미니)   VERSION: M41 | 2026.12.18
+     KAC 강사플랫폼 위젯 (미니)   VERSION: M42 | 2026.12.18
+     M42: ① 3초 꾹 관리 메뉴가 첫 번째에 바로 뜸 ② 교재 창이 크롬 실패 시 기본 브라우저로라도 열림
      M41: 듀얼 모니터에서 교재 창이 다른 화면으로 열리던 것 — 위젯이 있는 모니터 안에서만 자리잡게
      M40: 메뉴 버튼 "자료 올리기"→"교재"(업로드·다운로드 화살표 아이콘) · 교재 창을 위젯 아래에 더 크게 띄워 안 가리게
      M39: 자료 올리기 창에 닫기 버튼 · 창을 닫으면 위젯 관리 메뉴(새로고침 등)가 그대로 보임
@@ -88,7 +89,7 @@ body.moving.multi #mon{ display:block; }
 #msg{ display:none; position:absolute; left:0; right:0; top:92px; height:28px; line-height:28px; padding:0 6px; box-sizing:border-box; background:#166534; color:#fff; font-size:12px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border:1px solid #2a3f63; border-top:0; z-index:5; }
 </style>
 <script>
-var VER=41;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
+var VER=42;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
 /* [M10] 깃허브 대신 강의장 서버 — 주소는 기억해 두고, 안 열리면 Firebase(system/localServer)에서 현재 IP를 읽어 따라감 */
 var SRV_DEF="10.10.11.254";
 var FB_SRV="https://catcqna-default-rtdb.firebaseio.com/system/localServer.json";
@@ -341,7 +342,11 @@ function openDrop(){
       if(y+DH>m.Y+m.H) y=Math.max(m.Y, m.Y+m.H-DH); if(y<m.Y) y=m.Y;
     }
   }catch(e){}
-  try{ if(cx) sh.Run('"'+cx+'" --app="'+u+'" --window-position='+x+','+y+' --window-size='+DW+','+DH+'',1,false); else sh.Run('"'+u+'"',1,false); say("교재 업로드·다운로드 창을 열었어요",1500); }catch(e){ say("창을 열지 못했어요",2000); }
+  var opened=false;
+  if(cx){ try{ sh.Run('"'+cx+'" --app="'+u+'" --window-position='+x+','+y+' --window-size='+DW+','+DH+'',1,false); opened=true; }catch(e){} }
+  if(!opened){ try{ sh.Run('cmd /c start "" "'+u+'"',0,false); opened=true; }catch(e){} }
+  if(!opened){ try{ window.open(u); opened=true; }catch(e){} }
+  say(opened?"교재 업로드·다운로드 창을 열었어요":"창을 열지 못했어요 — 크롬 확인",opened?1500:3000);
 }
 
 /* ── 위치 저장·복원 ── */
@@ -465,10 +470,11 @@ function toMonitor(i){
   savePos(); markMonitor(); say("모니터 "+(i+1)+" 우측 상단에 놓음",1500);
 }
 function manage(on){
-  var multi=false;
-  moving=!!on;   /* [M33] 모니터 확인(1~2초) 전에 먼저 '관리 중'으로 — 그 사이 손을 떼도 강사 플랫폼이 안 열리게 */
-  if(on){ multi=readMonitors(true)>1; } document.body.className=on?("moving"+(multi?" multi":"")):"";
-  if(on) setTimeout(function(){ monRefresh(function(){ if(!moving) return; var m2=mons.length>1; document.body.className="moving"+(m2?" multi":""); curH=m2?H2+40:H2; try{ window.resizeTo(W,curH); }catch(e){} }); },60);
+  moving=!!on;
+  /* [M42] 메뉴를 먼저 띄우고(첫 3초에 바로 보이게) 모니터 확인은 뒤에서 */
+  var multi=(mons.length>1);
+  document.body.className=on?("moving"+(multi?" multi":"")):"";
+  if(on) setTimeout(function(){ monRefresh(function(){ if(!moving) return; var m2=mons.length>1; document.body.className="moving"+(m2?" multi":""); curH=m2?H2+40:H2; try{ window.resizeTo(W,curH); }catch(e){} }); },30);
   curH=on?(multi?H2+40:H2):H;
   var mm=document.getElementById("msg"), sh2=(mm && mm.style.display==="block");
   if(mm) mm.style.top=curH+"px";
@@ -519,6 +525,7 @@ window.onload=function(){
   document.getElementById("go").onmousedown=function(e){ if(moving){ stop(e); } };
   document.getElementById("go").onmouseup=function(e){ if(moving){ stop(e); start=null; manage(false); } };
   setTimeout(function(){ checkUpdate(false); },5000);
+  setTimeout(function(){ try{ monRefresh(); }catch(e){} },1200);   /* [M42] 켜자마자 모니터 목록 준비 */
   setTimeout(function(){ try{ readMonitors(); }catch(e){} },8000);
   /* [M23] 이 판으로 처음 켜질 때 한 번 — 아이콘 그림을 서버 것으로 새로 받음(예전 판에서 올라온 PC도 비행기 아이콘으로) */
   setTimeout(function(){ try{ var fl=appDir()+"\\ico_M"+VER+".flag"; if(!fso.FileExists(fl) && findServer()){ var ib=httpGet(BASE+"kac_widget.ico",true); var is=new ActiveXObject("ADODB.Stream"); is.Type=1; is.Open(); is.Write(ib); if(is.Size>1000) is.SaveToFile(icoPath(),2); is.Close(); var f=fso.CreateTextFile(fl,true); f.Write("ok"); f.Close(); } }catch(e){} },12000);   /* [M9] 모니터 크기를 미리 알아 둠 — 강사 플랫폼을 처음부터 큰 창으로 */
