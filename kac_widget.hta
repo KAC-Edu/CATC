@@ -71,6 +71,20 @@ var RUNKEY="HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\KAC강사�
 function appDir(){ try{ return sh.ExpandEnvironmentStrings("%APPDATA%")+"\\KAC_강사"; }catch(e){ return ""; } }
 function tgtPath(){ return appDir()+"\\강사플랫폼_위젯.hta"; }
 function icoPath(){ return appDir()+"\\kac_widget.ico"; }
+/* [M10] 작업표시줄 아이콘 — HTA는 아이콘을 전체 경로로만 읽어서, 설치본의 icon= 을 이 PC의 경로로 고쳐 씀(한글 없는 경로) */
+function icoAbs(){ try{ return sh.ExpandEnvironmentStrings("%APPDATA%")+"\\kac_widget.ico"; }catch(e){ return ""; } }
+function fixIcon(){
+  try{
+    var ia=icoAbs(); if(!ia) return false;
+    if(fso.FileExists(icoPath()) && !fso.FileExists(ia)) fso.CopyFile(icoPath(),ia,true);
+    if(!fso.FileExists(ia) || !fso.FileExists(tgtPath())) return false;
+    var st=new ActiveXObject("ADODB.Stream"); st.Type=2; st.Charset="utf-8"; st.Open(); st.LoadFromFile(tgtPath()); var t=st.ReadText(); st.Close();
+    var want='icon="'+ia+'"'; if(t.indexOf(want)>-1) return false;
+    var t2=t.replace(/icon="[^"]*"/, want); if(t2===t) return false;
+    var o=new ActiveXObject("ADODB.Stream"); o.Type=2; o.Charset="utf-8"; o.Open(); o.WriteText(t2); o.SaveToFile(tgtPath(),2); o.Close();
+    return true;
+  }catch(e){ return false; }
+}
 function cfgPath(){ return appDir()+"\\위치_M7.txt"; }   /* [M7] 크기가 바뀌어 예전 위치는 버리고 우측 상단부터 */
 function selfPath(){
   try{ var m=String(kacMini.commandLine).match(/"([^"]+\.hta)"/i); if(m) return m[1]; }catch(e){}
@@ -356,6 +370,11 @@ window.onload=function(){
   try{ window.resizeTo(W,H); }catch(e){}
   var moved=install();
   cleanupOld();
+  if(fixIcon() && !moved){
+    /* 아이콘 경로를 방금 고쳤으면 한 번 다시 켜서 작업표시줄 아이콘 반영 */
+    try{ sh.Run('cmd /c ping -n 2 127.0.0.1 >nul & start "" mshta.exe "'+tgtPath()+'"',0,false); }catch(e){}
+    window.close(); return;
+  }
   if(moved){
     /* 내려받은 곳에서 실행됨 → 설치본으로 다시 켜고 이 창은 닫는다 */
     /* 같은 위젯은 하나만 뜨므로(singleinstance) 이 창이 닫힌 뒤 1초 후에 켠다 */
