@@ -48,6 +48,10 @@ select{width:100%;padding:8px 10px;border-radius:10px;border:1px solid #2a3f63;b
 <div id="list"></div>
 </div>
 <div id="paneDown" style="display:none">
+<a id="wgDl" href="/KAC_강사플랫폼_위젯.zip" download="KAC_강사플랫폼_위젯.zip" style="display:block;text-decoration:none;background:#14341f;border:1px solid #2f7d4f;border-radius:12px;padding:12px 14px;margin-bottom:10px;">
+  <div style="font-weight:800;font-size:14px;color:#86efac;">📦 강사 플랫폼 위젯 최신본 받기 <span id="wgVer" style="color:#4ade80;"></span></div>
+  <div style="font-size:11.5px;color:#a7f3d0;margin-top:3px;">압축 풀고 <b style="color:#dcfce7;">강사플랫폼_위젯</b> 두 번 클릭 = 설치/업데이트</div>
+</a>
 <div class="hint">서버에 보관된 교재를 이 PC로 받습니다.</div>
 <input id="dSearch" type="text" placeholder="파일·교수님·과정 검색" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid #2a3f63;background:#10223f;color:#fff;font:inherit;font-size:13px;margin-bottom:8px;">
 <div id="dList" style="display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto;"></div>
@@ -167,6 +171,8 @@ select{width:100%;padding:8px 10px;border-radius:10px;border:1px solid #2a3f63;b
   }
   $('dSearch').oninput=drawDown;
   if(!tok()) $('login').style.display='block';
+  /* [S20] 위젯 최신본 버전 표시 + 매번 최신 파일 받도록 캐시 무효화 */
+  try{ fetch('/kac_widget_ver.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(v){ v=String(v).replace(/[^0-9]/g,''); if(v){ var e=$('wgVer'); if(e) e.textContent='(M'+v+')'; var a=$('wgDl'); if(a) a.href='/KAC_강사플랫폼_위젯.zip?v='+v; } }).catch(function(){}); }catch(e){}
   load();
 })();
 </script>
