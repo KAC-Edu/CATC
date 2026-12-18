@@ -25323,7 +25323,7 @@ document.addEventListener('keydown', function(e){ if(e.key==='Escape') try{ wind
   window.addEventListener('beforeinstallprompt', function(e){ try{ e.preventDefault(); deferred=e; }catch(_){ } });
   window.addEventListener('appinstalled', function(){ deferred=null; try{ ui.showAlert('바탕화면에 설치되었습니다.\n이제 바탕화면의 [강사 플랫폼] 아이콘으로 여세요.'); }catch(_){ } });
   function standalone(){ try{ return window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: window-controls-overlay)').matches; }catch(_){ return false; } }
-  function hideIfApp(){ try{ if(standalone()){ var b=document.getElementById('k612Install'); if(b) b.style.display='none'; } }catch(_){ } }
+  function hideIfApp(){ /* [K615] 위젯 받기는 위젯으로 연 앱 창에서도 보이게 — 숨기지 않음 */ }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', hideIfApp); else hideIfApp();
   window.k612Install=function(){
     if(standalone()){ try{ ui.showAlert('지금 이미 설치된 앱 창에서 쓰고 계십니다.'); }catch(_){ } return; }
@@ -25345,13 +25345,49 @@ document.addEventListener('keydown', function(e){ if(e.key==='Escape') try{ wind
    위젯은 처음 실행 때 예전 위젯(KAC 종합플랫폼·바로가기 위젯)을 끄고 정리하며, 이후 스스로 업데이트한다. */
 window.k613Widget=function(){
   try{ var a=document.createElement('a'); a.href='KAC_강사플랫폼_위젯.zip?v='+Date.now(); a.download='KAC_강사플랫폼_위젯.zip'; document.body.appendChild(a); a.click(); a.remove(); }catch(_){ }
-  var msg='위젯을 내려받았습니다. 한 번만 설치하면 됩니다.\n\n'
-    +'1. 내려받은 [KAC_강사플랫폼_위젯.zip]을 열기\n'
-    +'2. 안의 [강사플랫폼_위젯]을 두 번 눌러 실행 (보안 경고가 뜨면 [열기]/[실행])\n'
-    +'3. 끝 — 바탕화면에 위젯이 뜨고, 예전 위젯은 자동으로 정리됩니다\n\n'
-    +'· 위젯을 누르면 주소창 없는 창으로 강사 플랫폼이 열립니다\n'
-    +'· 3초 꾹 누르면 위치를 옮길 수 있습니다 (↻ 업데이트 확인 · ✕ 닫기)\n'
-    +'· 새 판이 나오면 위젯이 스스로 업데이트합니다';
-  try{ ui.showAlert(msg); }catch(_){ alert(msg); }
+  return;   /* [K617] 설치 안내 팝업 생략 — 다운로드만 실행 */
+  /* [K615] 설치 안내 — 정렬된 전용 안내창 */
+  try{
+    var old=document.getElementById('k615Wg'); if(old) old.remove();
+    if(!document.getElementById('k615WgCss')){
+      var st=document.createElement('style'); st.id='k615WgCss';
+      st.textContent='#k615Wg{position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;font-family:inherit}'
+        +'#k615Wg .bx{width:440px;max-width:calc(100vw - 32px);background:#fff;border-radius:18px;box-shadow:0 20px 50px rgba(15,23,42,.25);padding:26px 26px 22px;text-align:left;color:#1e293b}'
+        +'#k615Wg .hd{display:flex;align-items:center;gap:14px;margin-bottom:18px}'
+        +'#k615Wg .ic{width:48px;height:48px;border-radius:13px;flex:none;background:linear-gradient(145deg,#4f9bff,#1f63f0 60%,#1747c9);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(29,78,216,.35)}'
+        +'#k615Wg .t1{font-size:18px;font-weight:800;letter-spacing:-.4px}#k615Wg .t2{font-size:13px;color:#64748b;margin-top:2px}'
+        +'#k615Wg ol{list-style:none;margin:0 0 16px;padding:0}'
+        +'#k615Wg li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid #f1f5f9;font-size:14px;line-height:1.5}'
+        +'#k615Wg li:first-child{border-top:0}'
+        +'#k615Wg .n{width:24px;height:24px;border-radius:50%;flex:none;background:#eff6ff;color:#2563eb;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:1px}'
+        +'#k615Wg b{color:#0f172a}#k615Wg .sm{display:block;font-size:12.5px;color:#64748b;margin-top:2px}'
+        +'#k615Wg .tip{background:#f8fafc;border-radius:12px;padding:12px 14px;font-size:13px;color:#475569;line-height:1.7;margin-bottom:18px}'
+        +'#k615Wg .tip div{display:flex;gap:8px}#k615Wg .tip i{color:#2563eb;width:14px;text-align:center;margin-top:5px;font-size:12px}'
+        +'#k615Wg .ok{width:100%;height:44px;border:0;border-radius:11px;background:#2563eb;color:#fff;font-size:15px;font-weight:700;cursor:pointer}#k615Wg .ok:hover{background:#1d4ed8}';
+      document.head.appendChild(st);
+    }
+    var d=document.createElement('div'); d.id='k615Wg';
+    d.innerHTML='<div class="bx" role="dialog" aria-modal="true">'
+      +'<div class="hd"><div class="ic"><svg width="26" height="26" viewBox="0 0 40 40"><path fill="#fff" d="M35.6 9.4c-1.3-1.3-3.4-1.2-4.7.1l-5.2 5.3-13.6-4.3-2.6 2.6 10.9 6.9-5.6 5.8-4.3-.9-2 2 5.1 3.2 3.2 5.1 2-2-.9-4.3 5.8-5.6 6.9 10.9 2.6-2.6-4.3-13.6 5.3-5.2c1.3-1.3 1.4-3.4.1-4.7z"/></svg></div>'
+      +'<div><div class="t1">강사 플랫폼 위젯</div><div class="t2">내려받기를 시작했습니다 · 한 번만 설치하면 됩니다</div></div></div>'
+      +'<ol>'
+      +'<li><span class="n">1</span><div>내려받은 <b>KAC_강사플랫폼_위젯.zip</b>을 오른쪽 클릭 → <b>압축 풀기</b></div></li>'
+      +'<li><span class="n">2</span><div>풀린 폴더의 <b>강사플랫폼_위젯</b>을 두 번 클릭<span class="sm">보안 경고가 뜨면 [열기] 또는 [실행]</span></div></li>'
+      +'<li><span class="n">3</span><div>화면 오른쪽 위에 위젯이 뜨면 끝<span class="sm">바탕화면·시작 메뉴에 아이콘이 생기고, 예전 위젯은 자동 정리</span></div></li>'
+      +'</ol>'
+      +'<div class="tip">'
+      +'<div><i class="fa-solid fa-arrow-pointer"></i><span>위젯을 누르면 강사 플랫폼이 전체 화면으로 열립니다</span></div>'
+      +'<div><i class="fa-solid fa-hand-pointer"></i><span>3초 꾹 누르면 이동 · 새로고침 · 모니터 선택</span></div>'
+      +'<div><i class="fa-solid fa-thumbtack"></i><span>시작 메뉴의 <b>강사 플랫폼 위젯</b> 오른쪽 클릭 → 작업 표시줄에 고정</span></div>'
+      +'<div><i class="fa-solid fa-rotate"></i><span>새 판이 나오면 위젯이 스스로 업데이트합니다</span></div>'
+      +'</div>'
+      +'<button type="button" class="ok">확인</button></div>';
+    var close=function(){ try{ d.remove(); document.removeEventListener('keydown',esc); }catch(_){ } };
+    var esc=function(e){ if(e.key==='Escape') close(); };
+    d.querySelector('.ok').onclick=close;
+    d.onclick=function(e){ if(e.target===d) close(); };
+    document.addEventListener('keydown',esc);
+    document.body.appendChild(d);
+  }catch(_){ try{ ui.showAlert('위젯을 내려받았습니다. 압축을 풀고 [강사플랫폼_위젯]을 두 번 눌러 실행하세요.'); }catch(__){ } }
 };
 /* === CATC-ADMIN-JS-END-OK v=J73R (파일 끝 무결성 마커) — 배포 후 이 줄이 보이면 완전본입니다. 안 보이면 파일이 잘린 것 → 재배포 필요 === */
