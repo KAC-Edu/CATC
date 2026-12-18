@@ -1,7 +1,8 @@
 ﻿<!DOCTYPE html>
 <html>
 <!-- ═══════════════════════════════════════════════════════════════
-     KAC 강사플랫폼 위젯 (미니)   VERSION: M33 | 2026.12.18
+     KAC 강사플랫폼 위젯 (미니)   VERSION: M34 | 2026.12.18
+     M34: 3초 꾹 누르면 강사 플랫폼도 같이 뜨던 것 — 0.8초 넘게 누른 것은 열기로 치지 않음(마우스·터치 모두)
      M33: 3초 꾹으로 관리 메뉴를 열면 강사 플랫폼도 같이 뜨던 것 고침 · 관리 메뉴 정렬(버튼 4칸 같은 너비·모니터 줄 한 줄) · 녹색 안내 글씨는 위젯 아래 따로 한 줄로(겹치지 않게)
      M32: 모니터 버튼이 겹쳐 4개로 나오던 것(같은 화면 중복 제거) · 관리 메뉴가 열리면 진행 막대 글씨 숨김
      M31: 서버 모니터에 이 위젯의 판이 보이게(판 번호를 같이 알림)
@@ -81,7 +82,7 @@ body.moving.multi #mon{ display:block; }
 #msg{ display:none; position:absolute; left:0; right:0; top:92px; height:28px; line-height:28px; padding:0 6px; box-sizing:border-box; background:#166534; color:#fff; font-size:12px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border:1px solid #2a3f63; border-top:0; z-index:5; }
 </style>
 <script>
-var VER=33;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
+var VER=34;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
 /* [M10] 깃허브 대신 강의장 서버 — 주소는 기억해 두고, 안 열리면 Firebase(system/localServer)에서 현재 IP를 읽어 따라감 */
 var SRV_DEF="10.10.11.254";
 var FB_SRV="https://catcqna-default-rtdb.firebaseio.com/system/localServer.json";
@@ -355,10 +356,10 @@ function holdShow(on){
   }catch(e){}
 }
 var moving=false, timer=null, start=null, dragged=false;
-var far=false, heldAt=0;   /* [M33] 3초 꾹으로 관리 메뉴를 연 뒤 손을 떼면 강사 플랫폼까지 같이 뜨던 것 막음 */
+var far=false, heldAt=0, lastDownT=0;   /* [M33] 3초 꾹으로 관리 메뉴를 연 뒤 손을 떼면 강사 플랫폼까지 같이 뜨던 것 막음 */
 function down(e){
   e=e||window.event;
-  start={x:e.clientX,y:e.clientY,t:new Date().getTime()}; dragged=false; far=false;
+  start={x:e.clientX,y:e.clientY,t:new Date().getTime()}; lastDownT=start.t; dragged=false; far=false;
   if(moving) return;
   try{ document.getElementById("card").className="press"; }catch(x){}   /* [M24] 누르는 순간 눌림 표시 */
   if(timer) clearTimeout(timer);
@@ -388,7 +389,9 @@ function up(){
     start=null; dragged=false; return;
   }
   try{ document.getElementById("card").className=""; }catch(x){}
-  if(start && !far && !moving && new Date().getTime()-heldAt>1500 && heldAt<=(start.t||0)) openAdmin();
+  /* [M34] 0.8초 넘게 누른 것은 '누르기'가 아님 — 3초 꾹(관리 메뉴)과 강사 플랫폼 열기가 절대 같이 일어나지 않게 */
+  var dur=start?(new Date().getTime()-(start.t||0)):9999;
+  if(start && !far && !moving && dur<800 && new Date().getTime()-heldAt>1500 && heldAt<=(start.t||0)) openAdmin();
   start=null;
 }
 /* [M7] 모니터 목록 — 윈도우에 물어봄(숨김 PowerShell, 관리 메뉴 열 때 한 번) */
@@ -466,10 +469,11 @@ window.onload=function(){
   document.onmouseup=up;
   /* [M27] 그림(비행기·화살표) 위를 누르면 IE가 '그림 끌기'를 시작해 클릭이 사라지던 것 → 끌기·선택 막음 */
   document.ondragstart=function(){ return false; };
+  document.oncontextmenu=function(){ return false; };   /* [M34] 터치 화면 길게 누르기(=오른쪽 클릭) 막음 */
   document.onselectstart=function(){ return false; };
   try{ var ims=document.getElementsByTagName("img"); for(var ii=0;ii<ims.length;ii++){ ims[ii].ondragstart=function(){ return false; }; ims[ii].setAttribute("unselectable","on"); ims[ii].setAttribute("galleryimg","no"); } }catch(e){}
   /* [M27] 혹시 누르기가 빠져도 '클릭'으로 한 번 더 받음(3초 안 중복은 openAdmin이 막음) */
-  document.onclick=function(e){ e=e||window.event; var t=e.srcElement||e.target; if(moving || new Date().getTime()-heldAt<4000) return; try{ var n=t; while(n){ if(n.id==="bar"||n.id==="mon") return; n=n.parentNode; } }catch(x){} openAdmin(); };
+  document.onclick=function(e){ e=e||window.event; var t=e.srcElement||e.target; if(moving || new Date().getTime()-heldAt<4000 || new Date().getTime()-lastDownT>800) return; try{ var n=t; while(n){ if(n.id==="bar"||n.id==="mon") return; n=n.parentNode; } }catch(x){} openAdmin(); };
   window.onblur=function(){ if(timer){ clearTimeout(timer); timer=null; } start=null; };
   document.getElementById("bX").onmousedown=stop;
   document.getElementById("bX").onmouseup=function(e){ stop(e); start=null; manage(false); };   /* [M8] 닫기 없앰 → 접기 */
