@@ -92,7 +92,7 @@ body.moving.multi #mon{ display:block; }
 #msg{ display:none; position:absolute; left:0; right:0; top:92px; height:28px; line-height:28px; padding:0 6px; box-sizing:border-box; background:#166534; color:#fff; font-size:12px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border:1px solid #2a3f63; border-top:0; z-index:5; }
 </style>
 <script>
-var VER=49;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
+var VER=50;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
 /* [M10] 깃허브 대신 강의장 서버 — 주소는 기억해 두고, 안 열리면 Firebase(system/localServer)에서 현재 IP를 읽어 따라감 */
 var SRV_DEF="10.10.11.254";
 var FB_SRV="https://catcqna-default-rtdb.firebaseio.com/system/localServer.json";
@@ -336,15 +336,13 @@ function openDrop(){
   if(!findServer()){ say("강의장 서버를 찾을 수 없어요",3000); return; }
   try{ manage(true); if(manageTimer){ clearTimeout(manageTimer); manageTimer=null; } }catch(e){}   /* [M39] 자료 올리기 창이 열려 있는 동안 위젯 관리 메뉴 유지 */
   var cx=chromeExe(), u=BASE+"_local/drop.html";
-  var oh=0; try{ oh=window.outerHeight; }catch(e){} if(!oh) oh=H2;
-  /* [M47] 위젯 메뉴의 '모니터 선택 줄'이 아직 안 펼쳐진 높이로 계산돼 창이 위로 붙어 겹치던 문제 →
-     펼친 전체 높이(듀얼이면 모니터 줄까지)를 기준으로, 둘 중 큰 값으로 아래에 놓는다 */
   try{ if(!mons.length) readMonitors(true); }catch(e){}
-  var fullH=(mons.length>1)?(H2+40):H2; if(fullH>oh) oh=fullH;
+  /* [M49b] 창 높이(outerHeight)가 실제 메뉴보다 커서 교재 창이 아래로 벌어졌음 → 실제 메뉴 높이로 바로 밑에 붙인다 */
+  var oh=(mons.length>1)?(H2+40):H2;
   var DW=W, DH=600;   /* [M41] 너비는 위젯과 동일 */
   /* [M49] 위젯 실제 화면 위치(screenLeft/Top) 그대로 바로 아래에 연다. 예전엔 모니터 배율로 변환한 좌표(m.X)로
      바꿔치기해서 엉뚱한 모니터·오른쪽 밖으로 나갔음. 화면 밖 넘침은 drop.html이 스스로 맞춘다(높이만 줄여 겹침 방지) */
-  var x=window.screenLeft, y=window.screenTop+oh+16;
+  var x=window.screenLeft, y=window.screenTop+oh+2;   /* [M49b] 위젯 바로 아래 바짝 */
   var opened=false;
   if(cx){ try{ sh.Run('"'+cx+'" --app="'+u+'" --window-position='+x+','+y+' --window-size='+DW+','+DH+'',1,false); opened=true; }catch(e){} }
   if(!opened){ try{ sh.Run('cmd /c start "" "'+u+'"',0,false); opened=true; }catch(e){} }
