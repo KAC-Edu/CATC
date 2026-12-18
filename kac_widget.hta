@@ -1,7 +1,8 @@
 ﻿<!DOCTYPE html>
 <html>
 <!-- ═══════════════════════════════════════════════════════════════
-     KAC 강사플랫폼 위젯 (미니)   VERSION: M8 | 2026.12.18
+     KAC 강사플랫폼 위젯 (미니)   VERSION: M9 | 2026.12.18
+     M9: 강사 플랫폼이 작은 창으로 먼저 떴다가 커지던 것 → 처음부터 위젯이 있는 모니터 크기로 열림
      M8: ① 반쪽으로 나오던 창(제목줄이 보임) 고침 — IE=9 모드로 ② 닫기 버튼 없앰(꺼지면 못 찾음) → 접기 ③ 작업표시줄에 보이고 시작 메뉴에도 등록, 비행기 아이콘
      M7: 새 디자인 · 처음엔 주 모니터 우측 상단 · 관리 메뉴에서 모니터 1/2 고르면 그 모니터 우측 상단으로 — 비행기 아이콘 카드 + 3초 꾹 누르면 관리 메뉴(이동·새로고침·닫기)
      M6: 강사 플랫폼 창을 최대화로
@@ -56,7 +57,7 @@ body.moving.multi #mon{ display:block; }
 #msg{ display:none; position:absolute; left:0; right:0; bottom:0; padding:4px 2px; background:#166534; color:#fff; font-size:12px; text-align:center; z-index:5; }
 </style>
 <script>
-var VER=8;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
+var VER=9;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
 var BASE="https://kac-edu.github.io/CATC/";
 var URL_ADMIN=BASE+"go.html?to=admin.html";   /* [M3] 내부 서버로 넘겨 주는 고정 주소 */
 var HOLD_MS=3000;
@@ -205,9 +206,16 @@ function openAdmin(){
   try{
     if(cx){
       /* [M4] 위젯 한가운데를 중심으로 작은 창을 놓고 최대화 → 위젯이 있는 모니터에 열린다 */
-      var px=0, py=0;
+      var px=0, py=0, ww=200, wh=200;
       try{ px=window.screenLeft+Math.round(W/2)-100; py=window.screenTop+Math.round(H/2)-100; }catch(e){}
-      sh.Run('"'+cx+'" --app="'+URL_ADMIN+'" --window-position='+px+','+py+' --window-size=200,200 --start-maximized',1,false);
+      /* [M9] 처음부터 그 모니터 크기로 연다 — 작은 창이 먼저 떴다가 커지던 것 */
+      try{
+        var wx=window.screenLeft+W/2, hit=null;
+        for(var i=0;i<mons.length;i++){ var m=mons[i]; if(wx>=m.X && wx<m.X+m.W) hit=m; }
+        if(hit){ px=hit.X; py=hit.Y; ww=hit.W; wh=hit.H; }
+        else{ var al=screen.availLeft||0; if(wx>=al && wx<al+screen.availWidth){ px=al; py=screen.availTop||0; ww=screen.availWidth; wh=screen.availHeight; } }
+      }catch(e){}
+      sh.Run('"'+cx+'" --app="'+URL_ADMIN+'" --window-position='+px+','+py+' --window-size='+ww+','+wh+' --start-maximized',1,false);
       maximizeAdmin();
     }
     else  { sh.Run('"'+URL_ADMIN+'"',1,false); }
@@ -280,7 +288,7 @@ function readMonitors(){
   /* 화면 배율이 다르면 위젯 좌표로 맞춤 */
   var pri=null; for(var j=0;j<mons.length;j++) if(mons[j].pri) pri=mons[j];
   var f=1; try{ if(pri && pri.bw) f=screen.width/pri.bw; }catch(e){}
-  for(var k=0;k<mons.length;k++){ var m=mons[k]; m.X=Math.round(m.x*f); m.Y=Math.round(m.y*f); m.W=Math.round(m.w*f); }
+  for(var k=0;k<mons.length;k++){ var m=mons[k]; m.X=Math.round(m.x*f); m.Y=Math.round(m.y*f); m.W=Math.round(m.w*f); m.H=Math.round(m.h*f); }
   var box=document.getElementById("monBtns"), h="";
   for(var n=0;n<mons.length;n++) h+='<span class="mb" id="mb'+n+'">모니터 '+(n+1)+(mons[n].pri?' (주)':'')+'</span>';
   box.innerHTML=h;
@@ -335,6 +343,7 @@ window.onload=function(){
   document.getElementById("go").onmousedown=function(e){ if(moving){ stop(e); } };
   document.getElementById("go").onmouseup=function(e){ if(moving){ stop(e); start=null; manage(false); } };
   setTimeout(function(){ checkUpdate(false); },5000);
+  setTimeout(function(){ try{ readMonitors(); }catch(e){} },8000);   /* [M9] 모니터 크기를 미리 알아 둠 — 강사 플랫폼을 처음부터 큰 창으로 */
   setInterval(function(){ checkUpdate(false); },6*60*60*1000);
 };
 </script>
