@@ -1,7 +1,8 @@
 ﻿<!DOCTYPE html>
 <html>
 <!-- ═══════════════════════════════════════════════════════════════
-     KAC 강사플랫폼 위젯 (미니)   VERSION: M17 | 2026.12.18
+     KAC 강사플랫폼 위젯 (미니)   VERSION: M22 | 2026.12.18
+     M22: 일부 PC에서 비행기 아이콘·버튼 그림이 빈 네모로 나오던 것 — 그림을 SVG 대신 PNG로, IE=9 지정을 맨 앞으로
      M17: 묶음 번호 맞춤(위젯 기능 변경 없음) — CEO 질문 보기 새 질문 반짝임을 강사 플랫폼처럼 화면이 갱신될 때마다
      M16: 묶음 번호 맞춤(위젯 기능 변경 없음) — CEO 질문하기 2분 도배방지·5분 수정/삭제·새 질문 칩·09시 기준, 보기 화면 인쇄
      M15: 묶음 번호 맞춤(위젯 기능 변경 없음) — CEO 질문 보기 새 질문 녹색 표시·반짝임
@@ -28,13 +29,13 @@
      ▶ 3초 꾹    : 이동 모드 → 끌어서 놓으면 위치 저장 · ↻ 업데이트 확인 · ✕ 위젯 닫기
      ═══════════════════════════════════════════════════════════════ -->
 <head>
+<meta http-equiv="x-ua-compatible" content="IE=9">
 <hta:application id="kacMini"
   applicationname="KAC강사플랫폼위젯"
   border="none" caption="no" sysmenu="no"
   maximizebutton="no" minimizebutton="no"
   showintaskbar="yes" icon="kac_widget.ico" singleinstance="yes"
   contextmenu="no" selection="no" scroll="no" innerborder="no" />
-<meta http-equiv="x-ua-compatible" content="IE=9">
 <meta charset="utf-8">
 <title>강사 플랫폼</title>
 <style>
@@ -43,18 +44,18 @@ html,body{ margin:0; padding:0; width:100%; height:100%; overflow:hidden; backgr
   background-color:#10223f; background:linear-gradient(135deg,#13284d 0%,#0b1a33 55%,#0a1630 100%); }
 #ic{ position:absolute; left:14px; top:14px; width:64px; height:64px; border-radius:16px;
   background-color:#2f72f3; background:linear-gradient(145deg,#4f9bff 0%,#1f63f0 60%,#1747c9 100%); box-shadow:0 4px 12px rgba(29,78,216,.45); }
-#ic svg{ position:absolute; left:12px; top:12px; width:40px; height:40px; }
+#ic img{ position:absolute; left:12px; top:12px; width:40px; height:40px; }
 #t1{ position:absolute; left:94px; top:20px; color:#8fbaff; font-size:13px; font-weight:bold; letter-spacing:-.3px; }
 #t2{ position:absolute; left:93px; top:39px; color:#ffffff; font-size:25px; font-weight:bold; letter-spacing:-1px; }
 #go{ position:absolute; right:14px; top:28px; width:36px; height:36px; border-radius:50%; background:#24365a; }
-#go svg{ position:absolute; left:9px; top:9px; width:18px; height:18px; }
+#go img{ position:absolute; left:9px; top:9px; width:18px; height:18px; }
 #go .mn{ display:none; }
 body.moving #go .ar{ display:none; } body.moving #go .mn{ display:block; }
 body.moving #card{ border-color:#facc15; }
 #bar{ display:none; position:absolute; left:0; right:0; top:92px; height:48px; background:#ffffff; border:1px solid #2a3f63; border-top:0; box-sizing:border-box; }
 body.moving #bar{ display:block; }
 .bt{ position:absolute; top:0; height:47px; line-height:47px; text-align:center; font-size:14px; font-weight:bold; color:#1e293b; }
-.bt svg{ width:17px; height:17px; vertical-align:-3px; margin-right:5px; }
+.bt img{ width:17px; height:17px; vertical-align:-3px; margin-right:5px; }
 #bMove{ left:0; width:33%; } #bUpd{ left:33%; width:34%; } #bX{ left:67%; width:33%; color:#475569; }
 .sep{ position:absolute; top:13px; width:1px; height:22px; background:#e2e8f0; }
 .bt:hover{ background:#f1f5f9; }
@@ -65,7 +66,7 @@ body.moving.multi #mon{ display:block; }
 #msg{ display:none; position:absolute; left:0; right:0; bottom:0; padding:4px 2px; background:#166534; color:#fff; font-size:12px; text-align:center; z-index:5; }
 </style>
 <script>
-var VER=21;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
+var VER=22;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
 /* [M10] 깃허브 대신 강의장 서버 — 주소는 기억해 두고, 안 열리면 Firebase(system/localServer)에서 현재 IP를 읽어 따라감 */
 var SRV_DEF="10.10.11.254";
 var FB_SRV="https://catcqna-default-rtdb.firebaseio.com/system/localServer.json";
@@ -409,15 +410,15 @@ window.onload=function(){
 </head>
 <body>
 <div id="card" title="강사 플랫폼 열기 · 3초 꾹 누르면 관리 메뉴">
-  <div id="ic"><svg viewBox="0 0 40 40"><path fill="#fff" d="M35.6 9.4c-1.3-1.3-3.4-1.2-4.7.1l-5.2 5.3-13.6-4.3-2.6 2.6 10.9 6.9-5.6 5.8-4.3-.9-2 2 5.1 3.2 3.2 5.1 2-2-.9-4.3 5.8-5.6 6.9 10.9 2.6-2.6-4.3-13.6 5.3-5.2c1.3-1.3 1.4-3.4.1-4.7z"/><path fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round" d="M5 33c6 3 15 2 22-3"/></svg></div>
+  <div id="ic"><img src="data:image/png;base64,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" alt=""></div>
   <div id="t1">항공기술훈련원</div>
   <div id="t2">강사 플랫폼</div>
-  <div id="go"><svg class="ar" viewBox="0 0 18 18"><path d="M5 13L13 5M7 5h6v6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="mn" viewBox="0 0 18 18"><path d="M4 9h10" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+  <div id="go"><img class="ar" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAYAAADhAJiYAAAABmJLR0QA/wD/AP+gvaeTAAAAs0lEQVRYhe3WTQ7CIBBA4cFr6JG6a0wXXsCDg5ewyXPjQi3yM0kHTeZtC+SDkAYRz/O8PwuYgER/CZhq6wcFKIrIUbmfFEI4lQYclAtrq25EA7qKyE3nGRBwBu7fLtJPYUxBwJLBbHBWmNzJrMDFHFTCPL/bgWoYU1ALxgzUijEB9WB2B/VidgUV/jNLZV58GR+HYuT9udL0/GjBzFrMLn0c+VhMBjQWI9s7MA/FeJ7nGfQAQkp+B5vUJVsAAAAASUVORK5CYII=" alt=""><img class="mn" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAYAAADhAJiYAAAABmJLR0QA/wD/AP+gvaeTAAAAbElEQVRYhe3SQQ5AQBBE0WqHsMJ9xS2xcgjfxkoGwZBI6m07k+qptGRmZmb2qTgaArWkMnPmFBHD5VdAC8zkNwPtXm6yIaCS1J81+ACSmogYt4PipcDbkgutm3frT3JDUpdqR786ajMzM7N3LMCHc5zKqbnkAAAAAElFTkSuQmCC" alt=""></div>
 </div>
 <div id="bar">
-  <div class="bt" id="bMove"><svg viewBox="0 0 20 20"><path d="M10 2v16M2 10h16M10 2l-3 3M10 2l3 3M10 18l-3-3M10 18l3-3M2 10l3-3M2 10l3 3M18 10l-3-3M18 10l-3 3" fill="none" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>이동</div><div class="sep" style="left:33%"></div>
-  <div class="bt" id="bUpd"><svg viewBox="0 0 20 20"><path d="M16 10a6 6 0 1 1-1.8-4.3M16 3v4h-4" fill="none" stroke="#1e293b" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>새로고침</div><div class="sep" style="left:67%"></div>
-  <div class="bt" id="bX"><svg viewBox="0 0 20 20"><path d="M5 12l5-5 5 5" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>접기</div>
+  <div class="bt" id="bMove"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAYAAACM/rhtAAAABmJLR0QA/wD/AP+gvaeTAAACl0lEQVRYhe2YT48SMRjGn3bmtAevGP4Zs1kE5abZAyKRTby7Vz8G0f0QG7PfxbPJYhDXi95cQdAYkZmERE8mnui8HnZmMpTp/KElIWaf01A67S9t3/d9psC19MRMDVRptva5wEsAEJxezC/ffzUxrhHAUr1dsxj1ART9JlcQ6zrj4UR3bG3AGLhARiC1ABPgAmlDbgyYAS6QFuRGgOVG54BD9AGUMr6yAOdHs8u3n/POxTeEeyPBuSA2D39dPbuR/wvwvNeVZmt/64AWlqfStrqCWBeMFmELo4Ug1pUgi0Ea2iqgJOX5csbDSQxkbtm53/DsHuNLwE/ITkJCdsbDSaXZ6oQr59k944DRCgHP7v34MvgO4DjrBD8/XXyL9r91p3MbfHmGjBUnEbBUb9eYoD75Z85fucxwseLLMwJ7CgDcY4elejsxBSnPYI48p6Oixahfqrdrqg6xgAo417PwXJdIwD6RozsJcg2w3OgcWIzOJbgFOH/inyctzUeDqQfrMQBHghxU7z26mwioqBAbV4EUyK4EWYDnncuQYamLVIjVM0dsvpKE1WoA2POf/wIYpb5BrABGZanVJYs6wW6FUWxheUpg6wFxNYA8SJr2ANxP7cUorjWoOMcwUEm2rnAFBewTDnG4C1sczRYrdksnSKqNhx8i2/pxNnr3IKl/1rlWtjhPdOkoz0KsncH5aDAVxI5M+TkF3JqfFMQ6cbsUGyQKq7SRn5Ol8pOqeqyMYlN+LkWp3yuJbsaEn1tTDj+ZCggDfk7XT+Z31Dn8nAk/qVtJlFbJlJ/MDajycyBWCFuIFUz5yZ3/cP8/rz4C7fTlUaCdvn4LtM0LTEsfD/jza/b7xs3KK06oMmDscXrmjC6mJsa+lq7+AbSlpwn/9/whAAAAAElFTkSuQmCC" alt="">이동</div><div class="sep" style="left:33%"></div>
+  <div class="bt" id="bUpd"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAYAAACM/rhtAAAABmJLR0QA/wD/AP+gvaeTAAAD4UlEQVRYhe1YX2hbVRj/fefezG64Zu22KjZNYr1jaSPDGiFNs+AE+yCWtpSJvgl9GcgEH5U+CEJAxcchPojgi/gHprN70YmrW2ImGNGxLsvcNE3T/WHTSge6mdzz+bA7uQn33tybBIeQ39M53/195/vdc75zvnMv0EUXdxd0twKHR5LjEjgEAAI4WCpkT1nx1P9cmQEJvA1gzNR+1IrXlsDQaGIMLKYYGAfwEIABAAzgGkAXGDKnCnH01+XMTxbu99m069DSEociyTkmXgDI8q0tkCdQeqWQ+fSOITiSXAPwgNG9VC5kB60cPc3goBYPKD71PQYmPb5bjMGHgyPJY3q1Nr924buKW0fXAkORxARIfMbAThvKTQBXjFW5H8A9FpxJRVXzgdG902DunMBQJDHBJL4AcG/DozUCvaOzfqRyLrd8O98B4Bnlwejlh3WdZ0A4YFpKgDAgmL+8vXmbo+k6DWrxgOpTf2iYuRqI0uJP9fVSaemmk384vK9Hbqm9DOYFhwlpPQeNnDOL2yCJ2ZVi5rijMOOck1TtM0x/t3JqODoMjU7MgDFpMtUE00ypmFlqNvC/55y7VLOFYx4IplfqDETp0rnm4lrAVbsHtjMYjKZGWcq4yXRFbuhvuI0ogBckcAiEPkciY10ABz0LhNSnzHuIwe9WKrm/3Ao0autjbvl2sF1iBo03MD9vN1grsJ1BAnaZurWBnls/rnYwcCduM/2m9rV8Pl/toD7Xtxn7XcwkXfFaR9DU7rcj2QYm4t9N3R2a9pRVbW0JgUBiM2De3fybZ4EMFE1dpebbGOuUQOFXYubYBHHeu0DmuqSVwFynBDLL2bo+yZwd114gqYvG7fgO5jUt3tuuuOHhmJ+Y5s2hUBNHPQusFE78zMA3JtP26ibfq+0KrG3a/FpD/n1dPp/5xbNAACBQ2txn5peGosnpVsWFIsk5EL9YF0PWx/AksFzIfMXAYTOfJD4aGknNOrhZIhid2M+EDxruoB+vFLOO1zal2cBbtoWPKwo/B8BvmFQCP+vfEerf3rszt75++ZaTf/iRfdu29g2+RUxvmgsDA2XJ1ekb19cc67urL5/A7tQeIeRSfe4AAP4A+H2SdKQH+L5YzN4AAE2L91YVNcZEsyA8D7C/we86g59YLXx7plls159mgd2pPSTkItVXgEZsGGNudeCUQJgqn80uu4nruoRViidP67ovBuATB1qvkzgCfSiFjLkVh1Y/3AOR1OOC5AKAJ12MIUF0jMHp1bPZk15jtfXzaDi6N1iV8mkCEgBpxq8PAHQVkBcZ4pSuiMVLZ0508qbWRRdd/K/wD2L1REV0WcyFAAAAAElFTkSuQmCC" alt="">새로고침</div><div class="sep" style="left:67%"></div>
+  <div class="bt" id="bX"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAYAAACM/rhtAAAABmJLR0QA/wD/AP+gvaeTAAABXklEQVRYhe3UQU7CQBTG8e9VtsZDEFa4VI4AXSGRtmhCokvKwruoCXIAK0HwAHIFWBmphoBLTiE8F7QGKzotTCQx779sOq+/TGYKSJIkSZK0zUjXoIJTK4PpajGVLx7vmw865u7oGGJarg1QC8AegF2Aypn9w7fxcPC0daBpuTYT7gCklh4bAI50IDcC5u16BQQvggszABTT2dxo4veHfw7M2/UKgW8juHcA8wAHAAYBpU2QRox3vmVarr0CN2PmcwadBtCwFIE903Gr63wr8Q7+cOZmzHzW6za9id/309ncCwHHyzu57plMBFThwgc6kbGBcXG6kbGASXE6kUpgwamVg5/wl9vKoGqve9NSrQ+QIwJKEWQxkz14HvuD19/WK28xM12uxHUabdXasF6n0WZQNXq756Br1dqkv5nEOAVSmRrIXAMwBTAF8ck6uGUkgZ3PeYvZkiRJkiRJ/7gPjoS9scEd7t4AAAAASUVORK5CYII=" alt="">접기</div>
 </div>
 <div id="mon">놓을 화면<span id="monBtns"></span></div>
 <div id="msg"></div>
