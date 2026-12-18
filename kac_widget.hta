@@ -1,7 +1,8 @@
 ﻿<!DOCTYPE html>
 <html>
 <!-- ═══════════════════════════════════════════════════════════════
-     KAC 강사플랫폼 위젯 (미니)   VERSION: M26 | 2026.12.18
+     KAC 강사플랫폼 위젯 (미니)   VERSION: M27 | 2026.12.18
+     M27: 위젯 어디를 눌러도(그림 위 포함) 강사 플랫폼이 열림 — 그림 끌기 때문에 클릭이 사라지던 것 · 최소화된 강사 플랫폼 창도 펼쳐서 앞으로
      M26: "업데이트 확인 실패"가 계속 뜨던 진짜 원인 — 켜져 있는 위젯 파일을 바로 바꾸려다 막힘 → 위젯을 끈 뒤 바꿔 끼우고 다시 켬
      M25: ① 3초 꾹 메뉴에 [자료 올리기] — 위젯 아래 창에 파일을 끌어다 놓으면 과정 자료실(비공개)·교재 저장고에 저장(이름: 날짜_과정명_원래이름) ② 자동 업데이트가 막힌 PC는 새 판 묶음을 받게 안내
      M24: ① 누르면 바로 열림(3초 기다림 없앰) ② 눌렀을 때 눌림 표시, 손이 조금 흔들려도 누른 것으로 인정 ③ 비행기 칸·화살표를 그림 한 장으로 — 어떤 PC에서도 둥근 모서리·색이 같게
@@ -71,7 +72,7 @@ body.moving.multi #mon{ display:block; }
 #msg{ display:none; position:absolute; left:0; right:0; bottom:0; padding:4px 2px; background:#166534; color:#fff; font-size:12px; text-align:center; z-index:5; }
 </style>
 <script>
-var VER=26;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
+var VER=27;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
 /* [M10] 깃허브 대신 강의장 서버 — 주소는 기억해 두고, 안 열리면 Firebase(system/localServer)에서 현재 IP를 읽어 따라감 */
 var SRV_DEF="10.10.11.254";
 var FB_SRV="https://catcqna-default-rtdb.firebaseio.com/system/localServer.json";
@@ -424,6 +425,12 @@ window.onload=function(){
   document.onmousedown=down;
   document.onmousemove=move;
   document.onmouseup=up;
+  /* [M27] 그림(비행기·화살표) 위를 누르면 IE가 '그림 끌기'를 시작해 클릭이 사라지던 것 → 끌기·선택 막음 */
+  document.ondragstart=function(){ return false; };
+  document.onselectstart=function(){ return false; };
+  try{ var ims=document.getElementsByTagName("img"); for(var ii=0;ii<ims.length;ii++){ ims[ii].ondragstart=function(){ return false; }; ims[ii].setAttribute("unselectable","on"); ims[ii].setAttribute("galleryimg","no"); } }catch(e){}
+  /* [M27] 혹시 누르기가 빠져도 '클릭'으로 한 번 더 받음(3초 안 중복은 openAdmin이 막음) */
+  document.onclick=function(e){ e=e||window.event; var t=e.srcElement||e.target; if(moving) return; try{ var n=t; while(n){ if(n.id==="bar"||n.id==="mon") return; n=n.parentNode; } }catch(x){} openAdmin(); };
   window.onblur=function(){ if(timer){ clearTimeout(timer); timer=null; } start=null; };
   document.getElementById("bX").onmousedown=stop;
   document.getElementById("bX").onmouseup=function(e){ stop(e); start=null; manage(false); };   /* [M8] 닫기 없앰 → 접기 */
