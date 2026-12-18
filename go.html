@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>/* [K616] 위젯(주소창 없는 앱 창)으로 열리면 지금 모니터 전체 크기로 */(function(){try{var app=(window.toolbar&&window.toolbar.visible===false)||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);if(!app)return;var f=function(){try{var L=screen.availLeft||0,T=screen.availTop||0,W=screen.availWidth,H=screen.availHeight;if(window.outerWidth<W-8||window.outerHeight<H-8){window.moveTo(L,T);window.resizeTo(W,H);}}catch(e){}};f();setTimeout(f,200);setTimeout(f,800);window.addEventListener('load',f);}catch(e){}})();</script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
@@ -53,6 +55,8 @@ body{ display:flex; align-items:center; justify-content:center; padding:16px; bo
     <div class="kl-wifi" id="wifi">
       <div><span>하늘관</span>CATC_Hall · CATC_Hall_5G</div>
       <div><span>국제동</span>CATC_Seminar · CATC_Seminar_5G</div>
+      <div><span>공용</span>CATC_FreeWiFi · _1 · _2 · _3 · _5</div>
+      <div class="no"><span>안 됨</span>CATC_Edu · FreeWiFi_4 · -2G · -5G</div>
     </div>
     <a class="kl-retry" id="retry" href="#">다시 연결하기</a>
   </div>
