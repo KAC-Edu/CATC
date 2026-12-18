@@ -1,7 +1,8 @@
 ﻿<!DOCTYPE html>
 <html>
 <!-- ═══════════════════════════════════════════════════════════════
-     KAC 강사플랫폼 위젯 (미니)   VERSION: M9 | 2026.12.18
+     KAC 강사플랫폼 위젯 (미니)   VERSION: M10 | 2026.12.18
+     M10: 깃허브 안 씀 — 강의장 서버(10.10.11.254)를 바로 열고, 안 되면 서버가 Firebase에 적어 둔 현재 IP로 따라감. 새 판·아이콘도 서버에서 받음
      M9: ① 강사 플랫폼이 작은 창으로 먼저 떴다가 커지던 것 → 처음부터 위젯이 있는 모니터 크기로 열림 ② 작업표시줄에 경로 대신 "강사 플랫폼" ③ 업데이트 실패 때 '받는 중'이 계속 남던 것
      M8: ① 반쪽으로 나오던 창(제목줄이 보임) 고침 — IE=9 모드로 ② 닫기 버튼 없앰(꺼지면 못 찾음) → 접기 ③ 작업표시줄에 보이고 시작 메뉴에도 등록, 비행기 아이콘
      M7: 새 디자인 · 처음엔 주 모니터 우측 상단 · 관리 메뉴에서 모니터 1/2 고르면 그 모니터 우측 상단으로 — 비행기 아이콘 카드 + 3초 꾹 누르면 관리 메뉴(이동·새로고침·닫기)
@@ -57,9 +58,11 @@ body.moving.multi #mon{ display:block; }
 #msg{ display:none; position:absolute; left:0; right:0; bottom:0; padding:4px 2px; background:#166534; color:#fff; font-size:12px; text-align:center; z-index:5; }
 </style>
 <script>
-var VER=9;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
-var BASE="https://kac-edu.github.io/CATC/";
-var URL_ADMIN=BASE+"go.html?to=admin.html";   /* [M3] 내부 서버로 넘겨 주는 고정 주소 */
+var VER=10;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
+/* [M10] 깃허브 대신 강의장 서버 — 주소는 기억해 두고, 안 열리면 Firebase(system/localServer)에서 현재 IP를 읽어 따라감 */
+var SRV_DEF="10.10.11.254";
+var FB_SRV="https://catcqna-default-rtdb.firebaseio.com/system/localServer.json";
+var BASE="", URL_ADMIN="";
 var HOLD_MS=3000;
 var W=300, H=92, H2=140;   /* [M7] 기본 카드 / 관리 메뉴 펼침 */
 var fso=null, sh=null;
@@ -100,7 +103,7 @@ function install(){
   try{ sh.RegWrite(RUNKEY,'mshta.exe "'+tgt+'"',"REG_SZ"); }catch(e){}
   /* [M8] 아이콘 파일(작업표시줄·바로가기) — 없으면 받아 둠 */
   try{ if(src && !fso.FileExists(icoPath())){ var si=fso.GetParentFolderName(src)+"\\kac_widget.ico"; if(fso.FileExists(si)) fso.CopyFile(si,icoPath(),true); } }catch(e){}
-  try{ if(!fso.FileExists(icoPath())){ var ib=httpGet(BASE+"kac_widget.ico",true); var is=new ActiveXObject("ADODB.Stream"); is.Type=1; is.Open(); is.Write(ib); is.SaveToFile(icoPath(),2); is.Close(); } }catch(e){}
+  try{ if(!fso.FileExists(icoPath()) && findServer()){ var ib=httpGet(BASE+"kac_widget.ico",true); var is=new ActiveXObject("ADODB.Stream"); is.Type=1; is.Open(); is.Write(ib); is.SaveToFile(icoPath(),2); is.Close(); } }catch(e){}
   var hasIco=false; try{ hasIco=fso.FileExists(icoPath()); }catch(e){}
   /* [M8] 시작 메뉴에도 — 검색창에 '강사'만 쳐도 나옴 */
   try{
@@ -177,8 +180,28 @@ function httpGet(u,bin){
   if(x.status!==200) throw new Error("HTTP "+x.status);
   return bin? x.responseBody : x.responseText;
 }
+function srvFile(){ return appDir()+"\\서버주소.txt"; }
+function pingSrv(h){
+  try{ var x=new ActiveXObject("MSXML2.ServerXMLHTTP.6.0"); x.setTimeouts(1500,1500,2000,2500);
+    x.open("GET","http://"+h+"/ping?t="+(new Date().getTime()),false); x.send();
+    return x.status===200 && String(x.responseText).indexOf('"ok"')>-1; }catch(e){ return false; }
+}
+function findServer(){
+  var last=SRV_DEF; try{ if(fso.FileExists(srvFile())){ var t=String(fso.OpenTextFile(srvFile(),1).ReadAll()).replace(/\s/g,""); if(/^[0-9a-z.\-:]+$/i.test(t)) last=t; } }catch(e){}
+  var h=null;
+  if(pingSrv(last)) h=last;
+  else{
+    try{ var j=String(httpGet(FB_SRV,false)), ip=(j.match(/"ip"\s*:\s*"([0-9.]+)"/)||[])[1], pt=(j.match(/"port"\s*:\s*([0-9]+)/)||[])[1];
+      if(ip){ var c=ip+(pt&&pt!=="80"?":"+pt:""); if(pingSrv(c)) h=c; } }catch(e){}
+    if(!h && last!==SRV_DEF && pingSrv(SRV_DEF)) h=SRV_DEF;
+  }
+  if(h){ BASE="http://"+h+"/"; URL_ADMIN=BASE+"admin.html";
+    if(h!==last){ try{ var f=fso.CreateTextFile(srvFile(),true); f.Write(h); f.Close(); }catch(e){} } }
+  return h;
+}
 function checkUpdate(manual){
   try{
+    if(!findServer()){ if(manual) say("강의장 서버를 찾을 수 없어요 — 강의장 와이파이 확인",3000); return; }
     var r=parseInt(String(httpGet(BASE+"kac_widget_ver.txt",false)).replace(/[^0-9]/g,""),10);
     if(isNaN(r) || r<=VER){ if(manual) say("최신판입니다 (M"+VER+")",2000); return; }
     say("새 판 M"+r+" 받는 중…",0);
@@ -202,6 +225,11 @@ function maximizeAdmin(){ try{ sh.Run('powershell -NoProfile -WindowStyle Hidden
 function openAdmin(){
   /* [M5] 이미 열린 강사 플랫폼 창이 있으면 그 창만 앞으로(새 창을 또 열지 않음) */
   try{ if(sh.AppActivate("교수전용 강의 플랫폼")){ maximizeAdmin(); say("열려 있는 창으로",1200); return; } }catch(e){}
+  say("강의장 서버 찾는 중…",0);
+  setTimeout(openAdmin2,30);   /* 글씨가 먼저 보이게 한 박자 쉬고 */
+}
+function openAdmin2(){
+  if(!findServer()){ say("강의장 서버를 찾을 수 없어요 — 강의장 와이파이 확인",4000); return; }
   var cx=chromeExe();
   try{
     if(cx){
