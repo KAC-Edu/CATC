@@ -191,7 +191,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #2a3f63;backgr
         + (function(){   // 구분(일반직·안전직)별 버튼 — 버튼에 탑승·미탑승 현황, 누르면 명단
             var gs={}; codes.forEach(function(c){ var g=split(c).g; (gs[g]=gs[g]||{on:[],miss:[]}); });
             onAll.forEach(function(x){ gs[split(x[0]).g].on.push(x); });
-            notOn.forEach(function(c){ gs[split(c).g].miss.push([c, b[c]&&b[c].off?'하차':'']); });
+            notOn.forEach(function(c){ gs[split(c).g].miss.push([c, '미탑승']); });
             var order=Object.keys(gs).sort(function(x,y){ return (x==='안전'?0:x==='일반'?1:2)-(y==='안전'?0:y==='일반'?1:2) || x.localeCompare(y); });
             return order.map(function(g){ var o=gs[g], tot=o.on.length+o.miss.length;
               return '<div class="card"><details class="dG" data-g="'+esc(g)+'"'+(openG[g]?' open':'')+'><summary style="display:flex;align-items:center;gap:8px">'
