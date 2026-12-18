@@ -146,7 +146,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #2a3f63;backgr
   /* ── 인솔자 ── */
   function lead(N){
     var url = location.origin + location.pathname + '?bus=' + N + '&d=' + DAY;
-    var data = { info:null, roster:{}, board:{}, done:{} }, hv = {}, openT = false, openO = false;
+    var data = { info:null, roster:{}, board:{}, done:{} }, hv = {}, openT = false, openO = false, openG = {};
     try{ if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function(){}); }catch(e){}
     document.addEventListener('visibilitychange', function(){ try{ if(!document.hidden && navigator.wakeLock) navigator.wakeLock.request('screen').catch(function(){}); }catch(e){} });
     var qrImg = '';
@@ -181,22 +181,32 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #2a3f63;backgr
         + '<h1 style="font-size:24px;margin-top:4px">'+dayLabel(DAY)+' · <span style="color:#facc15">'+N+'호차</span></h1>'
         + (qrImg?'<div class="qr"><img src="'+qrImg+'" alt="'+N+'호차 탑승 QR"></div><div class="muted">교육생이 이 QR을 찍으면 탑승 처리됩니다 · 화면 밝기를 올려 주세요</div>':'')
         + '<div style="margin-top:12px"><span class="big '+(notOn.length?'':'ok')+'">'+onAll.length+'</span><span style="font-size:22px;font-weight:900;color:#8fbaff"> / '+codes.length+'</span><div class="muted">전체 탑승 (일반직+안전직)</div>'
-        + '<div style="margin-top:6px;font-weight:800">'+N+'호차 <span style="color:#facc15">'+onHere.length+'명</span> / 45석'+(onHere.length>CAP?' <span class="bad">⚠ 초과</span>':'')+'</div></div>'
+        + '<div style="margin-top:6px;font-weight:800">'+N+'호차 <span style="color:#facc15">'+onHere.length+'명</span> <span class="muted">(45인승 · 인솔자 자리 빼면 교육생 약 43명)</span>'+(onHere.length>CAP-2?' <span class="bad">⚠ 자리 부족할 수 있음</span>':'')+'</div></div>'
         + (done?'<div style="margin-top:8px" class="tag">출발 확인 '+hm(done.at)+'</div>':'') + '</div>'
 
-        + '<div class="card"><div style="font-weight:900;font-size:17px">미탑승 (전체) <span class="'+(notOn.length?'bad':'ok')+'">'+notOn.length+'명</span></div>'
-        + '<div class="muted">줄을 누르면 직접 탑승 처리할 수 있습니다 (폰을 잃어버린 경우 등)</div>'
-        + '<div id="tMiss">'+tbl(notOn.map(function(c){ return [c, b[c]&&b[c].off?'하차':'']; }),'상태')+'</div></div>'
-        + '<div class="card"><details id="dOn"'+(openT?' open':'')+'><summary>▸ 탑승 '+onAll.length+'명 (누르면 표)</summary>'+tbl(onAll,'호차')+'</details>'
+        + (function(){   // 구분(일반직·안전직)별 버튼 — 버튼에 탑승·미탑승 현황, 누르면 명단
+            var gs={}; codes.forEach(function(c){ var g=split(c).g; (gs[g]=gs[g]||{on:[],miss:[]}); });
+            onAll.forEach(function(x){ gs[split(x[0]).g].on.push(x); });
+            notOn.forEach(function(c){ gs[split(c).g].miss.push([c, b[c]&&b[c].off?'하차':'']); });
+            var order=Object.keys(gs).sort(function(x,y){ return (x==='안전'?0:x==='일반'?1:2)-(y==='안전'?0:y==='일반'?1:2) || x.localeCompare(y); });
+            return order.map(function(g){ var o=gs[g], tot=o.on.length+o.miss.length;
+              return '<div class="card"><details class="dG" data-g="'+esc(g)+'"'+(openG[g]?' open':'')+'><summary style="display:flex;align-items:center;gap:8px">'
+                + '<span style="font-size:17px">▸ '+esc(g)+'직</span><span class="muted" style="font-size:13px">'+tot+'명</span>'
+                + '<span style="margin-left:auto;font-size:15px"><span class="ok">탑승 '+o.on.length+'</span> · <span class="'+(o.miss.length?'bad':'ok')+'">미탑승 '+o.miss.length+'</span></span></summary>'
+                + '<div style="font-weight:900;margin-top:4px" class="bad">미탑승 '+o.miss.length+'명</div><div class="muted">줄을 누르면 직접 탑승 처리 (폰을 잃어버린 경우 등)</div>'
+                + '<div class="tMiss">'+tbl(o.miss,'상태')+'</div>'
+                + '<div style="font-weight:900;margin-top:12px" class="ok">탑승 '+o.on.length+'명</div>'+tbl(o.on,'호차')
+                + '</details></div>'; }).join('');
+          })()
         + (bad.length?'<div class="muted bad" style="margin-top:8px">확인 안 된 기록(남의 코드로 찍은 것 등) '+bad.length+'건 — 제외함: '+bad.map(esc).join(', ')+'</div>':'')
         + '</div>'
         + (SIM ? '<div class="card" style="background:#1e1b4b;border-color:#6366f1;color:#e0e7ff;font-weight:800;text-align:center">🧪 테스트 중 — 화면에서만 가짜로 채우는 중입니다 (저장 안 됨)</div>' : '')
         + '<button class="btn b3" id="doneBtn">✅ 탑승 완료 (출발)</button>'
         + '<button class="btn b2" id="simBtn">'+(SIM?'⏹ 테스트 끝내기 (원래 화면으로)':'🧪 테스트 — 탑승이 채워지는 모습 보기')+'</button>'
         + '<div class="muted" style="margin-top:10px;text-align:center">휴게소: 내리는 교육생은 [잠깐 내리기]를 누르고, 다시 탈 때 QR을 찍습니다.<br>기록은 자정에 자동으로 지워집니다.</div>';
-      var dOn=document.getElementById('dOn'); if(dOn) dOn.ontoggle=function(){ openT=dOn.open; };
+      [].forEach.call(document.querySelectorAll('details.dG'), function(d){ d.ontoggle=function(){ openG[d.getAttribute('data-g')]=d.open; }; });
       var dOt=document.getElementById('dOt'); if(dOt) dOt.ontoggle=function(){ openO=dOt.open; };
-      [].forEach.call(document.querySelectorAll('#tMiss tr[data-c]'), function(tr){ tr.style.cursor='pointer'; tr.onclick=function(){
+      [].forEach.call(document.querySelectorAll('.tMiss tr[data-c]'), function(tr){ tr.style.cursor='pointer'; tr.onclick=function(){
         var c=tr.getAttribute('data-c'); if(SIM){ alert('테스트 중에는 저장되지 않습니다'); return; } if(DEMO){ alert('미리보기에서는 저장되지 않습니다'); return; } if(!confirm(c+' 을(를) '+N+'호차 탑승으로 직접 처리할까요?')) return;
         db().ref('bus/'+DAY+'/board/'+c).set({ b:N, at: firebase.database.ServerValue.TIMESTAMP, k:'', off:false, by:'lead' }); }; });
       document.getElementById('simBtn').onclick=function(){ if (SIM) simStop(); else simStart(); };
