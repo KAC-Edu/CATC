@@ -1,7 +1,8 @@
 ﻿<!DOCTYPE html>
 <html>
 <!-- ═══════════════════════════════════════════════════════════════
-     KAC 강사플랫폼 위젯 (미니)   VERSION: M29 | 2026.12.18
+     KAC 강사플랫폼 위젯 (미니)   VERSION: M30 | 2026.12.18
+     M30: 일괄 업데이트 — 1분마다 서버 판을 확인해 새 판이면 바로 바꿈
      M29: 3초 꾹 누르는 동안 노란 진행 막대가 차오름(다 차면 관리 메뉴)
      M28: 서버 판과 같으면(최신) 오른쪽 화살표 버튼이 초록, 다르면 어두운 색 · 새 판 확인 30분마다
      M27: 위젯 어디를 눌러도(그림 위 포함) 강사 플랫폼이 열림 — 그림 끌기 때문에 클릭이 사라지던 것 · 최소화된 강사 플랫폼 창도 펼쳐서 앞으로
@@ -76,7 +77,7 @@ body.moving.multi #mon{ display:block; }
 #msg{ display:none; position:absolute; left:0; right:0; bottom:0; padding:4px 2px; background:#166534; color:#fff; font-size:12px; text-align:center; z-index:5; }
 </style>
 <script>
-var VER=29;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
+var VER=30;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
 /* [M10] 깃허브 대신 강의장 서버 — 주소는 기억해 두고, 안 열리면 Firebase(system/localServer)에서 현재 IP를 읽어 따라감 */
 var SRV_DEF="10.10.11.254";
 var FB_SRV="https://catcqna-default-rtdb.firebaseio.com/system/localServer.json";
@@ -471,7 +472,7 @@ window.onload=function(){
   setTimeout(function(){ try{ readMonitors(); }catch(e){} },8000);
   /* [M23] 이 판으로 처음 켜질 때 한 번 — 아이콘 그림을 서버 것으로 새로 받음(예전 판에서 올라온 PC도 비행기 아이콘으로) */
   setTimeout(function(){ try{ var fl=appDir()+"\\ico_M"+VER+".flag"; if(!fso.FileExists(fl) && findServer()){ var ib=httpGet(BASE+"kac_widget.ico",true); var is=new ActiveXObject("ADODB.Stream"); is.Type=1; is.Open(); is.Write(ib); if(is.Size>1000) is.SaveToFile(icoPath(),2); is.Close(); var f=fso.CreateTextFile(fl,true); f.Write("ok"); f.Close(); } }catch(e){} },12000);   /* [M9] 모니터 크기를 미리 알아 둠 — 강사 플랫폼을 처음부터 큰 창으로 */
-  setInterval(function(){ checkUpdate(false); },30*60*1000);   /* [M28] 6시간 → 30분(초록 표시가 늦게 바뀌지 않게) */
+  setInterval(function(){ checkUpdate(false); },60*1000);   /* [M30] 1분마다 서버 판 확인 — 서버에 새 판을 올리면 강의실 위젯이 1분 안에 모두 바뀜(일괄 업데이트) */
 };
 </script>
 </head>
