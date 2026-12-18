@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>CATC Server Monitor</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0b1220;color:#e2e8f0;font-family:'Malgun Gothic','맑은 고딕',sans-serif;overflow:hidden}
+.warn{background:linear-gradient(90deg,#b91c1c,#dc2626);padding:16px 28px;display:flex;align-items:center;gap:22px;box-shadow:0 4px 20px rgba(220,38,38,.35)}
+.warn .ic{font-size:46px;animation:bl 2s infinite}
+@keyframes bl{50%{opacity:.35}}
+.warn h1{font-size:30px;font-weight:900;letter-spacing:-.5px}
+.warn p{font-size:17px;font-weight:700;opacity:.95;margin-top:4px}
+.warn .clock{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
+.warn .clock b{font-size:34px;display:block}
+.warn .clock span{font-size:14px;opacity:.9}
+main{display:grid;grid-template-columns:1.25fr 1fr 1fr;grid-template-rows:auto 1fr 1fr 1fr;gap:12px;padding:14px 18px;height:calc(100% - 96px)}
+.card{background:#111a2e;border:1px solid #1e2a44;border-radius:14px;padding:14px 16px;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.card h2{font-size:15px;color:#93a4c3;font-weight:800;margin-bottom:10px;display:flex;justify-content:space-between}
+.kpis{grid-column:1/4;display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.kpi{background:#111a2e;border:1px solid #1e2a44;border-radius:14px;padding:12px 16px;text-align:center}
+.kpi .l{font-size:14px;color:#93a4c3;font-weight:700}
+.kpi .v{font-size:44px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.15}
+.kpi .s{font-size:12.5px;color:#64748b;font-weight:600}
+.c-all .v{color:#f8fafc}.c-adm .v{color:#60a5fa}.c-stu .v{color:#34d399}.c-oth .v{color:#fbbf24}
+.ok{color:#34d399}.bad{color:#f87171}.mid{color:#fbbf24}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:center;color:#64748b;font-weight:700;padding:4px 6px;border-bottom:1px solid #1e2a44;position:sticky;top:0;background:#111a2e}
+td{text-align:center;padding:5px 6px;border-bottom:1px solid #16213a;white-space:nowrap}
+.scroll{overflow:auto;flex:1;min-height:0;scrollbar-width:none;-ms-overflow-style:none}
+.scroll::-webkit-scrollbar{display:none;width:0;height:0}
+html,body{scrollbar-width:none}body::-webkit-scrollbar{display:none}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:800}
+.t-admin{background:#1e3a8a;color:#bfdbfe}.t-student{background:#064e3b;color:#a7f3d0}.t-other,.t-unknown{background:#78350f;color:#fde68a}
+.bar{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}
+.bar .n{width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#cbd5e1}
+.bar .w{flex:1;height:12px;background:#16213a;border-radius:6px;overflow:hidden}.bar .g{height:100%;display:flex;border-radius:6px;overflow:hidden}
+.bar .g i{display:block;height:100%}
+.bar .c{width:70px;text-align:right;font-variant-numeric:tabular-nums;color:#94a3b8}
+.legend{font-size:12px;color:#64748b;font-weight:600}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:-1px}
+.room{display:flex;justify-content:space-between;align-items:center;padding:7px 4px;border-bottom:1px solid #16213a;font-size:14px}
+.room b{font-size:15px}
+.sysrow{display:flex;justify-content:space-between;padding:4px 2px;border-bottom:1px solid #16213a;font-size:14px}
+.sysrow span:first-child{color:#93a4c3}
+.ev{font-size:13px;padding:4px 2px;border-bottom:1px solid #16213a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev .tm{color:#64748b;font-variant-numeric:tabular-nums;margin-right:8px}
+.lockbtn{position:fixed;right:14px;bottom:12px;z-index:8;background:#1e293b;color:#94a3b8;border:1px solid #334155;border-radius:10px;padding:8px 14px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.lockbtn:hover{color:#e2e8f0;border-color:#64748b}
+#ul{display:none;position:fixed;inset:0;background:rgba(2,6,23,.85);z-index:10;align-items:center;justify-content:center}
+#ul .box{background:#111a2e;border:1px solid #334155;border-radius:16px;padding:26px 28px;width:380px;text-align:center}
+#ul h3{font-size:19px;margin-bottom:6px}#ul p{font-size:13.5px;color:#94a3b8;margin-bottom:14px;line-height:1.5}
+#ul input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #334155;background:#0b1220;color:#fff;font-size:16px;font-family:inherit}
+#ul .row{display:flex;gap:8px;margin-top:12px}#ul button{flex:1;padding:10px;border-radius:10px;border:0;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit}
+#ul .go{background:#2563eb;color:#fff}#ul .no{background:#1e293b;color:#94a3b8}#ulMsg{color:#f87171;font-size:13px;min-height:18px;margin-top:8px}
+#down{display:none;position:fixed;inset:0;background:rgba(127,29,29,.92);z-index:9;align-items:center;justify-content:center;flex-direction:column;text-align:center}
+#down b{font-size:52px}#down p{font-size:22px;margin-top:14px}
+.empty{color:#475569;font-size:14px;padding:10px 0}
+.dk{margin:3px 0 6px}.dk .t{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:4px}.dk .t span:first-child{color:#cbd5e1;font-weight:700}
+.dk .b{height:9px;background:#16213a;border-radius:5px;overflow:hidden}.dk .b i{display:block;height:100%;border-radius:5px}
+.al{display:flex;gap:8px;align-items:flex-start;padding:7px 4px;border-bottom:1px solid #16213a;font-size:14px;line-height:1.4}
+.al.r b{color:#f87171}.al.y b{color:#fbbf24}.al.g{color:#34d399}
+.upd{position:fixed;left:18px;bottom:12px;font-size:12px;color:#475569}
+</style></head><body>
+<div class="warn">
+  <div class="ic">⚠️</div>
+  <div>
+    <h1>CATC 교육운영 플랫폼 서버 운영 중 — 이 컴퓨터를 절대 끄지 마십시오</h1>
+    <p>끄거나 재시작·절전하면 항공기술훈련원 교육운영 플랫폼(강사플랫폼·교육생 입교등록·질문·퀴즈·출결·차량신청)이 즉시 멈춥니다.</p>
+  </div>
+  <div class="clock"><b id="clk">--:--:--</b><span id="dt"></span></div>
+</div>
+<main>
+  <div class="kpis">
+    <div class="kpi c-all"><div class="l">현재 접속(전체)</div><div class="v" id="kAll">0</div><div class="s">실시간 연결 수</div></div>
+    <div class="kpi c-adm"><div class="l">강사플랫폼</div><div class="v" id="kAdm">0</div><div class="s" id="kAdmS">로그인 0</div></div>
+    <div class="kpi c-stu"><div class="l">교육생</div><div class="v" id="kStu">0</div><div class="s" id="kStuS">휴대폰 0</div></div>
+    <div class="kpi c-oth"><div class="l">기타 화면</div><div class="v" id="kOth">0</div><div class="s">현황판·운영 담당 등</div></div>
+    <div class="kpi"><div class="l">오늘 최대 동시접속</div><div class="v" id="kPeak">0</div><div class="s" id="kPeakS">-</div></div>
+    <div class="kpi"><div class="l">오늘 접속 기기</div><div class="v" id="kUniq">0</div><div class="s" id="kConn">연결 0회</div></div>
+  </div>
+  <div class="card" style="grid-column:1;grid-row:2/4">
+    <h2><span>접속 목록</span><span id="listN"></span></h2>
+    <div class="scroll"><table><thead><tr><th>구분</th><th>화면</th><th>과정</th><th>위치</th><th>IP</th><th>기기</th><th>접속</th><th>최근 활동</th></tr></thead><tbody id="list"></tbody></table></div>
+  </div>
+  <div class="card" style="grid-column:2;grid-row:2">
+    <h2><span>⚠ 주의 알림</span><span id="alN"></span></h2>
+    <div class="scroll" id="alerts"></div>
+  </div>
+  <div class="card" style="grid-column:3;grid-row:2">
+    <h2><span>PC 상태</span><span id="host" style="font-weight:600;color:#64748b"></span></h2>
+    <div class="scroll" id="pc"></div>
+  </div>
+  <div class="card" style="grid-column:2;grid-row:3">
+    <h2><span>과정(방)별 접속</span></h2>
+    <div class="scroll" id="rooms"></div>
+  </div>
+  <div class="card" style="grid-column:3;grid-row:3/5">
+    <h2><span>서버 상태</span><span id="ver"></span></h2>
+    <div class="scroll" id="sys"></div>
+  </div>
+  <div class="card" style="grid-column:2;grid-row:4">
+    <h2><span>오늘 많이 쓰는 데이터</span><span class="legend"><i style="background:#60a5fa"></i>읽기<i style="background:#f472b6"></i>쓰기<i style="background:#34d399"></i>실시간 전달</span></h2>
+    <div class="scroll" id="usage"></div>
+  </div>
+  <div class="card" style="grid-column:1;grid-row:4">
+    <h2><span>최근 활동</span><span class="legend" id="pages"></span></h2>
+    <div class="scroll" id="events"></div>
+  </div>
+</main>
+<div class="upd" id="upd"></div>
+<button class="lockbtn" onclick="openUl()">🔒 관리자 잠금 해제</button>
+<div id="ul"><div class="box"><h3>🔒 관리자 잠금 해제</h3><p>강사플랫폼 로그인 비밀번호를 넣으면 이 화면이 작업표시줄로 내려갑니다.<br>작업표시줄에서 다시 누르면 화면이 다시 덮이고 잠깁니다. (30분 지나면 자동으로 다시 덮임)</p>
+<input id="ulPw" type="password" placeholder="비밀번호" onkeydown="if(event.key==='Enter')doUl();if(event.key==='Escape')closeUl()"><div id="ulMsg"></div>
+<div class="row"><button class="no" onclick="closeUl()">취소</button><button class="go" onclick="doUl()">해제</button></div></div></div>
+<div id="down"><b>⛔ 서버 응답 없음</b><p>서버 프로그램이 멈췄을 수 있습니다. 잠시 기다려도 계속되면 C:\CATC_Server\start.bat 을 관리자 권한으로 실행하세요.</p></div>
+<script>
+var LBL={admin:'강사',student:'교육생',other:'기타',unknown:'확인 중'};
+var BK={'courses/*/questions':'질문','courses/*/students':'교육생 명단·입교등록','courses/*/status':'과정 상태(화면 전환)','courses/*/activeQuiz':'퀴즈 진행','courses/*/quizAnswers':'퀴즈 응답',
+ 'courses/*/quizBank':'저장 퀴즈','courses/*/settings':'과정 설정','courses/*/notice':'공지','courses/*/boardNotice':'안내 보드','courses/*/attendance':'출결','courses/*/shuttle':'퇴교차량',
+ 'courses/*/materials':'교재','courses/*/schedule':'시간표','system/coord':'운영 담당','system/professorProfiles':'교수 프로필','system/holidays':'공휴일','courses':'과정 목록','system/dorm':'생활관','system/weeklyNotice':'주간 공지','system/sharedGuide':'입교안내 공통','system/annualPlan':'연간계획','system/globalNotice':'전체 공지','media':'미디어(사진·영상)'};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function hm(t){if(!t)return '-';var d=new Date(t);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2)}
+function ago(t,now){if(!t)return '-';var s=Math.max(0,Math.round((now-t)/1000));if(s<60)return s+'초 전';if(s<3600)return Math.floor(s/60)+'분 전';return Math.floor(s/3600)+'시간 '+Math.floor(s%3600/60)+'분 전'}
+function dur(ms){var m=Math.floor(ms/60000);if(m<60)return m+'분';var h=Math.floor(m/60);if(h<48)return h+'시간 '+(m%60)+'분';return Math.floor(h/24)+'일 '+(h%24)+'시간'}
+function mb(b){return (b/1048576).toFixed(1)+' MB'}
+function tick(){var d=new Date();document.getElementById('clk').textContent=hm(d);document.getElementById('dt').textContent=d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()+' '+'일월화수목금토'[d.getDay()]+'요일'}
+setInterval(tick,1000);tick();
+var fails=0;
+function load(){
+  fetch('/_stats',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(s){fails=0;document.getElementById('down').style.display='none';draw(s)})
+  .catch(function(){if(++fails>=3)document.getElementById('down').style.display='flex'});
+}
+var bootUi=null,bootV=null;
+/* 카드 안 내용이 넘치면 글자 크기를 조금씩 줄여서 스크롤 없이 다 보이게 */
+function fitAll(){var L=document.querySelectorAll('.scroll');for(var i=0;i<L.length;i++){var el=L[i];if(el.id==='events'||el.querySelector('table'))continue;var z=1;el.style.zoom=1;
+  while(el.scrollHeight>el.clientHeight+1&&z>0.62){z-=0.04;el.style.zoom=z;}}}
+
+function gb(b){return b>=1099511627776?(b/1099511627776).toFixed(2)+' TB':(b/1073741824).toFixed(b<10737418240?1:0)+' GB'}
+function col(p){return p>=90?'#ef4444':p>=75?'#f59e0b':'#34d399'}
+function draw(s){setTimeout(fitAll,0);
+  // 화면 파일(monitor.html)이나 서버가 바뀌면 10초 뒤 자동 새로고침
+  if(bootUi===null){bootUi=s.ui;bootV=s.v}
+  else if((s.ui&&s.ui!==bootUi)||s.v!==bootV){document.getElementById('upd').textContent='새 화면으로 바꾸는 중…';setTimeout(function(){location.reload()},10000);bootUi=s.ui;bootV=s.v}
+  if(!document.getElementById('upd').textContent||document.getElementById('upd').textContent.indexOf('바꾸는')<0)document.getElementById('upd').textContent='화면 v'+s.v+' · 2초마다 갱신 · 화면이 바뀌면 자동 새로고침';
+  var P=s.pc||{},A=[];
+  document.getElementById('host').textContent=P.host||'';
+  var h='';
+  (P.disks||[]).forEach(function(d){var used=d.total-d.free,pct=Math.round(100*used/d.total);
+    h+='<div class="dk"><div class="t"><span>💽 '+esc(d.d)+' 드라이브</span><span>남은 '+gb(d.free)+' / 전체 '+gb(d.total)+' · <b style="color:'+col(pct)+'">'+pct+'%</b> 사용</span></div><div class="b"><i style="width:'+pct+'%;background:'+col(pct)+'"></i></div></div>';
+    if(d.free<10737418240||pct>=90)A.push(['r',d.d+' 드라이브 공간 부족','남은 용량 '+gb(d.free)+' — 필요 없는 파일 정리 필요']);
+    else if(pct>=80)A.push(['y',d.d+' 드라이브 '+pct+'% 사용','여유가 줄고 있음']);});
+  var memPct=P.memTotal?Math.round(100*(1-P.memFree/P.memTotal)):0;
+  h+='<div class="dk"><div class="t"><span>🧠 메모리</span><span>'+gb(P.memTotal-P.memFree)+' / '+gb(P.memTotal)+' · <b style="color:'+col(memPct)+'">'+memPct+'%</b></span></div><div class="b"><i style="width:'+memPct+'%;background:'+col(memPct)+'"></i></div></div>';
+  h+='<div class="dk"><div class="t"><span>⚙️ CPU</span><span><b style="color:'+col(P.cpu||0)+'">'+(P.cpu||0)+'%</b></span></div><div class="b"><i style="width:'+(P.cpu||0)+'%;background:'+col(P.cpu||0)+'"></i></div></div>';
+  var tmax=(P.temps||[]).length?Math.max.apply(null,P.temps):null;
+  h+='<div class="sysrow"><span>🌡 온도</span><span>'+(tmax!==null?'<b style="color:'+(tmax>=80?'#ef4444':tmax>=65?'#f59e0b':'#34d399')+'">'+tmax+'℃</b>'+(P.temps.length>1?' (최고, 센서 '+P.temps.length+'개)':''):'<span class="mid">'+(P.hwAt?'이 PC는 온도 센서를 알려주지 않음':'확인 중…')+'</span>')+'</span></div>';
+  (P.physical||[]).forEach(function(d){var ok=/healthy/i.test(d.h);h+='<div class="sysrow"><span>🩺 '+esc((d.n||'디스크').slice(0,26))+'</span><span class="'+(ok?'ok':'bad')+'">'+(ok?'정상':esc(d.h||'알 수 없음'))+(d.m&&d.m!=='Unspecified'?' · '+esc(d.m):'')+'</span></div>';if(!ok)A.push(['r','디스크 상태 이상: '+(d.n||''),'상태 '+(d.h||'?')+' — 데이터 백업 확인 후 교체 검토'])});
+  h+='<div class="sysrow"><span>⏱ 윈도우 켜진 지</span><span>'+dur(P.osUp||0)+'</span></div>';
+  document.getElementById('pc').innerHTML=h;
+  if(tmax!==null&&tmax>=80)A.push(['r','PC 온도 높음 '+tmax+'℃','통풍·먼지 확인']);else if(tmax!==null&&tmax>=65)A.push(['y','PC 온도 '+tmax+'℃','조금 높음']);
+  if(memPct>=90)A.push(['y','메모리 '+memPct+'% 사용','재부팅 고려']);
+  var y=s.sys||{},now=s.now;
+  if(!y.extDir)A.push(['r','외장하드 백업 안 됨','외장하드 연결·폴더(항공기술훈련원 교육 플랫폼) 확인']);
+  else if(y.lastExt&&now-y.lastExt>2*3600000)A.push(['y','외장하드 백업이 2시간 넘게 없음','외장하드 연결 확인']);
+  if(y.lastBackup&&now-y.lastBackup>2*3600000)A.push(['y','내부 백업이 2시간 넘게 없음','서버 기록 확인']);
+  if(!y.matDir)A.push(['y','교재 저장소 없음','D 드라이브에 CATC_교재캐시 폴더 필요 — 지금은 Cloudflare로 중계']);
+  /* [S13] 강의실 위젯 판 — 최신이 아니면 알림(M27 이후는 1분 안에 자동으로 바뀜) */
+  var WG=s.widgets||{list:[],cur:0};(WG.list||[]).forEach(function(w){ if(w.latest) return; A.push([w.auto?'y':'r',(w.place||w.ip)+' 위젯 '+(w.v?'M'+w.v:'예전 판')+' → 최신 M'+WG.cur, w.auto?'자동으로 바뀌는 중(1분 안)':'자동 업데이트가 안 되는 판 — 그 PC에서 위젯을 한 번 직접 설치']); });
+  if(y.ipErr)A.push(['r','카카오 연결(IP 등록) 실패','인터넷 연결 확인 — 교육생이 카카오 버튼으로 못 들어올 수 있음']);
+  if(y.fbKey&&!y.sync)A.push(['y','외부강사 업로드 연동 꺼짐','서버 기록 확인']);
+  if((P.restarts||0)>3)A.push(['y','오늘 서버가 '+P.restarts+'번 켜짐','반복되면 서버 기록(data\\logs) 확인']);
+  if((P.errToday||0)>20)A.push(['y','화면 오류 보고 '+P.errToday+'건','data\\client-errors.log 확인']);
+  document.getElementById('alN').textContent=A.length?A.length+'건':'';
+  document.getElementById('alerts').innerHTML=A.length?A.map(function(a){return '<div class="al '+a[0]+'"><span>'+(a[0]==='r'?'🔴':'🟡')+'</span><div><b>'+esc(a[1])+'</b><br><span style="color:#94a3b8;font-size:13px">'+esc(a[2])+'</span></div></div>'}).join(''):'<div class="al g">✅ 이상 없음</div>';
+
+  var now=s.now,k=s.kinds,L=s.list;
+  document.getElementById('kAll').textContent=s.total;
+  document.getElementById('kAdm').textContent=k.admin;
+  document.getElementById('kAdmS').textContent='로그인 '+L.filter(function(c){return c.kind==='admin'&&c.auth}).length;
+  document.getElementById('kStu').textContent=k.student;
+  document.getElementById('kStuS').textContent='휴대폰 '+L.filter(function(c){return c.kind==='student'&&c.mobile}).length;
+  document.getElementById('kOth').textContent=k.other+k.unknown;
+  document.getElementById('kPeak').textContent=s.today.peak;
+  document.getElementById('kPeakS').textContent=s.today.peakAt?hm(s.today.peakAt)+' 기록':'-';
+  document.getElementById('kUniq').textContent=s.today.uniqueIPs;
+  document.getElementById('kConn').textContent='연결 '+s.today.conns+'회 · 강사 로그인 '+s.today.logins+'회';
+  L.sort(function(a,b){var o={admin:0,other:1,student:2,unknown:3};return (o[a.kind]-o[b.kind])||(a.room>b.room?1:-1)||(a.since-b.since)});
+  document.getElementById('listN').textContent=L.length+'대';
+  document.getElementById('list').innerHTML=L.length?L.map(function(c){return '<tr><td><span class="tag t-'+c.kind+'">'+LBL[c.kind]+(c.kind==='admin'&&c.auth?' ✓':'')+'</span></td><td>'+esc(c.label)+'</td><td>'+esc(c.room||'-')+'</td><td>'+(c.place?'<b style="color:#fde68a">'+esc(c.place)+'</b>':'<span style="color:#475569">-</span>')+'</td><td>'+esc(c.ip)+'</td><td>'+(c.mobile?'📱 휴대폰':'💻 PC')+'</td><td>'+hm(c.since)+'</td><td>'+ago(c.last,now)+'</td></tr>'}).join(''):'<tr><td colspan="8" class="empty">접속한 기기가 없습니다</td></tr>';
+  var R=Object.keys(s.byRoom).sort();
+  document.getElementById('rooms').innerHTML=R.length?R.map(function(r){var o=s.byRoom[r];return '<div class="room"><span><b>'+esc(r)+'</b> '+esc(o.name)+'</span><span><span class="tag t-admin">강사 '+o.admin+'</span> <span class="tag t-student">교육생 '+o.student+'</span>'+(o.other+o.unknown?' <span class="tag t-other">기타 '+(o.other+o.unknown)+'</span>':'')+'</span></div>'}).join(''):'<div class="empty">과정에 들어가 있는 접속이 없습니다</div>';
+  var y=s.sys,ext=y.extDir?('<span class="ok">'+esc(y.extDir)+' · '+(y.lastExt?hm(y.lastExt):'대기')+'</span>'):'<span class="bad">외장하드 없음</span>';
+  var rows=[['가동 시간',dur(now-s.start)],['접속 주소','http://'+esc((s.ip||[]).join(', '))],['저장된 데이터',y.dbBytes?mb(y.dbBytes)+' · '+hm(y.lastSave)+' 저장':'-'],['메모리',mb(y.mem)],['강의실 위젯',(function(){var W=s.widgets||{list:[],cur:0},L=W.list||[];if(!L.length)return '-';var k=L.filter(function(w){return w.latest;}).length;var head='<span class="'+(k===L.length?'ok':'mid')+'">'+L.length+'대 · 최신 M'+W.cur+' '+k+'대</span>';var items=L.slice().sort(function(a,b){var pa=a.place||a.ip,pb=b.place||b.ip;return pa<pb?-1:pa>pb?1:0;}).map(function(w){return '<div style="margin-top:4px;font-size:.92em">'+(w.latest?'<span style="color:#34d399">✓</span>':'<span style="color:#fbbf24">⚠</span>')+' '+esc(w.place||w.ip)+' <b>M'+(w.v||'?')+'</b>'+(w.latest?'':' <span style="color:#fbbf24">→ M'+W.cur+(w.auto?' (자동 반영중)':' (재설치 필요)')+'</span>')+'</div>';}).join('');return head+items;})()],['운영 중 과정',(y.roomsActive!=null?y.roomsActive+'개':'-')+' <span style="opacity:.55;font-size:.85em">(저장된 방 '+y.rooms+'개)</span>'],
+   ['내부 백업(1시간)',y.lastBackup?'<span class="ok">'+esc((y.backupDir||'').slice(0,3))+' · '+hm(y.lastBackup)+'</span>':'대기'],['외장하드 백업',ext],
+   ['카카오 연결(IP 등록)',y.ipOk?'<span class="ok">정상 · '+hm(y.ipOk)+'</span>':(y.ipErr?'<span class="bad">실패</span>':(y.fbKey?'대기':'<span class="mid">키 없음</span>'))],
+   ['교재 저장소',y.matDir?'<span class="ok">'+esc(y.matDir)+'</span>':'<span class="mid">없음(중계만)</span>'],['외부강사 업로드 연동',y.sync?'<span class="ok">동작 중</span>':'<span class="mid">꺼짐</span>'],['오늘 차단된 요청',s.today.denied+'건']];
+  document.getElementById('ver').textContent='v'+s.v;
+  document.getElementById('sys').innerHTML=rows.map(function(r){return '<div class="sysrow"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>'}).join('');
+  var B=s.today.buckets,keys=Object.keys(B).sort(function(a,b){var x=B[a],z=B[b];return (z.r+z.w+z.push)-(x.r+x.w+x.push)}).slice(0,10);
+  var max=keys.length?Math.max.apply(null,keys.map(function(k){var o=B[k];return o.r+o.w+o.push})):1;
+  document.getElementById('usage').innerHTML=keys.length?keys.map(function(kk){var o=B[kk],t=o.r+o.w+o.push;return '<div class="bar"><span class="n" title="'+esc(kk)+'">'+esc(BK[kk]||kk)+'</span><span class="w"><span class="g" style="width:'+(100*t/max)+'%"><i style="background:#60a5fa;width:'+(100*o.r/t)+'%"></i><i style="background:#f472b6;width:'+(100*o.w/t)+'%"></i><i style="background:#34d399;width:'+(100*o.push/t)+'%"></i></span></span><span class="c">'+t.toLocaleString()+'</span></div>'}).join(''):'<div class="empty">아직 기록이 없습니다</div>';
+  var P=s.today.pages,pk=Object.keys(P).sort(function(a,b){return P[b]-P[a]}).slice(0,4);
+  document.getElementById('pages').textContent=pk.length?'오늘 화면: '+pk.map(function(p){return p.replace('.html','')+' '+P[p]}).join(' · '):'';
+  var T={in:'접속',out:'나감',login:'강사 로그인'};
+  document.getElementById('events').innerHTML=s.events.length?s.events.map(function(e){return '<div class="ev"><span class="tm">'+hm(e.t)+'</span>'+(e.type==='in'?'🟢':e.type==='out'?'⚪':'🔵')+' '+T[e.type]+' · '+esc(e.page?e.page.replace('.html',''):'')+(e.room?' · 과정 '+esc(e.room):'')+' · '+esc(e.ip)+(e.x?' · '+esc(e.x):'')+'</div>'}).join(''):'<div class="empty">아직 기록이 없습니다</div>';
+}
+function openUl(){document.getElementById('ul').style.display='flex';document.getElementById('ulMsg').textContent='';var i=document.getElementById('ulPw');i.value='';setTimeout(function(){i.focus()},50)}
+function closeUl(){document.getElementById('ul').style.display='none'}
+function doUl(){var pw=document.getElementById('ulPw').value;if(!pw)return;
+  fetch('/_monitor/unlock',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pw:pw})}).then(function(r){return r.json()}).then(function(j){
+    if(j.ok){document.getElementById('ulMsg').style.color='#34d399';document.getElementById('ulMsg').textContent='해제됨 — 작업표시줄로 내려갑니다';setTimeout(closeUl,2500)}
+    else{document.getElementById('ulMsg').style.color='#f87171';document.getElementById('ulMsg').textContent=j.err||'실패'}
+  }).catch(function(){document.getElementById('ulMsg').textContent='서버 응답 없음'})}
+load();setInterval(load,2000);
+</script><script>/* [M4] 화면이 위로 밀려 올라가지 않게 항상 맨 위에 고정 */(function(){function t(){try{if(window.scrollY||document.documentElement.scrollTop||document.body.scrollTop){window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;}}catch(e){}}window.addEventListener('scroll',t,true);window.addEventListener('resize',t);setInterval(t,1000);})();</script>
+</body></html>
