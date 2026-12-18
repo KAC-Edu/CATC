@@ -1,7 +1,8 @@
 ﻿<!DOCTYPE html>
 <html>
 <!-- ═══════════════════════════════════════════════════════════════
-     KAC 강사플랫폼 위젯 (미니)   VERSION: M40 | 2026.12.18
+     KAC 강사플랫폼 위젯 (미니)   VERSION: M41 | 2026.12.18
+     M41: 듀얼 모니터에서 교재 창이 다른 화면으로 열리던 것 — 위젯이 있는 모니터 안에서만 자리잡게
      M40: 메뉴 버튼 "자료 올리기"→"교재"(업로드·다운로드 화살표 아이콘) · 교재 창을 위젯 아래에 더 크게 띄워 안 가리게
      M39: 자료 올리기 창에 닫기 버튼 · 창을 닫으면 위젯 관리 메뉴(새로고침 등)가 그대로 보임
      M38: 강사 플랫폼이 뜰 때 위젯은 뒤로(포커스 내려놓음)
@@ -87,7 +88,7 @@ body.moving.multi #mon{ display:block; }
 #msg{ display:none; position:absolute; left:0; right:0; top:92px; height:28px; line-height:28px; padding:0 6px; box-sizing:border-box; background:#166534; color:#fff; font-size:12px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border:1px solid #2a3f63; border-top:0; z-index:5; }
 </style>
 <script>
-var VER=40;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
+var VER=41;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
 /* [M10] 깃허브 대신 강의장 서버 — 주소는 기억해 두고, 안 열리면 Firebase(system/localServer)에서 현재 IP를 읽어 따라감 */
 var SRV_DEF="10.10.11.254";
 var FB_SRV="https://catcqna-default-rtdb.firebaseio.com/system/localServer.json";
@@ -328,9 +329,18 @@ function openDrop(){
   try{ manage(true); if(manageTimer){ clearTimeout(manageTimer); manageTimer=null; } }catch(e){}   /* [M39] 자료 올리기 창이 열려 있는 동안 위젯 관리 메뉴 유지 */
   var cx=chromeExe(), u=BASE+"_local/drop.html";
   var oh=0; try{ oh=window.outerHeight; }catch(e){} if(!oh) oh=H2;
-  var DW=W, DH=600;   /* [M40] 너비는 위젯과 동일 */
-  var x=window.screenLeft, y=window.screenTop+oh+6;   /* [M40] 위젯(메뉴 펼친 높이) 아래에 — 가리지 않게 */
-  try{ var sh2=(screen.availHeight||1040); if(y+DH>sh2) y=Math.max(0, sh2-DH); if(x+DW>(screen.availWidth||1920)) x=Math.max(0,(screen.availWidth||1920)-DW); }catch(e){}
+  var DW=W, DH=600;   /* [M41] 너비는 위젯과 동일 */
+  var x=window.screenLeft, y=window.screenTop+oh+6;
+  /* [M41] 위젯이 있는 '그 모니터' 안에서만 자리잡게(듀얼 모니터에서 엉뚱한 화면으로 가던 것) */
+  try{ if(!mons.length) readMonitors(true); }catch(e){}
+  try{
+    var cx=window.screenLeft+W/2, m=null;
+    for(var i=0;i<mons.length;i++){ if(cx>=mons[i].X && cx<mons[i].X+mons[i].W){ m=mons[i]; break; } }
+    if(m){
+      if(x+DW>m.X+m.W) x=m.X+m.W-DW; if(x<m.X) x=m.X;
+      if(y+DH>m.Y+m.H) y=Math.max(m.Y, m.Y+m.H-DH); if(y<m.Y) y=m.Y;
+    }
+  }catch(e){}
   try{ if(cx) sh.Run('"'+cx+'" --app="'+u+'" --window-position='+x+','+y+' --window-size='+DW+','+DH+'',1,false); else sh.Run('"'+u+'"',1,false); say("교재 업로드·다운로드 창을 열었어요",1500); }catch(e){ say("창을 열지 못했어요",2000); }
 }
 
