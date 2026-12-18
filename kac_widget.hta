@@ -1,7 +1,8 @@
 ﻿<!DOCTYPE html>
 <html>
 <!-- ═══════════════════════════════════════════════════════════════
-     KAC 강사플랫폼 위젯 (미니)   VERSION: M37 | 2026.12.18
+     KAC 강사플랫폼 위젯 (미니)   VERSION: M38 | 2026.12.18
+     M38: 강사 플랫폼이 뜰 때 위젯은 뒤로(포커스 내려놓음)
      M37: 자동 업데이트판 유지 — 함께 주는 "백신_허용.bat"을 한 번 실행하면 Windows 보안이 위젯 폴더를 허용
      M35: 3초가 되는 순간 바로 관리 메뉴(모니터 확인을 기다리지 않음) · 누르면 파랗게, 꾹 누르는 중엔 노랗게 바뀜
      M34: 3초 꾹 누르면 강사 플랫폼도 같이 뜨던 것 — 0.8초 넘게 누른 것은 열기로 치지 않음(마우스·터치 모두)
@@ -84,7 +85,7 @@ body.moving.multi #mon{ display:block; }
 #msg{ display:none; position:absolute; left:0; right:0; top:92px; height:28px; line-height:28px; padding:0 6px; box-sizing:border-box; background:#166534; color:#fff; font-size:12px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border:1px solid #2a3f63; border-top:0; z-index:5; }
 </style>
 <script>
-var VER=37;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
+var VER=38;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
 /* [M10] 깃허브 대신 강의장 서버 — 주소는 기억해 두고, 안 열리면 Firebase(system/localServer)에서 현재 IP를 읽어 따라감 */
 var SRV_DEF="10.10.11.254";
 var FB_SRV="https://catcqna-default-rtdb.firebaseio.com/system/localServer.json";
@@ -287,7 +288,7 @@ function openAdmin(){
   /* [M24] 바로 열리게 — 열린 창이 있으면 즉시 앞으로(펼치기는 뒤에서), 없으면 기다리지 않고 바로 새 창.
      새 창이 뜨면 예전 창이 스스로 닫힘(강사 플랫폼 K622) → 누르면 항상 바로 보임 */
   var act=false; try{ act=sh.AppActivate("교수전용 강의 플랫폼"); }catch(e){}
-  if(act){ try{ sh.Run('powershell -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -EncodedCommand '+FOCPS,0,false); }catch(e){} say("열려 있는 창으로",1200); openBusy=0; return; }
+  if(act){ try{ sh.Run('powershell -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -EncodedCommand '+FOCPS,0,false); }catch(e){} say("열려 있는 창으로",1200); try{ window.blur(); }catch(e){} setTimeout(function(){ try{ window.blur(); }catch(e){} },600); openBusy=0; return; }
   say("여는 중…",0);
   setTimeout(openAdmin2,10);
 }
@@ -312,6 +313,10 @@ function openAdmin2(){
     }
     else  { sh.Run('"'+URL_ADMIN+'"',1,false); }
     say("여는 중…",1500);
+    /* [M38] 강사 플랫폼이 뜨면 위젯은 뒤로 — 포커스를 내려놓고, 잠시 뒤 다시 한 번 내려 강사 창이 앞에 오게 */
+    try{ window.blur(); }catch(e){}
+    setTimeout(function(){ try{ window.blur(); }catch(e){} },600);
+    setTimeout(function(){ try{ window.blur(); }catch(e){} },1500);
   }catch(e){ try{ window.open(URL_ADMIN); }catch(e2){} }
 }
 
