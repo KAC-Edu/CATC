@@ -1,7 +1,9 @@
 ﻿<!DOCTYPE html>
 <html>
 <!-- ═══════════════════════════════════════════════════════════════
-     KAC 강사플랫폼 위젯 (미니)   VERSION: M5 | 2026.12.17
+     KAC 강사플랫폼 위젯 (미니)   VERSION: M7 | 2026.12.17
+     M7: 새 디자인 · 처음엔 주 모니터 우측 상단 · 관리 메뉴에서 모니터 1/2 고르면 그 모니터 우측 상단으로 — 비행기 아이콘 카드 + 3초 꾹 누르면 관리 메뉴(이동·새로고침·닫기)
+     M6: 강사 플랫폼 창을 최대화로
      M5: ① 예전 위젯 끄기·자동실행 해제·아이콘 정리를 켤 때마다 확인(정리된 뒤 예전 위젯이 다시 깔려도 정리) ② 이미 열린 강사 플랫폼 창이 있으면 새로 열지 않고 그 창을 앞으로
      M4: 듀얼 모니터에서 강사 플랫폼이 엉뚱한 화면에 열리던 것 → 위젯이 있는 모니터에 최대화로 열림
      M3: 강사 플랫폼을 go.html?to=admin.html 로 연다 → 강의장 내부 서버(IP가 바뀌어도 자동)로 연결
@@ -22,34 +24,48 @@
   maximizebutton="no" minimizebutton="no"
   showintaskbar="no" singleinstance="yes"
   contextmenu="no" selection="no" scroll="no" innerborder="no" />
-<meta http-equiv="x-ua-compatible" content="IE=9">
+<meta http-equiv="x-ua-compatible" content="IE=11">
 <meta charset="utf-8">
 <title>강사 플랫폼</title>
 <style>
-html,body{ margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#0b1d3a; font-family:'맑은 고딕','Malgun Gothic',sans-serif; cursor:pointer; }
-#card{ position:absolute; left:0; top:0; right:0; bottom:0; border:2px solid #1e3a6b; text-align:center; }
-#ball{ width:58px; height:58px; line-height:58px; margin:12px auto 6px; border-radius:50%; background:#1d4ed8; color:#fff; font-size:19px; font-weight:bold; }
-#lab{ color:#e2e8f0; font-size:13px; font-weight:bold; letter-spacing:-1px; }
-body.moving #card{ border-color:#facc15; background:#1e293b; cursor:move; }
-body.moving #lab{ color:#facc15; }
-#u{ display:none; position:absolute; left:3px; top:3px; width:22px; height:22px; line-height:20px; border-radius:50%; background:#2563eb; color:#fff; font-size:14px; font-weight:bold; text-align:center; cursor:pointer; }
-body.moving #u{ display:block; }
-#x{ display:none; position:absolute; right:3px; top:3px; width:22px; height:22px; line-height:20px; border-radius:50%; background:#dc2626; color:#fff; font-size:14px; font-weight:bold; text-align:center; cursor:pointer; }
-body.moving #x{ display:block; }
-#msg{ display:none; position:absolute; left:0; right:0; bottom:0; padding:3px 2px; background:#166534; color:#fff; font-size:11px; text-align:center; }
+html,body{ margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#0b1a33; font-family:'맑은 고딕','Malgun Gothic',sans-serif; cursor:pointer; -ms-user-select:none; }
+#card{ position:absolute; left:0; top:0; right:0; height:92px; box-sizing:border-box; border:1px solid #2a3f63;
+  background:linear-gradient(135deg,#13284d 0%,#0b1a33 55%,#0a1630 100%); }
+#ic{ position:absolute; left:14px; top:14px; width:64px; height:64px; border-radius:16px;
+  background:linear-gradient(145deg,#4f9bff 0%,#1f63f0 60%,#1747c9 100%); box-shadow:0 4px 12px rgba(29,78,216,.45); }
+#ic svg{ position:absolute; left:12px; top:12px; width:40px; height:40px; }
+#t1{ position:absolute; left:94px; top:20px; color:#8fbaff; font-size:13px; font-weight:bold; letter-spacing:-.3px; }
+#t2{ position:absolute; left:93px; top:39px; color:#ffffff; font-size:25px; font-weight:bold; letter-spacing:-1px; }
+#go{ position:absolute; right:14px; top:28px; width:36px; height:36px; border-radius:50%; background:#24365a; }
+#go svg{ position:absolute; left:9px; top:9px; width:18px; height:18px; }
+#go .mn{ display:none; }
+body.moving #go .ar{ display:none; } body.moving #go .mn{ display:block; }
+body.moving #card{ border-color:#facc15; }
+#bar{ display:none; position:absolute; left:0; right:0; top:92px; height:48px; background:#ffffff; border:1px solid #2a3f63; border-top:0; box-sizing:border-box; }
+body.moving #bar{ display:block; }
+.bt{ position:absolute; top:0; height:47px; line-height:47px; text-align:center; font-size:14px; font-weight:bold; color:#1e293b; }
+.bt svg{ width:17px; height:17px; vertical-align:-3px; margin-right:5px; }
+#bMove{ left:0; width:33%; } #bUpd{ left:33%; width:34%; } #bX{ left:67%; width:33%; color:#dc2626; }
+.sep{ position:absolute; top:13px; width:1px; height:22px; background:#e2e8f0; }
+.bt:hover{ background:#f1f5f9; }
+#mon{ display:none; position:absolute; left:0; right:0; top:139px; height:42px; background:#f8fafc; border:1px solid #2a3f63; border-top:1px solid #e2e8f0; box-sizing:border-box; padding:7px 8px 0; font-size:12.5px; color:#64748b; font-weight:bold; }
+body.moving.multi #mon{ display:block; }
+#mon .mb{ display:inline-block; margin-left:6px; padding:4px 10px; border-radius:8px; background:#e2e8f0; color:#1e293b; cursor:pointer; }
+#mon .mb.on{ background:#2563eb; color:#fff; }
+#msg{ display:none; position:absolute; left:0; right:0; bottom:0; padding:4px 2px; background:#166534; color:#fff; font-size:12px; text-align:center; z-index:5; }
 </style>
 <script>
-var VER=6;   /* M6 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
+var VER=7;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
 var BASE="https://kac-edu.github.io/CATC/";
 var URL_ADMIN=BASE+"go.html?to=admin.html";   /* [M3] 내부 서버로 넘겨 주는 고정 주소 */
 var HOLD_MS=3000;
-var W=116, H=116;
+var W=300, H=92, H2=140;   /* [M7] 기본 카드 / 관리 메뉴 펼침 */
 var fso=null, sh=null;
 try{ fso=new ActiveXObject("Scripting.FileSystemObject"); sh=new ActiveXObject("WScript.Shell"); }catch(e){}
 var RUNKEY="HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\KAC강사플랫폼위젯";
 function appDir(){ try{ return sh.ExpandEnvironmentStrings("%APPDATA%")+"\\KAC_강사"; }catch(e){ return ""; } }
 function tgtPath(){ return appDir()+"\\강사플랫폼_위젯.hta"; }
-function cfgPath(){ return appDir()+"\\위치.txt"; }
+function cfgPath(){ return appDir()+"\\위치_M7.txt"; }   /* [M7] 크기가 바뀌어 예전 위치는 버리고 우측 상단부터 */
 function selfPath(){
   try{ var m=String(kacMini.commandLine).match(/"([^"]+\.hta)"/i); if(m) return m[1]; }catch(e){}
   try{ return decodeURIComponent(String(location.pathname).replace(/^\/+/,"")).replace(/\//g,"\\"); }catch(e){}
@@ -189,7 +205,7 @@ function openAdmin(){
 function loadPos(){
   var sw=1280, sh2=720;
   try{ sw=screen.availWidth||1280; sh2=screen.availHeight||720; }catch(e){}
-  var x=sw-W-24, y=120;
+  var x=(screen.availLeft||0)+sw-W, y=(screen.availTop||0);   /* [M7] 기본 = 주 모니터 우측 상단 모서리에 딱 */
   try{
     if(fso.FileExists(cfgPath())){
       var t=fso.OpenTextFile(cfgPath(),1).ReadAll().split(",");
@@ -211,8 +227,7 @@ function down(e){
   if(moving) return;
   if(timer) clearTimeout(timer);
   timer=setTimeout(function(){
-    timer=null; moving=true; document.body.className="moving";
-    say("이동 모드 — 끌어서 놓기",0);
+    timer=null; manage(true);
   },HOLD_MS);
 }
 function move(e){
@@ -228,12 +243,58 @@ function up(){
   var wasTimer=!!timer;
   if(timer){ clearTimeout(timer); timer=null; }
   if(moving){
-    if(dragged){ savePos(); moving=false; document.body.className=""; say("위치 저장",1200); }
+    if(dragged){ savePos(); markMonitor(); say("위치 저장",1200); }
     start=null; dragged=false; return;
   }
   if(wasTimer && start) openAdmin();
   start=null;
 }
+/* [M7] 모니터 목록 — 윈도우에 물어봄(숨김 PowerShell, 관리 메뉴 열 때 한 번) */
+var mons=[];
+function readMonitors(){
+  mons=[];
+  try{
+    var tmp=sh.ExpandEnvironmentStrings("%TEMP%")+"\\kac_mon.txt";
+    var cmd="powershell -NoProfile -WindowStyle Hidden -Command \"Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.Screen]::AllScreens | ForEach-Object { '{0},{1},{2},{3},{4},{5}' -f $_.WorkingArea.X,$_.WorkingArea.Y,$_.WorkingArea.Width,$_.WorkingArea.Height,$_.Primary,$_.Bounds.Width } | Out-File -Encoding ascii '"+tmp+"'\"";
+    sh.Run(cmd,0,true);
+    var t=fso.OpenTextFile(tmp,1).ReadAll().split(/\r?\n/);
+    for(var i=0;i<t.length;i++){ var a=t[i].split(","); if(a.length<6) continue;
+      mons.push({x:+a[0],y:+a[1],w:+a[2],h:+a[3],pri:/true/i.test(a[4]),bw:+a[5]}); }
+  }catch(e){}
+  /* 왼쪽부터 1, 2 … (윈도우 '디스플레이 설정'과 같은 순서) */
+  mons.sort(function(a,b){ return a.x-b.x || a.y-b.y; });
+  /* 화면 배율이 다르면 위젯 좌표로 맞춤 */
+  var pri=null; for(var j=0;j<mons.length;j++) if(mons[j].pri) pri=mons[j];
+  var f=1; try{ if(pri && pri.bw) f=screen.width/pri.bw; }catch(e){}
+  for(var k=0;k<mons.length;k++){ var m=mons[k]; m.X=Math.round(m.x*f); m.Y=Math.round(m.y*f); m.W=Math.round(m.w*f); }
+  var box=document.getElementById("monBtns"), h="";
+  for(var n=0;n<mons.length;n++) h+='<span class="mb" id="mb'+n+'">모니터 '+(n+1)+(mons[n].pri?' (주)':'')+'</span>';
+  box.innerHTML=h;
+  for(var q=0;q<mons.length;q++) (function(q){ var b=document.getElementById("mb"+q);
+    b.onmousedown=stop; b.onmouseup=function(e){ stop(e); start=null; toMonitor(q); }; })(q);
+  markMonitor();
+  return mons.length;
+}
+function markMonitor(){
+  var cx=window.screenLeft+W/2;
+  for(var i=0;i<mons.length;i++){ var b=document.getElementById("mb"+i); if(!b) continue;
+    var on=cx>=mons[i].X && cx<mons[i].X+mons[i].W; b.className=on?"mb on":"mb"; }
+}
+function toMonitor(i){
+  var m=mons[i]; if(!m) return;
+  try{ window.moveTo(m.X+m.W-W, m.Y); }catch(e){}
+  savePos(); markMonitor(); say("모니터 "+(i+1)+" 우측 상단에 놓음",1500);
+}
+function manage(on){
+  var multi=false;
+  if(on){ multi=readMonitors()>1; }
+  moving=!!on; document.body.className=on?("moving"+(multi?" multi":"")):"";
+  try{ window.resizeTo(W, on?(multi?H2+42:H2):H); }catch(e){}
+  if(manageTimer){ clearTimeout(manageTimer); manageTimer=null; }
+  if(on) manageTimer=setTimeout(function(){ manage(false); },20000);   /* 20초 지나면 관리 메뉴 접기 */
+}
+var manageTimer=null;
+function stop(e){ e=e||window.event; if(e) e.cancelBubble=true; }
 function closeMe(e){ e=e||window.event; if(e) e.cancelBubble=true; savePos(); window.close(); }
 
 window.onload=function(){
@@ -251,22 +312,32 @@ window.onload=function(){
   document.onmousemove=move;
   document.onmouseup=up;
   window.onblur=function(){ if(timer){ clearTimeout(timer); timer=null; } start=null; };
-  document.getElementById("x").onmousedown=function(e){ e=e||window.event; e.cancelBubble=true; };
-  document.getElementById("x").onmouseup=closeMe;
-  document.getElementById("u").onmousedown=function(e){ e=e||window.event; e.cancelBubble=true; };
-  document.getElementById("u").onmouseup=function(e){ e=e||window.event; e.cancelBubble=true; moving=false; document.body.className=""; start=null; checkUpdate(true); };
+  document.getElementById("bX").onmousedown=stop;
+  document.getElementById("bX").onmouseup=closeMe;
+  document.getElementById("bUpd").onmousedown=stop;
+  document.getElementById("bUpd").onmouseup=function(e){ stop(e); start=null; manage(false); checkUpdate(true); };
+  document.getElementById("bMove").onmousedown=function(e){ /* 이동: 누른 채 끌기 */ e=e||window.event; start={x:e.clientX,y:e.clientY}; dragged=false; e.cancelBubble=true; };
+  document.getElementById("bMove").onmouseup=function(e){ if(!dragged) say("누른 채로 끌어서 옮기세요",1500); };
+  document.getElementById("go").onmousedown=function(e){ if(moving){ stop(e); } };
+  document.getElementById("go").onmouseup=function(e){ if(moving){ stop(e); start=null; manage(false); } };
   setTimeout(function(){ checkUpdate(false); },5000);
   setInterval(function(){ checkUpdate(false); },6*60*60*1000);
 };
 </script>
 </head>
 <body>
-<div id="card" title="강사 플랫폼 열기 · 3초 꾹 누르면 이동">
-  <div id="ball">강사</div>
-  <div id="lab">강사 플랫폼</div>
+<div id="card" title="강사 플랫폼 열기 · 3초 꾹 누르면 관리 메뉴">
+  <div id="ic"><svg viewBox="0 0 40 40"><path fill="#fff" d="M35.6 9.4c-1.3-1.3-3.4-1.2-4.7.1l-5.2 5.3-13.6-4.3-2.6 2.6 10.9 6.9-5.6 5.8-4.3-.9-2 2 5.1 3.2 3.2 5.1 2-2-.9-4.3 5.8-5.6 6.9 10.9 2.6-2.6-4.3-13.6 5.3-5.2c1.3-1.3 1.4-3.4.1-4.7z"/><path fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round" d="M5 33c6 3 15 2 22-3"/></svg></div>
+  <div id="t1">항공기술훈련원</div>
+  <div id="t2">강사 플랫폼</div>
+  <div id="go"><svg class="ar" viewBox="0 0 18 18"><path d="M5 13L13 5M7 5h6v6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="mn" viewBox="0 0 18 18"><path d="M4 9h10" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></div>
 </div>
-<div id="u" title="지금 업데이트 확인">↻</div>
-<div id="x" title="위젯 닫기">✕</div>
+<div id="bar">
+  <div class="bt" id="bMove"><svg viewBox="0 0 20 20"><path d="M10 2v16M2 10h16M10 2l-3 3M10 2l3 3M10 18l-3-3M10 18l3-3M2 10l3-3M2 10l3 3M18 10l-3-3M18 10l-3 3" fill="none" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>이동</div><div class="sep" style="left:33%"></div>
+  <div class="bt" id="bUpd"><svg viewBox="0 0 20 20"><path d="M16 10a6 6 0 1 1-1.8-4.3M16 3v4h-4" fill="none" stroke="#1e293b" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>새로고침</div><div class="sep" style="left:67%"></div>
+  <div class="bt" id="bX"><svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/></svg>닫기</div>
+</div>
+<div id="mon">놓을 화면<span id="monBtns"></span></div>
 <div id="msg"></div>
 </body>
 </html>
