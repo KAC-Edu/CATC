@@ -1,7 +1,8 @@
 ﻿<!DOCTYPE html>
 <html>
 <!-- ═══════════════════════════════════════════════════════════════
-     KAC 강사플랫폼 위젯 (미니)   VERSION: M7 | 2026.12.17
+     KAC 강사플랫폼 위젯 (미니)   VERSION: M8 | 2026.12.18
+     M8: ① 반쪽으로 나오던 창(제목줄이 보임) 고침 — IE=9 모드로 ② 닫기 버튼 없앰(꺼지면 못 찾음) → 접기 ③ 작업표시줄에 보이고 시작 메뉴에도 등록, 비행기 아이콘
      M7: 새 디자인 · 처음엔 주 모니터 우측 상단 · 관리 메뉴에서 모니터 1/2 고르면 그 모니터 우측 상단으로 — 비행기 아이콘 카드 + 3초 꾹 누르면 관리 메뉴(이동·새로고침·닫기)
      M6: 강사 플랫폼 창을 최대화로
      M5: ① 예전 위젯 끄기·자동실행 해제·아이콘 정리를 켤 때마다 확인(정리된 뒤 예전 위젯이 다시 깔려도 정리) ② 이미 열린 강사 플랫폼 창이 있으면 새로 열지 않고 그 창을 앞으로
@@ -22,17 +23,17 @@
   applicationname="KAC강사플랫폼위젯"
   border="none" caption="no" sysmenu="no"
   maximizebutton="no" minimizebutton="no"
-  showintaskbar="no" singleinstance="yes"
+  showintaskbar="yes" icon="kac_widget.ico" singleinstance="yes"
   contextmenu="no" selection="no" scroll="no" innerborder="no" />
-<meta http-equiv="x-ua-compatible" content="IE=11">
+<meta http-equiv="x-ua-compatible" content="IE=9">
 <meta charset="utf-8">
 <title>강사 플랫폼</title>
 <style>
 html,body{ margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#0b1a33; font-family:'맑은 고딕','Malgun Gothic',sans-serif; cursor:pointer; -ms-user-select:none; }
 #card{ position:absolute; left:0; top:0; right:0; height:92px; box-sizing:border-box; border:1px solid #2a3f63;
-  background:linear-gradient(135deg,#13284d 0%,#0b1a33 55%,#0a1630 100%); }
+  background-color:#10223f; background:linear-gradient(135deg,#13284d 0%,#0b1a33 55%,#0a1630 100%); }
 #ic{ position:absolute; left:14px; top:14px; width:64px; height:64px; border-radius:16px;
-  background:linear-gradient(145deg,#4f9bff 0%,#1f63f0 60%,#1747c9 100%); box-shadow:0 4px 12px rgba(29,78,216,.45); }
+  background-color:#2f72f3; background:linear-gradient(145deg,#4f9bff 0%,#1f63f0 60%,#1747c9 100%); box-shadow:0 4px 12px rgba(29,78,216,.45); }
 #ic svg{ position:absolute; left:12px; top:12px; width:40px; height:40px; }
 #t1{ position:absolute; left:94px; top:20px; color:#8fbaff; font-size:13px; font-weight:bold; letter-spacing:-.3px; }
 #t2{ position:absolute; left:93px; top:39px; color:#ffffff; font-size:25px; font-weight:bold; letter-spacing:-1px; }
@@ -45,7 +46,7 @@ body.moving #card{ border-color:#facc15; }
 body.moving #bar{ display:block; }
 .bt{ position:absolute; top:0; height:47px; line-height:47px; text-align:center; font-size:14px; font-weight:bold; color:#1e293b; }
 .bt svg{ width:17px; height:17px; vertical-align:-3px; margin-right:5px; }
-#bMove{ left:0; width:33%; } #bUpd{ left:33%; width:34%; } #bX{ left:67%; width:33%; color:#dc2626; }
+#bMove{ left:0; width:33%; } #bUpd{ left:33%; width:34%; } #bX{ left:67%; width:33%; color:#475569; }
 .sep{ position:absolute; top:13px; width:1px; height:22px; background:#e2e8f0; }
 .bt:hover{ background:#f1f5f9; }
 #mon{ display:none; position:absolute; left:0; right:0; top:139px; height:42px; background:#f8fafc; border:1px solid #2a3f63; border-top:1px solid #e2e8f0; box-sizing:border-box; padding:7px 8px 0; font-size:12.5px; color:#64748b; font-weight:bold; }
@@ -55,7 +56,7 @@ body.moving.multi #mon{ display:block; }
 #msg{ display:none; position:absolute; left:0; right:0; bottom:0; padding:4px 2px; background:#166534; color:#fff; font-size:12px; text-align:center; z-index:5; }
 </style>
 <script>
-var VER=7;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
+var VER=8;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
 var BASE="https://kac-edu.github.io/CATC/";
 var URL_ADMIN=BASE+"go.html?to=admin.html";   /* [M3] 내부 서버로 넘겨 주는 고정 주소 */
 var HOLD_MS=3000;
@@ -65,6 +66,7 @@ try{ fso=new ActiveXObject("Scripting.FileSystemObject"); sh=new ActiveXObject("
 var RUNKEY="HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\KAC강사플랫폼위젯";
 function appDir(){ try{ return sh.ExpandEnvironmentStrings("%APPDATA%")+"\\KAC_강사"; }catch(e){ return ""; } }
 function tgtPath(){ return appDir()+"\\강사플랫폼_위젯.hta"; }
+function icoPath(){ return appDir()+"\\kac_widget.ico"; }
 function cfgPath(){ return appDir()+"\\위치_M7.txt"; }   /* [M7] 크기가 바뀌어 예전 위치는 버리고 우측 상단부터 */
 function selfPath(){
   try{ var m=String(kacMini.commandLine).match(/"([^"]+\.hta)"/i); if(m) return m[1]; }catch(e){}
@@ -95,14 +97,26 @@ function install(){
     try{ fso.CopyFile(src,tgt,true); moved=true; }catch(e){}
   }
   try{ sh.RegWrite(RUNKEY,'mshta.exe "'+tgt+'"',"REG_SZ"); }catch(e){}
+  /* [M8] 아이콘 파일(작업표시줄·바로가기) — 없으면 받아 둠 */
+  try{ if(src && !fso.FileExists(icoPath())){ var si=fso.GetParentFolderName(src)+"\\kac_widget.ico"; if(fso.FileExists(si)) fso.CopyFile(si,icoPath(),true); } }catch(e){}
+  try{ if(!fso.FileExists(icoPath())){ var ib=httpGet(BASE+"kac_widget.ico",true); var is=new ActiveXObject("ADODB.Stream"); is.Type=1; is.Open(); is.Write(ib); is.SaveToFile(icoPath(),2); is.Close(); } }catch(e){}
+  var hasIco=false; try{ hasIco=fso.FileExists(icoPath()); }catch(e){}
+  /* [M8] 시작 메뉴에도 — 검색창에 '강사'만 쳐도 나옴 */
+  try{
+    var sm=sh.SpecialFolders("Programs")+"\\강사 플랫폼 위젯.lnk";
+    var s2=sh.CreateShortcut(sm);
+    s2.TargetPath=sh.ExpandEnvironmentStrings("%SystemRoot%")+"\\System32\\mshta.exe";
+    s2.Arguments='"'+tgt+'"'; s2.WorkingDirectory=dir;
+    s2.IconLocation=hasIco?icoPath()+",0":s2.TargetPath+",0"; s2.Description="KAC 강사 플랫폼 위젯"; s2.Save();
+  }catch(e){}
   try{
     var lnk=sh.SpecialFolders("Desktop")+"\\강사 플랫폼 위젯.lnk";
-    if(!fso.FileExists(lnk)){
+    if(!fso.FileExists(lnk) || hasIco){
       var s=sh.CreateShortcut(lnk);
       s.TargetPath=sh.ExpandEnvironmentStrings("%SystemRoot%")+"\\System32\\mshta.exe";
       s.Arguments='"'+tgt+'"';
       s.WorkingDirectory=dir;
-      var cx=chromeExe(); s.IconLocation=(cx?cx:s.TargetPath)+",0";
+      var cx=chromeExe(); s.IconLocation=hasIco?icoPath()+",0":(cx?cx:s.TargetPath)+",0";
       s.Description="KAC 강사 플랫폼 위젯";
       s.Save();
     }
@@ -313,7 +327,7 @@ window.onload=function(){
   document.onmouseup=up;
   window.onblur=function(){ if(timer){ clearTimeout(timer); timer=null; } start=null; };
   document.getElementById("bX").onmousedown=stop;
-  document.getElementById("bX").onmouseup=closeMe;
+  document.getElementById("bX").onmouseup=function(e){ stop(e); start=null; manage(false); };   /* [M8] 닫기 없앰 → 접기 */
   document.getElementById("bUpd").onmousedown=stop;
   document.getElementById("bUpd").onmouseup=function(e){ stop(e); start=null; manage(false); checkUpdate(true); };
   document.getElementById("bMove").onmousedown=function(e){ /* 이동: 누른 채 끌기 */ e=e||window.event; start={x:e.clientX,y:e.clientY}; dragged=false; e.cancelBubble=true; };
@@ -335,7 +349,7 @@ window.onload=function(){
 <div id="bar">
   <div class="bt" id="bMove"><svg viewBox="0 0 20 20"><path d="M10 2v16M2 10h16M10 2l-3 3M10 2l3 3M10 18l-3-3M10 18l3-3M2 10l3-3M2 10l3 3M18 10l-3-3M18 10l-3 3" fill="none" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>이동</div><div class="sep" style="left:33%"></div>
   <div class="bt" id="bUpd"><svg viewBox="0 0 20 20"><path d="M16 10a6 6 0 1 1-1.8-4.3M16 3v4h-4" fill="none" stroke="#1e293b" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>새로고침</div><div class="sep" style="left:67%"></div>
-  <div class="bt" id="bX"><svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/></svg>닫기</div>
+  <div class="bt" id="bX"><svg viewBox="0 0 20 20"><path d="M5 12l5-5 5 5" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>접기</div>
 </div>
 <div id="mon">놓을 화면<span id="monBtns"></span></div>
 <div id="msg"></div>
