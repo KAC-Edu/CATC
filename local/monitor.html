@@ -164,7 +164,7 @@ function draw(s){setTimeout(fitAll,0);
   if(y.lastBackup&&now-y.lastBackup>2*3600000)A.push(['y','내부 백업이 2시간 넘게 없음','서버 기록 확인']);
   if(!y.matDir)A.push(['y','교재 저장소 없음','D 드라이브에 CATC_교재캐시 폴더 필요 — 지금은 Cloudflare로 중계']);
   /* [S13] 강의실 위젯 판 — 최신이 아니면 알림(M27 이후는 1분 안에 자동으로 바뀜) */
-  var WG=s.widgets||{list:[],cur:0};(WG.list||[]).forEach(function(w){ if(w.latest) return; A.push([w.auto?'y':'r',(w.place||w.ip)+' 위젯 '+(w.v?'M'+w.v:'예전 판')+' → 최신 M'+WG.cur, w.auto?'자동으로 바뀌는 중(1분 안)':'자동 업데이트가 안 되는 판 — 그 PC에서 위젯을 한 번 직접 설치']); });
+  var WG=s.widgets||{list:[],cur:0};(WG.list||[]).forEach(function(w){ if(w.latest) return; var au=(w.v>=52); A.push([au?'y':'r',(w.place||w.ip)+' 위젯 '+(w.v?'M'+w.v:'예전 판')+' → 최신 M'+WG.cur, w.e?('업데이트 실패: '+w.e):(au?(w.on?'자동으로 바뀌는 중(1분 안)':'켜지면 자동으로 바뀜'):'옛 판 — 그 PC에서 교재 → 가져오기 → 위젯 최신본 받기로 한 번 설치')]); });
   if(y.ipErr)A.push(['r','카카오 연결(IP 등록) 실패','인터넷 연결 확인 — 교육생이 카카오 버튼으로 못 들어올 수 있음']);
   if(y.fbKey&&!y.sync)A.push(['y','외부강사 업로드 연동 꺼짐','서버 기록 확인']);
   if((P.restarts||0)>3)A.push(['y','오늘 서버가 '+P.restarts+'번 켜짐','반복되면 서버 기록(data\\logs) 확인']);
@@ -189,7 +189,26 @@ function draw(s){setTimeout(fitAll,0);
   var R=Object.keys(s.byRoom).sort();
   document.getElementById('rooms').innerHTML=R.length?R.map(function(r){var o=s.byRoom[r];return '<div class="room"><span><b>'+esc(r)+'</b> '+esc(o.name)+'</span><span><span class="tag t-admin">강사 '+o.admin+'</span> <span class="tag t-student">교육생 '+o.student+'</span>'+(o.other+o.unknown?' <span class="tag t-other">기타 '+(o.other+o.unknown)+'</span>':'')+'</span></div>'}).join(''):'<div class="empty">과정에 들어가 있는 접속이 없습니다</div>';
   var y=s.sys,ext=y.extDir?('<span class="ok">'+esc(y.extDir)+' · '+(y.lastExt?hm(y.lastExt):'대기')+'</span>'):'<span class="bad">외장하드 없음</span>';
-  var rows=[['가동 시간',dur(now-s.start)],['접속 주소','http://'+esc((s.ip||[]).join(', '))],['저장된 데이터',y.dbBytes?mb(y.dbBytes)+' · '+hm(y.lastSave)+' 저장':'-'],['메모리',mb(y.mem)],['강의실 위젯',(function(){var W=s.widgets||{list:[],cur:0},L=W.list||[];if(!L.length)return '-';var k=L.filter(function(w){return w.latest;}).length;var head='<span class="'+(k===L.length?'ok':'mid')+'">'+L.length+'대 · 최신 M'+W.cur+' '+k+'대</span>';var items=L.slice().sort(function(a,b){var pa=a.place||a.ip,pb=b.place||b.ip;return pa<pb?-1:pa>pb?1:0;}).map(function(w){return '<div style="margin-top:4px;font-size:.92em">'+(w.latest?'<span style="color:#34d399">✓</span>':'<span style="color:#fbbf24">⚠</span>')+' '+esc(w.place||w.ip)+' <b>M'+(w.v||'?')+'</b>'+(w.latest?'':' <span style="color:#fbbf24">→ M'+W.cur+(w.dl?' · 새 판 받음 '+w.dl+'회(교체 안 됨)':(w.auto?' (자동 반영중)':' (재설치 필요)'))+'</span>')+(w.e?'<div style="color:#f87171;font-size:.85em;margin-left:14px">오류: '+esc(w.e)+'</div>':'')+'</div>';}).join('');return head+items;})()],['운영 중 과정',(y.roomsActive!=null?y.roomsActive+'개':'-')+' <span style="opacity:.55;font-size:.85em">(저장된 방 '+y.rooms+'개)</span>'],
+  var rows=[['가동 시간',dur(now-s.start)],['접속 주소','http://'+esc((s.ip||[]).join(', '))],['저장된 데이터',y.dbBytes?mb(y.dbBytes)+' · '+hm(y.lastSave)+' 저장':'-'],['메모리',mb(y.mem)],['강의실 위젯',(function(){var W=s.widgets||{list:[],cur:0},L=W.list||[];
+  /* [M-R] 위젯 설치 대상 강의실 — 더 늘리려면 여기에 추가 */
+  var ROOMS=[['하늘관',['하늘관 1층 대강당','하늘관 1층 소회의실','하늘관 2층 A강의실','하늘관 2층 B강의실 (전산실)','하늘관 2층 C강의실','하늘관 2층 D강의실','하늘관 2층 E강의실 (드론)','하늘관 2층 F강의실','하늘관 2층 G강의실','하늘관 3층 회의실']],
+             ['국제동',['국제동 1층 세미나홀','국제동 1층 A강의실','국제동 1층 B강의실']]];
+  var by={},used={},tot=0,inst=0,newest=0,now=Date.now();
+  L.forEach(function(w){ if(w.place){ var o=by[w.place]; if(!o||w.at>o.at) by[w.place]=w; } });
+  function ago(t){ var m=Math.round((now-t)/60000); return m<60?m+'분 전':(m<1440?Math.round(m/60)+'시간 전':Math.round(m/1440)+'일 전'); }
+  function line(name,w){
+    if(!w) return '<div style="font-size:.9em;margin-left:6px"><span style="color:#475569">○</span> <span style="color:#64748b">'+esc(name)+' · 미설치</span></div>';
+    return '<div style="font-size:.9em;margin-left:6px">'+(w.latest?'<span style="color:#34d399">✓</span>':'<span style="color:#fbbf24">⚠</span>')+' '+esc(name)+' <b>M'+(w.v||'?')+'</b>'
+      +(w.on?' <span style="color:#34d399">켜짐</span>':' <span style="color:#64748b">꺼짐 · '+ago(w.at)+'</span>')
+      +(w.latest?'':' <span style="color:#fbbf24">→ M'+W.cur+(w.dl?' · 받음 '+w.dl+'회(교체 안 됨)':(w.v>=52?' (켜지면 자동)':' (한 번 직접 설치)'))+'</span>')
+      +(w.e?'<div style="color:#f87171;font-size:.85em;margin-left:14px">오류: '+esc(w.e)+'</div>':'')+'</div>'; }
+  var html='';
+  ROOMS.forEach(function(g){ html+='<div style="margin-top:6px;font-weight:800;color:#93c5fd">'+g[0]+'</div>';
+    g[1].forEach(function(r){ tot++; var w=by[r]; if(w){ used[r]=1; inst++; if(w.latest) newest++; } html+=line(r.replace(g[0]+' ',''),w); }); });
+  var etc=L.filter(function(w){ return !w.place||!used[w.place]; });
+  if(etc.length){ html+='<div style="margin-top:6px;font-weight:800;color:#93c5fd">기타</div>'; etc.forEach(function(w){ html+=line(w.place||w.ip,w); }); }
+  return '<span class="'+(inst===tot&&newest===inst?'ok':'mid')+'">설치 '+inst+'/'+tot+'곳 · 최신 M'+W.cur+' '+newest+'곳</span>'+html;
+})()],['운영 중 과정',(y.roomsActive!=null?y.roomsActive+'개':'-')+' <span style="opacity:.55;font-size:.85em">(저장된 방 '+y.rooms+'개)</span>'],
    ['내부 백업(1시간)',y.lastBackup?'<span class="ok">'+esc((y.backupDir||'').slice(0,3))+' · '+hm(y.lastBackup)+'</span>':'대기'],['외장하드 백업',ext],
    ['카카오 연결(IP 등록)',y.ipOk?'<span class="ok">정상 · '+hm(y.ipOk)+'</span>':(y.ipErr?'<span class="bad">실패</span>':(y.fbKey?'대기':'<span class="mid">키 없음</span>'))],
    ['교재 저장소',y.matDir?'<span class="ok">'+esc(y.matDir)+'</span>':'<span class="mid">없음(중계만)</span>'],['외부강사 업로드 연동',y.sync?'<span class="ok">동작 중</span>':'<span class="mid">꺼짐</span>'],['오늘 차단된 요청',s.today.denied+'건']];

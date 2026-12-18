@@ -464,10 +464,13 @@ function placeOf(ip) {
 }
 // [S11] 지금 접속한 기기 목록(PC만, 개인정보 없음) — 새 강의실 PC의 IP를 찾을 때 씀
 setInterval(() => { try { const a = []; for (const c of clients) { if (c.mobile) continue; a.push({ ip: String(c.ip || '').replace(/^::ffff:/, ''), page: c.page || '', kind: kindOf(c), since: c.since, last: c.last }); }
-  fs.writeFileSync(path.join(DATA, 'clients_now.json'), JSON.stringify({ at: new Date().toISOString(), list: a, widgets: widgetList() }, null, 1)); } catch (e) {} }, 30000);
+  fs.writeFileSync(path.join(DATA, 'clients_now.json'), JSON.stringify({ at: new Date().toISOString(), list: a, widgets: widgetList() }, null, 1));
+  try { fs.writeFileSync(WIDGETS_FILE, JSON.stringify(widgets)); } catch (e) {} } catch (e) {} }, 30000);
 
 /* [S13] 강의실 위젯 판 — 위젯이 1분마다 kac_widget_ver.txt 를 물어볼 때 ?w=판 을 붙임(M31~). 예전 판은 w 없이 옴 */
 const widgets = {};   // ip -> { v, at }
+const WIDGETS_FILE = path.join(DATA, 'widgets.json');   // [S18] 위젯 기록을 파일로 — 서버를 다시 켜도 강의실별 설치 현황 유지
+try { Object.assign(widgets, JSON.parse(fs.readFileSync(WIDGETS_FILE, 'utf8')) || {}); } catch (e) {}
 function widgetSeen(req) {
   try {
     const ip = String(req.socket.remoteAddress || '').replace(/^::ffff:/, '');
@@ -488,7 +491,7 @@ function widgetDl(req) {   // [S17] 진단 — 새 판 파일(kac_widget.hta)을
 function widgetList() {
   let cur = 0; try { cur = Number(String(fs.readFileSync(path.join(ROOT, 'kac_widget_ver.txt'), 'utf8')).replace(/\D/g, '')) || 0; } catch (e) {}
   const now = Date.now(), list = [];
-  for (const ip of Object.keys(widgets)) { const w = widgets[ip]; if (now - w.at > 3 * 3600e3) continue; list.push({ ip, place: placeOf(ip), v: w.v, at: w.at, latest: w.v >= cur, auto: w.v >= 27, n: w.n || 0, dl: w.dl || 0, dlAt: w.dlAt || 0, e: w.e || '', vlog: w.vlog || [] }); }
+  for (const ip of Object.keys(widgets)) { const w = widgets[ip]; if (now - w.at > 30 * 24 * 3600e3) continue; list.push({ ip, place: placeOf(ip), v: w.v, at: w.at, on: now - w.at < 3 * 60e3, latest: w.v >= cur, auto: w.v >= 27, n: w.n || 0, dl: w.dl || 0, dlAt: w.dlAt || 0, e: w.e || '', vlog: w.vlog || [] }); }
   return { cur, list: list.sort((a, b) => (a.place || a.ip).localeCompare(b.place || b.ip)) };
 }
 
