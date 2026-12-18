@@ -93,41 +93,81 @@ window.__kacCeo = function(isView){
      +'.cq-send:disabled{ background:#94a3b8; }'
      +'.cq-msg{ position:fixed; left:50%; bottom:150px; transform:translateX(-50%); background:#1e293b; color:#fff; font-size:13px; font-weight:700; padding:9px 15px; border-radius:999px; display:none; z-index:60; white-space:nowrap; }';
     document.head.appendChild(st);
+    /* 교육생 질문하기와 같은 규칙: 도배 방지 2분(대기 시간 표시·입력 잠금), 내 질문 5분 안 수정·삭제, 새 질문 n개 칩 */
+    var COOL=120000, EDIT=300000;
     var mine={}, liked={}; try{ mine=JSON.parse(localStorage.getItem('ceo_mine')||'{}'); liked=JSON.parse(localStorage.getItem('ceo_liked')||'{}'); }catch(e){}
-    var sort='new', items=[];
+    var sort='new', items=[], editing=null, maxAt=0, newN=0, dref=null;
+    st.textContent+='.cq-cool{ position:absolute; right:16px; top:36px; font-size:10px; font-weight:800; color:#ef4444; white-space:nowrap; }'
+      +'.cq-cnt.limit{ color:#ef4444; font-weight:900; } .cq-send.editing{ background:#10b981; } .cq-send[disabled]{ opacity:.5; }'
+      +'.cq-mt{ display:flex; gap:8px; align-items:center; } .cq-mb{ padding:1px 6px; border:1px solid #e2e8f0; border-radius:5px; background:#fff; color:#64748b; font-size:10.5px; font-weight:800; cursor:pointer; } .cq-mb.del{ color:#ef4444; }'
+      +'.cq-new{ position:fixed; top:108px; left:50%; transform:translateX(-50%); z-index:55; display:none; align-items:center; gap:6px; padding:8px 15px; border-radius:999px; border:0; background:#2563eb; color:#fff; font-size:13px; font-weight:800; box-shadow:0 6px 18px rgba(37,99,235,.34); cursor:pointer; }'
+      +'.cq-cf{ position:fixed; inset:0; z-index:90; display:none; align-items:center; justify-content:center; background:rgba(15,23,42,.45); } .cq-cf > div{ width:min(320px,86vw); background:#fff; border-radius:18px; padding:22px 20px 16px; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,.25); } .cq-cf p{ margin:0 0 16px; font-size:16px; font-weight:800; color:#1e293b; } .cq-cf button{ width:46%; height:44px; margin:0 2%; border-radius:12px; border:0; font:inherit; font-size:15px; font-weight:800; cursor:pointer; } .cq-cf .n{ background:#eef2f7; color:#475569; } .cq-cf .y{ background:#ef4444; color:#fff; }';
     document.body.className='ceo-ask';
     document.body.innerHTML='<div class="cq-head"><i></i><b>CEO와의 대화</b></div>'
       +'<div class="cq-sort"><div class="cq-chip on" data-s="new">🕒 최신순</div><div class="cq-chip" data-s="like">👍 공감순</div></div>'
+      +'<button class="cq-new" id="cn">↑ <span id="cnt">새 질문</span></button>'
       +'<div class="cq-list" id="cl"></div>'
-      +'<div class="cq-dock"><div class="cq-box"><textarea class="cq-in" id="cq" rows="1" maxlength="100" placeholder="질문을 입력하세요" autocomplete="off"></textarea><span class="cq-cnt" id="cc">0 / 100</span>'
-      +'<div class="cq-row"><div class="cq-pill">To. CEO · 이름 없이 전달돼요</div><button class="cq-send" id="cb" title="보내기">'+IC.send+'</button></div></div></div><div class="cq-msg" id="cm"></div>';
+      +'<div class="cq-dock"><div class="cq-box"><textarea class="cq-in" id="cq" rows="1" maxlength="100" placeholder="질문을 입력하세요" autocomplete="off"></textarea><span class="cq-cnt" id="cc">0 / 100</span><span class="cq-cool" id="ct"></span>'
+      +'<div class="cq-row"><div class="cq-pill">To. CEO · 이름 없이 전달돼요</div><button class="cq-send" id="cb" title="보내기">'+IC.send+'</button></div></div></div><div class="cq-msg" id="cm"></div>'
+      +'<div class="cq-cf" id="cf"><div><p>삭제하시겠습니까?</p><button class="n" id="cfN">취소</button><button class="y" id="cfY">삭제</button></div></div>';
     function toast(t){ var m=document.getElementById('cm'); m.textContent=t; m.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(function(){ m.style.display='none'; },2200); }
     function tm(ts){ var d=new Date(ts||0); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
+    function dayStart(){ var d=new Date(); if(d.getHours()<9) d.setDate(d.getDate()-1); d.setHours(9,0,0,0); return d.getTime(); }   /* 교육생 질문하기와 같이 09시 기준 운영일 질문만 */
+    function myAt(k){ var v=+mine[k]||0; return v>1000?v:0; }
+    var L=document.getElementById('cl');
     function draw(){
-      var L=document.getElementById('cl'), v=items.slice();
+      var v=items.slice(), prevH=L.scrollHeight, prevTop=L.scrollTop, nearTop=prevTop<60;
       if(sort==='like') v.sort(function(a,b){ return (b.likes||0)-(a.likes||0) || (b.at||0)-(a.at||0); }); else v.sort(function(a,b){ return (b.at||0)-(a.at||0); });
-      if(!v.length){ L.innerHTML='<div class="cq-empty"><div class="ic">💬</div><b>궁금한 점을 질문해 보세요</b><p>질문은 <em>이름 없이</em> 전달되며<br>행사장 화면에 실시간으로 보입니다.</p></div>'; return; }
-      L.innerHTML=v.map(function(x){ var my=!!mine[x.k];
-        return '<div class="cq-card'+(my?' my':'')+'"><div class="cq-av">'+IC.user+'</div><div class="cq-ct"><div class="cq-tx">'+(my?'<span class="cq-me">내 질문</span>':'')+'<span class="cq-to">To. CEO</span><span class="b">'+esc(x.t)+'</span></div><div class="cq-mt">'+tm(x.at)+'</div></div>'
+      var mx=v.reduce(function(m,x){ return Math.max(m,x.at||0); },0), nn=maxAt>0?v.filter(function(x){ return (x.at||0)>maxAt && !mine[x.k]; }).length:0;
+      if(!v.length){ L.innerHTML='<div class="cq-empty"><div class="ic">💬</div><b>궁금한 점을 질문해 보세요</b><p>질문은 <em>이름 없이</em> 전달되며<br>행사장 화면에 실시간으로 보입니다.</p></div>'; }
+      else L.innerHTML=v.map(function(x){ var my=!!mine[x.k], ma=myAt(x.k), canEd=my && ma && (Date.now()-ma<EDIT);
+        return '<div class="cq-card'+(my?' my':'')+'"><div class="cq-av">'+IC.user+'</div><div class="cq-ct"><div class="cq-tx">'+(my?'<span class="cq-me">내 질문</span>':'')+'<span class="cq-to">To. CEO</span><span class="b">'+esc(x.t)+'</span></div>'
+          +'<div class="cq-mt"><span>'+tm(x.at)+'</span>'+(canEd?'<span class="cq-mb" data-ed="'+x.k+'">수정</span><span class="cq-mb del" data-dl="'+x.k+'">삭제</span>':'')+'</div></div>'
           +'<div class="cq-lk"><div class="cq-lb'+(liked[x.k]?' on':'')+'" data-k="'+x.k+'">'+IC.up+'</div><span class="cq-lc">'+(x.likes||0)+'</span></div></div>'; }).join('');
+      if(nearTop){ L.scrollTop=0; newN=0; } else { if(sort!=='like') L.scrollTop=prevTop+(L.scrollHeight-prevH); newN+=nn; }
+      if(mx>maxAt) maxAt=mx;
+      var c=document.getElementById('cn'); document.getElementById('cnt').textContent='새 질문 '+newN+'개'; c.style.display=newN>0?'inline-flex':'none';
     }
+    L.onscroll=function(){ if(L.scrollTop<60 && newN){ newN=0; document.getElementById('cn').style.display='none'; } };
+    document.getElementById('cn').onclick=function(){ L.scrollTop=0; newN=0; this.style.display='none'; };
     document.querySelector('.cq-sort').onclick=function(e){ var c=e.target.closest('.cq-chip'); if(!c) return; sort=c.getAttribute('data-s'); document.querySelectorAll('.cq-chip').forEach(function(x){ x.classList.toggle('on', x===c); }); draw(); };
-    document.getElementById('cl').onclick=function(e){ var b=e.target.closest('.cq-lb'); if(!b) return; var k=b.getAttribute('data-k'), on=!liked[k];
+    var ta=document.getElementById('cq'), bt=document.getElementById('cb');
+    function cool(){
+      var ct=document.getElementById('ct');
+      if(editing){ ct.textContent=''; bt.disabled=false; ta.disabled=false; ta.placeholder='내용을 수정하세요.'; return; }
+      var last=+(localStorage.getItem('ceo_last')||0), diff=Date.now()-last;
+      if(diff<COOL){ var r=Math.ceil((COOL-diff)/1000); ct.textContent='[CEO] 대기 '+Math.floor(r/60)+':'+('0'+(r%60)).slice(-2); bt.disabled=true; ta.disabled=true; ta.placeholder='도배 방지를 위해 잠시 대기해주세요.'; }
+      else { ct.textContent=''; bt.disabled=false; ta.disabled=false; ta.placeholder='질문을 입력하세요'; }
+    }
+    setInterval(function(){ cool(); }, 1000); setInterval(function(){ draw(); }, 30000);
+    function reset(){ ta.value=''; ta.oninput(); editing=null; bt.classList.remove('editing'); bt.innerHTML=IC.send; cool(); }
+    var delKey=null;
+    document.getElementById('cfN').onclick=function(){ delKey=null; document.getElementById('cf').style.display='none'; };
+    document.getElementById('cfY').onclick=function(){ var k=delKey; document.getElementById('cf').style.display='none'; delKey=null; if(!k||!dref) return;
+      dref.ref('ceoTalk/q/'+k+'/status').set('delete').then(function(){ toast('삭제되었습니다'); }).catch(function(){ toast('삭제하지 못했어요'); }); };
+    L.onclick=function(e){
+      var ed=e.target.getAttribute('data-ed'), dl=e.target.getAttribute('data-dl');
+      if(ed){ if(Date.now()-myAt(ed)>EDIT){ toast('⌛ 작성 후 5분이 경과하여 수정할 수 없습니다.'); draw(); return; }
+        var x=items.filter(function(i){ return i.k===ed; })[0]; if(!x) return; editing=ed; ta.disabled=false; ta.value=x.t||''; ta.oninput(); bt.classList.add('editing'); bt.innerHTML='✓'; cool(); ta.focus(); return; }
+      if(dl){ if(Date.now()-myAt(dl)>EDIT){ toast('⌛ 작성 후 5분이 경과하여 삭제할 수 없습니다.'); draw(); return; } delKey=dl; document.getElementById('cf').style.display='flex'; return; }
+      var b=e.target.closest('.cq-lb'); if(!b) return; var k=b.getAttribute('data-k'), on=!liked[k];
       db().then(function(d){ return d.ref('ceoTalk/q/'+k+'/likes').transaction(function(n){ n=n||0; return on?n+1:Math.max(0,n-1); }); })
         .then(function(){ if(on) liked[k]=1; else delete liked[k]; try{ localStorage.setItem('ceo_liked',JSON.stringify(liked)); }catch(_){} draw(); })
-        .catch(function(){ toast('공감을 반영하지 못했어요'); }); };
-    var ta=document.getElementById('cq'), bt=document.getElementById('cb');
-    ta.oninput=function(){ document.getElementById('cc').textContent=ta.value.length+' / 100'; ta.style.height='auto'; ta.style.height=Math.min(110,ta.scrollHeight)+'px'; };
+        .catch(function(){ toast('공감을 반영하지 못했어요'); });
+    };
+    ta.oninput=function(){ var c=document.getElementById('cc'); c.textContent=ta.value.length+' / 100'; c.classList.toggle('limit', ta.value.length>=100); ta.style.height='auto'; ta.style.height=Math.min(110,ta.scrollHeight)+'px'; };
     bt.onclick=function(){
       var t=ta.value.trim(); if(!t){ toast('질문을 입력해 주세요'); return; }
-      var last=+(sessionStorage.getItem('ceo_last')||0); if(Date.now()-last<10000){ toast('잠시 후 다시 보내 주세요'); return; }
+      if(editing){ var ek=editing; if(Date.now()-myAt(ek)>EDIT){ toast('⌛ 작성 후 5분이 경과하여 수정할 수 없습니다.'); reset(); draw(); return; }
+        bt.disabled=true; db().then(function(d){ return d.ref('ceoTalk/q/'+ek+'/t').set(t); }).then(function(){ toast('질문이 수정되었습니다.'); reset(); }).catch(function(){ bt.disabled=false; toast('수정하지 못했어요'); }); return; }
+      if(Date.now()-(+(localStorage.getItem('ceo_last')||0))<COOL){ toast("'CEO'님께는 잠시 후 다시 질문해주세요."); cool(); return; }
       bt.disabled=true;
       db().then(function(d){ var r=d.ref('ceoTalk/q').push(); return r.set({ t:t, at:firebase.database.ServerValue.TIMESTAMP }).then(function(){ return r.key; }); })
-        .then(function(k){ mine[k]=1; try{ localStorage.setItem('ceo_mine',JSON.stringify(mine)); }catch(_){} sessionStorage.setItem('ceo_last',Date.now()); ta.value=''; ta.oninput(); bt.disabled=false; toast('질문이 전달되었어요'); document.getElementById('cl').scrollTop=0; draw(); })
+        .then(function(k){ var n=Date.now(); mine[k]=n; try{ localStorage.setItem('ceo_mine',JSON.stringify(mine)); localStorage.setItem('ceo_last',n); }catch(_){} reset(); L.scrollTop=0; toast('질문이 전달되었어요'); draw(); })
         .catch(function(){ bt.disabled=false; toast('보내지 못했어요. 인터넷 연결을 확인해 주세요'); });
     };
-    draw();
-    db().then(function(d){ d.ref('ceoTalk/q').on('value', function(s){ var v=s.val()||{}; items=Object.keys(v).filter(function(k){ return v[k].status!=='delete'; }).map(function(k){ return { k:k, t:v[k].t, at:v[k].at, likes:v[k].likes||0 }; }); draw(); }); })
+    draw(); cool();
+    db().then(function(d){ dref=d; d.ref('ceoTalk/q').on('value', function(s){ var v=s.val()||{}; items=Object.keys(v).filter(function(k){ return v[k].status!=='delete' && (v[k].at||0)>=dayStart(); }).map(function(k){ return { k:k, t:v[k].t, at:v[k].at, likes:v[k].likes||0 }; }); draw(); }); })
       .catch(function(){ toast('연결하지 못했어요. 인터넷 연결을 확인해 주세요'); });
   }
   /* [K622] 질문 보기 — 강사 플랫폼 '질문 및 답변(Q&A)' 화면과 같은 모양 */
@@ -174,7 +214,11 @@ window.__kacCeo = function(isView){
    +'.q-card.st-later{ border-left-color:#f59e0b !important; background:#fff !important; }'
    +'.q-card.st-done{ border-left-color:#cbd5e1 !important; background:#fff !important; opacity:.6; filter:grayscale(1); } .q-card.st-done .t{ text-decoration:line-through; }'
    +'.av-card .tr{ margin-left:8px; padding:2px 6px; border:1px solid #cbd5e1; border-radius:4px; background:transparent; color:#64748b; font-size:11px; cursor:pointer; vertical-align:middle; font-weight:600; } .av-card .tr:hover{ background:#eff6ff; color:#3b82f6; border-color:#3b82f6; }'
-   +'.av-card .nw{ display:inline-block; margin-right:4px; padding:2px 6px; border-radius:4px; background:#ef4444; color:#fff; font-size:10px; font-weight:800; }'
+   +'.av-card .nw{ display:inline-block; margin-right:4px; padding:2px 6px; border-radius:4px; background:#ef4444; color:#fff; font-size:10px; font-weight:800; animation:cvBounce 1s infinite; }'
+   +'@keyframes cvBounce{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-3px); } }'
+   +'@keyframes cvFlash{ 0%{ transform:scale(1.02); box-shadow:0 0 15px rgba(16,185,129,.4); } 100%{ transform:scale(1); } }'
+   +'.av-card.is-new{ border-left:8px solid #10b981 !important; background:#f0fdf4 !important; } .av-card.is-new.fl{ animation:cvFlash 1s ease-out; }'
+   +'@media (prefers-reduced-motion:reduce){ .av-card.is-new.fl, .av-card .nw{ animation:none; } }'
    +'.av-card .lkb{ font-size:14px; font-weight:800; color:#3b82f6; background:#eff6ff; padding:4px 10px; border-radius:20px; }'
    +'.av-card .ds{ font-size:11px; color:#10b981; font-weight:700; }'
    +'#qaM{ position:fixed; inset:0; z-index:100; display:none; align-items:center; justify-content:center; background:rgba(8,15,30,.62); -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px); }'
@@ -188,19 +232,22 @@ window.__kacCeo = function(isView){
    +'#qaM .ac{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:20px 26px 24px; } #qaM .ac > div{ display:flex; gap:10px; }'
    +'#qaM .mb{ height:48px; border-radius:13px; font:inherit; font-size:15.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; }'
    +'#qaM .mb:active{ transform:scale(.97); }'
+   +'.prt{ width:42px; height:42px; border-radius:12px; border:0; background:#fff; color:#14284b; font-size:18px; cursor:pointer; }'
+   +'@media print{ .av-top,.av-hero .big,.prt,.av-bar,.tr,#qaM{ display:none !important; } body.ceo-view{ background:#fff; } .av-card{ break-inside:avoid; box-shadow:none !important; } }'
    +'#qaM .ic{ width:48px; padding:0; background:#fff; border:1.5px solid #dbe3ef; font-size:18px; } #qaM .pin{ color:#2459c9; } #qaM .pin:hover{ background:#eef3ff; border-color:#9db5e6; } #qaM .pin.on{ background:#2459c9; color:#fff; border-color:#2459c9; } #qaM .del{ color:#dc2626; } #qaM .del:hover{ background:#fef2f2; border-color:#fca5a5; }'
    +'#qaM .later{ padding:0 20px; background:#fff7ed; color:#c2410c; border:1.5px solid #fed7aa; } #qaM .later:hover, #qaM .later.on{ background:#ffedd5; }'
    +'#qaM .done{ padding:0 24px; background:#2459c9; color:#fff; border:0; } #qaM .done:hover{ background:#1d4ed8; } #qaM .done.on{ background:#10b981; }';
   var SVG={ pin:'<svg viewBox="0 0 384 512" width="16" height="16"><path fill="currentColor" d="M32 32C32 14.3 46.3 0 64 0h256c17.7 0 32 14.3 32 32s-14.3 32-32 32h-29.5l11.4 148.2c36.7 19.9 65.7 53.2 79.5 94.7l1 3c3.3 9.8 1.6 20.5-4.4 28.8S361.7 352 352 352H32c-10.3 0-19.9-4.9-26-13.3s-7.7-19.1-4.4-28.8l1-3c13.8-41.5 42.8-74.8 79.5-94.7L93.5 64H64c-17.7 0-32-14.3-32-32zm128 352h64v96c0 17.7-14.3 32-32 32s-32-14.3-32-32v-96z"/></svg>',
     del:'<svg viewBox="0 0 448 512" width="16" height="16"><path fill="currentColor" d="M135.2 17.7 128 32H32C14.3 32 0 46.3 0 64s14.3 32 32 32h384c17.7 0 32-14.3 32-32s-14.3-32-32-32h-96l-7.2-14.3C307.4 6.8 296.3 0 284.2 0H163.8c-12.1 0-23.2 6.8-28.6 17.7zM416 128H32l21.2 339c1.6 25.3 22.6 45 47.9 45h245.8c25.3 0 46.3-19.7 47.9-45L416 128z"/></svg>' };
   function board(){
-    var items=[], sort='new', open={}, lg=localStorage.getItem('ceo_lg')==='1', act=null, dref=null;
+    var items=[], sort='new', open={}, lg=localStorage.getItem('ceo_lg')==='1', act=null, dref=null, seen={};
+    setInterval(function(){ if(!act) draw(); }, 15000);   /* 2분 지난 새 질문 표시 풀기 */
     var DOW=['일','월','화','수','목','금','토'];
     var mst=document.createElement('style'); mst.textContent=MCSS; document.head.appendChild(mst);
     document.body.className='ceo-view'+(lg?' lg':'');
     document.body.innerHTML='<div class="av-top"><div class="l">CEO와의 대화<span>무기명 질문</span></div><div class="c" id="clk"></div><div class="r"></div></div>'
       +'<div class="av-wrap"><div class="av-hero"><div><h1><em>↩</em>질문 및 답변 (Q&amp;A)</h1><div class="s">CEO와의 대화 <b id="cnt">질문 0개</b></div></div>'
-      +'<div class="big"><span data-z="0" class="'+(lg?'':'on')+'">기본 글자</span><span data-z="1" class="'+(lg?'on':'')+'">큰 글자</span></div></div>'
+      +'<div style="display:flex;gap:10px;align-items:center"><div class="big"><span data-z="0" class="'+(lg?'':'on')+'">기본 글자</span><span data-z="1" class="'+(lg?'on':'')+'">큰 글자</span></div><button class="prt" id="prt" title="질문 목록 인쇄">🖨</button></div></div>'
       +'<div class="av-bar"><span class="av-chip on">전체</span><span class="sp"></span><span class="sep"></span><span class="av-sort on" data-s="new">🕒 최신순</span><span class="av-sort" data-s="like">👍 추천순</span></div>'
       +'<div id="cl"></div></div>'
       +'<div id="qaM"><div class="bx"><div class="hd">교육생 질문 <span class="tg">To. CEO</span><span class="tg lk" id="mLk"></span><button class="x" id="mX" title="닫기">✕</button></div>'
@@ -214,8 +261,9 @@ window.__kacCeo = function(isView){
     function dkey(ts){ var d=new Date(ts||0); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
     function W(s){ return s==='pin'||s==='pin-done'?3:(s==='later'?2:(s==='done'?0:1)); }
     function card(x){ var s=x.status||'', cls=s==='pin'||s==='pin-done'?' st-pin':(s==='later'?' st-later':(s==='done'?' st-done':'')), ic=s==='pin'||s==='pin-done'?'📌 ':(s==='later'?'⚠️ ':(s==='done'?'✅ ':''));
-      var nw=(Date.now()-(x.at||0))<180000?'<span class="nw">NEW</span>':'';
-      return '<div class="av-card q-card'+cls+'" data-k="'+x.k+'"><div class="m">'+nw+'<span class="to">To. CEO</span><div class="t">'+ic+esc(String(x.t||'').replace(/\s*\n+\s*/g,' '))+'<button class="tr" data-tr="'+x.k+'">文A 번역</button></div></div><div class="side"><div class="lkb">👍 '+(x.likes||0)+'</div><div class="tm">'+ampm(x.at)+'</div></div></div>'; }
+      var isN=(Date.now()-(x.at||0))<120000, fl=isN&&!seen[x.k]; if(isN) seen[x.k]=1;   /* 강사 플랫폼과 같이: 새 질문 2분간 녹색 줄+녹색 바탕, 처음 나타날 때 한 번 반짝 */
+      var nw=isN?'<span class="nw">NEW</span>':'';
+      return '<div class="av-card q-card'+cls+(isN?' is-new'+(fl?' fl':''):'')+'" data-k="'+x.k+'"><div class="m">'+nw+'<span class="to">To. CEO</span><div class="t">'+ic+esc(String(x.t||'').replace(/\s*\n+\s*/g,' '))+'<button class="tr" data-tr="'+x.k+'">文A 번역</button></div></div><div class="side"><div class="lkb">👍 '+(x.likes||0)+'</div><div class="tm">'+ampm(x.at)+'</div></div></div>'; }
     function draw(){
       var L=document.getElementById('cl'), vis=items.filter(function(x){ return x.status!=='delete'; });
       document.getElementById('cnt').textContent='질문 '+vis.length+'개';
@@ -242,6 +290,8 @@ window.__kacCeo = function(isView){
       if(a==='delete'){ if(!confirm('이 질문을 삭제하시겠습니까?\n(참석자 화면에서도 사라집니다)')) return; }
       else if(cur===a) nx='normal'; else if(a==='done' && cur==='pin') nx='pin-done';
       dref.ref('ceoTalk/q/'+act+'/status').set(nx).then(function(){ x.status=nx; closeM(); draw(); }).catch(function(e){ alert('상태 변경 실패: '+(e&&e.message||e)); }); }
+    document.getElementById('prt').onclick=function(){ Object.keys(groups0()).forEach(function(k){ open[k]=true; }); draw(); setTimeout(function(){ window.print(); },200); };
+    function groups0(){ var g={}; items.forEach(function(x){ g[dkey(x.at)]=1; }); return g; }
     document.getElementById('qaM').onclick=function(e){ if(e.target.id==='qaM') closeM(); };
     document.getElementById('mX').onclick=closeM;
     document.getElementById('mPin').onclick=function(){ setSt('pin'); };
