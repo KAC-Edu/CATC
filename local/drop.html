@@ -103,11 +103,11 @@ select{width:100%;padding:8px 10px;border-radius:10px;border:1px solid #2a3f63;b
     x.open('POST','/_drop/up?mode='+mode+'&room='+encodeURIComponent(sel.value)+'&prof='+encodeURIComponent($('prof').value||'')+'&name='+encodeURIComponent(f.name));
     x.setRequestHeader('X-Session',t); x.setRequestHeader('Content-Type','application/octet-stream');
     x.upload.onprogress=function(e){ if(e.lengthComputable) row.querySelector('.bar i').style.width=(e.loaded/e.total*100)+'%'; };
-    x.onload=function(){ var j={}; try{ j=JSON.parse(x.responseText); }catch(e){}
+    x.onload=function(){ busy--; var j={}; try{ j=JSON.parse(x.responseText); }catch(e){}
       if(x.status===200&&j.ok){ row.className='it ok'; row.querySelector('.n').textContent=j.name; row.querySelector('.s').textContent='✓ '+j.where; row.querySelector('.bar i').style.width='100%'; }
       else { row.className='it bad'; row.querySelector('.s').textContent='✕ '+(j.error||('실패 ('+x.status+')')); if(x.status===401) $('login').style.display='block'; } };
-    x.onerror=function(){ row.className='it bad'; row.querySelector('.s').textContent='✕ 서버 연결 끊김'; };
-    x.send(f);
+    x.onerror=function(){ busy--; row.className='it bad'; row.querySelector('.s').textContent='✕ 서버 연결 끊김'; };
+    busy++; x.send(f);
   }
   function files(list){ for(var i=0;i<list.length;i++) upload(list[i]); }
   var z=$('zone');
@@ -117,6 +117,12 @@ select{width:100%;padding:8px 10px;border-radius:10px;border:1px solid #2a3f63;b
   ['dragleave','drop'].forEach(function(ev){ document.addEventListener(ev,function(e){ e.preventDefault(); if(ev==='drop'||e.target===z) z.className=''; }); });
   document.addEventListener('drop',function(e){ if(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length) files(e.dataTransfer.files); });
   $('closeBtn').onclick=function(){ try{ window.close(); }catch(e){} };
+  /* [S17] 가만히 두면 자동으로 닫힘(위젯 관리 메뉴처럼). 업로드 중이거나 창이 포커스 밖(파일 고르는 중)이면 안 닫음 */
+  var busy=0, hasFocus=true, idleT=null, IDLE=60000;
+  function resetIdle(){ if(idleT){ clearTimeout(idleT); } idleT=setTimeout(function(){ if(busy>0||!hasFocus){ resetIdle(); return; } try{ window.close(); }catch(e){} }, IDLE); }
+  try{ window.addEventListener('focus',function(){ hasFocus=true; resetIdle(); }); window.addEventListener('blur',function(){ hasFocus=false; }); }catch(e){}
+  ['mousemove','mousedown','keydown','wheel','touchstart','scroll'].forEach(function(ev){ try{ window.addEventListener(ev,resetIdle,true); }catch(e){} });
+  resetIdle();
   // [S16] 올리기 / 가져오기 탭
   var dDataLoaded=false;
   function setTab(t){
