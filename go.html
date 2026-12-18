@@ -8,7 +8,7 @@
    go.html?view=ceo  : 질문 보기(전자교탁) — 보기 번호 입력 후 실시간 목록
    저장 칸: Firebase ceoTalk/q (이 칸만 열림, 다른 자료와 무관) */
 window.__kacCeo = function(isView){
-  var VIEW_HASH = '3514cd851a6b99d4a8277687b598c0dea88f87b7e5015ec556d8f63be7f9084a';
+  var VIEW_HASH = '152326bafcd03e5f64592dbd61012f94b4966d48fd73e85123c2a4f258976a5d';
   var SDK = ['https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js','https://www.gstatic.com/firebasejs/8.10.1/firebase-app-check.js','https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js','config.js'];
   var dbp = null;
   function db(){ if(dbp) return dbp; dbp = new Promise(function(ok,no){ var i=0; (function nx(){ if(i>=SDK.length){ try{ ok(firebase.database()); }catch(e){ no(e); } return; } var sc=document.createElement('script'); sc.src=SDK[i++]; sc.onload=nx; sc.onerror=no; document.head.appendChild(sc); })(); }); return dbp; }
@@ -75,7 +75,7 @@ window.__kacCeo = function(isView){
   }
   function view(){
     document.body.className='ceo-view';
-    document.body.innerHTML='<div class="cv-lock"><div style="font-size:30px;font-weight:900">CEO와의 대화 · 질문 보기</div><input id="pw" type="password" inputmode="numeric" maxlength="12" autofocus><button id="go">열기</button><p id="pe"></p></div>';
+    document.body.innerHTML='<div class="cv-lock"><div style="font-size:30px;font-weight:900">CEO와의 대화 · 질문 보기</div><input id="pw" type="password" maxlength="20" autofocus><button id="go">열기</button><p id="pe"></p></div>';
     var pw=document.getElementById('pw');
     function tryOpen(){ sha('kac-ceo:'+pw.value).then(function(h){ if(h===VIEW_HASH){ sessionStorage.setItem('ceo_ok','1'); board(); } else { document.getElementById('pe').textContent='번호가 맞지 않아요'; pw.value=''; } }); }
     document.getElementById('go').onclick=tryOpen; pw.onkeydown=function(e){ if(e.key==='Enter') tryOpen(); };
