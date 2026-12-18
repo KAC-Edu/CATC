@@ -179,9 +179,9 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #2a3f63;backgr
       app.innerHTML = (DEMO?'<div class="card" style="background:#3b2f0b;border-color:#a16207;color:#fde68a;font-weight:800;text-align:center">👀 미리보기 — 예시 화면입니다.<br><span style="font-weight:600;font-size:12.5px">오늘 등록된 탑승 명단이 없어 가짜 코드로 보여 줍니다. 신입사원 과정 기간에는 실제 명단이 나옵니다.</span></div>':'')
         + '<div class="card" style="text-align:center"><div class="sub">'+esc(info.title||'버스 탑승 확인')+'</div>'
         + '<h1 style="font-size:24px;margin-top:4px">'+dayLabel(DAY)+' · <span style="color:#facc15">'+N+'호차</span></h1>'
-        + (qrImg?'<div class="qr"><img src="'+qrImg+'" alt="'+N+'호차 탑승 QR"></div><div class="muted">교육생이 이 QR을 찍으면 탑승 처리됩니다 · 화면 밝기를 올려 주세요</div>':'')
+        + (qrImg?'<div class="qr"><img src="'+qrImg+'" alt="'+N+'호차 탑승 QR"></div><div class="muted">교육생은 버스에 탈 때 이 QR만 찍으면 됩니다 · 화면 밝기를 올려 주세요<br><b style="color:#cfe0ff">아직 QR을 안 찍은 사람이 누구인지 확인하는 화면입니다</b></div>':'')
         + '<div style="margin-top:12px"><span class="big '+(notOn.length?'':'ok')+'">'+onAll.length+'</span><span style="font-size:22px;font-weight:900;color:#8fbaff"> / '+codes.length+'</span><div class="muted">전체 탑승 (일반직+안전직)</div>'
-        + '<div style="margin-top:6px;font-weight:800">'+N+'호차 <span style="color:#facc15">'+onHere.length+'명</span> <span class="muted">(45인승 · 인솔자 자리 빼면 교육생 약 43명)</span>'+(onHere.length>CAP-2?' <span class="bad">⚠ 자리 부족할 수 있음</span>':'')+'</div></div>'
+        + '<div style="margin-top:6px;font-weight:800">'+N+'호차 탑승 <span style="color:#facc15">'+onHere.length+'명</span></div></div>'
         + (done?'<div style="margin-top:8px" class="tag">출발 확인 '+hm(done.at)+'</div>':'') + '</div>'
 
         + (function(){   // 구분(일반직·안전직)별 버튼 — 버튼에 탑승·미탑승 현황, 누르면 명단
