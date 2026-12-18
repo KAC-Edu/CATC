@@ -1,7 +1,8 @@
 ﻿<!DOCTYPE html>
 <html>
 <!-- ═══════════════════════════════════════════════════════════════
-     KAC 강사플랫폼 위젯 (미니)   VERSION: M38 | 2026.12.18
+     KAC 강사플랫폼 위젯 (미니)   VERSION: M39 | 2026.12.18
+     M39: 자료 올리기 창에 닫기 버튼 · 창을 닫으면 위젯 관리 메뉴(새로고침 등)가 그대로 보임
      M38: 강사 플랫폼이 뜰 때 위젯은 뒤로(포커스 내려놓음)
      M37: 자동 업데이트판 유지 — 함께 주는 "백신_허용.bat"을 한 번 실행하면 Windows 보안이 위젯 폴더를 허용
      M35: 3초가 되는 순간 바로 관리 메뉴(모니터 확인을 기다리지 않음) · 누르면 파랗게, 꾹 누르는 중엔 노랗게 바뀜
@@ -85,7 +86,7 @@ body.moving.multi #mon{ display:block; }
 #msg{ display:none; position:absolute; left:0; right:0; top:92px; height:28px; line-height:28px; padding:0 6px; box-sizing:border-box; background:#166534; color:#fff; font-size:12px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border:1px solid #2a3f63; border-top:0; z-index:5; }
 </style>
 <script>
-var VER=38;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
+var VER=39;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
 /* [M10] 깃허브 대신 강의장 서버 — 주소는 기억해 두고, 안 열리면 Firebase(system/localServer)에서 현재 IP를 읽어 따라감 */
 var SRV_DEF="10.10.11.254";
 var FB_SRV="https://catcqna-default-rtdb.firebaseio.com/system/localServer.json";
@@ -323,6 +324,7 @@ function openAdmin2(){
 /* [M25] 자료 올리기 — 위젯 바로 아래에 '끌어다 놓기' 창(크롬 앱 창)을 연다. 놓은 파일은 서버의 과정 자료실(비공개)·교재 저장고로 */
 function openDrop(){
   if(!findServer()){ say("강의장 서버를 찾을 수 없어요",3000); return; }
+  try{ manage(true); if(manageTimer){ clearTimeout(manageTimer); manageTimer=null; } }catch(e){}   /* [M39] 자료 올리기 창이 열려 있는 동안 위젯 관리 메뉴 유지 */
   var cx=chromeExe(), u=BASE+"_local/drop.html";
   var x=window.screenLeft, y=window.screenTop+H+6;
   try{ if(cx) sh.Run('"'+cx+'" --app="'+u+'" --window-position='+x+','+y+' --window-size='+W+',440',1,false); else sh.Run('"'+u+'"',1,false); say("자료 올리기 창을 열었어요",1500); }catch(e){ say("창을 열지 못했어요",2000); }
@@ -495,7 +497,7 @@ window.onload=function(){
   document.getElementById("bX").onmousedown=stop;
   document.getElementById("bX").onmouseup=function(e){ stop(e); start=null; manage(false); };   /* [M8] 닫기 없앰 → 접기 */
   document.getElementById("bDrop").onmousedown=stop;
-  document.getElementById("bDrop").onmouseup=function(e){ stop(e); start=null; manage(false); openDrop(); };   /* [M25] 자료 올리기 */
+  document.getElementById("bDrop").onmouseup=function(e){ stop(e); start=null; openDrop(); };   /* [M39] 자료 올리기 — 창을 닫으면 위젯 관리 메뉴가 그대로 보이게 메뉴는 닫지 않음 */
   document.getElementById("bUpd").onmousedown=stop;
   document.getElementById("bUpd").onmouseup=function(e){ stop(e); start=null; manage(false); checkUpdate(true); };
   document.getElementById("bMove").onmousedown=function(e){ /* 이동: 누른 채 끌기 */ e=e||window.event; start={x:e.clientX,y:e.clientY}; dragged=false; e.cancelBubble=true; };
