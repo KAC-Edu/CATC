@@ -173,7 +173,8 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #2a3f63;backgr
         if (mineC && (!e || e.off)) { (e && e.off ? offList : missing).push(c); }
       });
       if (assigned) codes.forEach(function(c){ var e=st(c); if(e && !e.off && e.b===N && (r[c]||{}).c!==N) other.push([c,'→'+N]); });
-      var total = assigned ? codes.filter(function(c){ return (r[c]||{}).c===N; }).length : codes.length;
+      var CAP = 45;   // 일반 관광버스 45인승
+      var total = assigned ? codes.filter(function(c){ return (r[c]||{}).c===N; }).length : CAP;
       var notOn = missing.concat(offList).sort(sortCodes);
       var done = (data.done||{})[N];
       function tbl(list, extra){ if(!list.length) return '<div class="muted" style="padding:10px 4px">없음</div>';
@@ -184,7 +185,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #2a3f63;backgr
         + '<div class="card" style="text-align:center"><div class="sub">'+esc(info.title||'버스 탑승 확인')+'</div>'
         + '<h1 style="font-size:24px;margin-top:4px">'+dayLabel(DAY)+' · <span style="color:#facc15">'+N+'호차</span></h1>'
         + (qrImg?'<div class="qr"><img src="'+qrImg+'" alt="'+N+'호차 탑승 QR"></div><div class="muted">교육생이 이 QR을 찍으면 탑승 처리됩니다 · 화면 밝기를 올려 주세요</div>':'')
-        + '<div style="margin-top:12px"><span class="big '+(notOn.length?'':'ok')+'">'+onHere.length+'</span><span style="font-size:22px;font-weight:900;color:#8fbaff"> / '+total+'</span><div class="muted">'+(assigned?N+'호차 배정 인원 기준':'이 버스 탑승 / 전체 인원 (호차 배정 없음)')+'</div></div>'
+        + '<div style="margin-top:12px"><span class="big '+(notOn.length?'':'ok')+'">'+onHere.length+'</span><span style="font-size:22px;font-weight:900;color:#8fbaff"> / '+total+'</span><div class="muted">'+(assigned?N+'호차 배정 인원 기준':'이 버스 탑승 / 45석 (호차 배정 없음)')+'</div>'+(!assigned?'<div style="margin-top:6px;font-weight:800">전체 '+codes.length+'명 중 아직 아무 버스도 안 탄 사람 <span class="'+(notOn.length?'bad':'ok')+'">'+notOn.length+'명</span></div>':'')+(onHere.length>CAP?'<div class="bad" style="margin-top:6px;font-weight:900">⚠ 45석 초과</div>':'')+'</div>'
         + (done?'<div style="margin-top:8px" class="tag">출발 확인 '+hm(done.at)+'</div>':'') + '</div>'
 
         + '<div class="card"><div style="font-weight:900;font-size:17px">'+(assigned?'미탑승':'전체 미탑승')+' <span class="'+(notOn.length?'bad':'ok')+'">'+notOn.length+'명</span></div>'
