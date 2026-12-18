@@ -228,7 +228,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #2a3f63;backgr
       data = { info:real.info, roster:ros, board:b, done:{} };
       SIM = setInterval(function(){
         if (i >= codes.length - Math.max(1, Math.round(codes.length*0.08))) { clearInterval(SIM); SIM=-1; draw(); return; }
-        var c=codes[i++], x=Math.random(), car = x<0.12 ? ((N%4)+1) : N;
+        var c=codes[i++], x=Math.random(), car = (i%4)+1;   // 4대에 고르게 나눠 탐
         b[c]={ b:car, at:t0+i*7000, k:'', off: x>0.94 }; hv[c+'|']='ok'; draw();
       }, codes.length>60 ? 90 : 350); draw();
     }
