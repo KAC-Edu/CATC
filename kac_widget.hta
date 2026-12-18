@@ -89,7 +89,7 @@ body.moving.multi #mon{ display:block; }
 #msg{ display:none; position:absolute; left:0; right:0; top:92px; height:28px; line-height:28px; padding:0 6px; box-sizing:border-box; background:#166534; color:#fff; font-size:12px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border:1px solid #2a3f63; border-top:0; z-index:5; }
 </style>
 <script>
-var VER=42;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
+var VER=43;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
 /* [M10] 깃허브 대신 강의장 서버 — 주소는 기억해 두고, 안 열리면 Firebase(system/localServer)에서 현재 IP를 읽어 따라감 */
 var SRV_DEF="10.10.11.254";
 var FB_SRV="https://catcqna-default-rtdb.firebaseio.com/system/localServer.json";
@@ -400,8 +400,8 @@ function move(e){
   e=e||window.event; if(!start) return;
   if(!moving){
     var dx=Math.abs(e.clientX-start.x), dy=Math.abs(e.clientY-start.y);
-    if(dx>8||dy>8){ if(timer){ clearTimeout(timer); timer=null; holdShow(false); } }
-    if(dx>40||dy>40) far=true;   /* [M24] 손이 조금 흔들린 정도는 '누르기'로 인정 — 예전엔 8px만 움직여도 무시돼 안 먹히는 느낌 */
+    /* [M43] 위젯 안에서 꾹 누르는 동안엔 살짝 흔들려도 홀드 유지(터치 화면 손떨림). 위젯 밖으로 나갈 때만 취소(onmouseout). */
+    if(dx>40||dy>40) far=true;
     return;
   }
   dragged=true;
@@ -514,6 +514,8 @@ window.onload=function(){
   /* [M27] 혹시 누르기가 빠져도 '클릭'으로 한 번 더 받음(3초 안 중복은 openAdmin이 막음) */
   document.onclick=function(e){ e=e||window.event; var t=e.srcElement||e.target; if(moving || new Date().getTime()-heldAt<4000 || new Date().getTime()-lastDownT>800) return; try{ var n=t; while(n){ if(n.id==="bar"||n.id==="mon") return; n=n.parentNode; } }catch(x){} openAdmin(); };
   window.onblur=function(){ if(timer){ clearTimeout(timer); timer=null; } start=null; };
+  /* [M43] 홀드 중 커서가 위젯 밖으로 완전히 나갈 때만 취소(안에서의 손떨림은 유지) */
+  document.onmouseout=function(e){ e=e||window.event; var to=e.toElement||e.relatedTarget; if(to) return; if(!moving && timer){ clearTimeout(timer); timer=null; holdShow(false); try{ document.getElementById("card").className=""; }catch(x){} start=null; } };
   document.getElementById("bX").onmousedown=stop;
   document.getElementById("bX").onmouseup=function(e){ stop(e); start=null; manage(false); };   /* [M8] 닫기 없앰 → 접기 */
   document.getElementById("bDrop").onmousedown=stop;
