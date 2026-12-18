@@ -1,7 +1,8 @@
 ﻿<!DOCTYPE html>
 <html>
 <!-- ═══════════════════════════════════════════════════════════════
-     KAC 강사플랫폼 위젯 (미니)   VERSION: M25 | 2026.12.18
+     KAC 강사플랫폼 위젯 (미니)   VERSION: M26 | 2026.12.18
+     M26: "업데이트 확인 실패"가 계속 뜨던 진짜 원인 — 켜져 있는 위젯 파일을 바로 바꾸려다 막힘 → 위젯을 끈 뒤 바꿔 끼우고 다시 켬
      M25: ① 3초 꾹 메뉴에 [자료 올리기] — 위젯 아래 창에 파일을 끌어다 놓으면 과정 자료실(비공개)·교재 저장고에 저장(이름: 날짜_과정명_원래이름) ② 자동 업데이트가 막힌 PC는 새 판 묶음을 받게 안내
      M24: ① 누르면 바로 열림(3초 기다림 없앰) ② 눌렀을 때 눌림 표시, 손이 조금 흔들려도 누른 것으로 인정 ③ 비행기 칸·화살표를 그림 한 장으로 — 어떤 PC에서도 둥근 모서리·색이 같게
      M23: 위젯을 두 번째 누를 때 반응이 없던 것 — 이미 열린 강사 플랫폼 창(최소화 포함)을 확실히 찾아 앞으로, 연속 누름 막는 시간 8초→3초, 새 판을 받을 때 아이콘 그림도 같이 바꿈
@@ -70,7 +71,7 @@ body.moving.multi #mon{ display:block; }
 #msg{ display:none; position:absolute; left:0; right:0; bottom:0; padding:4px 2px; background:#166534; color:#fff; font-size:12px; text-align:center; z-index:5; }
 </style>
 <script>
-var VER=25;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
+var VER=26;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
 /* [M10] 깃허브 대신 강의장 서버 — 주소는 기억해 두고, 안 열리면 Firebase(system/localServer)에서 현재 IP를 읽어 따라감 */
 var SRV_DEF="10.10.11.254";
 var FB_SRV="https://catcqna-default-rtdb.firebaseio.com/system/localServer.json";
@@ -225,6 +226,8 @@ function findServer(){
     if(h!==last){ try{ var f=fso.CreateTextFile(srvFile(),true); f.Write(h); f.Close(); }catch(e){} } }
   return h;
 }
+/* [M26] 아이콘 그림을 서버 것으로 새로 받음 */
+function dlIco(){ try{ var ib=httpGet(BASE+"kac_widget.ico",true); var is=new ActiveXObject("ADODB.Stream"); is.Type=1; is.Open(); is.Write(ib); if(is.Size>1000) is.SaveToFile(icoPath(),2); is.Close(); return true; }catch(e){ return false; } }
 function checkUpdate(manual){
   try{
     if(!findServer()){ if(manual) say("강의장 서버를 찾을 수 없어요 — 강의장 와이파이 확인",3000); return; }
@@ -235,16 +238,15 @@ function checkUpdate(manual){
     var tgt=tgtPath(), tmp=tgt+".new";
     var st=new ActiveXObject("ADODB.Stream"); st.Type=1; st.Open(); st.Write(body); st.SaveToFile(tmp,2); st.Close();
     if(fso.GetFile(tmp).Size<2000) throw new Error("받은 파일이 너무 작음");
-    try{ if(fso.FileExists(tgt+".bak")) fso.DeleteFile(tgt+".bak",true); }catch(e){}
-    try{ fso.MoveFile(tgt,tgt+".bak"); }catch(e){}
-    fso.MoveFile(tmp,tgt);
-    /* [M23] 새 판을 받을 때 아이콘 그림(작업표시줄·바로가기)도 서버 것으로 같이 바꿈 */
-    try{ var ib=httpGet(BASE+"kac_widget.ico",true); var is=new ActiveXObject("ADODB.Stream"); is.Type=1; is.Open(); is.Write(ib); if(is.Size>1000) is.SaveToFile(icoPath(),2); is.Close(); }catch(e){}
-    sh.Run('cmd /c ping -n 2 127.0.0.1 >nul & start "" mshta.exe "'+tgt+'"',0,false);
+    /* [M26] 켜져 있는 위젯 파일은 윈도우가 잡고 있어 바로 바꿀 수 없었음(그래서 '업데이트 실패'가 계속 뜸).
+       → 위젯을 먼저 끄고, 2초 뒤 cmd 가 파일을 바꿔 끼운 다음 새 판으로 다시 켠다 */
+    try{ dlIco(); }catch(e){}
+    var cmd='cmd /c ping -n 3 127.0.0.1 >nul & copy /y "'+tgt+'" "'+tgt+'.bak" >nul & move /y "'+tmp+'" "'+tgt+'" >nul & start "" mshta.exe "'+tgt+'"';
+    sh.Run(cmd,0,false);
     window.close();
   }catch(e){
-    /* [M25] 이 PC에서 자동 업데이트가 막히면(백신 등) 새 판 묶음을 브라우저로 받게 안내 */
-    if(manual && BASE){ say("자동 업데이트가 막혀 있어요 — 새 판 묶음을 받습니다. 압축 풀고 실행하세요",6000); try{ sh.Run('"'+BASE+'KAC_강사플랫폼_위젯.zip"',1,false); }catch(x){} }
+    /* [M25] 그래도 자동 업데이트가 안 되면 새 판 묶음을 브라우저로 받게 안내 */
+    if(manual && BASE){ say("자동 업데이트 실패 — 새 판 묶음을 받습니다. 압축 풀고 실행하세요",6000); try{ sh.Run('"'+BASE+'KAC_강사플랫폼_위젯.zip"',1,false); }catch(x){} }
     else say(manual?"업데이트 확인 실패 — 인터넷 연결을 확인하세요":"업데이트 못 받음 — 나중에 다시 시도",3000);
   }   /* [M9] 실패하면 '받는 중' 글씨가 남아 있던 것 */
 }
