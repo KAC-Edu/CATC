@@ -117,6 +117,17 @@ select{width:100%;padding:8px 10px;border-radius:10px;border:1px solid #2a3f63;b
   ['dragleave','drop'].forEach(function(ev){ document.addEventListener(ev,function(e){ e.preventDefault(); if(ev==='drop'||e.target===z) z.className=''; }); });
   document.addEventListener('drop',function(e){ if(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length) files(e.dataTransfer.files); });
   $('closeBtn').onclick=function(){ try{ window.close(); }catch(e){} };
+  /* [S18] 창이 화면 밖(오른쪽/아래)으로 나가지 않게 스스로 맞춘다. 아래로 넘치면 '높이만' 줄여 위젯과 겹치지 않게 */
+  (function(){ function place(){ try{
+    var L=(screen.availLeft||0), T=(screen.availTop||0), R=L+screen.availWidth, B=T+screen.availHeight;
+    var sy=window.screenY, hFit=Math.max(260, Math.min(window.outerHeight, B-sy-8));
+    if(hFit<window.outerHeight) window.resizeTo(window.outerWidth, hFit);
+    var ow=window.outerWidth, sx=window.screenX, nx=sx;
+    if(nx+ow>R) nx=R-ow; if(nx<L) nx=L;
+    if(nx!==sx) window.moveTo(nx, window.screenY);
+  }catch(e){} }
+  try{ window.addEventListener('load',function(){ place(); setTimeout(place,120); setTimeout(place,400); }); }catch(e){ window.onload=place; }
+  })();
   /* [S17] 가만히 두면 자동으로 닫힘(위젯 관리 메뉴처럼). 업로드 중이거나 창이 포커스 밖(파일 고르는 중)이면 안 닫음 */
   var busy=0, hasFocus=true, idleT=null, IDLE=60000;
   function resetIdle(){ if(idleT){ clearTimeout(idleT); } idleT=setTimeout(function(){ if(busy>0||!hasFocus){ resetIdle(); return; } try{ window.close(); }catch(e){} }, IDLE); }
