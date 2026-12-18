@@ -222,7 +222,10 @@ var MAXPS="JABjAD0AQAAnAAoAdQBzAGkAbgBnACAAUwB5AHMAdABlAG0AOwB1AHMAaQBuAGcAIABTA
 function maximizeAdmin(){ try{ sh.Run('powershell -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -EncodedCommand '+MAXPS,0,false); }catch(e){} }
 
 /* ── 강사 플랫폼 열기: 크롬 앱 창(주소창 없음) · 크롬 없으면 기본 브라우저 ── */
+var openBusy=0;
 function openAdmin(){
+  /* [M10] 여는 중에 또 눌러도 한 번만 */
+  var nw=new Date().getTime(); if(nw-openBusy<8000) return; openBusy=nw;
   /* [M5] 이미 열린 강사 플랫폼 창이 있으면 그 창만 앞으로(새 창을 또 열지 않음) */
   try{ if(sh.AppActivate("교수전용 강의 플랫폼")){ maximizeAdmin(); say("열려 있는 창으로",1200); return; } }catch(e){}
   say("강의장 서버 찾는 중…",0);
