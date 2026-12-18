@@ -1,7 +1,8 @@
 ﻿<!DOCTYPE html>
 <html>
 <!-- ═══════════════════════════════════════════════════════════════
-     KAC 강사플랫폼 위젯 (미니)   VERSION: M34 | 2026.12.18
+     KAC 강사플랫폼 위젯 (미니)   VERSION: M35 | 2026.12.18
+     M35: 3초가 되는 순간 바로 관리 메뉴(모니터 확인을 기다리지 않음) · 누르면 파랗게, 꾹 누르는 중엔 노랗게 바뀜
      M34: 3초 꾹 누르면 강사 플랫폼도 같이 뜨던 것 — 0.8초 넘게 누른 것은 열기로 치지 않음(마우스·터치 모두)
      M33: 3초 꾹으로 관리 메뉴를 열면 강사 플랫폼도 같이 뜨던 것 고침 · 관리 메뉴 정렬(버튼 4칸 같은 너비·모니터 줄 한 줄) · 녹색 안내 글씨는 위젯 아래 따로 한 줄로(겹치지 않게)
      M32: 모니터 버튼이 겹쳐 4개로 나오던 것(같은 화면 중복 제거) · 관리 메뉴가 열리면 진행 막대 글씨 숨김
@@ -66,7 +67,7 @@ body.moving #card{ border-color:#facc15; }
 body.moving #hold, body.moving #holdT{ display:none !important; }
 #hold{ position:absolute; left:0; right:0; bottom:0; height:4px; background:#1e3358; display:none; } #hold i{ display:block; height:4px; width:0; background:#facc15; }
 #holdT{ position:absolute; right:8px; bottom:6px; font-size:10px; font-weight:bold; color:#facc15; display:none; }
-#card.press{ background:#1b3566; border-color:#4f9bff; } #card.press #ic{ top:16px; left:16px; width:60px; height:60px; } #card.press #ic img{ width:60px; height:60px; }
+#card.press{ background:#1d3b73; border-color:#4f9bff; } #card.hold{ background:#3b2f0b; border-color:#facc15; } #card.press #ic{ top:16px; left:16px; width:60px; height:60px; } #card.press #ic img{ width:60px; height:60px; }
 #bar{ display:none; position:absolute; left:0; right:0; top:92px; height:48px; background:#ffffff; border:1px solid #2a3f63; border-top:0; box-sizing:border-box; }
 body.moving #bar{ display:block; }
 .bt{ position:absolute; top:0; height:47px; line-height:47px; text-align:center; font-size:14px; font-weight:bold; color:#1e293b; }
@@ -82,7 +83,7 @@ body.moving.multi #mon{ display:block; }
 #msg{ display:none; position:absolute; left:0; right:0; top:92px; height:28px; line-height:28px; padding:0 6px; box-sizing:border-box; background:#166534; color:#fff; font-size:12px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border:1px solid #2a3f63; border-top:0; z-index:5; }
 </style>
 <script>
-var VER=34;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
+var VER=35;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
 /* [M10] 깃허브 대신 강의장 서버 — 주소는 기억해 두고, 안 열리면 Firebase(system/localServer)에서 현재 IP를 읽어 따라감 */
 var SRV_DEF="10.10.11.254";
 var FB_SRV="https://catcqna-default-rtdb.firebaseio.com/system/localServer.json";
@@ -346,10 +347,10 @@ function holdShow(on){
   try{
     var b=document.getElementById("hold"), t=document.getElementById("holdT"), i=document.getElementById("holdI");
     if(holdIv){ clearInterval(holdIv); holdIv=null; }
-    if(!on){ b.style.display="none"; t.style.display="none"; i.style.width="0"; return; }
+    if(!on){ b.style.display="none"; t.style.display="none"; i.style.width="0"; try{ var cd=document.getElementById("card"); if(cd.className==="hold") cd.className=""; }catch(x){} return; }
     holdAt=new Date().getTime(); i.style.width="0"; b.style.display="block";
     holdIv=setInterval(function(){
-      var p=(new Date().getTime()-holdAt)/HOLD_MS; if(p>0.15) t.style.display="block";
+      var p=(new Date().getTime()-holdAt)/HOLD_MS; if(p>0.15){ t.style.display="block"; try{ document.getElementById("card").className="hold"; }catch(x){} }
       i.style.width=Math.min(100,Math.round(p*100))+"%";
       if(p>=1){ clearInterval(holdIv); holdIv=null; }
     },40);
@@ -396,12 +397,21 @@ function up(){
 }
 /* [M7] 모니터 목록 — 윈도우에 물어봄(숨김 PowerShell, 관리 메뉴 열 때 한 번) */
 var mons=[];
-function readMonitors(){
+/* [M35] 모니터 목록은 미리 받아 둔 파일로 바로 그림(관리 메뉴가 3초 되는 순간 바로 뜨게). 새로 확인은 뒤에서 */
+function monTmp(){ return sh.ExpandEnvironmentStrings("%TEMP%")+"\\kac_mon.txt"; }
+function monCmd(){ var tmp=monTmp(); return "powershell -NoProfile -WindowStyle Hidden -Command \"Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.Screen]::AllScreens | ForEach-Object { '{0},{1},{2},{3},{4},{5}' -f $_.WorkingArea.X,$_.WorkingArea.Y,$_.WorkingArea.Width,$_.WorkingArea.Height,$_.Primary,$_.Bounds.Width } | Out-File -Encoding ascii '"+tmp+"'\""; }
+function monRefresh(cb){
+  try{ var t0=fso.FileExists(monTmp())?new Date(fso.GetFile(monTmp()).DateLastModified).getTime():0; sh.Run(monCmd(),0,false);
+    var n=0, iv=setInterval(function(){ n++; var t1=0; try{ t1=fso.FileExists(monTmp())?new Date(fso.GetFile(monTmp()).DateLastModified).getTime():0; }catch(e){}
+      if(t1>t0 || n>20){ clearInterval(iv); try{ readMonitors(true); }catch(e){} if(cb) cb(); } },400);
+  }catch(e){}
+}
+function readMonitors(fileOnly){
   mons=[];
   try{
-    var tmp=sh.ExpandEnvironmentStrings("%TEMP%")+"\\kac_mon.txt";
-    var cmd="powershell -NoProfile -WindowStyle Hidden -Command \"Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.Screen]::AllScreens | ForEach-Object { '{0},{1},{2},{3},{4},{5}' -f $_.WorkingArea.X,$_.WorkingArea.Y,$_.WorkingArea.Width,$_.WorkingArea.Height,$_.Primary,$_.Bounds.Width } | Out-File -Encoding ascii '"+tmp+"'\"";
-    sh.Run(cmd,0,true);
+    var tmp=monTmp();
+    if(!fileOnly && !fso.FileExists(tmp)) sh.Run(monCmd(),0,true);
+    var cmdUnused="powershell -NoProfile -WindowStyle Hidden -Command \"Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.Screen]::AllScreens | ForEach-Object { '{0},{1},{2},{3},{4},{5}' -f $_.WorkingArea.X,$_.WorkingArea.Y,$_.WorkingArea.Width,$_.WorkingArea.Height,$_.Primary,$_.Bounds.Width } | Out-File -Encoding ascii '"+tmp+"'\"";
     var t=fso.OpenTextFile(tmp,1).ReadAll().split(/\r?\n/);
     for(var i=0;i<t.length;i++){ var a=t[i].split(","); if(a.length<6) continue;
       mons.push({x:+a[0],y:+a[1],w:+a[2],h:+a[3],pri:/true/i.test(a[4]),bw:+a[5]}); }
@@ -435,7 +445,8 @@ function toMonitor(i){
 function manage(on){
   var multi=false;
   moving=!!on;   /* [M33] 모니터 확인(1~2초) 전에 먼저 '관리 중'으로 — 그 사이 손을 떼도 강사 플랫폼이 안 열리게 */
-  if(on){ multi=readMonitors()>1; } document.body.className=on?("moving"+(multi?" multi":"")):"";
+  if(on){ multi=readMonitors(true)>1; } document.body.className=on?("moving"+(multi?" multi":"")):"";
+  if(on) setTimeout(function(){ monRefresh(function(){ if(!moving) return; var m2=mons.length>1; document.body.className="moving"+(m2?" multi":""); curH=m2?H2+40:H2; try{ window.resizeTo(W,curH); }catch(e){} }); },60);
   curH=on?(multi?H2+40:H2):H;
   var mm=document.getElementById("msg"), sh2=(mm && mm.style.display==="block");
   if(mm) mm.style.top=curH+"px";
