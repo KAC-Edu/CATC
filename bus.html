@@ -223,8 +223,9 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #2a3f63;backgr
     var got=false; makeQR().then(function(){ if(got) draw(); });
     var DEMO=false, SIM=null, real=null;
     function simStart(){   // 🧪 화면 안에서만 가짜로 채워 본다(저장 안 함)
-      real = data; var codes=Object.keys(real.roster||{}).sort(function(){return Math.random()-.5;}), b={}, i=0, t0=Date.now();
-      data = { info:real.info, roster:real.roster, board:b, done:{} };
+      real = data; var ros = Object.keys(real.roster||{}).length ? real.roster : demo().roster;   // 입교자가 없으면 예시 명단으로
+      var codes=Object.keys(ros).sort(function(){return Math.random()-.5;}), b={}, i=0, t0=Date.now();
+      data = { info:real.info, roster:ros, board:b, done:{} };
       SIM = setInterval(function(){
         if (i >= codes.length - Math.max(1, Math.round(codes.length*0.08))) { clearInterval(SIM); SIM=-1; draw(); return; }
         var c=codes[i++], x=Math.random(), car = x<0.12 ? ((N%4)+1) : N;
@@ -239,7 +240,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #2a3f63;backgr
       return { info:{title:'78기 신입사원 과정 (예시)'}, roster:r, board:b, done:{} };
     }
     db().ref('bus/'+DAY).on('value', function(s){ var v=s.val()||{};
-      got=true; DEMO = !v.roster || !Object.keys(v.roster).length;
+      got=true; DEMO = !v.info && (!v.roster || !Object.keys(v.roster).length);   // 서버가 아직 아무것도 안 올렸을 때만 미리보기
       var nd = DEMO ? demo() : { info:v.info||null, roster:v.roster||{}, board:v.board||{}, done:v.done||{} };
       if (SIM) { real = nd; return; }
       data = nd;
