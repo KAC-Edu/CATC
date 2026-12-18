@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>자료 올리기 · 강사 플랫폼</title>
+<!-- [S12] 위젯 '자료 올리기' — 끌어다 놓으면 과정 자료실(비공개) 또는 교재 저장고에 저장 -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0b1a33;color:#e2e8f0;font-family:'Pretendard','맑은 고딕','Malgun Gothic',sans-serif;-webkit-user-select:none;user-select:none}
+body{display:flex;flex-direction:column;padding:14px;gap:10px}
+.hd{display:flex;align-items:center;gap:10px}
+.hd b{font-size:16px;font-weight:900;letter-spacing:-.3px}
+.hd span{font-size:12px;color:#8fbaff;font-weight:700;margin-left:auto}
+.seg{display:flex;background:#10223f;border:1px solid #2a3f63;border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;border-radius:9px;padding:8px 0;background:#223a63;color:#ffffff;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.seg button.on{background:#2f72f3;color:#fff}
+select{width:100%;padding:8px 10px;border-radius:10px;border:1px solid #2a3f63;background:#10223f;color:#fff;font:inherit;font-size:13px;font-weight:700}
+.hint{font-size:11.5px;color:#7f95bd;line-height:1.45}
+#zone{flex:1;min-height:110px;border:2px dashed #3b5b94;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:.15s;text-align:center;padding:10px}
+#zone .ic{font-size:30px}
+#zone b{font-size:14px}
+#zone small{font-size:11.5px;color:#7f95bd}
+#zone.over{border-color:#4f9bff;background:#13284d}
+#list{display:flex;flex-direction:column;gap:6px;max-height:150px;overflow:auto}
+.it{background:#10223f;border:1px solid #1e3358;border-radius:10px;padding:7px 10px;font-size:12px}
+.it .n{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .s{color:#8fbaff;margin-top:2px}
+.it.ok .s{color:#34d399}.it.bad .s{color:#f87171}
+.bar{height:4px;background:#1e3358;border-radius:4px;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#4f9bff}
+#login{display:none;text-align:center;padding:20px 6px;font-size:13.5px;line-height:1.6}
+#login button{margin-top:12px;border:0;border-radius:10px;padding:10px 16px;background:#2f72f3;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="hd"><b id="hdTitle">📥 자료 올리기</b><span id="place"></span></div>
+<div class="seg2" style="display:flex;background:#0b1a33;border:1px solid #2a3f63;border-radius:12px;padding:3px;gap:3px;margin-bottom:8px;">
+  <button id="tUp" class="on" style="flex:1;border:0;border-radius:9px;padding:8px 0;background:#2f72f3;color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer;">올리기</button>
+  <button id="tDown" style="flex:1;border:0;border-radius:9px;padding:8px 0;background:#223a63;color:#ffffff;font:inherit;font-size:13px;font-weight:800;cursor:pointer;">가져오기</button>
+</div>
+<div id="paneUp">
+<div class="seg"><button id="mLib" class="on">과정 자료실</button><button id="mStore">교재 저장고</button></div>
+<select id="course"></select>
+<select id="prof" style="display:none"></select>
+<div class="hint" id="hint"></div>
+<div id="zone"><div class="ic">📂</div><b>여기에 파일을 끌어다 놓으세요</b><small>또는 눌러서 파일 고르기 · 여러 개 가능</small></div>
+<input type="file" id="pick" multiple style="display:none">
+<div id="list"></div>
+</div>
+<div id="paneDown" style="display:none">
+<div class="hint">서버에 보관된 교재를 이 PC로 받습니다.</div>
+<input id="dSearch" type="text" placeholder="파일·교수님·과정 검색" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid #2a3f63;background:#10223f;color:#fff;font:inherit;font-size:13px;margin-bottom:8px;">
+<div id="dList" style="display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto;"></div>
+</div>
+<div id="login">강사 플랫폼에 로그인한 뒤에 올릴 수 있어요.<br><button id="goLogin">강사 플랫폼 열기</button></div>
+<button id="closeBtn" style="margin-top:4px;width:100%;border:0;border-radius:12px;padding:12px;background:#1e3358;color:#cbd5e1;font:inherit;font-size:14px;font-weight:800;cursor:pointer;">닫기</button>
+<script>
+(function(){
+  var mode='lib', info=null;
+  function $(i){ return document.getElementById(i); }
+  function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function tok(){ try{ var u=JSON.parse(localStorage.getItem('kac_local_auth_user')||'null'); return (u&&u.token)||''; }catch(e){ return ''; } }
+  function day(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  function curCourse(){ return (info&&info.courses||[]).filter(function(x){ return x.room===$('course').value; })[0]; }
+  function cname(){ var c=curCourse(); return c? c.name.replace(/\s+/g,'') : '과정미지정'; }
+  function hint(){
+    if(mode==='store'){
+      var folder = '저장고 › '+($('prof').value || '(담임 선택)');
+      $('hint').innerHTML = '서버 <b>교재 저장고</b>(담임 교수님 폴더)에만 보관합니다. 교육생에게는 안 보여요.<br>폴더: <b>'+esc(folder)+'</b><br>저장 이름 예: '+esc(day()+'_원래이름.pdf');
+    } else {
+      $('hint').innerHTML = '서버에 저장하고 <b>이 과정 교재 자료실에 바로 등록</b>됩니다. 교육생이 바로 받을 수 있고 강사 플랫폼에도 보여요.<br>저장 이름 예: '+esc(day()+'_'+cname()+'_원래이름.pdf');
+    }
+  }
+  function setMode(m){
+    mode=m; $('mLib').className=m==='lib'?'on':''; $('mStore').className=m==='store'?'on':'';
+    $('prof').style.display = (m==='store') ? 'block' : 'none';
+    $('course').style.display = (m==='store') ? 'none' : 'block';
+    hint();
+  }
+  $('mLib').onclick=function(){ setMode('lib'); }; $('mStore').onclick=function(){ setMode('store'); };
+  $('course').onchange=function(){ var c=curCourse(); if(c&&c.prof) $('prof').value=c.prof; hint(); };
+  $('prof').onchange=hint;
+  $('goLogin').onclick=function(){ location.href='/admin.html'; };
+  function load(){
+    fetch('/_drop/info',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+      info=j; $('place').textContent=j.place||'';
+      var sel=$('course'), h='';
+      (j.courses||[]).forEach(function(c){ h+='<option value="'+esc(c.room)+'">Room #'+esc(c.room)+' · '+esc(c.name||'(과정명 없음)')+'</option>'; });
+      h+='<option value="">과정 미지정</option>'; sel.innerHTML=h;
+      if(j.suggest) sel.value=j.suggest;
+      var ps=$('prof'), ph='<option value="">(담임 선택 안 함 · 과정명 폴더)</option>';
+      (j.profs||[]).forEach(function(n){ ph+='<option value="'+esc(n)+'">'+esc(n)+' 교수님</option>'; });
+      ps.innerHTML=ph;
+      var c0=curCourse(); if(c0&&c0.prof) ps.value=c0.prof;
+      hint();
+    }).catch(function(){ $('hint').textContent='서버에 연결하지 못했어요. 강의장 네트워크를 확인해 주세요.'; });
+  }
+  function upload(f){
+    var t=tok(); if(!t){ $('login').style.display='block'; return; }
+    var row=document.createElement('div'); row.className='it'; row.innerHTML='<div class="n">'+esc(f.name)+'</div><div class="s">올리는 중…</div><div class="bar"><i></i></div>';
+    $('list').insertBefore(row,$('list').firstChild);
+    var x=new XMLHttpRequest(), sel=$('course');
+    x.open('POST','/_drop/up?mode='+mode+'&room='+encodeURIComponent(sel.value)+'&prof='+encodeURIComponent($('prof').value||'')+'&name='+encodeURIComponent(f.name));
+    x.setRequestHeader('X-Session',t); x.setRequestHeader('Content-Type','application/octet-stream');
+    x.upload.onprogress=function(e){ if(e.lengthComputable) row.querySelector('.bar i').style.width=(e.loaded/e.total*100)+'%'; };
+    x.onload=function(){ var j={}; try{ j=JSON.parse(x.responseText); }catch(e){}
+      if(x.status===200&&j.ok){ row.className='it ok'; row.querySelector('.n').textContent=j.name; row.querySelector('.s').textContent='✓ '+j.where; row.querySelector('.bar i').style.width='100%'; }
+      else { row.className='it bad'; row.querySelector('.s').textContent='✕ '+(j.error||('실패 ('+x.status+')')); if(x.status===401) $('login').style.display='block'; } };
+    x.onerror=function(){ row.className='it bad'; row.querySelector('.s').textContent='✕ 서버 연결 끊김'; };
+    x.send(f);
+  }
+  function files(list){ for(var i=0;i<list.length;i++) upload(list[i]); }
+  var z=$('zone');
+  z.onclick=function(){ $('pick').click(); };
+  $('pick').onchange=function(){ files(this.files); this.value=''; };
+  ['dragenter','dragover'].forEach(function(ev){ document.addEventListener(ev,function(e){ e.preventDefault(); z.className='over'; }); });
+  ['dragleave','drop'].forEach(function(ev){ document.addEventListener(ev,function(e){ e.preventDefault(); if(ev==='drop'||e.target===z) z.className=''; }); });
+  document.addEventListener('drop',function(e){ if(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length) files(e.dataTransfer.files); });
+  $('closeBtn').onclick=function(){ try{ window.close(); }catch(e){} };
+  // [S16] 올리기 / 가져오기 탭
+  var dDataLoaded=false;
+  function setTab(t){
+    var up=(t==='up');
+    $('tUp').style.background=up?'#2f72f3':'#223a63'; $('tUp').style.color='#fff';
+    $('tDown').style.background=up?'#223a63':'#2f72f3'; $('tDown').style.color='#fff';
+    $('paneUp').style.display=up?'block':'none'; $('paneDown').style.display=up?'none':'block';
+    $('hdTitle').textContent=up?'📥 자료 올리기':'📤 교재 가져오기';
+    if(!up && !dDataLoaded){ dDataLoaded=true; loadDown(); }
+  }
+  $('tUp').onclick=function(){ setTab('up'); }; $('tDown').onclick=function(){ setTab('down'); };
+  var dAll=[];
+  function fmtKB(n){ n=Number(n)||0; return n>=1048576?(n/1048576).toFixed(1)+'MB':Math.round(n/1024)+'KB'; }
+  function drawDown(){
+    var q=($('dSearch').value||'').trim().toLowerCase();
+    var items=dAll.filter(function(x){ return !q || (x.name+' '+(x.prof||'')+' '+(x.course||'')).toLowerCase().indexOf(q)>=0; });
+    if(!items.length){ $('dList').innerHTML='<div class="hint" style="text-align:center;padding:30px 0;">보관된 교재가 없습니다.</div>'; return; }
+    $('dList').innerHTML=items.map(function(x){
+      var tag=x.kind==='store'?('저장고 · '+esc(x.prof||'')):('자료실 · '+esc(x.course||x.prof||''));
+      return '<a href="'+esc(x.url)+'" download class="it" style="text-decoration:none;display:block;">'
+        +'<div class="n" style="color:#e2e8f0;">'+esc(x.name)+'</div>'
+        +'<div class="s">⬇ '+esc(tag)+' · '+fmtKB(x.size)+'</div></a>';
+    }).join('');
+  }
+  function loadDown(){
+    $('dList').innerHTML='<div class="hint" style="text-align:center;padding:30px 0;">불러오는 중…</div>';
+    fetch('/_drop/list',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){ dAll=(j&&j.list)||[]; drawDown(); })
+      .catch(function(){ $('dList').innerHTML='<div class="hint" style="text-align:center;padding:30px 0;">목록을 불러오지 못했습니다.</div>'; });
+  }
+  $('dSearch').oninput=drawDown;
+  if(!tok()) $('login').style.display='block';
+  load();
+})();
+</script>
+</body>
+</html>
