@@ -123,16 +123,20 @@ select{width:100%;padding:8px 10px;border-radius:10px;border:1px solid #2a3f63;b
   $('closeBtn').onclick=function(){ try{ window.close(); }catch(e){} };
   /* [S19] 교재 창은 하나만 — 새 창이 뜨면 먼저 있던 창이 스스로 닫힘(여러 번 눌러도 안 쌓이게) */
   try{ if(window.BroadcastChannel){ var _me=Date.now()+Math.random(), _bc=new BroadcastChannel('kac-drop-app'); _bc.onmessage=function(e){ var d=e.data||{}; if(d.t==='hi'&&d.id!==_me){ try{_bc.close();}catch(_){} try{window.close();}catch(_){} } }; _bc.postMessage({t:'hi',id:_me}); } }catch(e){}
-  /* [S18] 창이 화면 밖(오른쪽/아래)으로 나가지 않게 스스로 맞춘다. 아래로 넘치면 '높이만' 줄여 위젯과 겹치지 않게 */
-  (function(){ function place(){ try{
+  /* [S21] 크롬이 앱 창의 '지난번 크기·위치'를 기억해 위젯 지정 위치를 무시함 → 열린 뒤 스스로 자리 잡기.
+     위젯 바로 아래(화면 오른쪽 위), 위젯과 같은 폭. 주소에 x,y,w가 오면 그 값 우선. 화면 밖·아래 넘침은 줄여서 맞춤 */
+  (function(){ var q={}; try{ location.search.replace(/[?&]([^=&]+)=([^&]*)/g,function(_,k,v){ q[k]=decodeURIComponent(v); }); }catch(e){}
+  function place(){ try{
     var L=(screen.availLeft||0), T=(screen.availTop||0), R=L+screen.availWidth, B=T+screen.availHeight;
-    var sy=window.screenY, hFit=Math.max(260, Math.min(window.outerHeight, B-sy-8));
-    if(hFit<window.outerHeight) window.resizeTo(window.outerWidth, hFit);
-    var ow=window.outerWidth, sx=window.screenX, nx=sx;
-    if(nx+ow>R) nx=R-ow; if(nx<L) nx=L;
-    if(nx!==sx) window.moveTo(nx, window.screenY);
+    var w=(+q.w)||300, x, y;
+    if(q.x!=null && q.y!=null){ x=+q.x; y=+q.y; }
+    else { var mh=(screen.isExtended?180:140); x=R-w; y=T+mh+2; }
+    if(x+w>R) x=R-w; if(x<L) x=L;
+    var h=Math.max(260, Math.min(600, B-y-8));
+    window.resizeTo(w,h); window.moveTo(x,y);
   }catch(e){} }
-  try{ window.addEventListener('load',function(){ place(); setTimeout(place,120); setTimeout(place,400); }); }catch(e){ window.onload=place; }
+  place();
+  try{ window.addEventListener('load',function(){ place(); setTimeout(place,200); setTimeout(place,700); }); }catch(e){ window.onload=place; }
   })();
   /* [S17] 가만히 두면 자동으로 닫힘(위젯 관리 메뉴처럼). 업로드 중이거나 창이 포커스 밖(파일 고르는 중)이면 안 닫음 */
   var busy=0, hasFocus=true, idleT=null, IDLE=60000;
