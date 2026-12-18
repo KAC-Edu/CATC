@@ -92,7 +92,7 @@ body.moving.multi #mon{ display:block; }
 #msg{ display:none; position:absolute; left:0; right:0; top:92px; height:28px; line-height:28px; padding:0 6px; box-sizing:border-box; background:#166534; color:#fff; font-size:12px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border:1px solid #2a3f63; border-top:0; z-index:5; }
 </style>
 <script>
-var VER=50;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
+var VER=52;   /* M7 — 올릴 때 이 숫자와 kac_widget_ver.txt 를 같이 올린다 */
 /* [M10] 깃허브 대신 강의장 서버 — 주소는 기억해 두고, 안 열리면 Firebase(system/localServer)에서 현재 IP를 읽어 따라감 */
 var SRV_DEF="10.10.11.254";
 var FB_SRV="https://catcqna-default-rtdb.firebaseio.com/system/localServer.json";
@@ -260,28 +260,57 @@ function markLatest(ok,sv){ try{ var im=document.getElementById("arImg"); if(!im
   verOk=!!ok;
   try{ var b=document.body, c=(" "+b.className+" ").replace(/ verok /g," ").replace(/^\s+|\s+$/g,""); b.className=ok?(c?c+" verok":"verok"):c; }catch(x){}
 }catch(e){} }
+var updErr="";   /* [M52] 마지막 업데이트 실패 이유 — 다음 버전 확인 때 서버로 보고(서버 모니터에 표시) */
+function errMsg(e){ try{ var m=String((e&&e.message)||e||"?").replace(/[\r\n]+/g," ").slice(0,60); if(e&&e.number) m+=" ("+(e.number>>>0).toString(16)+")"; return m; }catch(x){ return "?"; } }
+function myPid(){
+  try{ var wmi=GetObject("winmgmts:\\\\.\\root\\cimv2");
+    var ps=new Enumerator(wmi.ExecQuery("SELECT ProcessId,CommandLine FROM Win32_Process WHERE Name='mshta.exe'"));
+    for(;!ps.atEnd();ps.moveNext()){ var pr=ps.item(), c=String(pr.CommandLine||""); if(c.indexOf("강사플랫폼_위젯.hta")>-1) return pr.ProcessId; }
+  }catch(e){} return 0;
+}
 function checkUpdate(manual){
+  var r;
   try{
     if(!findServer()){ markLatest(false,0); if(manual) say("강의장 서버를 찾을 수 없어요 — 강의장 와이파이 확인",3000); return; }
-    var r=parseInt(String(httpGet(BASE+"kac_widget_ver.txt?w="+VER,false)).replace(/[^0-9]/g,""),10);
+    r=parseInt(String(httpGet(BASE+"kac_widget_ver.txt?w="+VER+(updErr?"&e="+encodeURIComponent(updErr):""),false)).replace(/[^0-9]/g,""),10);
     markLatest(!isNaN(r) && r<=VER, isNaN(r)?0:r);
     if(isNaN(r) || r<=VER){ if(manual) say("최신판입니다 (M"+VER+")",2000); return; }
-    say("새 판 M"+r+" 받는 중…",0);
+  }catch(e){ if(manual) say("업데이트 확인 실패 — 강의장 와이파이 확인",3000); return; }
+  say("새 판 M"+r+" 받는 중…",0);
+  /* [M52] 받은 새 판을 저장 — ① 지금 방식 ② 막히면 윈도우 기본 curl 로 한 번 더. 실패 이유는 서버로 보고 */
+  var tgt=tgtPath(), tmp=tgt+".new", errs=[], ok=false;
+  try{ if(fso.FileExists(tmp)) fso.DeleteFile(tmp,true); }catch(e){ errs.push("지우기:"+errMsg(e)); }
+  try{
     var body=httpGet(BASE+"kac_widget.hta",true);
-    var tgt=tgtPath(), tmp=tgt+".new";
     var st=new ActiveXObject("ADODB.Stream"); st.Type=1; st.Open(); st.Write(body); st.SaveToFile(tmp,2); st.Close();
-    if(fso.GetFile(tmp).Size<2000) throw new Error("받은 파일이 너무 작음");
-    /* [M26] 켜져 있는 위젯 파일은 윈도우가 잡고 있어 바로 바꿀 수 없었음(그래서 '업데이트 실패'가 계속 뜸).
-       → 위젯을 먼저 끄고, 2초 뒤 cmd 가 파일을 바꿔 끼운 다음 새 판으로 다시 켠다 */
-    try{ dlIco(); }catch(e){}
-    var cmd='cmd /c ping -n 3 127.0.0.1 >nul & copy /y "'+tgt+'" "'+tgt+'.bak" >nul & move /y "'+tmp+'" "'+tgt+'" >nul & start "" mshta.exe "'+tgt+'"';
-    sh.Run(cmd,0,false);
-    window.close();
-  }catch(e){
-    /* [M25] 그래도 자동 업데이트가 안 되면 새 판 묶음을 브라우저로 받게 안내 */
-    if(manual && BASE){ say("업데이트 실패 — 새 판 받는 중(압축 풀고 실행)",6000); try{ sh.Run('"'+BASE+'KAC_강사플랫폼_위젯.zip"',1,false); }catch(x){} }
-    else say(manual?"업데이트 확인 실패 — 인터넷 연결을 확인하세요":"업데이트 못 받음 — 나중에 다시 시도",3000);
-  }   /* [M9] 실패하면 '받는 중' 글씨가 남아 있던 것 */
+    if(fso.GetFile(tmp).Size<2000) throw new Error("파일이 작음");
+    ok=true;
+  }catch(e){ errs.push("저장A:"+errMsg(e)); }
+  if(!ok){
+    try{
+      try{ if(fso.FileExists(tmp)) fso.DeleteFile(tmp,true); }catch(x){}
+      var curl=sh.ExpandEnvironmentStrings("%SystemRoot%")+"\\System32\\curl.exe";
+      if(!fso.FileExists(curl)) throw new Error("curl 없음");
+      sh.Run('"'+curl+'" -s -f -o "'+tmp+'" "'+BASE+'kac_widget.hta?t='+(new Date().getTime())+'"',0,true);
+      if(!fso.FileExists(tmp)) throw new Error("파일 없음");
+      if(fso.GetFile(tmp).Size<2000) throw new Error("파일이 작음");
+      ok=true;
+    }catch(e){ errs.push("저장B:"+errMsg(e)); }
+  }
+  if(!ok){
+    updErr=errs.join(" | ").slice(0,150);
+    say("업데이트 실패 — "+updErr,6000);
+    if(manual && BASE){ try{ sh.Run('"'+BASE+'KAC_강사플랫폼_위젯.zip"',1,false); }catch(x){} }
+    return;
+  }
+  try{ dlIco(); }catch(e){}
+  /* [M52] 바꿔 끼우기 — 같은 위젯은 하나만 뜨는 설정(singleinstance)이라, 옛 위젯이 완전히 꺼진 걸 확인한 뒤 교체하고 다시 켠다 */
+  var pid=myPid();
+  var wait=pid ? ('for /l %i in (1,1,25) do @(tasklist /fi "pid eq '+pid+'" 2>nul | find " '+pid+' " >nul && ping -n 2 127.0.0.1 >nul) & taskkill /f /pid '+pid+' >nul 2>&1 & ') : 'ping -n 4 127.0.0.1 >nul & ';
+  var cmd='cmd /c '+wait+'copy /y "'+tgt+'" "'+tgt+'.bak" >nul & move /y "'+tmp+'" "'+tgt+'" >nul & start "" mshta.exe "'+tgt+'"';
+  try{ sh.Run(cmd,0,false); }catch(e){ updErr="교체:"+errMsg(e); say("업데이트 실패 — "+updErr,6000); return; }
+  updErr="";
+  window.close();
 }
 
 /* [M6] 강사 플랫폼 창을 찾아 최대화(크롬이 예전 창 크기를 기억해 반쪽으로 열리던 문제) */
@@ -510,6 +539,7 @@ window.onload=function(){
     window.close(); return;
   }
   loadPos();
+  try{ if(fso.FileExists(tgtPath()+".new")) updErr="교체:새 판 파일이 그대로 남음(옛 위젯이 안 꺼졌거나 파일 잠김)"; }catch(e){}   /* [M52] */
   document.onmousedown=down;
   document.onmousemove=move;
   document.onmouseup=up;
