@@ -206,7 +206,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #2a3f63;backgr
         if (notOn.length && !confirm('미탑승 '+notOn.length+'명이 있습니다. 그래도 출발 확인할까요?')) return;
         db().ref('bus/'+DAY+'/done/'+N).set({ at: firebase.database.ServerValue.TIMESTAMP, miss: notOn.length }); };
     }
-    makeQR().then(draw);
+    var got=false; makeQR().then(function(){ if(got) draw(); });
     var DEMO=false;
     function demo(){   // 명단이 아직 없을 때 화면 모양을 보여 주는 예시(가짜 코드, 저장 안 함)
       var r={}, b={}, t=Date.now()-20*60000;
@@ -215,10 +215,10 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #2a3f63;backgr
       return { info:{title:'78기 신입사원 과정 (예시)'}, roster:r, board:b, done:{} };
     }
     db().ref('bus/'+DAY).on('value', function(s){ var v=s.val()||{};
-      DEMO = !v.roster || !Object.keys(v.roster).length;
+      got=true; DEMO = !v.roster || !Object.keys(v.roster).length;
       data = DEMO ? demo() : { info:v.info||null, roster:v.roster||{}, board:v.board||{}, done:v.done||{} };
       if (DEMO) { for (var c in data.board) hv[c+'|']='manual'; draw(); } else verify(); },
-      function(e){ DEMO=true; data=demo(); for (var c in data.board) hv[c+'|']='manual'; draw(); });
+      function(e){ got=true; DEMO=true; data=demo(); for (var c in data.board) hv[c+'|']='manual'; draw(); });
   }
 })();
 </script>
