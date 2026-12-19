@@ -274,20 +274,41 @@ details.ok{background:#fff;border-radius:18px;margin-top:12px}details.ok summary
         + (!S.anyAs&&tot?'<div class="warn" style="cursor:default"><span>호차 배정표가 아직 없습니다</span></div>':'')
         + (warnN?'<div class="warn" id="warnB"><span>!   다른 호차 QR 인식  '+warnN+'건</span><span>확인 ›</span></div>':'')
         + filt(list.length) + rows(list,'all')
-        + '<button class="btn'+(all4?'':' off')+'" id="legBtn">'+(all4?'다음 구간 탑승 확인 시작':'전 호차 탑승 완료 대기')+'</button>'
-        + (all4?'':'<button class="link" id="legForce" style="font-size:14px;color:var(--gray)">완료 전이지만 다음 구간 시작</button>')
+        + '<button class="btn" id="legBtn">다음 구간 시작</button>'
+        + '<button class="link" id="legName">지금 구간 이름 바꾸기</button>'
         + (PRACTICE?'<button class="btn lt" id="simBtn">↻ 연습 처음부터 다시</button>':'')
         + '<div class="foot">다음 구간을 시작하면 모든 교육생이 다시 QR을 찍습니다. 지난 구간 결과는 따로 보관됩니다.</div>';
       [].forEach.call(document.querySelectorAll('.car'), function(el){ el.onclick=function(){ goCar(+el.getAttribute('data-n')); }; });
       var wb=document.getElementById('warnB'); if(wb) wb.onclick=function(){ alert(S.codes.map(function(c){return S.P[c];}).filter(isWrong).map(function(p){ return p.c+' · '+p.as+'호차 배정 → '+p.on+'호차 QR'; }).join('\n')); };
       wire(S);
-      function nextLeg(){ if(blocked()) return;
-        var nm=prompt('다음 구간 이름 (예: 김포공항 → 식당)', ''); if(nm===null) return;
-        var lg=legOf(), up={}; up['hist/'+lg.n]={ name:lg.name, end: firebase.database.ServerValue.TIMESTAMP, ok:okN, tot:tot, miss:miss.map(function(p){return p.c;}).join(',') };
-        up['leg']={ n:lg.n+1, name:String(nm).slice(0,40), at: firebase.database.ServerValue.TIMESTAMP };
+      function save(name, next){
+        var lg=legOf();
+        if (PRACTICE) { if(next){ data.done={ leg:{ n:lg.n+1, name:name } }; simStart(); } else { data.done.leg={ n:lg.n, name:name }; draw(); } return; }
+        var up={};
+        if (next) { up['hist/'+lg.n]={ name:lg.name, end: firebase.database.ServerValue.TIMESTAMP, ok:okN, tot:tot, miss:miss.map(function(p){return p.c;}).join(',') };
+          up['leg']={ n:lg.n+1, name:name, at: firebase.database.ServerValue.TIMESTAMP }; }
+        else up['leg/name']=name;
         db().ref('bus/'+DAY+'/done').update(up); }
-      document.getElementById('legBtn').onclick=function(){ if(all4) nextLeg(); };
-      var lf=document.getElementById('legForce'); if(lf) lf.onclick=function(){ if(confirm('아직 탑승 완료되지 않은 호차가 있습니다. (미확인 '+miss.length+'명)\n그래도 다음 구간을 시작할까요?')) nextLeg(); };
+      document.getElementById('legBtn').onclick=function(){
+        if (!all4 && !confirm('아직 탑승 완료되지 않은 호차가 있습니다 (미확인 '+miss.length+'명).\n그래도 다음 구간을 시작할까요?')) return;
+        legForm('다음 구간 시작', (legOf().name.split(' → ')[1]||''), '', function(nm){ save(nm, true); }); };
+      document.getElementById('legName').onclick=function(){ var pr=legOf().name.split(' → ');
+        legForm('지금 구간 이름', pr[0]||'', pr[1]||'', function(nm){ save(nm, false); }); };
+    }
+    function legForm(title, a, b, cb){   // 출발·도착만 넣으면 '출발 → 도착'
+      var w=document.createElement('div'); w.style.cssText='position:fixed;inset:0;background:rgba(8,23,42,.6);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px';
+      w.innerHTML='<div style="background:#fff;border-radius:22px;padding:22px;width:100%;max-width:380px"><b style="font-size:20px">'+esc(title)+'</b>'
+        +'<div style="color:var(--gray);font-size:14px;margin:6px 0 4px">출발지와 도착지만 넣으면 화살표가 자동으로 붙습니다</div>'
+        +'<input id="lgA" placeholder="출발 (예: 청주)" value="'+esc(a)+'" style="font-size:20px;height:56px"><div style="text-align:center;font-size:22px;color:var(--blue);margin:6px 0 -6px">↓</div>'
+        +'<input id="lgB" placeholder="도착 (예: 김포공항)" value="'+esc(b)+'" style="font-size:20px;height:56px">'
+        +'<div id="lgP" style="text-align:center;font-weight:800;font-size:18px;margin:14px 0 2px;min-height:24px"></div>'
+        +'<div style="display:flex;gap:8px"><button class="btn lt" id="lgN" style="background:#EAF0FF">취소</button><button class="btn" id="lgY">'+(title==='다음 구간 시작'?'시작':'저장')+'</button></div></div>';
+      document.body.appendChild(w);
+      var A=w.querySelector('#lgA'), B=w.querySelector('#lgB'), P=w.querySelector('#lgP');
+      function nm(){ var x=A.value.trim().replace(/→/g,''), y=B.value.trim().replace(/→/g,''); return (x&&y? x+' → '+y : x||y).slice(0,40); }
+      function pv(){ P.textContent = nm(); } A.oninput=pv; B.oninput=pv; pv(); (a?B:A).focus();
+      w.querySelector('#lgN').onclick=function(){ w.remove(); };
+      w.querySelector('#lgY').onclick=function(){ var n=nm(); if(!n){ A.focus(); return; } w.remove(); cb(n); };
     }
     function goCar(n){ if (PRACTICE) { setN(n); return; } location.href = location.pathname + '?lead=' + n; }
     function setN(n){ N = n; ALL = N==='all'; bigQR=false; FG=0; url = location.origin + location.pathname + '?bus=' + N + '&d=' + DAY; qrImg=''; makeQR().then(draw); draw(); scrollTo(0,0); }
