@@ -214,7 +214,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #2a3f63;backgr
       app.innerHTML = banner() + head(S, N+'호차')
         + (qrImg?'<div class="qr" id="qrBox" style="cursor:pointer;'+(bigQR?'max-width:100%':'max-width:200px')+'"><img src="'+qrImg+'" alt="'+N+'호차 탑승 QR"></div><div class="muted">교육생은 탈 때 이 QR을 찍습니다 · QR을 누르면 크게 / 작게</div>':'')
         + '<div style="margin-top:12px"><span class="big '+(cs.miss.length?'':'ok')+'">'+cs.ok.length+'</span><span style="font-size:22px;font-weight:900;color:#8fbaff"> / '+cs.as.length+'명 확인</span>'
-        + '<div style="margin-top:4px;font-size:18px;font-weight:900" class="'+(cs.miss.length?'bad':'ok')+'">'+(cs.miss.length?'미확인 '+cs.miss.length+'명':'전원 확인')+'</div></div>'
+        + '<div style="margin-top:4px;font-size:18px;font-weight:900" class="'+(cs.miss.length?'bad':'ok')+'">'+(!cs.as.length?'명단 없음':cs.miss.length?'미확인 '+cs.miss.length+'명':'전원 확인')+'</div></div>'
         + (S.anyAs?'':'<div class="muted mid" style="margin-top:6px">호차 배정표가 아직 없어 전체 인원 기준으로 보여 줍니다</div>')
         + (cs.done?'<div style="margin-top:8px" class="tag">✓ 점호 완료 '+hm(cs.done.at)+' · 실인원 '+(cs.done.cnt||'')+'명</div>':'') + '</div>'
         + '<div class="card">'+filt(S)+'<div style="font-weight:900" class="bad">미확인 '+miss.length+'명</div><div class="muted">줄을 누르면 직접 확인 처리 (차 안에 있는데 QR을 못 찍은 경우)</div>'
@@ -240,8 +240,8 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #2a3f63;backgr
       var byCar=''; cars.concat([0]).forEach(function(n){ var l=fg(miss.filter(function(p){ return p.as===n; })); if(!l.length) return;
         byCar += '<div style="font-weight:900;margin-top:10px">'+(n?n+'호차':'미배정')+' '+l.length+'명</div>'+tbl(l,['상태',why]); });
       app.innerHTML = banner() + head(S, '전체 현황')
-        + '<div style="margin-top:12px"><span class="big '+(miss.length?'':'ok')+'">'+ok+'</span><span style="font-size:22px;font-weight:900;color:#8fbaff"> / '+tot+'명 확인</span>'
-        + '<div style="margin-top:4px;font-size:18px;font-weight:900" class="'+(miss.length?'bad':'ok')+'">'+(miss.length?'전체 미확인 '+miss.length+'명':'전원 확인')+' · 점호 완료 '+doneN+' / 4대</div></div></div>'
+        + '<div style="margin-top:12px"><span class="big '+(miss.length||!tot?'':'ok')+'">'+ok+'</span><span style="font-size:22px;font-weight:900;color:#8fbaff"> / '+tot+'명 확인</span>'
+        + '<div style="margin-top:4px;font-size:18px;font-weight:900" class="'+(miss.length?'bad':'ok')+'">'+(!tot?'명단 없음':miss.length?'전체 미확인 '+miss.length+'명':'전원 확인')+' · 점호 완료 '+doneN+' / 4대</div></div></div>'
         + '<div class="card"><table><thead><tr><th>호차</th><th>확인/배정</th><th>상태</th></tr></thead><tbody>'+rows+'</tbody></table>'
         + (una.length&&S.anyAs?'<div class="muted mid" style="margin-top:8px">호차 미배정 '+una.length+'명 — 강사플랫폼 탑승코드 명단에서 배정해 주세요</div>':'')
         + (!S.anyAs&&tot?'<div class="muted mid" style="margin-top:8px">호차 배정표가 아직 없습니다</div>':'') + '</div>'
