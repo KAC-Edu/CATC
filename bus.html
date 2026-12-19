@@ -110,6 +110,18 @@ input{border-color:#2B4166}
 
   /* ── 인솔자 화면 ── */
   if (Q.get('lead')==='0' || Q.has('none')) { app.innerHTML = topBar('버스 탑승 확인') + '<div class="empty" style="padding:60px 0">해당 없음<br><small>1~4호차만 운영합니다</small></div>'; return; }
+  /* [S27] 인솔자 바로가기(QR·링크): bus.html?pick → 담당 호차 고르기. 고른 호차는 이 폰에 기억 */
+  if (Q.has('pick')) {
+    var last = ls('kac_bus_lead') || '';
+    app.innerHTML = topBar('버스 탑승 확인', '인솔자', '') + '<div class="ttl">담당 호차를 고르세요</div><div class="dsc">고른 화면이 바로 열립니다. 다음부터는 마지막으로 고른 호차가 위에 표시됩니다.</div>'
+      + (last ? '<button class="btn" data-l="'+esc(last)+'" style="margin-bottom:16px">'+(last==='all'?'전체 현황':last+'호차')+' 계속하기</button>' : '')
+      + '<div class="box">'+[1,2,3,4].map(function(n){ return '<div class="car" data-l="'+n+'"><b>'+n+'호차</b><span style="width:auto;color:var(--gray);font-size:15px">인솔자 화면</span><i style="margin-left:auto">›</i></div>'; }).join('')
+      + '<div class="car" data-l="all"><b style="width:auto">전체 현황</b><span style="width:auto;color:var(--gray);font-size:15px;margin-left:12px">총괄</span><i style="margin-left:auto">›</i></div></div>'
+      + '<button class="btn lt" data-l="practice">연습 화면</button>';
+    [].forEach.call(document.querySelectorAll('[data-l]'), function(el){ el.onclick=function(){ var v=el.getAttribute('data-l');
+      if (v==='practice') { location.href='bus.html?practice'; return; } ls('kac_bus_lead', v); location.href='bus.html?lead='+v; }; });
+    return;
+  }
   var PRACTICE = Q.has('practice');
   if (PRACTICE && !Q.get('lead')) { lead(1); return; }
   var LEAD = Q.get('lead')==='all' ? 'all' : (+Q.get('lead') || 0);
