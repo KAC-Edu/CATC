@@ -89,6 +89,9 @@ body{word-break:keep-all;padding-left:max(12px,3.5vw);padding-right:max(12px,3.5
 .btn{font-size:clamp(15px,4.6vw,18px);white-space:nowrap}
 .ttl{font-size:clamp(21px,6.6vw,26px)}.tk .hd b{font-size:clamp(26px,8.4vw,33px)}.tk .bd b{font-size:clamp(32px,10.5vw,42px)}
 @media (max-width:340px){.row span:not(.pill){display:none}.lh button{padding:0 6px}}
+/* [S29] 지금 보는 호차를 크게(호차마다 다른 색) */
+.carno{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:18px;color:#fff;padding:12px 16px;margin:0 0 14px;border:1.5px solid rgba(0,0,0,.25)}
+.carno b{font-size:clamp(40px,13vw,56px);font-weight:900;line-height:1;letter-spacing:-1px}.carno span{font-size:clamp(14px,4.2vw,17px);font-weight:700;opacity:.92;white-space:nowrap}
 </style>
 </head><body>
 <div id="app"><div class="empty" style="padding:60px 0">불러오는 중…</div></div>
@@ -253,6 +256,8 @@ body{word-break:keep-all;padding-left:max(12px,3.5vw);padding-right:max(12px,3.5
     }
     function CARS(){ return Math.min(10, Math.max(1, +((data.info||{}).cars) || 4)); }
     function carList(){ var a=[]; for (var i=1;i<=CARS();i++) a.push(i); return a; }
+    var CARCOL=['#144EDF','#D9381E','#0F8A5F','#B8860B','#7B3FC4','#C2185B','#00838F','#5D4037','#455A64','#E65100'];
+    function carCol(n){ return CARCOL[(n-1)%CARCOL.length]; }
     function legOf(){ var l=(data.done||{}).leg; return { n:(l&&+l.n)||1, name:(l&&l.name)||'' }; }
     function calc(){
       var r=data.roster||{}, b=data.board||{}, L=legOf().n, codes=Object.keys(r).sort(sortCodes), P={};
@@ -275,7 +280,7 @@ body{word-break:keep-all;padding-left:max(12px,3.5vw);padding-right:max(12px,3.5
     function head(){ var lg=legOf(), title=((data.info||{}).title||'버스 탑승 확인').replace(/\s*\(.*\)$/,'');
       return topBar(title, PRACTICE?'연습 · 저장 안 됨':(ALL?'총괄':N+'호차 인솔자'), PRACTICE?'p-gray':'')
         + routeBar(lg.name, lg.n)
-        + (PRACTICE || CARS()>4 ? '<div class="tabs'+(CARS()>4?' many':'')+'">'+['all'].concat(carList()).map(function(n){ return '<button class="tabB'+(String(N)===String(n)?' on':'')+'" data-n="'+n+'">'+(n==='all'?'전체':n+'호차')+'</button>'; }).join('')+'</div>' : ''); }
+        + (PRACTICE || CARS()>4 ? '<div class="tabs'+(CARS()>4?' many':'')+'">'+['all'].concat(carList()).map(function(n){ return '<button class="tabB'+(String(N)===String(n)?' on':'')+'" data-n="'+n+'"'+(String(N)===String(n)&&n!=='all'?' style="background:'+carCol(n)+';border-color:'+carCol(n)+'"':'')+'>'+(n==='all'?'전체':n+'호차')+'</button>'; }).join('')+'</div>' : ''); }
     function sum(t, st, k, n, m){ return '<div class="sum"><div class="h">'+t+'<span>'+st+'</span></div><div class="n"><b>'+k+'</b><i>/ '+n+'명</i><em>'+(n?'미확인 '+m+'명':'명단 없음')+'</em></div><div class="bar"><div style="width:'+(n?Math.round(100*k/n):0)+'%"></div></div></div>'; }
     function filt(cnt){ return '<div class="lh"><b class="'+(cnt?'m':'')+'">미확인 '+cnt+'명</b>'+['전체','일반직','안전직'].map(function(t,j){ return '<button class="fB'+(FG===j?' on':'')+'" data-j="'+j+'">'+t+'</button>'; }).join('')+'</div>'; }
     function rows(list, mode){
@@ -293,7 +298,7 @@ body{word-break:keep-all;padding-left:max(12px,3.5vw);padding-right:max(12px,3.5
       S.codes.forEach(function(c){ var p=S.P[c]; if(p.as){ tot++; if(p.on===p.as) totOk++; } });
       if (!S.anyAs) { cs = { as:[], ok:[], miss:[], wrong:[], done:cs.done }; S.codes.forEach(function(c){ var p=S.P[c]; cs.as.push(p); (p.on?cs.ok:cs.miss).push(p); }); }
       if (bigQR) {
-        app.innerHTML = head() + '<div style="text-align:center;font-size:36px;font-weight:800;color:var(--blue);margin:6px 0 16px">'+N+'호차</div>'
+        app.innerHTML = head() + '<div class="carno" style="background:'+carCol(N)+'"><b>'+N+'호차</b><span>탑승 QR</span></div>'
           + '<div class="bigqr">'+(qrImg?'<img src="'+qrImg+'" alt="'+N+'호차 탑승 QR">':'<div class="empty">QR을 만들지 못했습니다</div>')+'</div>'
           + '<div style="text-align:center;font-size:19px;font-weight:700;margin-top:18px">탑승할 때 이 QR을 찍어 주세요</div>'
           + (PRACTICE?'<div class="foot">연습용 QR입니다</div>':'') + '<button class="btn" id="backB">명단으로 돌아가기</button>';
@@ -301,6 +306,7 @@ body{word-break:keep-all;padding-left:max(12px,3.5vw);padding-right:max(12px,3.5
       var warnL = cs.wrong.concat(cs.miss.filter(isWrong));
       var miss=sortW(fg(cs.miss)), can = cs.as.length && !cs.miss.length && !cs.wrong.length && !cs.done;
       app.innerHTML = head()
+        + '<div class="carno" style="background:'+carCol(N)+'"><b>'+N+'호차</b><span>인솔자 화면</span></div>'
         + sum(N+'호차 탑승 확인', cs.done?'탑승 완료':'탑승 확인 중', cs.ok.length, cs.as.length, cs.miss.length)
         + (S.anyAs||!S.codes.length?'':'<div class="warn" style="cursor:default">호차 배정표가 아직 없어 전체 인원으로 보여 줍니다</div>')
         + '<div class="box qrc" id="qrB">'+(qrImg?'<img src="'+qrImg+'" alt="">':'')+'<div><b>탑승 QR 크게 보기</b><span>명단을 숨기고 표시합니다</span></div><i>›</i></div>'
@@ -322,7 +328,7 @@ body{word-break:keep-all;padding-left:max(12px,3.5vw);padding-right:max(12px,3.5
       S.codes.forEach(function(c){ var p=S.P[c]; if(p.as ? p.on===p.as : p.on) okN++; else miss.push(p); if(isWrong(p)) warnN++; });
       carList().forEach(function(n){ var cs=carStat(S,n); if(cs.as.length) need++; if(cs.done) doneN++;
         var pl = cs.miss.length ? '<span class="pill p-red">미확인 '+cs.miss.length+'명</span>' : cs.done ? '<span class="pill p-green">탑승 완료</span>' : cs.as.length ? '<span class="pill p-amber">실인원 대기</span>' : '<span class="pill p-gray">배정 없음</span>';
-        cars += '<div class="car" data-n="'+n+'"><b>'+n+'호차</b><span>'+cs.ok.length+' / '+cs.as.length+'</span>'+pl+'<i>›</i></div>'; });
+        cars += '<div class="car" data-n="'+n+'"><b style="color:'+carCol(n)+'">'+n+'호차</b><span>'+cs.ok.length+' / '+cs.as.length+'</span>'+pl+'<i>›</i></div>'; });
       var una=S.codes.filter(function(c){ return !S.P[c].as; }).length;
       var list=sortW(fg(miss)), all4 = need && doneN>=need;
       app.innerHTML = head()
