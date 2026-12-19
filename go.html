@@ -393,6 +393,7 @@ body{ display:flex; align-items:center; justify-content:center; padding:16px; bo
 (function(){
   var T0 = Date.now();
   var p = new URLSearchParams(location.search);
+  if (/^bus/.test(p.get('menu') || '')) return;   // [S28] 버스 인솔자 링크는 맨 위에서 따로 처리(서버로 안 넘김)
   if (p.get('menu') === 'ceo' || p.get('view') === 'ceo') { location.replace('ceo/' + (p.get('view') === 'ceo' ? 'view.html' : 'ask.html')); return; }   // [M18] 원본 화면을 그대로 뜬 전용 쪽으로   // [K620] CEO와의 대화 — 와이파이 없이도 열림
   var to = String(p.get('to') || '');
   if (!/^[A-Za-z0-9_\-]+\.html$/.test(to)) to = 'index.html';     // 같은 폴더의 화면만
