@@ -239,7 +239,7 @@ input{border-color:#2B4166}
       return '<div class="box">'+list.map(function(p){
         var w=isWrong(p), st = w ? p.on+'호차 QR' : p.off ? '하차' : mode==='car' ? '미확인' : (p.as? p.as+'호차 배정' : '미배정');
         var act = mode==='car' ? (w?'위치 확인':'직접 확인') : (p.as? p.as+'호차 ›' : '미배정');
-        return '<div class="row" data-c="'+esc(p.c)+'" data-as="'+p.as+'"><b>'+esc(p.c)+'</b><span class="'+(w||p.off?'a':'')+'">'+st+'</span><span class="pill">'+act+'</span></div>'; }).join('')+'</div>'; }
+        return '<div class="row" data-c="'+esc(p.c)+'" data-as="'+p.as+'"><b>'+esc(p.c)+'</b><span class="'+(w||p.off?'a':(st==='미확인'?'m':''))+'">'+st+'</span><span class="pill">'+act+'</span></div>'; }).join('')+'</div>'; }
     function okList(list){ return '<details class="ok"'+(showOk?' open':'')+' id="okD"><summary>확인 명단 '+list.length+'명 보기</summary><div class="box" style="margin:0">'
       + (list.length ? sortCodes && list.slice().sort(function(a,b){return sortCodes(a.c,b.c);}).map(function(p){ return '<div class="row"><b>'+esc(p.c)+'</b><span>'+(ALL?p.on+'호차 · ':'')+hm(p.at)+(p.man?' · 직접 확인':'')+'</span></div>'; }).join('') : '<div class="empty">아직 없습니다</div>') + '</div></details>'; }
 
