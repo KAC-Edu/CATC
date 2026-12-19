@@ -175,12 +175,12 @@ body{word-break:keep-all;padding-left:max(12px,3.5vw);padding-right:max(12px,3.5
         if (cur && (cur.l||1)!==L) cur=null; draw(msg); }).catch(function(){ draw(msg); }); }
     document.addEventListener('visibilitychange', function(){ if(!document.hidden) refresh(); });
     function draw(msg){
-      var on = cur && !cur.off, off = cur && cur.off;
+      var on = cur && !cur.off && !(as && cur.b!==as), wrongOn = cur && !cur.off && as && cur.b!==as, off = cur && cur.off;
       app.innerHTML = topBar(title||'버스 탑승 확인') + routeBar(legName, L)
         + '<div class="ttl">'+(on?'탑승이 확인됐어요':'내 탑승권')+'</div><div class="dsc">'+(on?'인솔자가 요청하면 이 화면을 보여 주세요.':'배정된 버스에서 QR을 찍어 주세요.')+'</div>'
         + '<div class="tk"><div class="hd"><div><small>배정 차량</small><b>'+(as?as+'호차':'배정 전')+'</b></div>'+LOGO+'</div>'
         + '<div class="bd"><small>내 탑승 코드</small><b>'+esc(me.code)+'</b>'
-        + '<span class="pill '+(on?(as&&cur.b!==as?'p-amber':'p-green'):off?'p-amber':'')+'">'+(on?'✓ '+cur.b+'호차 탑승 완료 '+hm(cur.at):off?'하차 중':'탑승 전')+'</span></div></div>'
+        + '<span class="pill '+(on?'p-green':wrongOn?'p-red':off?'p-amber':'')+'">'+(on?'✓ '+cur.b+'호차 탑승 완료 '+hm(cur.at):wrongOn?'✕ '+cur.b+'호차는 배정 버스가 아님':off?'하차 중':'탑승 전')+'</span></div></div>'
         + (msg?'<div class="msg">'+esc(msg)+'</div>':'')
         + '<button class="btn" id="scan">버스 QR 찍기</button>'
         + (on ? '<button class="btn lt" id="off">잠깐 내리기 (휴게소)</button>' : '')
@@ -193,8 +193,8 @@ body{word-break:keep-all;padding-left:max(12px,3.5vw);padding-right:max(12px,3.5
     var snd=null; try{ snd=new Audio('beep_tidik.mp3'); snd.preload='auto'; }catch(e){}
     function unlock(){ try{ if(snd){ snd.muted=true; var p=snd.play(); if(p&&p.then) p.then(function(){ snd.pause(); snd.currentTime=0; snd.muted=false; }).catch(function(){ snd.muted=false; }); } }catch(e){} }
     function fx(b, a){ var el=document.getElementById('okfx'); if(!el){ el=document.createElement('div'); el.id='okfx'; document.body.appendChild(el); }
-      var wrong = a && a!==b; el.style.background = wrong ? '#B45309' : '#0F8A5F';
-      el.innerHTML = '<b>'+(wrong?'!':'✓')+'</b><div>'+b+'호차 탑승 완료</div>'+(wrong?'<p>배정 버스는 '+a+'호차입니다<br>인솔자에게 확인해 주세요</p>':'<p>'+esc(me.code)+'</p>');
+      var wrong = a && a!==b; el.style.background = wrong ? '#BB3029' : '#0F8A5F';
+      el.innerHTML = wrong ? '<b>✕</b><div>해당 버스가 아닙니다</div><p style="font-size:clamp(20px,6.4vw,28px);font-weight:900">배정 버스는 '+a+'호차입니다</p><p>확인 후 '+a+'호차에 타서 다시 QR을 찍어 주세요</p>' : '<b>✓</b><div>'+b+'호차 탑승 완료</div><p>'+esc(me.code)+'</p>';
       el.style.display='flex'; try{ if(snd){ snd.currentTime=0; snd.play().catch(function(){}); } }catch(e){} if(navigator.vibrate) try{ navigator.vibrate(wrong?[80,60,80]:80); }catch(e){}
       clearTimeout(fx.t); fx.t=setTimeout(function(){ el.style.display='none'; }, wrong?3500:1800); el.onclick=function(){ el.style.display='none'; }; }
     function board(b, d){
@@ -203,7 +203,7 @@ body{word-break:keep-all;padding-left:max(12px,3.5vw);padding-right:max(12px,3.5
       Promise.all([base.child('done/leg').once('value'), base.child('roster/'+me.code+'/c').once('value')]).then(function(v){
         var L0=(v[0].val()&&+v[0].val().n)||1, a=+v[1].val()||0;
         return base.child('board/'+me.code).set({ b: b, l: L0, at: firebase.database.ServerValue.TIMESTAMP, k: me.k || '', off: false }).then(function(){
-          fx(b, a); refresh(a && a!==b ? '배정된 버스는 '+a+'호차입니다. 지금 '+b+'호차 QR을 찍었습니다. 인솔자에게 확인해 주세요.' : ''); });
+          fx(b, a); refresh(a && a!==b ? '해당 버스가 아닙니다. 배정 버스는 '+a+'호차입니다. 확인 후 '+a+'호차에 타서 다시 QR을 찍어 주세요.' : ''); });
       }).catch(function(){ draw('저장하지 못했습니다. 인터넷을 확인해 주세요.'); });
     }
     draw(); refresh();
