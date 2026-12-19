@@ -6,7 +6,7 @@
 <title>버스 탑승 확인</title>
 <!-- [S23] 버스 탑승 확인 — 이름은 다루지 않는다. 코드(일반-3)·호차·시각만 Firebase bus/날짜 에 오간다.
      교육생: bus.html (카메라로 버스 QR 찍기) / bus.html?bus=N&d=날짜 (QR 링크) / bus.html?save=코드&k=열쇠&back=주소 (입교등록 때 한 번)
-     인솔자: bus.html?lead=N -->
+     인솔자: bus.html?lead=N / 총괄: bus.html?lead=all -->
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app-check.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -69,7 +69,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #2a3f63;backgr
 
   /* ── 인솔자 화면 ── */
   if (Q.get('lead')==='0' || Q.has('none')) { app.innerHTML='<div class="card" style="text-align:center;padding:40px 16px"><div style="font-size:44px">🚌</div><b>해당 없음</b><div class="muted" style="margin-top:6px">이번 이동은 1~4호차만 운영합니다.</div></div>'; return; }
-  var LEAD = +Q.get('lead') || 0;
+  var LEAD = Q.get('lead')==='all' ? 'all' : (+Q.get('lead') || 0);
   if (LEAD) { lead(LEAD); return; }
 
   /* ── 교육생 화면 ── */
@@ -83,7 +83,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #2a3f63;backgr
     var cur = null, offT = null;
     /* 140명이 동시에 붙어 있지 않게: 교육생 화면은 계속 연결하지 않고, 읽기·쓰기 할 때만 잠깐 붙었다가 15초 뒤 끊는다 */
     function online(){ try{ firebase.database().goOnline(); }catch(e){} clearTimeout(offT); offT=setTimeout(function(){ try{ firebase.database().goOffline(); }catch(e){} }, 15000); }
-    function refresh(){ online(); db().ref('bus/'+DAY+'/board/'+me.code).once('value').then(function(s){ cur = s.val(); draw(); }).catch(function(){}); }
+    function refresh(){ online(); Promise.all([db().ref('bus/'+DAY+'/board/'+me.code).once('value'), db().ref('bus/'+DAY+'/done/leg').once('value')]).then(function(v){ cur = v[0].val(); var L=(v[1].val()&&+v[1].val().n)||1; if (cur && (cur.l||1)!==L) cur=null; draw(); }).catch(function(){}); }
     document.addEventListener('visibilitychange', function(){ if(!document.hidden) refresh(); });
     refresh();
     online(); db().ref('bus/'+DAY+'/info').once('value').then(function(s){ var i=s.val(); var t=document.getElementById('ttl'); if(t&&i&&i.title) t.textContent=i.title; });
@@ -103,8 +103,12 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #2a3f63;backgr
     }
     function board(b, d){
       if (d && d !== DAY) { draw('오늘 버스 QR이 아닙니다'); return; }
-      online(); db().ref('bus/'+DAY+'/board/'+me.code).set({ b: b, at: firebase.database.ServerValue.TIMESTAMP, k: me.k || '', off: false })
-        .then(refresh).catch(function(){ draw('저장하지 못했습니다. 인터넷을 확인해 주세요.'); });
+      online(); var base=db().ref('bus/'+DAY);
+      Promise.all([base.child('done/leg').once('value'), base.child('roster/'+me.code+'/c').once('value')]).then(function(v){
+        var L=(v[0].val()&&+v[0].val().n)||1, as=+v[1].val()||0;
+        return base.child('board/'+me.code).set({ b: b, l: L, at: firebase.database.ServerValue.TIMESTAMP, k: me.k || '', off: false }).then(function(){
+          refresh(); if (as && as!==b) setTimeout(function(){ draw('⚠ 배정된 버스는 '+as+'호차입니다. 지금 '+b+'호차 QR을 찍었습니다. 인솔자에게 확인해 주세요.'); }, 1500); });
+      }).catch(function(){ draw('저장하지 못했습니다. 인터넷을 확인해 주세요.'); });
     }
     draw();
     if (qBus) board(qBus, qDay);
@@ -147,100 +151,141 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #2a3f63;backgr
     }).catch(function(e){ end(); alert('카메라를 열 수 없습니다. 카메라 권한을 허용하거나, 휴대폰 카메라로 QR을 찍어 주세요.'); });
   }
 
-  /* ── 인솔자 ── */
+  /* ── 인솔자(N호차) / 총괄(all) ── [S25] 고정 배정·구간별 점호
+     bus/날짜/roster/코드 = {h, c:배정호차}   board/코드 = {b:찍은호차, l:구간, at, k, off}
+     done/leg = {n:구간번호, name}   done/N = {l, at, cnt}  (그 구간의 N호차 점호 완료)   done/hist/구간 = 지난 구간 요약 */
   function lead(N){
+    var ALL = N==='all';
     var url = location.origin + location.pathname + '?bus=' + N + '&d=' + DAY;
-    var data = { info:null, roster:{}, board:{}, done:{} }, hv = {}, openT = false, openO = false, openG = {};
+    var data = { info:null, roster:{}, board:{}, done:{} }, hv = {}, openG = {}, FG = '', bigQR = false;
     try{ if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function(){}); }catch(e){}
     document.addEventListener('visibilitychange', function(){ try{ if(!document.hidden && navigator.wakeLock) navigator.wakeLock.request('screen').catch(function(){}); }catch(e){} });
     var qrImg = '';
-    function makeQR(){ return new Promise(function(ok){ if(window.qrcode) return ok();
+    function makeQR(){ if (ALL) return Promise.resolve(); return new Promise(function(ok){ if(window.qrcode) return ok();
       var s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'; s.onload=ok; s.onerror=ok; document.head.appendChild(s); })
       .then(function(){ try{ var q=qrcode(0,'M'); q.addData(url); q.make(); qrImg=q.createDataURL(8,2); }catch(e){ qrImg=''; } }); }
-    async function verify(){   // board 의 열쇠를 roster 지문과 맞춰 본다(남의 코드로 찍기 방지)
+    async function verify(){
       var b=data.board||{}, r=data.roster||{};
       for (var c in b){ var e=b[c]; if(!e) continue; var key=c+'|'+(e.k||'');
         if (hv[key]===undefined){ hv[key] = !e.k ? 'manual' : (r[c] && (await sha16(e.k))===r[c].h ? 'ok' : 'bad'); } }
       draw();
     }
-    function draw(){
-      var info=data.info||{}, r=data.roster||{}, b=data.board||{}, codes=Object.keys(r).sort(sortCodes);
-      function st(c){ var e=b[c]; if(!e) return null; var v=hv[c+'|'+(e.k||'')]; if(v==='bad') return null; return e; }
-      // 미탑승 = 일반직+안전직 전체에서 아직 어느 버스에도 안 탄 사람. QR을 찍으면(어느 호차든) 미탑승 → 탑승으로 옮겨진다
-      var onAll=[], onHere=[], notOn=[], bad=[];
-      codes.forEach(function(c){
-        var e=st(c);
-        if (b[c] && hv[c+'|'+(b[c].k||'')]==='bad') bad.push(c);
-        if (e && !e.off) { onAll.push([c, e.b+'호차']); if (e.b===N) onHere.push(c); }
-        else notOn.push(c);
-      });
-      var CAP = 45;   // 일반 관광버스 45인승
-      var done = (data.done||{})[N];
-      function tbl(list, extra){ if(!list.length) return '<div class="muted" style="padding:10px 4px">없음</div>';
-        return '<table><thead><tr><th>구분</th><th>연번</th>'+(extra?'<th>'+extra+'</th>':'')+'</tr></thead><tbody>'+list.map(function(x){ var c=Array.isArray(x)?x[0]:x, s=split(c), ex=Array.isArray(x)?x[1]:(extra==='상태'?'하차':'');
-          var e=b[c]; if(extra==='시각') ex=e?hm(e.at)+(hv[c+'|'+(e.k||'')]==='manual'?' ✍':''):'';
-          return '<tr data-c="'+esc(c)+'"><td>'+esc(s.g)+'</td><td style="font-size:18px">'+s.n+'</td>'+(extra?'<td>'+esc(ex)+'</td>':'')+'</tr>'; }).join('')+'</tbody></table>'; }
-      app.innerHTML = (DEMO?'<div class="card" style="background:#3b2f0b;border-color:#a16207;color:#fde68a;font-weight:800;text-align:center">👀 미리보기 — 예시 화면입니다.<br><span style="font-weight:600;font-size:12.5px">오늘 등록된 탑승 명단이 없어 가짜 코드로 보여 줍니다. 신입사원 과정 기간에는 실제 명단이 나옵니다.</span></div>':'')
-        + '<div class="card" style="text-align:center"><div class="sub">'+esc(info.title||'버스 탑승 확인')+'</div>'
-        + '<h1 style="font-size:24px;margin-top:4px">'+dayLabel(DAY)+' · <span style="color:#facc15">'+N+'호차</span></h1>'
-        + (qrImg?'<div class="qr"><img src="'+qrImg+'" alt="'+N+'호차 탑승 QR"></div><div class="muted">교육생은 버스에 탈 때 이 QR만 찍으면 됩니다 · 화면 밝기를 올려 주세요<br><b style="color:#cfe0ff">아직 QR을 안 찍은 사람이 누구인지 확인하는 화면입니다</b></div>':'')
-        + '<div style="margin-top:12px"><span class="big '+(notOn.length?'':'ok')+'">'+onAll.length+'</span><span style="font-size:22px;font-weight:900;color:#8fbaff"> / '+codes.length+'</span><div class="muted">전체 탑승 (일반직+안전직)</div>'
-        + '<div style="margin-top:6px;font-weight:800">'+N+'호차 탑승 <span style="color:#facc15">'+onHere.length+'명</span></div></div>'
-        + (done?'<div style="margin-top:8px" class="tag">출발 확인 '+hm(done.at)+'</div>':'') + '</div>'
+    function legOf(){ var l=(data.done||{}).leg; return { n:(l&&+l.n)||1, name:(l&&l.name)||'' }; }
+    function calc(){   // 현재 구간 기준으로 사람별 상태 계산
+      var r=data.roster||{}, b=data.board||{}, L=legOf().n, codes=Object.keys(r).sort(sortCodes), P={};
+      codes.forEach(function(c){ var e=b[c], ok=e && hv[c+'|'+(e.k||'')]!=='bad' && (e.l||1)===L;
+        P[c]={ c:c, g:split(c).g, n:split(c).n, as:+(r[c]&&r[c].c)||0, on: ok && !e.off ? +e.b : 0, off: !!(ok && e.off), at: ok?e.at:0, man: ok && hv[c+'|'+(e.k||'')]==='manual' }; });
+      var bad=Object.keys(b).filter(function(c){ var e=b[c]; return e && (e.l||1)===L && hv[c+'|'+(e.k||'')]==='bad'; });
+      var anyAs=codes.some(function(c){ return P[c].as; });
+      return { L:L, codes:codes, P:P, bad:bad, anyAs:anyAs };
+    }
+    function carStat(S, n){   // n호차: 배정 인원·확인·미확인·잘못 탄 사람
+      var as=[], ok=[], miss=[], wrong=[];
+      S.codes.forEach(function(c){ var p=S.P[c];
+        if (p.as===n){ as.push(p); if (p.on===n) ok.push(p); else miss.push(p); }
+        else if (p.on===n) wrong.push(p); });
+      var d=(data.done||{})[n], done = d && (d.l||1)===S.L ? d : null;
+      return { as:as, ok:ok, miss:miss, wrong:wrong, done:done };
+    }
+    function fg(list){ return FG ? list.filter(function(p){ return p.g===FG; }) : list; }
+    function why(p){ return p.on ? '⚠ '+p.on+'호차 탑승' : p.off ? '하차' : '미확인'; }
+    function tbl(list, col, cls){ if(!list.length) return '<div class="muted" style="padding:10px 4px">없음</div>';
+      return '<table><thead><tr><th>구분</th><th>연번</th><th>'+col[0]+'</th></tr></thead><tbody>'+list.map(function(p){
+        return '<tr data-c="'+esc(p.c)+'" class="'+(cls||'')+'"><td>'+esc(p.g)+'</td><td style="font-size:18px">'+p.n+'</td><td>'+esc(col[1](p))+'</td></tr>'; }).join('')+'</tbody></table>'; }
+    function filt(S){ var gs={}; S.codes.forEach(function(c){ gs[S.P[c].g]=1; }); var ks=Object.keys(gs).sort(function(x,y){ return (x==='안전'?0:1)-(y==='안전'?0:1)||x.localeCompare(y); });
+      if (ks.length<2) return '';
+      return '<div style="display:flex;gap:6px;margin:4px 0 10px">'+[''].concat(ks).map(function(g){ return '<button class="fgB tag" data-g="'+esc(g)+'" style="border:0;padding:6px 12px;font-size:13px;cursor:pointer;'+(FG===g?'background:#facc15;color:#1e293b':'')+'">'+(g?esc(g)+'직':'전체')+'</button>'; }).join('')+'</div>'; }
+    function banner(){ return (DEMO?'<div class="card" style="background:#3b2f0b;border-color:#a16207;color:#fde68a;font-weight:800;text-align:center">👀 미리보기 — 예시 화면입니다.<br><span style="font-weight:600;font-size:12.5px">오늘 등록된 탑승 명단이 없어 가짜 코드(4대 × 35명 배정)로 보여 줍니다.</span></div>':'')
+      + (SIM ? '<div class="card" style="background:#1e1b4b;border-color:#6366f1;color:#e0e7ff;font-weight:800;text-align:center">🧪 테스트 중 — 화면에서만 가짜로 채우는 중입니다 (저장 안 됨)</div>' : ''); }
+    function head(S, sub){ var lg=legOf(); return '<div class="card" style="text-align:center"><div class="sub">'+esc((data.info||{}).title||'버스 탑승 확인')+'</div>'
+      + '<h1 style="font-size:24px;margin-top:4px">'+dayLabel(DAY)+' · <span style="color:#facc15">'+sub+'</span></h1>'
+      + '<div class="tag" style="margin-top:6px">'+lg.n+'차 점호'+(lg.name?' · '+esc(lg.name):'')+'</div>'; }
+    function blocked(){ if(SIM){ alert('테스트 중에는 저장되지 않습니다'); return true; } if(DEMO){ alert('미리보기에서는 저장되지 않습니다'); return true; } return false; }
 
-        + (function(){   // 구분(일반직·안전직)별 버튼 — 버튼에 탑승·미탑승 현황, 누르면 명단
-            var gs={}; codes.forEach(function(c){ var g=split(c).g; (gs[g]=gs[g]||{on:[],miss:[]}); });
-            onAll.forEach(function(x){ gs[split(x[0]).g].on.push(x); });
-            notOn.forEach(function(c){ gs[split(c).g].miss.push([c, '미탑승']); });
-            var order=Object.keys(gs).sort(function(x,y){ return (x==='안전'?0:x==='일반'?1:2)-(y==='안전'?0:y==='일반'?1:2) || x.localeCompare(y); });
-            return order.map(function(g){ var o=gs[g], tot=o.on.length+o.miss.length;
-              return '<div class="card"><details class="dG" data-g="'+esc(g)+'"'+(openG[g]?' open':'')+'><summary style="display:flex;align-items:center;gap:8px">'
-                + '<span style="font-size:17px">▸ '+esc(g)+'직</span><span class="muted" style="font-size:13px">'+tot+'명</span>'
-                + '<span style="margin-left:auto;font-size:15px"><span class="ok">탑승 '+o.on.length+'</span> · <span class="'+(o.miss.length?'bad':'ok')+'">미탑승 '+o.miss.length+'</span></span></summary>'
-                + '<div style="font-weight:900;margin-top:4px" class="bad">미탑승 '+o.miss.length+'명</div><div class="muted">줄을 누르면 직접 탑승 처리 (폰을 잃어버린 경우 등)</div>'
-                + '<div class="tMiss">'+tbl(o.miss,'상태')+'</div>'
-                + '<div style="font-weight:900;margin-top:12px" class="ok">탑승 '+o.on.length+'명</div>'+tbl(o.on,'호차')
-                + '</details></div>'; }).join('');
-          })()
-        + (bad.length?'<div class="muted bad" style="margin-top:8px">확인 안 된 기록(남의 코드로 찍은 것 등) '+bad.length+'건 — 제외함: '+bad.map(esc).join(', ')+'</div>':'')
-        + '</div>'
-        + (SIM ? '<div class="card" style="background:#1e1b4b;border-color:#6366f1;color:#e0e7ff;font-weight:800;text-align:center">🧪 테스트 중 — 화면에서만 가짜로 채우는 중입니다 (저장 안 됨)</div>' : '')
-        + '<button class="btn b3" id="doneBtn">✅ 탑승 완료 (출발)</button>'
-        + '<button class="btn b2" id="simBtn">'+(SIM?'⏹ 테스트 끝내기 (원래 화면으로)':'🧪 테스트 — 탑승이 채워지는 모습 보기')+'</button>'
-        + '<div class="muted" style="margin-top:10px;text-align:center">휴게소: 내리는 교육생은 [잠깐 내리기]를 누르고, 다시 탈 때 QR을 찍습니다.<br>기록은 자정에 자동으로 지워집니다.</div>';
-      [].forEach.call(document.querySelectorAll('details.dG'), function(d){ d.ontoggle=function(){ openG[d.getAttribute('data-g')]=d.open; }; });
-      var dOt=document.getElementById('dOt'); if(dOt) dOt.ontoggle=function(){ openO=dOt.open; };
-      [].forEach.call(document.querySelectorAll('.tMiss tr[data-c]'), function(tr){ tr.style.cursor='pointer'; tr.onclick=function(){
-        var c=tr.getAttribute('data-c'); if(SIM){ alert('테스트 중에는 저장되지 않습니다'); return; } if(DEMO){ alert('미리보기에서는 저장되지 않습니다'); return; } if(!confirm(c+' 을(를) '+N+'호차 탑승으로 직접 처리할까요?')) return;
-        db().ref('bus/'+DAY+'/board/'+c).set({ b:N, at: firebase.database.ServerValue.TIMESTAMP, k:'', off:false, by:'lead' }); }; });
+    function draw(){ if (ALL) drawAll(); else drawCar(); }
+    function drawCar(){
+      var S=calc(), cs=carStat(S,N), tot=0, totOk=0;
+      S.codes.forEach(function(c){ var p=S.P[c]; if(p.as){ tot++; if(p.on===p.as) totOk++; } });
+      if (!S.anyAs) {   // 배정표가 아직 없음 → 전체 미확인만
+        cs = { as:S.codes.map(function(c){return S.P[c];}), ok:[], miss:[], wrong:[], done:carStat(S,N).done };
+        cs.as.forEach(function(p){ (p.on?cs.ok:cs.miss).push(p); });
+      }
+      var miss=fg(cs.miss), can = cs.as.length && !cs.miss.length && !cs.done;
+      app.innerHTML = banner() + head(S, N+'호차')
+        + (qrImg?'<div class="qr" id="qrBox" style="cursor:pointer;'+(bigQR?'max-width:100%':'max-width:200px')+'"><img src="'+qrImg+'" alt="'+N+'호차 탑승 QR"></div><div class="muted">교육생은 탈 때 이 QR을 찍습니다 · QR을 누르면 크게 / 작게</div>':'')
+        + '<div style="margin-top:12px"><span class="big '+(cs.miss.length?'':'ok')+'">'+cs.ok.length+'</span><span style="font-size:22px;font-weight:900;color:#8fbaff"> / '+cs.as.length+'명 확인</span>'
+        + '<div style="margin-top:4px;font-size:18px;font-weight:900" class="'+(cs.miss.length?'bad':'ok')+'">'+(cs.miss.length?'미확인 '+cs.miss.length+'명':'전원 확인')+'</div></div>'
+        + (S.anyAs?'':'<div class="muted mid" style="margin-top:6px">호차 배정표가 아직 없어 전체 인원 기준으로 보여 줍니다</div>')
+        + (cs.done?'<div style="margin-top:8px" class="tag">✓ 점호 완료 '+hm(cs.done.at)+' · 실인원 '+(cs.done.cnt||'')+'명</div>':'') + '</div>'
+        + '<div class="card">'+filt(S)+'<div style="font-weight:900" class="bad">미확인 '+miss.length+'명</div><div class="muted">줄을 누르면 직접 확인 처리 (차 안에 있는데 QR을 못 찍은 경우)</div>'
+        + '<div class="tMiss">'+tbl(miss,['상태',why])+'</div></div>'
+        + (cs.wrong.length?'<div class="card" style="border-color:#a16207"><div style="font-weight:900" class="mid">⚠ 다른 호차 배정자가 이 버스 QR을 찍음 '+cs.wrong.length+'명</div><div class="muted">배정된 버스로 안내하거나 총괄에게 알려 주세요</div>'+tbl(fg(cs.wrong),['배정',function(p){return p.as?p.as+'호차':'미배정';}])+'</div>':'')
+        + '<div class="card"><details id="dOk"'+(openG.ok?' open':'')+'><summary>▸ 확인된 사람 '+cs.ok.length+'명</summary>'+tbl(fg(cs.ok).slice().sort(function(a,b){return sortCodes(a.c,b.c);}),['시각',function(p){return hm(p.at)+(p.man?' ✍':'');}])+'</details></div>'
+        + '<button class="btn b3" id="doneBtn" '+(can?'':'disabled style="opacity:.45"')+'>'+(cs.done?'✓ 점호 완료됨':!cs.as.length?'명단 없음 · 완료 불가':cs.miss.length?'미확인 '+cs.miss.length+'명 남음':'실인원 세고 점호 완료')+'</button>'
+        + '<button class="btn b2" id="simBtn">'+(SIM?'⏹ 테스트 끝내기':'🧪 테스트 — 탑승이 채워지는 모습 보기')+'</button>'
+        + '<div class="muted" style="margin-top:10px;text-align:center">전체 '+totOk+' / '+tot+'명 확인 · 다음 구간 점호는 총괄 화면에서 시작합니다</div>';
+      var q=document.getElementById('qrBox'); if(q) q.onclick=function(){ bigQR=!bigQR; draw(); };
+      wire(S);
+      document.getElementById('doneBtn').onclick=function(){ if(!can||blocked()) return;
+        var n=prompt('인솔자를 빼고 차 안 교육생을 직접 세어 주세요.\n명단상 '+cs.ok.length+'명입니다. 센 인원을 넣어 주세요.', ''); if(n===null) return;
+        if (+n!==cs.ok.length && !confirm('센 인원('+(+n)+'명)과 명단('+cs.ok.length+'명)이 다릅니다. 그래도 완료할까요?')) return;
+        db().ref('bus/'+DAY+'/done/'+N).set({ l:S.L, at: firebase.database.ServerValue.TIMESTAMP, cnt:+n||0, list:cs.ok.length }); };
+    }
+    function drawAll(){
+      var S=calc(), tot=S.codes.length, ok=0, miss=[], doneN=0, cars=[1,2,3,4], rows='';
+      S.codes.forEach(function(c){ var p=S.P[c]; if(p.as ? p.on===p.as : p.on) ok++; else miss.push(p); });
+      cars.forEach(function(n){ var cs=carStat(S,n); if(cs.done) doneN++;
+        rows += '<tr><td style="font-size:18px">'+n+'호차</td><td>'+cs.ok.length+' / '+cs.as.length+'</td><td class="'+(cs.miss.length?'bad':cs.done?'ok':'mid')+'">'+(cs.miss.length?'미확인 '+cs.miss.length:cs.done?'✓ 완료':cs.as.length?'실인원 대기':'-')+(cs.wrong.length?' <span class="mid">⚠'+cs.wrong.length+'</span>':'')+'</td></tr>'; });
+      var una=S.codes.filter(function(c){ return !S.P[c].as; }).map(function(c){ return S.P[c]; });
+      var byCar=''; cars.concat([0]).forEach(function(n){ var l=fg(miss.filter(function(p){ return p.as===n; })); if(!l.length) return;
+        byCar += '<div style="font-weight:900;margin-top:10px">'+(n?n+'호차':'미배정')+' '+l.length+'명</div>'+tbl(l,['상태',why]); });
+      app.innerHTML = banner() + head(S, '전체 현황')
+        + '<div style="margin-top:12px"><span class="big '+(miss.length?'':'ok')+'">'+ok+'</span><span style="font-size:22px;font-weight:900;color:#8fbaff"> / '+tot+'명 확인</span>'
+        + '<div style="margin-top:4px;font-size:18px;font-weight:900" class="'+(miss.length?'bad':'ok')+'">'+(miss.length?'전체 미확인 '+miss.length+'명':'전원 확인')+' · 점호 완료 '+doneN+' / 4대</div></div></div>'
+        + '<div class="card"><table><thead><tr><th>호차</th><th>확인/배정</th><th>상태</th></tr></thead><tbody>'+rows+'</tbody></table>'
+        + (una.length&&S.anyAs?'<div class="muted mid" style="margin-top:8px">호차 미배정 '+una.length+'명 — 강사플랫폼 탑승코드 명단에서 배정해 주세요</div>':'')
+        + (!S.anyAs&&tot?'<div class="muted mid" style="margin-top:8px">호차 배정표가 아직 없습니다</div>':'') + '</div>'
+        + '<div class="card">'+filt(S)+'<div style="font-weight:900" class="bad">전체 미확인 명단</div>'+(byCar||'<div class="muted" style="padding:10px 4px">없음</div>')+'</div>'
+        + '<button class="btn b1" id="legBtn">▶ 다음 구간 점호 시작</button>'
+        + '<button class="btn b2" id="simBtn">'+(SIM?'⏹ 테스트 끝내기':'🧪 테스트 — 탑승이 채워지는 모습 보기')+'</button>'
+        + '<div class="muted" style="margin-top:10px;text-align:center">다음 구간을 시작하면 모든 교육생이 다시 QR을 찍습니다. 지난 구간 결과는 따로 보관됩니다.<br>기록은 자정에 자동으로 지워집니다.</div>';
+      wire(S);
+      document.getElementById('legBtn').onclick=function(){ if(blocked()) return;
+        var nm=prompt('다음 구간 이름 (예: 김포공항 → 식당)', ''); if(nm===null) return;
+        if (miss.length && !confirm('지금 구간에 미확인 '+miss.length+'명이 있습니다. 그래도 다음 구간을 시작할까요?')) return;
+        var lg=legOf(), up={}; up['hist/'+lg.n]={ name:lg.name, end: firebase.database.ServerValue.TIMESTAMP, ok:ok, tot:tot, miss:miss.map(function(p){return p.c;}).join(',') };
+        up['leg']={ n:lg.n+1, name:String(nm).slice(0,40), at: firebase.database.ServerValue.TIMESTAMP };
+        db().ref('bus/'+DAY+'/done').update(up); };
+    }
+    function wire(S){
+      [].forEach.call(document.querySelectorAll('.fgB'), function(b){ b.onclick=function(){ FG=b.getAttribute('data-g'); draw(); }; });
+      var d=document.getElementById('dOk'); if(d) d.ontoggle=function(){ openG.ok=d.open; };
+      if (!ALL) [].forEach.call(document.querySelectorAll('.tMiss tr[data-c]'), function(tr){ tr.style.cursor='pointer'; tr.onclick=function(){
+        var c=tr.getAttribute('data-c'); if(blocked()) return; if(!confirm(c+' 이(가) '+N+'호차 안에 있는 것을 직접 확인했나요?')) return;
+        db().ref('bus/'+DAY+'/board/'+c).set({ b:N, l:S.L, at: firebase.database.ServerValue.TIMESTAMP, k:'', off:false, by:'lead' }); }; });
       document.getElementById('simBtn').onclick=function(){ if (SIM) simStop(); else simStart(); };
-      document.getElementById('doneBtn').onclick=function(){
-        if (SIM) { alert('테스트 중에는 저장되지 않습니다'); return; }
-        if (DEMO) { alert('미리보기에서는 저장되지 않습니다'); return; }
-        if (notOn.length && !confirm('미탑승 '+notOn.length+'명이 있습니다. 그래도 출발 확인할까요?')) return;
-        db().ref('bus/'+DAY+'/done/'+N).set({ at: firebase.database.ServerValue.TIMESTAMP, miss: notOn.length }); };
     }
     var got=false; makeQR().then(function(){ if(got) draw(); });
     var DEMO=false, SIM=null, real=null;
-    function simStart(){   // 🧪 화면 안에서만 가짜로 채워 본다(저장 안 함)
-      real = data; var ros = Object.keys(real.roster||{}).length ? real.roster : demo().roster;   // 입교자가 없으면 예시 명단으로
+    function simStart(){
+      real = data; var ros = Object.keys(real.roster||{}).length ? real.roster : demo().roster, L=legOf().n;
       var codes=Object.keys(ros).sort(function(){return Math.random()-.5;}), b={}, i=0, t0=Date.now();
-      data = { info:real.info, roster:ros, board:b, done:{} };
+      data = { info:real.info, roster:ros, board:b, done:{ leg:(real.done||{}).leg } };
       SIM = setInterval(function(){
-        if (i >= codes.length - Math.max(1, Math.round(codes.length*0.08))) { clearInterval(SIM); SIM=-1; draw(); return; }
-        var c=codes[i++], x=Math.random(), car = (i%4)+1;   // 4대에 고르게 나눠 탐
-        b[c]={ b:car, at:t0+i*7000, k:'', off: x>0.94 }; hv[c+'|']='ok'; draw();
+        if (i >= codes.length - Math.max(1, Math.round(codes.length*0.06))) { clearInterval(SIM); SIM=-1; draw(); return; }
+        var c=codes[i++], x=Math.random(), as=+(ros[c].c)||((i%4)+1), car = x>0.97 ? (as%4)+1 : as;   // 3%는 다른 호차를 찍음
+        b[c]={ b:car, l:L, at:t0+i*7000, k:'', off: x<0.02 }; hv[c+'|']='ok'; draw();
       }, codes.length>60 ? 90 : 350); draw();
     }
     function simStop(){ if (SIM>0) clearInterval(SIM); SIM=null; if (real) data=real; real=null; for (var k in hv) if (/\|$/.test(k)) delete hv[k]; if (DEMO) for (var c in data.board) hv[c+'|']='manual'; draw(); }
-    function demo(){   // 명단이 아직 없을 때 화면 모양을 보여 주는 예시(가짜 코드, 저장 안 함)
-      var r={}, b={}, t=Date.now()-20*60000;
-      for(var i=1;i<=89;i++){ r['일반-'+i]={h:'',c:0}; if(i%7) b['일반-'+i]={b:(i%4)+1,at:t+i*20000,k:'',off:false}; }
-      for(var j=1;j<=51;j++){ r['안전-'+j]={h:'',c:0}; if(j!==5) b['안전-'+j]={b:(j%4)+1,at:t+j*25000,k:'',off:j===9}; }
+    function demo(){   // 예시: 일반 89 + 안전 51 = 140명, 35명씩 4대 배정
+      var r={}, b={}, t=Date.now()-20*60000, all=[];
+      for(var i=1;i<=89;i++) all.push('일반-'+i); for(var j=1;j<=51;j++) all.push('안전-'+j);
+      all.forEach(function(c,k){ var car=Math.floor(k/35)+1; r[c]={h:'',c:car}; if(k%9) b[c]={b:(k%50===7)?(car%4)+1:car,l:1,at:t+k*20000,k:'',off:k%61===3}; });
       return { info:{title:'78기 신입사원 과정 (예시 140명)'}, roster:r, board:b, done:{} };
     }
     db().ref('bus/'+DAY).on('value', function(s){ var v=s.val()||{};
-      got=true; DEMO = !v.info && (!v.roster || !Object.keys(v.roster).length);   // 서버가 아직 아무것도 안 올렸을 때만 미리보기
+      got=true; DEMO = !v.info && (!v.roster || !Object.keys(v.roster).length);
       var nd = DEMO ? demo() : { info:v.info||null, roster:v.roster||{}, board:v.board||{}, done:v.done||{} };
       if (SIM) { real = nd; return; }
       data = nd;
