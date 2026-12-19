@@ -69,6 +69,8 @@ input{border-color:#2B4166}
 .route{background:var(--blue);border-radius:16px;padding:14px 16px;margin:14px 0;flex-wrap:wrap;gap:4px;align-items:center}
 .route h1{color:#fff;font-size:24px}.route h1 .ar{color:var(--mint);margin:0 8px;font-weight:900;font-size:inherit}
 .route span{color:#D6E2FF;font-size:14px}
+/* [S28] 버스 5대 이상이면 탭을 가로로 밀어서 */
+.tabs.many{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}.tabs.many::-webkit-scrollbar{display:none}.tabs.many button{flex:0 0 auto;min-width:64px;padding:0 10px}
 /* [S28] 작은 폰: 글자가 세로로 쪼개지지 않게 — 줄바꿈 금지 + 화면 폭에 맞춰 글자 크기 자동 */
 body{word-break:keep-all;padding-left:max(12px,3.5vw);padding-right:max(12px,3.5vw)}
 .tabs{gap:min(7px,1.6vw)}.tabs button{white-space:nowrap;font-size:clamp(12px,3.9vw,16px);padding:0 2px;min-width:0}
@@ -133,11 +135,16 @@ body{word-break:keep-all;padding-left:max(12px,3.5vw);padding-right:max(12px,3.5
     var last = ls('kac_bus_lead') || '';
     app.innerHTML = topBar('버스 탑승 확인', '인솔자', '') + '<div class="ttl">담당 호차를 고르세요</div><div class="dsc">고른 화면이 바로 열립니다. 다음부터는 마지막으로 고른 호차가 위에 표시됩니다.</div>'
       + (last ? '<button class="btn" data-l="'+esc(last)+'" style="margin-bottom:16px">'+(last==='all'?'전체 현황':last+'호차')+' 계속하기</button>' : '')
-      + '<div class="box">'+[1,2,3,4].map(function(n){ return '<div class="car" data-l="'+n+'"><b>'+n+'호차</b><span style="width:auto;color:var(--gray);font-size:15px">인솔자 화면</span><i style="margin-left:auto">›</i></div>'; }).join('')
+      + '<div class="box" id="pickBox">'+[1,2,3,4].map(function(n){ return '<div class="car" data-l="'+n+'"><b>'+n+'호차</b><span style="width:auto;color:var(--gray);font-size:15px">인솔자 화면</span><i style="margin-left:auto">›</i></div>'; }).join('')
       + '<div class="car" data-l="all"><b style="width:auto">전체 현황</b><span style="width:auto;color:var(--gray);font-size:15px;margin-left:12px">총괄</span><i style="margin-left:auto">›</i></div></div>'
       + '<button class="btn lt" data-l="practice">연습 화면</button>';
-    [].forEach.call(document.querySelectorAll('[data-l]'), function(el){ el.onclick=function(){ var v=el.getAttribute('data-l');
-      if (v==='practice') { location.href='bus.html?practice'; return; } ls('kac_bus_lead', v); location.href='bus.html?lead='+v; }; });
+    function wirePick(){ [].forEach.call(document.querySelectorAll('[data-l]'), function(el){ el.onclick=function(){ var v=el.getAttribute('data-l');
+      if (v==='practice') { location.href='bus.html?practice'; return; } ls('kac_bus_lead', v); location.href='bus.html?lead='+v; }; }); }
+    wirePick();
+    try { db().ref('bus/'+DAY+'/info/cars').once('value').then(function(sn){ var c=Math.min(10,Math.max(1,+sn.val()||4)); if (c===4) return; var h='';
+      for (var n=1;n<=c;n++) h+='<div class="car" data-l="'+n+'"><b>'+n+'호차</b><span style="width:auto;color:var(--gray);font-size:15px">인솔자 화면</span><i style="margin-left:auto">›</i></div>';
+      h+='<div class="car" data-l="all"><b style="width:auto">전체 현황</b><span style="width:auto;color:var(--gray);font-size:15px;margin-left:12px">총괄</span><i style="margin-left:auto">›</i></div>';
+      document.getElementById('pickBox').innerHTML=h; wirePick(); }).catch(function(){}); } catch(e) {}
     return;
   }
   var PRACTICE = Q.has('practice');
@@ -244,6 +251,8 @@ body{word-break:keep-all;padding-left:max(12px,3.5vw);padding-right:max(12px,3.5
         if (hv[key]===undefined){ hv[key] = !e.k ? 'manual' : (r[c] && (await sha16(e.k))===r[c].h ? 'ok' : 'bad'); } }
       draw();
     }
+    function CARS(){ return Math.min(10, Math.max(1, +((data.info||{}).cars) || 4)); }
+    function carList(){ var a=[]; for (var i=1;i<=CARS();i++) a.push(i); return a; }
     function legOf(){ var l=(data.done||{}).leg; return { n:(l&&+l.n)||1, name:(l&&l.name)||'' }; }
     function calc(){
       var r=data.roster||{}, b=data.board||{}, L=legOf().n, codes=Object.keys(r).sort(sortCodes), P={};
@@ -266,7 +275,7 @@ body{word-break:keep-all;padding-left:max(12px,3.5vw);padding-right:max(12px,3.5
     function head(){ var lg=legOf(), title=((data.info||{}).title||'버스 탑승 확인').replace(/\s*\(.*\)$/,'');
       return topBar(title, PRACTICE?'연습 · 저장 안 됨':(ALL?'총괄':N+'호차 인솔자'), PRACTICE?'p-gray':'')
         + routeBar(lg.name, lg.n)
-        + (PRACTICE ? '<div class="tabs">'+['all',1,2,3,4].map(function(n){ return '<button class="tabB'+(String(N)===String(n)?' on':'')+'" data-n="'+n+'">'+(n==='all'?'전체':n+'호차')+'</button>'; }).join('')+'</div>' : ''); }
+        + (PRACTICE || CARS()>4 ? '<div class="tabs'+(CARS()>4?' many':'')+'">'+['all'].concat(carList()).map(function(n){ return '<button class="tabB'+(String(N)===String(n)?' on':'')+'" data-n="'+n+'">'+(n==='all'?'전체':n+'호차')+'</button>'; }).join('')+'</div>' : ''); }
     function sum(t, st, k, n, m){ return '<div class="sum"><div class="h">'+t+'<span>'+st+'</span></div><div class="n"><b>'+k+'</b><i>/ '+n+'명</i><em>'+(n?'미확인 '+m+'명':'명단 없음')+'</em></div><div class="bar"><div style="width:'+(n?Math.round(100*k/n):0)+'%"></div></div></div>'; }
     function filt(cnt){ return '<div class="lh"><b class="'+(cnt?'m':'')+'">미확인 '+cnt+'명</b>'+['전체','일반직','안전직'].map(function(t,j){ return '<button class="fB'+(FG===j?' on':'')+'" data-j="'+j+'">'+t+'</button>'; }).join('')+'</div>'; }
     function rows(list, mode){
@@ -311,13 +320,13 @@ body{word-break:keep-all;padding-left:max(12px,3.5vw);padding-right:max(12px,3.5
     function drawAll(){
       var S=calc(), tot=S.codes.length, okN=0, miss=[], doneN=0, need=0, cars='', warnN=0;
       S.codes.forEach(function(c){ var p=S.P[c]; if(p.as ? p.on===p.as : p.on) okN++; else miss.push(p); if(isWrong(p)) warnN++; });
-      [1,2,3,4].forEach(function(n){ var cs=carStat(S,n); if(cs.as.length) need++; if(cs.done) doneN++;
+      carList().forEach(function(n){ var cs=carStat(S,n); if(cs.as.length) need++; if(cs.done) doneN++;
         var pl = cs.miss.length ? '<span class="pill p-red">미확인 '+cs.miss.length+'명</span>' : cs.done ? '<span class="pill p-green">탑승 완료</span>' : cs.as.length ? '<span class="pill p-amber">실인원 대기</span>' : '<span class="pill p-gray">배정 없음</span>';
         cars += '<div class="car" data-n="'+n+'"><b>'+n+'호차</b><span>'+cs.ok.length+' / '+cs.as.length+'</span>'+pl+'<i>›</i></div>'; });
       var una=S.codes.filter(function(c){ return !S.P[c].as; }).length;
       var list=sortW(fg(miss)), all4 = need && doneN>=need;
       app.innerHTML = head()
-        + sum('전체 탑승 현황', '탑승 완료 '+doneN+' / '+(need||4)+'대', okN, tot, miss.length)
+        + sum('전체 탑승 현황', '탑승 완료 '+doneN+' / '+(need||CARS())+'대', okN, tot, miss.length)
         + '<div class="box">'+cars+'</div>'
         + (una&&S.anyAs?'<div class="warn" style="cursor:default"><span>호차 미배정 '+una+'명 — 강사플랫폼에서 배정해 주세요</span></div>':'')
         + (!S.anyAs&&tot?'<div class="warn" style="cursor:default"><span>호차 배정표가 아직 없습니다</span></div>':'')
@@ -363,7 +372,7 @@ body{word-break:keep-all;padding-left:max(12px,3.5vw);padding-right:max(12px,3.5
     function setN(n){ N = n; ALL = N==='all'; bigQR=false; FG=0; url = location.origin + location.pathname + '?bus=' + N + '&d=' + DAY; qrImg=''; makeQR().then(draw); draw(); scrollTo(0,0); }
     function wire(S){
       [].forEach.call(document.querySelectorAll('.fB'), function(b){ b.onclick=function(){ FG=+b.getAttribute('data-j'); draw(); }; });
-      [].forEach.call(document.querySelectorAll('.tabB'), function(b){ b.onclick=function(){ var n=b.getAttribute('data-n'); setN(n==='all'?'all':+n); }; });
+      [].forEach.call(document.querySelectorAll('.tabB'), function(b){ b.onclick=function(){ var n=b.getAttribute('data-n'); if (PRACTICE) setN(n==='all'?'all':+n); else location.href=location.pathname+'?lead='+n; }; });
       var d=document.getElementById('okD'); if(d) d.ontoggle=function(){ showOk=d.open; };
       [].forEach.call(document.querySelectorAll('.row[data-c]'), function(tr){ tr.onclick=function(){
         var c=tr.getAttribute('data-c'), p=S.P[c];
@@ -380,7 +389,7 @@ body{word-break:keep-all;padding-left:max(12px,3.5vw);padding-right:max(12px,3.5
       data.board={}; data.done={ leg:(data.done||{}).leg }; for (var k in hv) delete hv[k];
       SIM = setInterval(function(){
         if (i >= codes.length - 12) { clearInterval(SIM); SIM=null; draw(); return; }
-        var c=codes[i++], x=Math.random(), as=+ros[c].c, car = x>0.97 ? (as%4)+1 : as;
+        var c=codes[i++], x=Math.random(), as=+ros[c].c, car = x>0.97 ? (as%CARS())+1 : as;
         data.board[c]={ b:car, l:L, at:t0+i*7000, k:'', off:false }; hv[c+'|']='ok'; if (i%6===0) draw();
       }, 60); draw();
     }
