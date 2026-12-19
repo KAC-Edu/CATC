@@ -69,6 +69,24 @@ input{border-color:#2B4166}
 .route{background:var(--blue);border-radius:16px;padding:14px 16px;margin:14px 0;flex-wrap:wrap;gap:4px;align-items:center}
 .route h1{color:#fff;font-size:24px}.route h1 .ar{color:var(--mint);margin:0 8px;font-weight:900;font-size:inherit}
 .route span{color:#D6E2FF;font-size:14px}
+/* [S28] 작은 폰: 글자가 세로로 쪼개지지 않게 — 줄바꿈 금지 + 화면 폭에 맞춰 글자 크기 자동 */
+body{word-break:keep-all;padding-left:max(12px,3.5vw);padding-right:max(12px,3.5vw)}
+.tabs{gap:min(7px,1.6vw)}.tabs button{white-space:nowrap;font-size:clamp(12px,3.9vw,16px);padding:0 2px;min-width:0}
+.lh{gap:min(6px,1.4vw)}.lh b{font-size:clamp(16px,5vw,20px);white-space:nowrap}.lh button{white-space:nowrap;font-size:clamp(12px,3.5vw,14px);padding:0 clamp(8px,2.6vw,14px)}
+.row{padding:0 clamp(10px,3.5vw,16px);gap:6px}.row b{white-space:nowrap;width:auto;min-width:clamp(78px,25vw,104px);font-size:clamp(14px,4.3vw,17px)}
+.row span{white-space:nowrap;font-size:clamp(12px,3.5vw,14px)}.row .pill{min-width:0;padding:6px clamp(8px,2.6vw,12px);font-size:clamp(12px,3.5vw,14px)}
+.car{padding:0 clamp(10px,3.8vw,18px);gap:6px}.car b{white-space:nowrap;width:auto;min-width:clamp(56px,18vw,80px);font-size:clamp(15px,4.6vw,18px)}
+.car span{white-space:nowrap;width:auto;min-width:clamp(64px,21vw,96px);font-size:clamp(14px,4.3vw,17px)}.car .pill{min-width:0;padding:6px clamp(8px,2.6vw,12px);font-size:clamp(12px,3.5vw,14px)}
+.pill{white-space:nowrap}
+.top b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(14px,4.4vw,17px)}.top .pill{font-size:clamp(11px,3.3vw,14px);padding:5px clamp(7px,2.4vw,12px)}
+.route h1{font-size:clamp(17px,6vw,24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.route span{white-space:nowrap}
+.sum{padding:clamp(14px,4.5vw,20px)}.sum .h{font-size:clamp(14px,4.4vw,17px);white-space:nowrap;gap:8px}.sum .h span{font-size:clamp(12px,3.6vw,14px)}
+.sum .n b{font-size:clamp(34px,11vw,44px)}.sum .n i{font-size:clamp(15px,4.8vw,19px);white-space:nowrap}.sum .n em{font-size:clamp(15px,4.8vw,20px);white-space:nowrap}
+.qrc img{width:clamp(64px,20vw,88px);height:auto}.qrc b{font-size:clamp(16px,4.8vw,19px);white-space:nowrap}.qrc span{font-size:clamp(12px,3.5vw,14px)}
+.warn{font-size:clamp(13px,3.8vw,15px);gap:8px}.warn span{white-space:nowrap}
+.btn{font-size:clamp(15px,4.6vw,18px);white-space:nowrap}
+.ttl{font-size:clamp(21px,6.6vw,26px)}.tk .hd b{font-size:clamp(26px,8.4vw,33px)}.tk .bd b{font-size:clamp(32px,10.5vw,42px)}
+@media (max-width:340px){.row span:not(.pill){display:none}.lh button{padding:0 6px}}
 </style>
 </head><body>
 <div id="app"><div class="empty" style="padding:60px 0">불러오는 중…</div></div>
