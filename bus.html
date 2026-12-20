@@ -268,6 +268,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
     function unlock(){ try{ if(snd){ snd.muted=true; var p=snd.play(); if(p&&p.then) p.then(function(){ snd.pause(); snd.currentTime=0; snd.muted=false; }).catch(function(){ snd.muted=false; }); } }catch(e){} }
     function fx(b, a){ var el=document.getElementById('okfx'); if(!el){ el=document.createElement('div'); el.id='okfx'; document.body.appendChild(el); }
       var wrong = a && a!==b; el.style.background = wrong ? '#BB3029' : '#0F8A5F';
+      if (a===-2) { el.style.background='#BB3029'; el.innerHTML='<b>✕</b><div>'+b+'호차 배정 없음</div><p>본 과정은 '+b+'호차 배정이 없습니다<br>내 과정 버스를 확인해 주세요</p>'; el.style.display='flex'; clearTimeout(fx.t); fx.t=setTimeout(function(){ el.style.display='none'; }, 3500); el.onclick=function(){ el.style.display='none'; }; return; }
       if (a===-1) { el.innerHTML='<b>✕</b><div>해당 버스가 아닙니다</div><p>다른 과정의 버스입니다<br>내 과정 버스를 확인해 주세요</p>'; el.style.display='flex'; try{ if(snd){ snd.currentTime=0; snd.play().catch(function(){}); } }catch(e){} clearTimeout(fx.t); fx.t=setTimeout(function(){ el.style.display='none'; },3500); el.onclick=function(){ el.style.display='none'; }; return; }
       el.innerHTML = wrong ? '<b>✕</b><div>해당 버스가 아닙니다</div><p style="font-size:clamp(20px,6.4vw,28px);font-weight:900">배정 버스는 '+a+'호차입니다</p><p>확인 후 '+a+'호차에 타서 다시 QR을 찍어 주세요</p>' : '<b>✓</b><div>'+b+'호차 탑승 완료</div><p>'+esc(me.code)+'</p>';
       el.style.display='flex'; try{ if(snd){ snd.currentTime=0; snd.play().catch(function(){}); } }catch(e){} if(navigator.vibrate) try{ navigator.vibrate(wrong?[80,60,80]:80); }catch(e){}
@@ -275,8 +276,10 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
     function board(b, d){
       if (d && d !== DAY) { draw('오늘 버스 QR이 아닙니다'); return; }
       online(); var base=db().ref('bus/'+DAY);
-      base.child('roster/'+me.code).once('value').then(function(rs){ var ro=rs.val()||{}; myG=ro.g||''; return Promise.all([base.child('done/'+(myG?'leg_'+myG:'leg')).once('value'), Promise.resolve({val:function(){return ro.c;}})]); }).then(function(v){
+      base.child('roster/'+me.code).once('value').then(function(rs){ var ro=rs.val()||{}; myG=ro.g||''; return Promise.all([base.child('done/'+(myG?'leg_'+myG:'leg')).once('value'), Promise.resolve({val:function(){return ro.c;}}), base.child('info').once('value')]); }).then(function(v){
         if (qG && myG && qG!==myG) { fx(b, -1); draw('다른 과정의 버스 QR입니다. 내 과정 버스를 확인해 주세요.'); return; }
+        var inf=v[2].val()||{}, nC=+((myG&&inf.groups&&inf.groups[myG]&&inf.groups[myG].c)||inf.cars)||0;   /* [S43] 과정 버스 대수를 넘는 호차 */
+        if (nC && b>nC) { fx(b, -2); draw('본 과정은 '+b+'호차 배정이 없습니다. 내 과정 버스('+(nC===1?'1호차':'1~'+nC+'호차')+')를 확인해 주세요.'); return; }
         var L0=(v[0].val()&&+v[0].val().n)||1, a=+v[1].val()||0;
         return base.child('board/'+me.code).set({ b: b, l: L0, at: firebase.database.ServerValue.TIMESTAMP, k: me.k || '', off: false }).then(function(){
           fx(b, a); refresh(a && a!==b ? '해당 버스가 아닙니다. 배정 버스는 '+a+'호차입니다. 확인 후 '+a+'호차에 타서 다시 QR을 찍어 주세요.' : ''); });
@@ -386,6 +389,10 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
 
     function draw(){ if (ALL) drawAll(); else drawCar(); }
     function drawCar(){
+      if (+N > CARS()) {   /* [S43] 이 과정에 없는 호차 */
+        app.innerHTML = head(true) + '<div class="allok" style="background:#fff;border-radius:22px;padding:34px 16px;margin:6px 0 16px;box-shadow:0 6px 18px rgba(16,38,66,.12)"><div class="ck" style="background:#FCE8C8;color:#934600">!</div><b>본 과정은 '+N+'호차 배정이 없습니다</b><span>이 과정 버스는 '+(CARS()===1?'1호차':'1~'+CARS()+'호차')+'입니다</span></div>'
+          + '<button class="btn" id="go1">1호차 화면으로</button><button class="btn lt" id="goAll">전체 현황</button>';
+        document.getElementById('go1').onclick=function(){ goCar(1); }; document.getElementById('goAll').onclick=function(){ goCar('all'); }; return; }
       var S=calc(), cs=carStat(S,N), tot=0, totOk=0;
       S.codes.forEach(function(c){ var p=S.P[c]; if(p.as){ tot++; if(p.on===p.as) totOk++; } });
       if (!S.anyAs) { cs = { as:[], ok:[], miss:[], wrong:[], done:cs.done }; S.codes.forEach(function(c){ var p=S.P[c]; cs.as.push(p); (p.on?cs.ok:cs.miss).push(p); }); }
