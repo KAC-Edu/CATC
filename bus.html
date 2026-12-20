@@ -123,6 +123,12 @@ body{word-break:keep-all;padding-left:max(12px,3.5vw);padding-right:max(12px,3.5
 details.okd{border-top:1.5px solid #D5DDE9}details.okd summary{list-style:none;display:flex;align-items:center;gap:10px;padding:14px 18px;font-weight:800;font-size:clamp(15px,4.6vw,18px);cursor:pointer}
 details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:var(--navy);font-size:20px}details.okd .cv{margin-left:auto;font-size:22px;transition:transform .2s}details.okd[open] .cv{transform:rotate(180deg)}
 .fin{background:#fff;border:1.5px solid #2B4166;border-radius:18px;padding:16px;text-align:center;margin-bottom:12px}.fin p{color:var(--gray);font-weight:700;font-size:clamp(14px,4.2vw,16px)}.fin .btn{margin:10px 0}.fin p.sm{font-size:clamp(12px,3.6vw,14px)}
+/* [S36] 총괄 화면 */
+.s2h .s2t{font-size:clamp(24px,7.6vw,32px);font-weight:900;overflow:hidden;text-overflow:ellipsis}
+.warn2{display:flex;align-items:center;gap:14px;background:#FCE8C8;border-radius:18px;padding:14px 16px;margin-bottom:14px}
+.warn2 svg{flex:none;padding-right:12px;border-right:1.5px solid #934600}.warn2 b{display:block;color:#7A3A00;font-size:clamp(16px,5vw,21px);font-weight:900}.warn2 span{color:#7A3A00;font-size:clamp(13px,4vw,16px);font-weight:600}
+.lh2{display:flex;align-items:baseline;justify-content:space-between;margin:6px 2px 10px}.lh2 b{font-size:clamp(19px,6vw,24px);font-weight:900;color:var(--navy)}.lh2 span{color:var(--gray);font-weight:700;font-size:clamp(13px,4vw,16px)}
+.cars2 .car{height:64px}.cars2 .car b{font-size:clamp(18px,5.8vw,24px);font-weight:900;padding-right:12px;border-right:1px solid #D5DDE9}
 </style>
 </head><body>
 <div id="app"><div class="empty" style="padding:60px 0">불러오는 중…</div></div>
@@ -391,22 +397,31 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
     function drawAll(){
       var S=calc(), tot=S.codes.length, okN=0, miss=[], doneN=0, need=0, cars='', warnN=0;
       S.codes.forEach(function(c){ var p=S.P[c]; if(p.as ? p.on===p.as : p.on) okN++; else miss.push(p); if(isWrong(p)) warnN++; });
+      var carArr=[];
       carList().forEach(function(n){ var cs=carStat(S,n); if(cs.as.length) need++; if(cs.done) doneN++;
         var pl = cs.miss.length ? '<span class="pill p-red">미확인 '+cs.miss.length+'명</span>' : cs.done ? '<span class="pill p-green">탑승 완료</span>' : cs.as.length ? '<span class="pill p-amber">실인원 대기</span>' : '<span class="pill p-gray">배정 없음</span>';
-        cars += '<div class="car" data-n="'+n+'"><b style="color:'+carCol(n)+'">'+n+'호차</b><span>'+cs.ok.length+' / '+cs.as.length+'</span>'+pl+'<i>›</i></div>'; });
+        /* [S36] 문제 있는 호차를 위로: 미확인 많은 순 → 실인원 대기 → 완료 → 배정 없음 */
+        var rk = cs.miss.length ? 1000-cs.miss.length : !cs.as.length ? 3000 : cs.done ? 2000 : 1500;
+        carArr.push({ rk:rk, n:n, h:'<div class="car" data-n="'+n+'"><b style="color:'+carCol(n)+'">'+n+'호차</b><span>'+cs.ok.length+' / '+cs.as.length+'명 확인</span>'+pl+'<i>›</i></div>' }); });
+      carArr.sort(function(x,y){ return x.rk-y.rk || x.n-y.n; }); cars=carArr.map(function(x){return x.h;}).join('');
       var una=S.codes.filter(function(c){ return !S.P[c].as; }).length;
-      var list=sortW(fg(miss)), all4 = need && doneN>=need;
-      app.innerHTML = head()
-        + sum('전체 탑승 현황', '탑승 완료 '+doneN+' / '+(need||CARS())+'대', okN, tot, miss.length)
-        + '<div class="box">'+cars+'</div>'
-        + (una&&S.anyAs?'<div class="warn" style="cursor:default"><span>호차 미배정 '+una+'명 — 강사플랫폼에서 배정해 주세요</span></div>':'')
-        + (!S.anyAs&&tot?'<div class="warn" style="cursor:default"><span>호차 배정표가 아직 없습니다</span></div>':'')
+      var list=sortW(fg(miss)), all4 = need && doneN>=need, LG=legOf(), mN=miss.length;
+      var legT = LG.name ? esc(LG.name) : LG.n+'차 탑승 확인';
+      var unaMsg = !tot ? '' : !S.anyAs ? '호차 배정표가 아직 없습니다' : una ? (una===mN ? '미확인 '+una+'명 모두 호차 미배정' : '호차 미배정 '+una+'명') : '';
+      app.innerHTML = head(true)
+        /* [S36] 총괄 화면 시안 */
+        + '<div class="sum2"><div class="s2h"><b class="s2t">'+legT+'</b><span class="s2d">'+dayDot(DAY)+'</span></div>'
+        + '<div class="s2c"><div><small>전체 탑승 확인</small><p><b>'+okN+'</b><i>/ '+tot+'명</i></p></div><div><small>미확인</small><p class="'+(mN?'bad':'ok')+'"><b>'+mN+'</b><i>명</i></p></div></div>'
+        + '<div class="bar"><div style="width:'+(tot?Math.round(100*okN/tot):0)+'%;background:'+(all4?'#2ECC71':!tot?'#5B8CFF':!mN?'var(--mint)':okN?'#FF9F43':'#5B8CFF')+'"></div></div></div>'
+        + (unaMsg?'<div class="warn2"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#934600" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div><b>'+unaMsg+'</b><span>강사 플랫폼에서 호차를 배정해 주세요.</span></div></div>':'')
         + (warnN?'<div class="warn" id="warnB"><span>!   다른 호차 QR 인식  '+warnN+'건</span><span>확인 ›</span></div>':'')
-        + filt(list.length) + rows(list,'all')
-        + '<button class="btn" id="legBtn">다음 구간 시작</button>'
-        + '<button class="link" id="legName">지금 구간 이름 바꾸기</button>'
+        + '<div class="lh2"><b>호차별 현황</b><span>탑승 완료 '+doneN+' / '+(need||CARS())+'대</span></div>'
+        + '<div class="list2 cars2">'+cars+'</div>'
+        + filt(list.length) + '<div class="list2">'+(list.length ? rows(list,'all').replace(/^<div class="box">|<\/div>$/g,'') : '<div class="allok"><div class="ck">✓</div><b>전원 탑승 확인</b><span>미확인 인원이 없습니다</span></div>')+'</div>'
+        + '<button class="btn" id="legBtn">다음 구간 시작 →</button>'
+        + '<button class="link" id="legName">✎ 현재 구간 이름 변경</button>'
         + (PRACTICE?'<button class="btn lt" id="simBtn">↻ 연습 처음부터 다시</button>':'')
-        + '<div class="foot">다음 구간을 시작하면 모든 교육생이 다시 QR을 찍습니다. 지난 구간 결과는 따로 보관됩니다.</div>';
+        + '<div class="foot">다음 구간에서는 전원이 QR을 다시 찍습니다.<br>이전 구간 결과는 별도로 보관됩니다.</div>';
       [].forEach.call(document.querySelectorAll('.car'), function(el){ el.onclick=function(){ goCar(+el.getAttribute('data-n')); }; });
       var wb=document.getElementById('warnB'); if(wb) wb.onclick=function(){ alert(S.codes.map(function(c){return S.P[c];}).filter(isWrong).map(function(p){ return p.c+' · '+p.as+'호차 배정 → '+p.on+'호차 QR'; }).join('\n')); };
       wire(S);
@@ -419,7 +434,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
         else up[K('leg')+'/name']=name;
         db().ref('bus/'+DAY+'/done').update(up); }
       document.getElementById('legBtn').onclick=function(){
-        if (!all4 && !confirm('아직 탑승 완료되지 않은 호차가 있습니다 (미확인 '+miss.length+'명).\n그래도 다음 구간을 시작할까요?')) return;
+        if (!all4 && !confirm((miss.length?'미확인 인원이 '+miss.length+'명 있습니다.':'아직 탑승 완료되지 않은 호차가 있습니다.')+'\n\n현재 구간을 종료하고 다음 구간을 시작하시겠습니까?')) return;
         legForm('다음 구간 시작', (legOf().name.split(' → ')[1]||''), '', function(nm){ save(nm, true); }); };
       document.getElementById('legName').onclick=function(){ var pr=legOf().name.split(' → ');
         legForm('지금 구간 이름', pr[0]||'', pr[1]||'', function(nm){ save(nm, false); }); };
