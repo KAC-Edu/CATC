@@ -178,7 +178,7 @@ body{word-break:keep-all;padding-left:max(12px,3.5vw);padding-right:max(12px,3.5
       var on = cur && !cur.off && !(as && cur.b!==as), wrongOn = cur && !cur.off && as && cur.b!==as, off = cur && cur.off;
       app.innerHTML = topBar(title||'버스 탑승 확인') + routeBar(legName, L)
         + '<div class="ttl">'+(on?'탑승이 확인됐어요':'내 탑승권')+'</div><div class="dsc">'+(on?'인솔자가 요청하면 이 화면을 보여 주세요.':'배정된 버스에서 QR을 찍어 주세요.')+'</div>'
-        + '<div class="tk"><div class="hd"><div><small>배정 차량</small><b>'+(as?as+'호차':'배정 전')+'</b></div>'+LOGO+'</div>'
+        + '<div class="tk"><div class="hd" style="'+(on?'background:#0F8A5F':wrongOn?'background:#BB3029':'')+'"><div><small'+(on||wrongOn?' style="color:#fff;opacity:.9"':'')+'>'+(on?'✓ 탑승 완료 · 배정 차량':wrongOn?'✕ 배정 버스 아님 · 배정 차량':'배정 차량')+'</small><b>'+(as?as+'호차':'배정 전')+'</b></div>'+LOGO+'</div>'
         + '<div class="bd"><small>내 탑승 코드</small><b>'+esc(me.code)+'</b>'
         + '<span class="pill '+(on?'p-green':wrongOn?'p-red':off?'p-amber':'')+'">'+(on?'✓ '+cur.b+'호차 탑승 완료 '+hm(cur.at):wrongOn?'✕ '+cur.b+'호차는 배정 버스가 아님':off?'하차 중':'탑승 전')+'</span></div></div>'
         + (msg?'<div class="msg">'+esc(msg)+'</div>':'')
