@@ -154,7 +154,9 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
 .qp span{color:var(--gray);font-weight:800;font-size:15px}.qp b{font-size:clamp(20px,6vw,24px);font-weight:900;color:var(--navy)}.qp .bar{height:10px}
 .btn.ol{background:#fff;color:var(--blue);border:2px solid var(--blue)}
 /* [S44] 인쇄: QR 카드만 */
-@media print{ .top,.tabs,#backB,.foot,.qp{display:none!important} body{background:#fff} .qcard{box-shadow:none;border:1px solid #C9D4E5} *{-webkit-print-color-adjust:exact;print-color-adjust:exact} }
+/* 화면엔 차수·날짜, 인쇄(버스 부착용)엔 '버스 탑승 확인'만 */
+.qh .prt{display:none}
+@media print{ .qh .scr{display:none!important} .qh .prt{display:block!important} .top,.tabs,#backB,.foot,.qp{display:none!important} body{background:#fff} .qcard{box-shadow:none;border:1px solid #C9D4E5} *{-webkit-print-color-adjust:exact;print-color-adjust:exact} }
 </style>
 </head><body>
 <div id="app"><div class="empty" style="padding:60px 0">불러오는 중…</div></div>
@@ -404,7 +406,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
         if (typeof bigQR!=='object') bigQR={}; bigQR.last=okB;
         if (!bigQR.wl && navigator.wakeLock) { bigQR.wl=1; navigator.wakeLock.request('screen').then(function(l){ bigQR.wl=l; }).catch(function(){}); }
         app.innerHTML = head(true)
-          + '<div class="qcard" id="qcard"><div class="qh"><b>'+N+'호차</b><div><span>버스 탑승 확인</span><small>탑승용 QR</small></div></div>'
+          + '<div class="qcard" id="qcard"><div class="qh"><b>'+N+'호차</b><div class="scr"><span>'+(lgB.name?esc(lgB.name):lgB.n+'차 탑승 확인')+'</span><small>'+dayDot(DAY)+'</small></div><div class="prt"><span>버스 탑승 확인</span><small>탑승용 QR</small></div></div>'
           + '<div class="qb" id="qimg">'+(qrImg?'<img src="'+qrImg+'" alt="'+N+'호차 탑승 QR">':'<div class="empty">QR을 만들지 못했습니다</div>')+'</div>'
           + '<div class="qs"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#144EDF" stroke-width="2.4" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/></svg>탑승할 때 QR을 찍어 주세요</div>'
           + '<div class="qp"><div><span>탑승 확인</span><b>'+okB+' / '+asB+'명</b></div><div class="bar"><div style="width:'+(asB?Math.round(100*okB/asB):0)+'%;background:'+(asB&&okB>=asB?'#2ECC71':'var(--blue)')+'"></div></div></div></div>'
