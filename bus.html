@@ -293,17 +293,35 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
     if (qBus) board(qBus, qDay);
   }
 
-  function askCode(qBus, qDay){
-    app.innerHTML = topBar('버스 탑승 확인') + '<div class="ttl">탑승 코드를 입력하세요</div><div class="dsc">입교할 때 받은 코드를 사용해 주세요.</div>'
-      + '<div class="box" style="padding:20px"><b>탑승 코드</b><input id="code" placeholder="일반-12" autocomplete="off">'
-      + '<div style="color:var(--gray);font-size:15px;margin-top:14px">입력 예시   일반-12  또는  안전-5</div><div id="err" style="color:var(--red);font-weight:700;margin-top:6px;min-height:20px"></div></div>'
-      + '<button class="btn" id="go">내 탑승권 보기</button><div class="foot">코드를 모르면 인솔자에게 문의하세요.</div>';
-    document.getElementById('go').onclick = function(){
-      var c = norm(document.getElementById('code').value);
-      if (!c) { document.getElementById('err').textContent = '일반-12 처럼 넣어 주세요'; return; }
-      ls('kac_bus', JSON.stringify({ code: c, k: '', at: Date.now() }));
-      student(qBus, qDay);
-    };
+  function askCode(qBus, qDay){   /* [S45] 저장된 코드가 지워졌을 때: 과정은 정해져 있으니 번호만 넣는다 */
+    app.innerHTML = topBar('버스 탑승 확인') + '<div class="empty" style="padding:60px 0">불러오는 중…</div>';
+    var base = db().ref('bus/'+DAY), qg = Q.get('g') || '';
+    Promise.all([base.child('info').once('value'), base.child('roster').once('value')]).then(function(v){
+      var inf = v[0].val()||{}, gs = inf.groups||{}, ro = v[1].val()||{}, keys = Object.keys(gs);
+      function pick(g){ var t = (gs[g]&&gs[g].t)||inf.title||'', pre = {}, mine = Object.keys(ro).filter(function(c){ return !g || (ro[c]&&ro[c].g)===g; });
+        mine.forEach(function(c){ var x=split(c); pre[x.g]=(pre[x.g]||0)+1; });
+        var P = Object.keys(pre).sort(function(x,y){ return pre[y]-pre[x]; })[0] || '';
+        app.innerHTML = topBar(t||'버스 탑승 확인') + '<div class="ttl">내 번호를 입력하세요</div><div class="dsc">'+(t?esc(t)+' · ':'')+'입교할 때 받은 탑승코드의 번호만 넣으면 됩니다.</div>'
+          + '<div class="box" style="padding:20px"><b>탑승 코드</b><div style="display:flex;align-items:center;gap:8px;margin-top:8px"><span style="font-size:clamp(18px,5.6vw,22px);font-weight:900;color:var(--navy);white-space:nowrap">'+esc(P||'')+' -</span>'
+          + '<input id="num" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="번호" autocomplete="off" style="flex:1;min-width:0;font-size:24px;font-weight:900;text-align:center"></div>'
+          + '<div id="err" style="color:var(--red);font-weight:700;margin-top:10px;min-height:20px"></div></div>'
+          + '<button class="btn" id="go">내 탑승권 보기</button><div class="foot">번호를 모르면 인솔자에게 문의하세요.</div>';
+        var inp=document.getElementById('num'); try{ inp.focus(); }catch(e){}
+        document.getElementById('go').onclick = function(){
+          var n = +String(inp.value).replace(/\D/g,''); if (!n) { document.getElementById('err').textContent='번호를 넣어 주세요'; return; }
+          var hit = mine.filter(function(c){ return split(c).n===n; });
+          if (hit.length>1) { var hp = hit.filter(function(c){ return split(c).g===P; }); if (hp.length===1) hit=hp; }
+          if (hit.length!==1) { document.getElementById('err').textContent = hit.length ? '같은 번호가 여러 개입니다. 인솔자에게 문의하세요' : n+'번은 이 과정에 없습니다. 번호를 확인해 주세요'; return; }
+          ls('kac_bus', JSON.stringify({ code: hit[0], k: '', at: Date.now() }));
+          student(qBus, qDay); };
+        inp.onkeydown=function(e){ if(e.key==='Enter') document.getElementById('go').click(); };
+      }
+      if (qg && gs[qg]) return pick(qg);
+      if (keys.length<=1) return pick(keys[0]||'');
+      app.innerHTML = topBar('버스 탑승 확인') + '<div class="ttl">내 과정을 고르세요</div><div class="dsc">고른 뒤 번호만 넣으면 됩니다.</div>'
+        + keys.map(function(k){ return '<button class="gcard" data-g="'+k+'"><i class="gc-ck"></i><span class="gc-t">'+esc(gs[k].t)+'</span><span class="gc-s">'+gs[k].n+'명</span></button>'; }).join('');
+      [].forEach.call(document.querySelectorAll('[data-g]'), function(el){ el.onclick=function(){ pick(el.getAttribute('data-g')); }; });
+    }).catch(function(){ app.innerHTML = topBar('버스 탑승 확인') + '<div class="empty" style="padding:40px 0">불러오지 못했습니다. 인터넷을 확인해 주세요.</div>'; });
   }
 
   /* ── 카메라 QR 읽기 (jsQR) ── */
