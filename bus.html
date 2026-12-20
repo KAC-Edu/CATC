@@ -413,8 +413,8 @@ body{word-break:keep-all;padding-left:max(12px,3.5vw);padding-right:max(12px,3.5
     }
     function chooseG(gs){   // [S32] 과정 고르기
       app.innerHTML = topBar('버스 탑승 확인', ALL?'총괄':N+'호차 인솔자', '') + '<div class="ttl">어느 과정 버스인가요?</div><div class="dsc">오늘 버스 탑승 확인을 쓰는 과정이 여러 개입니다. 담당 과정을 고르세요.</div>'
-        + '<div class="box">'+Object.keys(gs).map(function(k){ return '<div class="car" data-g="'+k+'"><b style="width:auto;min-width:0">'+esc(gs[k].t)+'</b><span style="width:auto;margin-left:auto;color:var(--gray);font-size:14px">'+gs[k].n+'명 · '+gs[k].c+'대</span><i>›</i></div>'; }).join('')+'</div>';
-      [].forEach.call(document.querySelectorAll('[data-g]'), function(el){ el.onclick=function(){ var k=el.getAttribute('data-g'); ls('kac_bus_g',k); location.href=location.pathname+'?lead='+N+'&g='+k; }; });
+        + Object.keys(gs).map(function(k){ return '<button class="gcard" data-g="'+k+'"><span class="gc-t">'+esc(gs[k].t)+'</span><span class="gc-s">'+gs[k].n+'명 · 버스 '+gs[k].c+'대</span></button>'; }).join('');
+      [].forEach.call(document.querySelectorAll('[data-g]'), function(el){ el.onclick=function(){ var k=el.getAttribute('data-g'); ls('kac_bus_g',k); el.classList.add('on'); el.querySelector('.gc-s').textContent='✓ 선택됨'; setTimeout(function(){ location.href=location.pathname+'?lead='+N+'&g='+k; }, 500); }; });
     }
     function goCar(n){ if (PRACTICE) { setN(n); return; } location.href = location.pathname + '?lead=' + n + GQ(); }
     function setN(n){ N = n; ALL = N==='all'; bigQR=false; FG=0; url = location.origin + location.pathname + '?bus=' + N + '&d=' + DAY + GQ(); qrImg=''; makeQR().then(draw); draw(); scrollTo(0,0); }
