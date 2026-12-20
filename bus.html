@@ -153,6 +153,8 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
 .qp{margin:0 22px 20px;padding-top:14px;border-top:1px solid #D5DDE9}.qp>div:first-child{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
 .qp span{color:var(--gray);font-weight:800;font-size:15px}.qp b{font-size:clamp(20px,6vw,24px);font-weight:900;color:var(--navy)}.qp .bar{height:10px}
 .btn.ol{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+/* [S44] 인쇄: QR 카드만 */
+@media print{ .top,.tabs,#backB,.foot,.qp{display:none!important} body{background:#fff} .qcard{box-shadow:none;border:1px solid #C9D4E5} *{-webkit-print-color-adjust:exact;print-color-adjust:exact} }
 </style>
 </head><body>
 <div id="app"><div class="empty" style="padding:60px 0">불러오는 중…</div></div>
@@ -333,7 +335,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
     var G = Q.get('g') || '';   // [S32] 운영 묶음(과정). 여러 과정이 켜져 있으면 먼저 고른다
     function K(x){ return G ? x+'_'+G : String(x); }
     function GQ(){ return G ? '&g='+G : ''; }
-    var url = location.origin + location.pathname + '?bus=' + N + '&d=' + DAY + GQ();
+    var url = location.origin + location.pathname + '?bus=' + N + GQ();
     var data = { info:null, roster:{}, board:{}, done:{} }, hv = {}, FG = 0, bigQR = false, showOk = false;
     try{ if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function(){}); }catch(e){}
     document.addEventListener('visibilitychange', function(){ try{ if(!document.hidden && navigator.wakeLock) navigator.wakeLock.request('screen').catch(function(){}); }catch(e){} });
@@ -402,7 +404,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
         if (typeof bigQR!=='object') bigQR={}; bigQR.last=okB;
         if (!bigQR.wl && navigator.wakeLock) { bigQR.wl=1; navigator.wakeLock.request('screen').then(function(l){ bigQR.wl=l; }).catch(function(){}); }
         app.innerHTML = head(true)
-          + '<div class="qcard" id="qcard"><div class="qh"><b>'+N+'호차</b><div><span>'+(lgB.name?esc(lgB.name):lgB.n+'차 탑승 확인')+'</span><small>'+dayDot(DAY)+'</small></div></div>'
+          + '<div class="qcard" id="qcard"><div class="qh"><b>'+N+'호차</b><div><span>버스 탑승 확인</span><small>탑승용 QR</small></div></div>'
           + '<div class="qb" id="qimg">'+(qrImg?'<img src="'+qrImg+'" alt="'+N+'호차 탑승 QR">':'<div class="empty">QR을 만들지 못했습니다</div>')+'</div>'
           + '<div class="qs"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#144EDF" stroke-width="2.4" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/></svg>탑승할 때 QR을 찍어 주세요</div>'
           + '<div class="qp"><div><span>탑승 확인</span><b>'+okB+' / '+asB+'명</b></div><div class="bar"><div style="width:'+(asB?Math.round(100*okB/asB):0)+'%;background:'+(asB&&okB>=asB?'#2ECC71':'var(--blue)')+'"></div></div></div></div>'
@@ -501,7 +503,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
       [].forEach.call(document.querySelectorAll('[data-g]'), function(el){ el.onclick=function(){ var k=el.getAttribute('data-g'); ls('kac_bus_g',k); el.classList.add('on'); el.querySelector('.gc-s').textContent='✓ 선택됨'; setTimeout(function(){ location.href=location.pathname+'?lead='+N+'&g='+k; }, 500); }; });
     }
     function goCar(n){ if (PRACTICE) { setN(n); return; } location.href = location.pathname + '?lead=' + n + GQ(); }
-    function setN(n){ N = n; ALL = N==='all'; bigQR=false; FG=0; url = location.origin + location.pathname + '?bus=' + N + '&d=' + DAY + GQ(); qrImg=''; makeQR().then(draw); draw(); scrollTo(0,0); }
+    function setN(n){ N = n; ALL = N==='all'; bigQR=false; FG=0; url = location.origin + location.pathname + '?bus=' + N + GQ(); qrImg=''; makeQR().then(draw); draw(); scrollTo(0,0); }
     function wire(S){
       [].forEach.call(document.querySelectorAll('.fB'), function(b){ b.onclick=function(){ FG=+b.getAttribute('data-j'); draw(); }; });
       [].forEach.call(document.querySelectorAll('.tabB'), function(b){ b.onclick=function(){ var n=b.getAttribute('data-n'); if (PRACTICE) setN(n==='all'?'all':+n); else location.href=location.pathname+'?lead='+n+GQ(); }; });
@@ -536,7 +538,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
     db().ref('bus/'+DAY).on('value', function(s){ var v=s.val()||{}; got=true;
       data = { info:v.info||null, roster:v.roster||{}, board:v.board||{}, done:v.done||{} };
       var gs=GR(), keys=Object.keys(gs);
-      if (keys.length===1 && G!==keys[0]) { G=keys[0]; url = location.origin + location.pathname + '?bus=' + N + '&d=' + DAY + GQ(); qrImg=''; makeQR().then(draw); }
+      if (keys.length===1 && G!==keys[0]) { G=keys[0]; url = location.origin + location.pathname + '?bus=' + N + GQ(); qrImg=''; makeQR().then(draw); }
       if (keys.length>1 && !gs[G]) { var sv=ls('kac_bus_g'); if (gs[sv]) { location.replace(location.pathname+'?lead='+N+'&g='+sv); return; } chooseG(gs); return; }
       verify(); },
       function(e){ got=true; draw(); });
