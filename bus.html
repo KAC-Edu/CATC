@@ -166,7 +166,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
   function kstDay(){ return new Date(Date.now()+9*3600e3).toISOString().slice(0,10).replace(/-/g,''); }
   function dayLabel(d){ var y=+d.slice(0,4), m=+d.slice(4,6), dd=+d.slice(6,8), w='일월화수목금토'[new Date(y,m-1,dd).getDay()]; return m+'.'+dd+'('+w+')'; }
   function hm(t){ if(!t) return ''; var d=new Date(t); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
-  function norm(c){ c=String(c||'').replace(/\s+/g,''); var m=c.match(/^(일반|안전|[A-Za-z가-힣]{1,6})직?-?(\d{1,4})$/); return m? m[1]+'-'+(+m[2]) : ''; }
+  function norm(c){ c=String(c||'').replace(/\s+/g,''); var m=c.match(/^([0-9A-Za-z가-힣]{1,12})-(\d{1,4})$/) || c.match(/^(일반|안전|[A-Za-z가-힣]{1,6})직?-?(\d{1,4})$/); return m? m[1]+'-'+(+m[2]) : ''; }   // [S42] 과정명-번호도 받음
   function split(c){ var i=c.lastIndexOf('-'); return {g:c.slice(0,i), n:+c.slice(i+1)}; }
   function sortCodes(a,b){ var x=split(a), y=split(b); return x.g.localeCompare(y.g)||x.n-y.n; }
   function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){ return null; } }
