@@ -141,6 +141,18 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
 /* [S39] 전원 탑승 확인 블록 초록 활성 */
 .allok.done{background:#E3F8EC}.allok.done .ck{background:#0F8A5F;color:#fff}.allok.done b{color:#0B6B47}.allok.done span{color:#2E7D5B}
 .list2.lg{background:#E3F8EC;border-color:#7FD3A6!important}.list2.lg details.okd{border-top-color:#BFE9D2}.list2.lg details.okd summary{color:#0B6B47}
+/* [S40] QR 크게 보기 */
+.qcard{background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 6px 18px rgba(16,38,66,.14);margin-bottom:16px;display:flex;flex-direction:column}
+.qcard:fullscreen{border-radius:0;justify-content:center;background:#fff}
+.qh{background:var(--navy);color:#fff;display:flex;align-items:center;gap:16px;padding:18px 22px}
+.qh>b{font-size:clamp(48px,16vw,72px);font-weight:900;line-height:1;letter-spacing:-2px;padding-right:16px;border-right:2px solid rgba(255,255,255,.6);white-space:nowrap}
+.qh span{display:block;font-size:clamp(18px,5.6vw,24px);font-weight:900}.qh small{display:block;color:#9DB8FF;font-size:clamp(16px,5vw,21px);font-weight:800;margin-top:4px}
+.qb{padding:24px 26px 8px;text-align:center;cursor:zoom-in}.qb img{width:100%;max-width:420px;image-rendering:pixelated}
+.qcard:fullscreen .qb img{max-width:min(90vw,70vh)}
+.qs{display:flex;align-items:center;justify-content:center;gap:10px;font-size:clamp(17px,5.4vw,22px);font-weight:900;color:var(--navy);padding:6px 12px 14px}
+.qp{margin:0 22px 20px;padding-top:14px;border-top:1px solid #D5DDE9}.qp>div:first-child{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.qp span{color:var(--gray);font-weight:800;font-size:15px}.qp b{font-size:clamp(20px,6vw,24px);font-weight:900;color:var(--navy)}.qp .bar{height:10px}
+.btn.ol{background:#fff;color:var(--blue);border:2px solid var(--blue)}
 </style>
 </head><body>
 <div id="app"><div class="empty" style="padding:60px 0">불러오는 중…</div></div>
@@ -377,12 +389,20 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
       var S=calc(), cs=carStat(S,N), tot=0, totOk=0;
       S.codes.forEach(function(c){ var p=S.P[c]; if(p.as){ tot++; if(p.on===p.as) totOk++; } });
       if (!S.anyAs) { cs = { as:[], ok:[], miss:[], wrong:[], done:cs.done }; S.codes.forEach(function(c){ var p=S.P[c]; cs.as.push(p); (p.on?cs.ok:cs.miss).push(p); }); }
-      if (bigQR) {
-        app.innerHTML = head() + '<div class="carno" style="background:'+carCol(N)+'"><b>'+N+'호차</b><span>탑승 QR</span></div>'
-          + '<div class="bigqr">'+(qrImg?'<img src="'+qrImg+'" alt="'+N+'호차 탑승 QR">':'<div class="empty">QR을 만들지 못했습니다</div>')+'</div>'
-          + '<div style="text-align:center;font-size:19px;font-weight:700;margin-top:18px">탑승할 때 이 QR을 찍어 주세요</div>'
-          + (PRACTICE?'<div class="foot">연습용 QR입니다</div>':'') + '<button class="btn" id="backB">명단으로 돌아가기</button>';
-        document.getElementById('backB').onclick=function(){ bigQR=false; draw(); }; wire(S); return; }
+      if (bigQR) {   /* [S40] QR 크게 보기 시안 + 화면 꺼짐 방지·QR 터치 전체화면·인식음·실시간 인원 */
+        var lgB=legOf(), okB=cs.ok.length, asB=cs.as.length;
+        if (typeof bigQR.last==='number' && okB>bigQR.last) { try{ (bigQR.au||(bigQR.au=new Audio('beep_tidik.mp3'))).currentTime=0; bigQR.au.play(); }catch(e){} }
+        if (typeof bigQR!=='object') bigQR={}; bigQR.last=okB;
+        if (!bigQR.wl && navigator.wakeLock) { bigQR.wl=1; navigator.wakeLock.request('screen').then(function(l){ bigQR.wl=l; }).catch(function(){}); }
+        app.innerHTML = head(true)
+          + '<div class="qcard" id="qcard"><div class="qh"><b>'+N+'호차</b><div><span>'+(lgB.name?esc(lgB.name):lgB.n+'차 탑승 확인')+'</span><small>'+dayDot(DAY)+'</small></div></div>'
+          + '<div class="qb" id="qimg">'+(qrImg?'<img src="'+qrImg+'" alt="'+N+'호차 탑승 QR">':'<div class="empty">QR을 만들지 못했습니다</div>')+'</div>'
+          + '<div class="qs"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#144EDF" stroke-width="2.4" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/></svg>탑승할 때 QR을 찍어 주세요</div>'
+          + '<div class="qp"><div><span>탑승 확인</span><b>'+okB+' / '+asB+'명</b></div><div class="bar"><div style="width:'+(asB?Math.round(100*okB/asB):0)+'%;background:'+(asB&&okB>=asB?'#2ECC71':'var(--blue)')+'"></div></div></div></div>'
+          + (PRACTICE?'<div class="foot">연습용 QR입니다</div>':'') + '<button class="btn ol" id="backB">← 명단으로 돌아가기</button>';
+        document.getElementById('backB').onclick=function(){ try{ if(bigQR.wl&&bigQR.wl.release) bigQR.wl.release(); if(document.fullscreenElement) document.exitFullscreen(); }catch(e){} bigQR=false; draw(); };
+        document.getElementById('qimg').onclick=function(){ var el=document.getElementById('qcard'); try{ if(document.fullscreenElement) document.exitFullscreen(); else if(el.requestFullscreen) el.requestFullscreen(); else if(el.webkitRequestFullscreen) el.webkitRequestFullscreen(); }catch(e){} };
+        wire(S); return; }
       var warnL = cs.wrong.concat(cs.miss.filter(isWrong));
       var miss=sortW(fg(cs.miss)), can = cs.as.length && !cs.miss.length && !cs.wrong.length && !cs.done;
       var LG=legOf(), legT = LG.name ? esc(LG.name).split(' → ').join(' → ') : LG.n+'차 탑승 확인', mN=cs.miss.length, asN=cs.as.length;
@@ -400,7 +420,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
         + '<div class="list2'+(miss.length?'':' lg')+'">'+(miss.length ? rows(miss,'car').replace(/^<div class="box">|<\/div>$/g,'') : '<div class="allok done"><div class="ck">✓</div><b>전원 탑승 확인</b><span>미확인 인원이 없습니다</span></div>')
         + '<details class="okd"'+(showOk?' open':'')+' id="okD"><summary><span class="ic">☰</span>확인 명단 '+cs.ok.length+'명 보기<span class="cv">⌄</span></summary>'+okRows+'</details></div>')
         + (PRACTICE?'<button class="btn lt" id="simBtn">↻ 연습 처음부터 다시</button>':'');
-      document.getElementById('qrB').onclick=function(){ bigQR=true; draw(); scrollTo(0,0); };
+      document.getElementById('qrB').onclick=function(){ bigQR={}; draw(); scrollTo(0,0); };
       var wb=document.getElementById('warnB'); if(wb) wb.onclick=function(){ alert(warnL.map(function(p){ return p.c+' · '+(p.as?p.as+'호차 배정':'미배정')+' → '+p.on+'호차 QR'; }).join('\n')+'\n\n배정 차량으로 이동한 뒤 배정 호차 인솔자가 [위치 확인]으로 처리합니다.'); };
       wire(S);
       var dB=document.getElementById('doneBtn'); if(dB) dB.onclick=function(){ if(!can||blocked()) return;
