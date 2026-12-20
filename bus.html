@@ -107,8 +107,10 @@ body{word-break:keep-all;padding-left:max(12px,3.5vw);padding-right:max(12px,3.5
 .s2c{display:grid;grid-template-columns:1fr 1fr;margin-top:12px}.s2c>div{padding:2px 6px 0 8px}.s2c>div+div{border-left:1px solid rgba(255,255,255,.35);padding-left:22px}
 .s2c small{font-size:clamp(14px,4.2vw,17px);font-weight:800;display:block}.s2c p{display:flex;align-items:baseline;gap:6px;margin-top:4px;white-space:nowrap}
 .s2c p b{font-size:clamp(44px,15vw,64px);font-weight:900;line-height:1}.s2c p i{font-style:normal;font-size:clamp(17px,5.4vw,22px);font-weight:800}
-.s2c p.ok b,.s2c p.ok i{color:var(--mint)}.s2c p.bad b,.s2c p.bad i{color:#FF8E86}
-.sum2 .bar{height:10px;margin-top:16px}.s2done{margin-top:10px;font-weight:800;color:var(--mint);font-size:15px}
+.s2c p.ok b,.s2c p.ok i{color:var(--mint)}.s2c p.bad b,.s2c p.bad i{color:#FF9F43}
+.sum2 .bar{height:10px;margin-top:16px}.s2done{margin-top:10px;font-weight:800;color:#2ECC71;font-size:15px}
+.sum2{box-shadow:0 6px 18px rgba(16,38,66,.18)}
+.qr2,.list2,.fin{border:1px solid #C9D4E5!important;box-shadow:0 2px 10px rgba(16,38,66,.08)}
 .qr2{display:flex;align-items:center;gap:14px;background:#fff;border:1.5px solid #2B4166;border-radius:18px;padding:12px 16px;margin-bottom:14px;cursor:pointer}
 .qr2 img{width:clamp(68px,22vw,92px);height:auto;image-rendering:pixelated;padding-right:14px;border-right:1.5px solid #D5DDE9}.qr2t{flex:1;min-width:0}
 .qr2t b{display:block;color:var(--blue);font-size:clamp(17px,5.4vw,22px);font-weight:900;white-space:nowrap}.qr2t span{color:var(--gray);font-size:clamp(12px,3.6vw,15px);font-weight:600}
@@ -369,7 +371,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
         /* [S35] 시안: 남색 요약 카드에 호차·구간·날짜, 탑승 확인 / 미확인 두 칸 */
         + '<div class="sum2" style="border-top:6px solid '+carCol(N)+'"><div class="s2h"><b>'+N+'호차</b><span class="s2l">'+legT+'</span><span class="s2d">'+dayDot(DAY)+'</span></div>'
         + '<div class="s2c"><div><small>탑승 확인</small><p><b>'+cs.ok.length+'</b><i>/ '+asN+'명</i></p></div><div><small>미확인</small><p class="'+(mN?'bad':'ok')+'"><b>'+mN+'</b><i>명</i></p></div></div>'
-        + '<div class="bar"><div style="width:'+(asN?Math.round(100*cs.ok.length/asN):0)+'%"></div></div>'+(cs.done?'<div class="s2done">✓ 탑승 완료 '+hm(cs.done.at)+' · 실인원 '+(cs.done.cnt||'')+'명</div>':'')+'</div>'
+        + '<div class="bar"><div style="width:'+(asN?Math.round(100*cs.ok.length/asN):0)+'%;background:'+(cs.done?'#2ECC71':!asN?'#5B8CFF':!mN?'var(--mint)':cs.ok.length?'#FF9F43':'#5B8CFF')+'"></div></div>'+(cs.done?'<div class="s2done">✓ 탑승 완료 '+hm(cs.done.at)+' · 실인원 '+(cs.done.cnt||'')+'명</div>':'')+'</div>'
         + (S.anyAs||!S.codes.length?'':'<div class="warn" style="cursor:default">호차 배정표가 아직 없어 전체 인원으로 보여 줍니다</div>')
         + '<div class="qr2" id="qrB">'+(qrImg?'<img src="'+qrImg+'" alt="">':'')+'<div class="qr2t"><b>탑승 QR 크게 보기</b><span>명단을 숨기고 표시합니다</span></div><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#144EDF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></div>'
         + (warnL.length?'<div class="warn" id="warnB"><span>!   다른 호차 QR 인식  '+warnL.length+'건</span><span>확인 ›</span></div>':'')
