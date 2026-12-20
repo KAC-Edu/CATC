@@ -374,7 +374,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
         + (noRoute?'':routeBar(lg.name, lg.n))
         + (PRACTICE || CARS()>4 ? '<div class="tabs'+(CARS()>4?' many':'')+'">'+['all'].concat(carList()).map(function(n){ return '<button class="tabB'+(String(N)===String(n)?' on':'')+'" data-n="'+n+'"'+(String(N)===String(n)&&n!=='all'?' style="background:'+carCol(n)+';border-color:'+carCol(n)+'"':'')+'>'+(n==='all'?'전체':n+'호차')+'</button>'; }).join('')+'</div>' : ''); }
     function sum(t, st, k, n, m){ return '<div class="sum"><div class="h">'+t+'<span>'+st+'</span></div><div class="n"><b>'+k+'</b><i>/ '+n+'명</i><em>'+(n?'미확인 '+m+'명':'명단 없음')+'</em></div><div class="bar"><div style="width:'+(n?Math.round(100*k/n):0)+'%"></div></div></div>'; }
-    function filt(cnt){ return '<div class="lh"><b class="'+(cnt?'m':'')+'">미확인 '+cnt+'명</b>'+['전체','일반직','안전직'].map(function(t,j){ return '<button class="fB'+(FG===j?' on':'')+'" data-j="'+j+'">'+t+'</button>'; }).join('')+'</div>'; }
+    function filt(cnt){ return '<div class="lh"><b class="'+(cnt?'m':'')+'">미확인 '+cnt+'명</b>'+'</div>'; }
     function rows(list, mode){
       if (!list.length) return '<div class="box"><div class="empty">해당 미확인자가 없습니다</div></div>';
       return '<div class="box">'+list.map(function(p){
@@ -416,7 +416,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
         + '<div class="qr2" id="qrB">'+(qrImg?'<img src="'+qrImg+'" alt="">':'')+'<div class="qr2t"><b>탑승 QR 크게 보기</b><span>명단을 숨기고 표시합니다</span></div><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#144EDF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></div>'
         + (warnL.length?'<div class="warn" id="warnB"><span>!   다른 호차 QR 인식  '+warnL.length+'건</span><span>확인 ›</span></div>':'')
         + (!asN ? '<div class="allok" style="background:#fff;border-radius:18px;margin-bottom:14px"><b>배정된 인원이 없습니다</b><span>이 호차에 배정된 교육생이 없습니다</span></div>' : '')
-        + (!asN ? '' : '<div class="lh"><b class="'+(miss.length?'m':'')+'">미확인 명단</b>'+['전체','일반직','안전직'].map(function(t,j){ return '<button class="fB'+(FG===j?' on':'')+'" data-j="'+j+'">'+t+'</button>'; }).join('')+'</div>'
+        + (!asN ? '' : '<div class="lh"><b class="'+(miss.length?'m':'')+'">미확인 명단</b>'+'</div>'
         + '<div class="list2'+(miss.length?'':' lg')+'">'+(miss.length ? rows(miss,'car').replace(/^<div class="box">|<\/div>$/g,'') : '<div class="allok done"><div class="ck">✓</div><b>전원 탑승 확인</b><span>미확인 인원이 없습니다</span></div>')
         + '<details class="okd"'+(showOk?' open':'')+' id="okD"><summary><span class="ic">☰</span>확인 명단 '+cs.ok.length+'명 보기<span class="cv">⌄</span></summary>'+okRows+'</details></div>')
         + (PRACTICE?'<button class="btn lt" id="simBtn">↻ 연습 처음부터 다시</button>':'');
