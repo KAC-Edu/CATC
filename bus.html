@@ -95,6 +95,11 @@ body{word-break:keep-all;padding-left:max(12px,3.5vw);padding-right:max(12px,3.5
 /* [S30] 탑승 처리 순간 전체 화면 표시 */
 #okfx{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:24px}
 #okfx b{font-size:clamp(64px,22vw,110px);line-height:1}#okfx div{font-size:clamp(26px,8vw,38px);font-weight:900;margin-top:10px;white-space:nowrap}#okfx p{font-size:clamp(14px,4.4vw,17px);margin-top:14px;font-weight:700;opacity:.95}
+/* [S34] 과정 선택 카드 — 과정마다 따로 떨어진 카드 */
+.gcard{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;text-align:left;background:#fff;border:1.5px solid #2B4166;border-radius:18px;padding:18px 18px;margin:0 0 12px;box-shadow:0 2px 10px rgba(15,43,85,.06);cursor:pointer}
+.gcard .gc-t{font-size:clamp(17px,5.2vw,20px);font-weight:800;color:var(--navy)}.gcard .gc-s{font-size:clamp(13px,3.8vw,15px);font-weight:700;color:var(--gray)}
+.gcard.on{background:#0F8A5F;border-color:#0F8A5F}.gcard.on .gc-t,.gcard.on .gc-s{color:#fff}
+.gdone{margin-top:6px;background:#D8FAF0;border:1.5px solid #0F8A5F;color:#006957;border-radius:16px;padding:16px;text-align:center;font-size:clamp(16px,4.8vw,18px);font-weight:700;line-height:1.5}
 </style>
 </head><body>
 <div id="app"><div class="empty" style="padding:60px 0">불러오는 중…</div></div>
@@ -142,10 +147,16 @@ body{word-break:keep-all;padding-left:max(12px,3.5vw);padding-right:max(12px,3.5
     app.innerHTML = topBar('버스 탑승 확인', '인솔자', '') + '<div class="empty" style="padding:60px 0">불러오는 중…</div>';
     db().ref('bus/'+DAY+'/info').once('value').then(function(sn){ var inf=sn.val()||{}, gs=inf.groups||{}, keys=Object.keys(gs), g=ls('kac_bus_g')||'';
       if (keys.length===1) g=keys[0];
-      if (keys.length>1 && (Q.has('setg') || !gs[g])) {
-        app.innerHTML = topBar('버스 탑승 확인', '인솔자', '') + '<div class="ttl">담당 과정을 고르세요</div><div class="dsc">오늘 버스 탑승 확인을 쓰는 과정입니다.</div>'
-          + '<div class="box">'+keys.map(function(k){ return '<div class="car" data-g="'+k+'"><b style="width:auto;min-width:0">'+esc(gs[k].t)+'</b><span style="width:auto;margin-left:auto;color:var(--gray);font-size:14px">'+gs[k].n+'명 · '+gs[k].c+'대</span><i>›</i></div>'; }).join('')+'</div>';
-        [].forEach.call(document.querySelectorAll('[data-g]'), function(el){ el.onclick=function(){ ls('kac_bus_g', el.getAttribute('data-g')); location.href='bus.html?pick'; }; });
+      if (Q.has('setg') || (keys.length>1 && !gs[g])) {   // [S34] 과정 선택만 — 고르면 초록으로 '선택되었습니다' 하고 끝
+        function paintG(sel, done){
+          app.innerHTML = topBar('버스 탑승 확인', '인솔자', '') + '<div class="ttl">과정 선택</div><div class="dsc">담당하는 과정을 누르세요.</div>'
+            + (keys.length ? keys.map(function(k){ var on=k===sel;
+                return '<button class="gcard'+(on?' on':'')+'" data-g="'+k+'"><span class="gc-t">'+esc(gs[k].t)+'</span><span class="gc-s">'+(on?'✓ 선택됨':gs[k].n+'명 · 버스 '+gs[k].c+'대')+'</span></button>'; }).join('')
+              : '<div class="empty">오늘 버스 탑승 확인을 쓰는 과정이 없습니다</div>')
+            + (done ? '<div class="gdone">✓ <b>'+esc(gs[sel].t)+'</b><br>과정이 선택되었습니다</div>' : '');
+          [].forEach.call(document.querySelectorAll('[data-g]'), function(el){ el.onclick=function(){ var k=el.getAttribute('data-g'); ls('kac_bus_g',k); paintG(k, true); if (navigator.vibrate) try{ navigator.vibrate(40); }catch(e){} }; });
+        }
+        paintG(gs[g]?g:'', false);
         return; }
       var cars=Math.min(10,Math.max(1,+((gs[g]&&gs[g].c)||inf.cars)||4)), title=(gs[g]&&gs[g].t)||inf.title||'', last=ls('kac_bus_lead')||'', gq=g?'&g='+g:'';
       if (last!=='all' && +last>cars) last='';
