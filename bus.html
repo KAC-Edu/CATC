@@ -435,7 +435,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
         document.getElementById('go1').onclick=function(){ goCar(1); }; document.getElementById('goAll').onclick=function(){ goCar('all'); }; return; }
       var S=calc(), cs=carStat(S,N), tot=0, totOk=0;
       S.codes.forEach(function(c){ var p=S.P[c]; if(p.as){ tot++; if(p.on===p.as) totOk++; } });
-      if (!S.anyAs) { cs = { as:[], ok:[], miss:[], wrong:[], done:cs.done }; S.codes.forEach(function(c){ var p=S.P[c]; cs.as.push(p); (p.on?cs.ok:cs.miss).push(p); }); }
+      if (!S.anyAs) { cs = { as:[], ok:[], miss:[], wrong:[], extra:[], done:cs.done }; S.codes.forEach(function(c){ var p=S.P[c]; cs.as.push(p); (p.on?cs.ok:cs.miss).push(p); }); }
       if (bigQR) {   /* [S40] QR 크게 보기 시안 + 화면 꺼짐 방지·QR 터치 전체화면·인식음·실시간 인원 */
         var lgB=legOf(), okB=cs.ok.length, asB=cs.as.length;
         if (typeof bigQR.last==='number' && okB>bigQR.last) { try{ (bigQR.au||(bigQR.au=new Audio('beep_tidik.mp3'))).currentTime=0; bigQR.au.play(); }catch(e){} }
