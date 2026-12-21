@@ -468,7 +468,10 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
         + '<div class="list2'+(miss.length?'':' lg')+'">'+(miss.length ? rows(miss,'car').replace(/^<div class="box">|<\/div>$/g,'') : '<div class="allok done"><div class="ck">✓</div><b>전원 탑승 확인</b><span>미확인 인원이 없습니다</span></div>')
         + '<details class="okd"'+(showOk?' open':'')+' id="okD"><summary><span class="ic">☰</span>확인 명단 '+cs.ok.length+'명 보기<span class="cv">⌄</span></summary>'+okRows+'</details></div>')
         + (PRACTICE?'<button class="btn lt" id="simBtn">↻ 연습 처음부터 다시</button>':'');
-      document.getElementById('qrB').onclick=function(){ bigQR={}; draw(); scrollTo(0,0); };
+      document.getElementById('qrB').onclick=function(){ bigQR={};
+        /* [S52] 아이폰은 화면을 누른 순간에 소리를 한 번 틀어 둬야 그 뒤 자동 재생이 된다 → 여기서 소리 없이 한 번 재생해 풀어 둔다 */
+        try{ var au=new Audio('beep_tidik.mp3'); au.preload='auto'; au.muted=true; var pr=au.play(); if(pr&&pr.then) pr.then(function(){ au.pause(); au.currentTime=0; au.muted=false; }).catch(function(){ au.muted=false; }); bigQR.au=au; }catch(e){}
+        draw(); scrollTo(0,0); };
       var xb=document.getElementById('extraB'); if(xb) xb.onclick=function(){ alert(cs.extra.map(function(p){ return p.c+' · '+hm(p.at)+(p.mby||''); }).join('\n')+'\n\n호차 배정이 없는 사람이 이 버스 QR을 찍었습니다.\n강사 플랫폼 버스 설정에서 호차를 배정하면 명단에 들어갑니다.'); };
       var wb=document.getElementById('warnB'); if(wb) wb.onclick=function(){ alert(warnL.map(function(p){ return p.c+' · '+(p.as?p.as+'호차 배정':'미배정')+' → '+p.on+'호차 QR'; }).join('\n')+'\n\n배정 차량으로 이동한 뒤 배정 호차 인솔자가 [위치 확인]으로 처리합니다.'); };
       wire(S);
