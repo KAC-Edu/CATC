@@ -161,7 +161,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
 .s2h{flex-wrap:wrap;white-space:normal}.s2h .s2l{order:3;flex-basis:100%;white-space:normal;overflow:visible;text-overflow:clip;margin-top:8px;color:var(--mint);font-size:clamp(17px,5.4vw,22px);line-height:1.3}
 .s2h .s2t{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}
 .sum2.all .s2h{display:block}.sum2.all .s2h .s2d{display:block;margin:0 0 6px;text-align:left}.sum2.all .s2h .s2t{display:block;font-size:clamp(19px,6.5vw,28px)}
-.bkAll{display:flex;align-items:center;gap:6px;width:100%;height:52px;margin:0 0 14px;padding:0 16px 0 12px;border:1px solid #C6D4F2;border-radius:16px;background:#fff;color:#144EDF;font:inherit;font-size:18px;font-weight:800;position:sticky;top:8px;z-index:6;box-shadow:0 4px 14px rgba(16,38,66,.10);cursor:pointer}.bkAll:active{background:#EAF0FF}
+.bkAll{display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;width:100%;height:52px;margin:0 0 14px;padding:0 20px 0 10px;border:0;border-radius:16px;background:#144EDF;color:#fff;font:inherit;font-size:18px;font-weight:800;position:sticky;top:8px;z-index:6;box-shadow:0 4px 14px rgba(16,38,66,.10);cursor:pointer}.bkAll:active{background:#0F3FB8}
 #dlg{position:fixed;inset:0;z-index:70;background:rgba(8,23,42,.6);display:flex;align-items:center;justify-content:center;padding:20px;word-break:keep-all}
 .dg{background:#fff;color:#102642;border-radius:22px;width:100%;max-width:380px;max-height:84vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.3)}
 .dgT{background:#102642;color:#fff;font-size:20px;font-weight:800;padding:17px 20px;text-align:center}
@@ -476,7 +476,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
     function blocked(){ if(PRACTICE){ dlg({t:'연습 화면',h:'<div class="dgS">연습 화면에서는 저장되지 않습니다.</div>'}); return true; } return false; }
     function head(noRoute){ var lg=legOf(), title=((GR()[G]&&GR()[G].t) || (data.info||{}).title||'버스 탑승 확인').replace(/\s*\(.*\)$/,'');
       return topBar(title, PRACTICE?'연습 · 저장 안 됨':(ALL||FROM?'총괄':N+'호차 인솔자'), PRACTICE?'p-gray':'')
-        + (FROM && !ALL && !bigQR ? '<button class="bkAll" id="bkAll"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>과정 현황</button>' : '')
+        + (FROM && !ALL && !bigQR ? '<button class="bkAll" id="bkAll"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>과정 현황으로 돌아가기</button>' : '')
         + (noRoute?'':routeBar(lg.name, lg.n))
         + (PRACTICE || CARS()>4 ? '<div class="tabs'+(CARS()>4?' many':'')+'">'+['all'].concat(carList()).map(function(n){ return '<button class="tabB'+(String(N)===String(n)?' on':'')+'" data-n="'+n+'"'+(String(N)===String(n)&&n!=='all'?' style="background:'+carCol(n)+';border-color:'+carCol(n)+'"':'')+'>'+(n==='all'?'전체':n+'호차')+'</button>'; }).join('')+'</div>' : ''); }
     function sum(t, st, k, n, m){ return '<div class="sum"><div class="h">'+t+'<span>'+st+'</span></div><div class="n"><b>'+k+'</b><i>/ '+n+'명</i><em>'+(n?'미확인 '+m+'명':'명단 없음')+'</em></div><div class="bar"><div style="width:'+(n?Math.round(100*k/n):0)+'%"></div></div></div>'; }
