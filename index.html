@@ -5606,7 +5606,7 @@ function _kacMatApplyMenu(){
     var hb = document.getElementById('keduMatBtn');
     if(hb){
         var off = (el && el.dataset.featOff === '1');
-        hb.style.display = off ? 'none' : '';   /* [S137] 교재가 없어도 보이고, 누르면 안내가 뜬다 */
+        hb.style.display = (off || !n) ? 'none' : '';   /* [S146] 교재가 있을 때만 */
         var hc = document.getElementById('keduMatCount');
         if(hc) hc.textContent = n ? (n + '건') : '';
     }
@@ -9865,7 +9865,7 @@ function kacOutVisible(it, dateKey){
         '<button class="kh-att" id="keduSchBtn" style="display:none; background:linear-gradient(135deg,#0369a1,#0ea5e9);" onclick="openKacSchedule()"><i class="fa-solid fa-calendar-days"></i> 교육 시간표 보기</button>'+
         '<button class="kh-att" id="keduSurveyBtn" style="display:none; background:linear-gradient(135deg,#0284c7,#0ea5e9);" onclick="openInstantSurvey()"><i class="fa-solid fa-square-poll-vertical"></i> 진행 중인 설문 참여하기</button>'+
         '<button class="kh-edit" onclick="keduEditInfo()"><i class="fa-solid fa-pen-to-square"></i> 정보 수정하기</button>'+
-        '<button class="kh-att" id="keduMatBtn" onclick="openMaterials()"><i class="fa-solid fa-book-open"></i> 교재 내려받기 <span id="keduMatCount"></span></button>'+   /* [S137] */
+        '<button class="kh-att" id="keduMatBtn" style="display:none" onclick="openMaterials()"><i class="fa-solid fa-book-open"></i> 교재 내려받기 <span id="keduMatCount"></span></button>'+   /* [S137] */
         '<button class="kh-att" id="keduGradBtn" style="display:none; background:linear-gradient(135deg,#0f2057,#1a3a8a);" onclick="keduDownloadGradPhoto()"><i class="fa-solid fa-camera-retro"></i> 수료 기념사진 받기</button>'+
         /* [K61] 실명 입교자 → 게스트 전환(로그아웃 역할). 기기에 저장된 이름·사번을 지운다. */
         /* [K314] 이름·번호를 넣고 들어온 사람에게는 게스트 전환이 필요 없어 버튼을 숨김 */
@@ -12254,10 +12254,10 @@ html body :is(#keduHome,#keduAttProof) .s117 b .khp-multi button.kh-callbtn2 i{ 
 /* [S135] 게스트 카드의 '이름 넣고 입교등록하기' — 큰 글씨 한 줄 + 설명 한 줄(옆으로 놓여 글자가 꺾이던 것) */
 html body #keduHome .s117 .kh-body > button#kacGuestToName{ display:block !important; padding:13px 8px !important; text-align:center; white-space:nowrap; }
 html body #keduHome .s117 .kh-body > button#kacGuestToName > span{ font-size:clamp(11px,3.4vw,13.5px) !important; }
-/* [S137] 교재 내려받기 — '정보 수정하기' 바로 아래, 같은 모양. 교재가 없어도 자리는 늘 있고, 있으면 건수가 붙는다 */
-html body #keduHome .s117 .kh-body > button#keduMatBtn{ min-height:62px !important; border:0 !important; background:#dbe8ff !important; background-image:none !important; color:#1456f0 !important; font-size:20px !important; box-shadow:none !important; white-space:nowrap; }
+/* [S137] 교재 내려받기 — '정보 수정하기' 바로 아래. [S146] 교재가 한 개라도 있을 때만 보이고, 출결하기(파랑)·정보 수정하기(연파랑)와 구분되게 카드 머리와 같은 남색 */
+html body #keduHome .s117 .kh-body > button#keduMatBtn{ min-height:62px !important; border:0 !important; background:#0c2350 !important; background-image:none !important; color:#fff !important; font-size:20px !important; box-shadow:none !important; white-space:nowrap; }
 html body #keduHome .s117 .kh-body > button#keduMatBtn > i{ font-size:22px; }
-html body #keduHome .s117 #keduMatCount:not(:empty){ background:#1456f0 !important; color:#fff; border-radius:999px; padding:3px 11px !important; margin:0 !important; font-size:15px !important; }
+html body #keduHome .s117 #keduMatCount:not(:empty){ background:#fff !important; color:#0c2350; border-radius:999px; padding:3px 11px !important; margin:0 !important; font-size:15px !important; }
 html body #keduHome .s117 #keduMatCount:empty{ display:none; }
 @media (max-height:740px){ html body #keduHome .s117 .kh-body > button#keduMatBtn{ min-height:56px !important; } }
 /* [S140] 교재 보기 창 */
