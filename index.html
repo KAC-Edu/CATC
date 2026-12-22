@@ -8908,43 +8908,13 @@ body.kac-noanim #noticeModal > .menu-box, body.kac-noanim #surveyModal > .menu-b
     /* 담임 = 두 색이 맞붙은 '하나의 알약'.
        왼쪽(파랑) 이름 | 오른쪽(노랑) 전화 — 바깥쪽만 둥글고, 맞닿는 안쪽은 각지게.
        (블록 두 개가 따로 떨어져 보이지 않도록 gap 을 2px 로 좁힌다) */
-    var _pillGap = mp ? 2 : 0;
-    var _nameRadius = mp ? '999px 5px 5px 999px' : '999px';
-    var html = '<span style="flex:0 0 auto; display:inline-flex; align-items:stretch; gap:'+_pillGap+'px; flex-wrap:nowrap; min-width:0; filter:drop-shadow(0 3px 8px rgba(15,23,42,.16));">'
-             + '<span class="khp-nm" style="flex:0 0 auto; width:auto; display:inline-flex; align-items:center; justify-content:center; gap:6px; height:28px; line-height:1; max-width:100%; overflow:hidden; box-sizing:border-box; padding:0 12px 0 13px; background:#2563eb; color:#fff; border-radius:'+_nameRadius+'; font-size:13.5px; font-weight:800; white-space:nowrap; text-overflow:ellipsis;"><i class="fa-solid fa-user" style="font-size:11px;"></i>'+_hrEsc(main.name)+'</span>';
-    if(mp){
-      html += '<button type="button" class="kh-callbtn2" data-phone="'+mp+'" data-name="'+_hrEsc(main.name)+'" onclick="callHomeroom(this)" aria-label="담임에게 전화"'
-            + ' style="flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:28px;line-height:1;box-sizing:border-box;padding:0 13px 0 12px;margin:0;border:none;border-radius:5px 999px 999px 5px;background:#facc15;color:#fff;font-size:13.5px;font-weight:900;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.18);white-space:nowrap;"><i class="fa-solid fa-phone" style="font-size:11px;"></i>전화</button>';
-    }
-    if(rest > 0){
-      html += '<button type="button" class="kh-morepill" onclick="openHomeroomSheet()" aria-label="담임 교수 전체 보기"'
-            + ' style="flex:0 0 auto;padding:3px 10px;border:none;border-radius:999px;background:#e0e7ff;color:#3730a3;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">외 '+rest+'명</button>';
-    }
+    /* [S117] 이름은 글씨로, 전화는 파란 테두리 버튼(시안). 색·크기는 아래 s117 스타일에서 */
+    var _nm = String(main.name||'').trim();
+    var html = '<span class="khp-wrap'+(rest>0?' khp-multi':'')+'"><span class="khp-nm">'+_hrEsc(_nm)+(/교수$/.test(_nm)?'':' 교수')+'</span>';
+    if(rest > 0) html += '<button type="button" class="kh-morepill" onclick="openHomeroomSheet()" aria-label="담임 교수 전체 보기">외 '+rest+'명</button>';
+    if(mp) html += '<button type="button" class="kh-callbtn2" data-phone="'+mp+'" data-name="'+_hrEsc(main.name)+'" onclick="callHomeroom(this)" aria-label="담임에게 전화"><i class="fa-solid fa-phone"></i>전화</button>';
     html += '</span>';
     el.innerHTML = html;
-
-    /* [폭 맞춤] 노란 '전화' 블록이 파란 '이름' 블록보다 길어서 균형이 깨졌다.
-       → 이름 블록의 실제 폭을 재서 전화 블록을 같은 폭으로 맞춘다.
-       ※ 입교완료 화면이 아직 숨겨진(display:none) 상태에서 그려지면 폭이 0으로 나온다.
-         그래서 폭이 잡힐 때까지(화면에 보일 때까지) 잠깐씩 재시도한다. */
-    if(mp){
-      var _tries = 0;
-      var _fit = function(){
-        var n = el.querySelector('.khp-nm');
-        var c = el.querySelector('.kh-callbtn2');
-        if(!n || !c) return;                       // 그 사이 다시 그려졌으면 중단
-        var w = Math.round(n.getBoundingClientRect().width);
-        if(w > 0){
-          /* 아래 CSS 에 'width:auto !important' 가 걸려 있어서(출결하기 버튼용 규칙 되돌리기)
-             일반 인라인 스타일로는 못 이긴다 → 인라인 !important 로 지정한다. */
-          c.style.setProperty('width',   w + 'px', 'important');
-          c.style.setProperty('padding', '0',      'important');
-          return;                                  // 적용 완료
-        }
-        if(++_tries < 40) setTimeout(_fit, 150);   // 최대 6초까지 기다렸다 적용
-      };
-      requestAnimationFrame(_fit);
-    }
   }
 
   /* 담임 전체 연락처 시트 — 화면 위에 떠서 열리므로 하단 메뉴를 가리거나 밀지 않는다.
@@ -9369,7 +9339,7 @@ function kacOutVisible(it, dateKey){
     try{ if(window.checkKeduGradPhoto) window.checkKeduGradPhoto(room); }catch(e){}   // [vJ102] 수료 기념사진 버튼 표시 갱신
     if(isKakaoAttendedToday(room)){
       btn.classList.add('done');
-      btn.innerHTML='<i class="fa-solid fa-circle-check"></i> 출결완료';
+      btn.innerHTML='<span class="kh-att-l"><i class="fa-regular fa-circle-check"></i>출결 완료</span><span class="kh-att-r">인증 내역 보기<i class="fa-solid fa-chevron-right"></i></span>';
       btn.onclick=function(){ showKakaoAttendanceProof(room); };
     }else{
       btn.classList.remove('done');
@@ -9554,7 +9524,7 @@ function kacOutVisible(it, dateKey){
     set('kapCourse', course);
     set('kapName', name);
     set('kapRoom', roomDetail || (room ? 'Room '+room : '-'));
-    set('kapDate', date);
+    set('kapDate', String(date).replace(/-/g,'.'));
     set('kapTime', time);
     set('kapAuth', authId);
     loadHomeroom(room, document.getElementById('kapProf'));
@@ -9827,20 +9797,21 @@ function kacOutVisible(it, dateKey){
     }
     if(!document.getElementById('keduHome')){
       var h=document.createElement('div'); h.id='keduHome';
-      h.innerHTML='<div class="kh-card"><div class="kh-head">'+
-        '<div class="kh-badge"><i class="fa-solid fa-circle-check"></i> 입교 완료</div>'+
+      /* [S117] 카드 새 모양(교수님 시안 12-22): 머리에 과정명·기간, 강의실 블록, 출결 띠, 이름·생활관·담임, 아래에 카카오 안내. id는 모두 그대로 */
+      h.innerHTML='<div class="kh-card s117"><div class="kh-head">'+'<svg class="s117-deco" viewBox="0 0 200 60" aria-hidden="true"><path d="M2 40 C 40 22, 70 22, 96 34 S 132 50, 124 30 S 100 20, 112 34 S 150 44, 176 24" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.6" stroke-dasharray="3 5" stroke-linecap="round"/><path d="M0-7 L3-1 L10 2 L10 4 L3 3 L1 8 L3 10 L3 11 L0 10 L-3 11 L-3 10 L-1 8 L-3 3 L-10 4 L-10 2 L-3-1 Z" transform="translate(186 17) rotate(62) scale(1.25)" fill="#7dd3fc"/></svg>'+
+        '<div class="kh-badge"><i class="fa-solid fa-check"></i> 입교 완료</div>'+
         '<h3 id="khTitle">내 교육 과정</h3>'+
-        '<div class="kh-course">카카오 채널 메뉴에서 바로 이용할 수 있습니다.</div></div>'+
-        '<div class="kh-body"><div class="kh-rows">'+
-          '<div><span>강의실</span><b id="khRoom">-</b></div>'+
-          '<div><span>과정</span><b id="khCourse">-</b></div>'+
-          '<div><span>기간</span><b id="khPeriod">-</b></div>'+
+        '<div class="kh-period"><i class="fa-regular fa-calendar-days"></i><span id="khPeriod">-</span></div></div>'+
+        '<div class="kh-body">'+
+        '<div class="kh-roombox"><div class="kh-pin"><i class="fa-solid fa-location-dot"></i></div><div><span>강의실</span><b id="khRoom">-</b></div></div>'+
+        '<button class="kh-att" id="keduAttendBtn" onclick="startKakaoOtpAttendance()"><i class="fa-solid fa-keyboard"></i> 출결하기</button>'+
+        '<div class="kh-rows">'+
+          '<div style="display:none;"><span>과정</span><b id="khCourse">-</b></div>'+
           '<div><span>이름</span><b id="khName">-</b></div>'+
           '<div style="display:none;"><span>식별ID</span><b id="khSabun">-</b></div>'+   /* [K314] 식별ID 행은 교육생에게 필요 없어 숨김(값은 내부에서만 사용) */
           '<div><span>생활관</span><b id="khDorm">확인 중...</b></div>'+
           '<div><span>담임</span><b id="khProf">-</b></div>'+
         '</div>'+
-        '<button class="kh-att" id="keduAttendBtn" onclick="startKakaoOtpAttendance()"><i class="fa-solid fa-keyboard"></i> 출결하기</button>'+
         /* [K71] 교육 자료 — 카카오 채널로 들어오면 메인 메뉴를 거치지 않고 이 카드에 바로 떨어지므로,
                  여기에도 교재 버튼을 둔다. 연결된 교재가 있을 때만 보인다(_kacMatApplyMenu). */
         '<button class="kh-att" id="keduMatBtn" style="display:none; background:linear-gradient(135deg,#4f46e5,#6366f1);" onclick="openMaterials()"><i class="fa-solid fa-book-open"></i> 교육 자료 받기 <span id="keduMatCount" style="background:rgba(255,255,255,.25); border-radius:999px; padding:1px 9px; font-size:12px; margin-left:5px;"></span></button>'+
@@ -9853,6 +9824,7 @@ function kacOutVisible(it, dateKey){
         /* [K314] 이름·번호를 넣고 들어온 사람에게는 게스트 전환이 필요 없어 버튼을 숨김 */
         '<button class="kh-edit" id="keduToGuestBtn" style="display:none;background:#f0fdfa;border-color:#99f6e4;color:#0f766e;" onclick="kacSwitchToGuest()"><i class="fa-solid fa-user-secret"></i> 게스트 모드로 전환 (내 정보 지우기)</button>'+
         '<button class="kh-close" id="keduHomeClose">닫기</button></div></div>'+
+        '<div class="kh-foot"><i class="fa-solid fa-comment"></i>카카오 채널 메뉴에서 바로 이용할 수 있습니다.</div>'+
         '<div id="khLeaderPanel" class="kh-leader" style="display:none;"></div>';
       document.body.appendChild(h);
       document.getElementById('keduHomeClose').addEventListener('click', function(){
@@ -9919,18 +9891,18 @@ function kacOutVisible(it, dateKey){
     }
     if(!document.getElementById('keduAttProof')){
       var ap=document.createElement('div'); ap.id='keduAttProof';
-      ap.innerHTML='<div class="kap-card"><div class="kap-head">'+
-        '<div class="kap-icon"><i class="fa-solid fa-circle-check"></i></div>'+
+      ap.innerHTML='<div class="kap-card s117"><div class="kap-head">'+'<svg class="s117-deco" viewBox="0 0 200 60" aria-hidden="true"><path d="M2 40 C 40 22, 70 22, 96 34 S 132 50, 124 30 S 100 20, 112 34 S 150 44, 176 24" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.6" stroke-dasharray="3 5" stroke-linecap="round"/><path d="M0-7 L3-1 L10 2 L10 4 L3 3 L1 8 L3 10 L3 11 L0 10 L-3 11 L-3 10 L-1 8 L-3 3 L-10 4 L-10 2 L-3-1 Z" transform="translate(186 17) rotate(62) scale(1.25)" fill="#7dd3fc"/></svg>'+
+        '<div class="kap-icon"><i class="fa-solid fa-check"></i></div>'+
         '<div class="kap-title">출석 인증 완료</div>'+
-        '<div class="kap-sub">오늘 출결이 정상 처리되었습니다.</div></div>'+
+        '<div class="kap-sub">오늘 출석이 정상 처리되었습니다.</div></div>'+
         '<div class="kap-body">'+
+          '<div class="kap-when"><span><i class="fa-regular fa-calendar-days"></i><b id="kapDate">-</b></span><span><i class="fa-regular fa-clock"></i><b id="kapTime">-</b></span></div>'+
           '<div class="kap-row"><span>과정</span><b id="kapCourse">-</b></div>'+
           '<div class="kap-row"><span>이름</span><b id="kapName">-</b></div>'+
           '<div class="kap-row"><span>강의실</span><b id="kapRoom">-</b></div>'+
-          '<div class="kap-row"><span>출결일자</span><b id="kapDate">-</b></div>'+
-          '<div class="kap-row"><span>시각</span><b id="kapTime">-</b></div>'+
-          '<div class="kap-row"><span>인증번호</span><b id="kapAuth">-</b></div>'+
           '<div class="kap-row"><span>담임</span><b id="kapProf">-</b></div>'+
+          '<div class="kap-cut"></div>'+
+          '<div class="kap-row kap-auth"><span>인증번호</span><b id="kapAuth">-</b></div>'+
           '<button class="kap-close" onclick="closeKakaoAttendanceProof()">확인</button>'+
         '</div></div>';
       document.body.appendChild(ap);
@@ -12088,5 +12060,150 @@ window.k571Map = function(){
   };
 })();
 </script>
+<style id="s117-card">
+/* [S117] 입교 완료 카드 · 출석 인증 창 — 교수님 시안(2026-12-22). 모양만 정한다 */
+html body #keduHome{ padding-left:14px !important; padding-right:14px !important; gap:16px !important; }
+html body #keduHome .kh-card.s117{ max-width:440px !important; border:0 !important; border-radius:22px !important; box-shadow:0 14px 40px rgba(15,42,91,.16) !important; }
+html body #keduHome .s117 .kh-head, html body #keduAttProof .s117 .kap-head{ position:relative !important; overflow:hidden !important; background:#0c2452 !important; background-image:none !important; }
+html body #keduHome .s117 .kh-head{ padding:24px 22px 22px !important; }
+html body .s117 .s117-deco{ position:absolute; right:14px; top:16px; width:190px; height:57px; pointer-events:none; }
+html body #keduHome .s117 .kh-head > :not(.s117-deco){ position:relative; }
+html body #keduHome .s117 .kh-badge{ display:flex !important; align-items:center; gap:9px !important; margin:0 0 10px !important; padding:0 !important; border-radius:0 !important; background:none !important; color:#86e3bb !important; font-size:17px !important; font-weight:800 !important; }
+html body #keduHome .s117 .kh-badge i{ font-size:19px; }
+html body #keduHome .s117 h3{ margin:0 !important; font-size:27px !important; font-weight:900 !important; line-height:1.25 !important; letter-spacing:-.02em; color:#fff !important; word-break:keep-all; }
+html body #keduHome .s117 .kh-period{ display:flex; align-items:center; gap:10px; margin-top:11px; color:#7dd3fc; font-size:18.5px; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:.01em; }
+html body #keduHome .s117 .kh-period i{ font-size:20px; }
+html body #keduHome .s117 .kh-body{ padding:20px 16px 18px !important; }
+html body #keduHome .s117 .kh-roombox{ display:flex; align-items:center; gap:16px; padding:2px 6px 18px; }
+html body #keduHome .s117 .kh-pin{ flex:0 0 auto; width:64px; height:60px; border-radius:15px; background:#dbe8ff; color:#1456f0; font-size:29px; display:flex; align-items:center; justify-content:center; }
+html body #keduHome .s117 .kh-roombox span{ display:block; font-size:15px; font-weight:800; color:#64748b; }
+html body #keduHome .s117 .kh-roombox b{ display:block; margin-top:4px; font-size:24px; font-weight:900; line-height:1.25; color:#0b1a38; word-break:keep-all; }
+/* 큰 버튼 */
+html body #keduHome .s117 .kh-body > button{ width:100% !important; min-height:58px !important; margin:10px 0 0 !important; padding:0 16px !important; border-radius:14px !important; font-size:19px !important; font-weight:900 !important; display:flex; align-items:center; justify-content:center; gap:10px; }
+html body #keduHome .s117 .kh-body > button[style*="display:none"], html body #keduHome .s117 .kh-body > button[style*="display: none"]{ display:none !important; }
+html body #keduHome .s117 #keduAttendBtn{ margin-top:0 !important; }
+html body #keduHome .s117 #keduAttendBtn:not(.done){ background:#1456f0 !important; background-image:none !important; color:#fff !important; box-shadow:0 8px 18px rgba(20,86,240,.24) !important; }
+html body #keduHome .s117 #keduAttendBtn.done{ justify-content:space-between !important; background:#c8f3da !important; background-image:none !important; color:#0f6b47 !important; box-shadow:none !important; padding:0 18px 0 20px !important; }
+html body #keduHome .s117 .kh-att-l{ display:inline-flex; align-items:center; gap:12px; font-size:20px; font-weight:900; }
+html body #keduHome .s117 .kh-att-l i{ font-size:27px; }
+html body #keduHome .s117 .kh-att-r{ display:inline-flex; align-items:center; gap:12px; padding-left:22px; border-left:1.5px solid rgba(15,107,71,.28); font-size:17px; font-weight:800; line-height:1.6; }
+html body #keduHome .s117 .kh-att-r i{ font-size:15px; }
+html body #keduHome .s117 button.kh-edit[onclick="keduEditInfo()"]{ min-height:62px !important; margin-top:18px !important; border:0 !important; background:#1456f0 !important; color:#fff !important; font-size:20px !important; box-shadow:0 8px 18px rgba(20,86,240,.24); }
+html body #keduHome .s117 button.kh-edit[onclick="keduEditInfo()"] i{ font-size:22px; }
+html body #keduHome .s117 .kh-close{ min-height:52px !important; font-size:17px !important; }
+/* 이름 · 생활관 · 담임 */
+html body #keduHome .s117 .kh-rows{ margin:16px 0 0 !important; padding:0 !important; background:none !important; border:0 !important; border-top:1.5px solid #e3e9f2 !important; border-radius:0 !important; }
+html body #keduHome .s117 .kh-rows > div{ min-height:56px !important; padding:6px 8px !important; gap:0 !important; border-bottom:1.5px solid #e3e9f2 !important; }
+html body #keduHome .s117 .kh-rows > div > span{ flex:0 0 86px !important; font-size:16px !important; font-weight:800 !important; color:#64748b !important; }
+html body #keduHome .s117 .kh-rows > div > b{ font-size:20px !important; font-weight:900 !important; color:#0b1a38 !important; }
+html body :is(#keduHome,#keduAttProof) .s117 .khp-wrap{ display:flex; align-items:center; gap:10px; width:100%; min-width:0; }
+html body :is(#keduHome,#keduAttProof) .s117 .khp-nm{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:left; }
+html body :is(#keduHome,#keduAttProof) .s117 b button.kh-callbtn2{ flex:0 0 auto !important; width:auto !important; min-height:0 !important; height:38px !important; margin:0 !important; padding:0 15px !important; display:inline-flex !important; align-items:center; justify-content:center; gap:8px; border:1.5px solid #1456f0 !important; border-radius:10px !important; background:#fff !important; color:#1456f0 !important; font-size:17px !important; font-weight:900 !important; text-shadow:none !important; box-shadow:none !important; cursor:pointer; white-space:nowrap; }
+html body :is(#keduHome,#keduAttProof) .s117 b button.kh-callbtn2 i{ font-size:16px; }
+html body :is(#keduHome,#keduAttProof) .s117 b button.kh-morepill{ flex:0 0 auto !important; width:auto !important; min-height:0 !important; height:34px !important; margin:0 !important; padding:0 12px !important; border:0 !important; border-radius:999px !important; background:#e0e7ff !important; color:#3730a3 !important; font-size:15px !important; font-weight:800 !important; white-space:nowrap; }
+html body #keduHome .kh-foot{ display:flex; align-items:center; justify-content:center; gap:10px; width:100%; max-width:440px; color:#1e293b; font-size:15.5px; font-weight:700; word-break:keep-all; }
+html body #keduHome .kh-foot i{ font-size:25px; color:#f7c600; }
+/* 출석 인증 완료 */
+html body #keduAttProof .kap-card.s117{ width:min(440px,100%) !important; border:1.5px solid rgba(255,255,255,.9) !important; border-radius:24px !important; }
+html body #keduAttProof .s117 .kap-head{ padding:26px 22px 24px !important; }
+html body #keduAttProof .s117 .kap-head .s117-deco{ right:16px; top:30px; }
+html body #keduAttProof .s117 .kap-head .kap-icon{ position:relative; width:66px !important; height:66px !important; margin:0 auto 14px !important; border-radius:50% !important; background:#bdf0d2 !important; color:#0f6b47 !important; font-size:34px !important; }
+html body #keduAttProof .s117 .kap-title{ position:relative; font-size:30px !important; font-weight:900 !important; letter-spacing:-.01em !important; }
+html body #keduAttProof .s117 .kap-sub{ position:relative; margin-top:8px !important; font-size:17px !important; font-weight:700 !important; color:#fff !important; }
+html body #keduAttProof .s117 .kap-body{ padding:16px 18px 18px !important; }
+html body #keduAttProof .s117 .kap-when{ display:flex; align-items:center; height:54px; margin-bottom:4px; border-radius:13px; background:#dbe8fb; color:#1456f0; font-variant-numeric:tabular-nums; }
+html body #keduAttProof .s117 .kap-when span{ flex:1; display:flex; align-items:center; justify-content:center; gap:11px; font-size:21px; }
+html body #keduAttProof .s117 .kap-when span + span{ border-left:1.5px solid #9dbbe8; }
+html body #keduAttProof .s117 .kap-when b{ font-size:21px; font-weight:900; color:#1456f0; }
+html body #keduAttProof .s117 .kap-row{ align-items:center !important; justify-content:flex-start !important; gap:0 !important; min-height:56px; padding:6px 6px !important; border-bottom:1.5px solid #e3e9f2 !important; }
+html body #keduAttProof .s117 .kap-row > span{ flex:0 0 106px; font-size:16.5px !important; font-weight:800 !important; color:#64748b !important; }
+html body #keduAttProof .s117 .kap-row > b{ flex:1 1 auto; min-width:0; text-align:left !important; font-size:20px !important; font-weight:900 !important; color:#0b1a38 !important; }
+html body #keduAttProof .s117 .kap-row #kapProf{ justify-content:flex-start !important; overflow:visible !important; }
+html body #keduAttProof .s117 .kap-row:has(+ .kap-cut){ border-bottom:0 !important; }
+html body #keduAttProof .s117 .kap-cut{ position:relative; height:0; margin:8px -18px 4px; border-top:2px dashed #cdd6e3; }
+html body #keduAttProof .s117 .kap-cut::before, html body #keduAttProof .s117 .kap-cut::after{ content:""; position:absolute; top:-11px; width:20px; height:20px; border-radius:50%; background:#5f6b80; }
+html body #keduAttProof .s117 .kap-cut::before{ left:-11px; } html body #keduAttProof .s117 .kap-cut::after{ right:-11px; }
+html body #keduAttProof .s117 .kap-auth{ min-height:66px; border-bottom:0 !important; }
+html body #keduAttProof .s117 .kap-auth > b{ text-align:right !important; font-size:27px !important; letter-spacing:.02em; }
+html body #keduAttProof .s117 .kap-close{ height:62px !important; margin-top:6px !important; border-radius:14px !important; background:#1456f0 !important; font-size:21px !important; font-weight:900 !important; }
+@media (max-width:359px){ html body #keduHome .s117 h3{ font-size:23px !important; } html body #keduHome .s117 .kh-att-r{ padding-left:12px; font-size:15px; } html body #keduHome .s117 .kh-att-l{ font-size:18px; } html body #keduAttProof .s117 .kap-when span, html body #keduAttProof .s117 .kap-when b{ font-size:18px; } html body .s117 .s117-deco{ width:150px; } }
+/* 담임 줄: 이름은 왼쪽, 전화는 오른쪽 끝. 좁아도 이름이 먼저 보이게 */
+html body #keduHome .s117 .kh-rows > div > b, html body #keduAttProof .s117 .kap-row > b{ flex:1 1 0% !important; min-width:0 !important; }
+html body #keduHome .s117 .kh-rows #khProf, html body #keduAttProof .s117 .kap-row #kapProf{ display:flex !important; overflow:visible !important; color:#0b1a38 !important; }
+html body :is(#keduHome,#keduAttProof) .s117 .khp-nm{ flex:0 1 auto !important; color:#0b1a38 !important; font-size:20px; font-weight:900; }
+html body :is(#keduHome,#keduAttProof) .s117 b button.kh-callbtn2{ margin-left:auto !important; }
+/* 키 작은 화면: 창이 화면 밖으로 나가지 않게 줄이고, 그래도 넘치면 창 안에서 넘긴다 */
+html body #keduAttProof{ padding:12px 14px !important; }
+html body #keduAttProof .kap-card.s117{ max-height:100% !important; overflow-y:auto !important; }
+@media (max-height:740px){
+  html body #keduAttProof .s117 .kap-head{ padding:16px 20px 16px !important; }
+  html body #keduAttProof .s117 .kap-head .kap-icon{ width:52px !important; height:52px !important; margin-bottom:9px !important; font-size:27px !important; }
+  html body #keduAttProof .s117 .kap-head .s117-deco{ top:16px; }
+  html body #keduAttProof .s117 .kap-title{ font-size:26px !important; }
+  html body #keduAttProof .s117 .kap-sub{ margin-top:5px !important; font-size:16px !important; }
+  html body #keduAttProof .s117 .kap-body{ padding:12px 16px 14px !important; }
+  html body #keduAttProof .s117 .kap-when{ height:48px; }
+  html body #keduAttProof .s117 .kap-row{ min-height:48px; padding:4px 6px !important; }
+  html body #keduAttProof .s117 .kap-auth{ min-height:56px; }
+  html body #keduAttProof .s117 .kap-close{ height:54px !important; }
+  html body #keduHome .s117 .kh-head{ padding:18px 20px 17px !important; }
+  html body #keduHome .s117 .kh-body{ padding:15px 14px 15px !important; }
+  html body #keduHome .s117 .kh-roombox{ padding-bottom:13px; }
+  html body #keduHome .s117 .kh-pin{ width:56px; height:52px; font-size:25px; }
+  html body #keduHome .s117 .kh-rows{ margin-top:12px !important; }
+  html body #keduHome .s117 .kh-rows > div{ min-height:48px !important; }
+  html body #keduHome .s117 button.kh-edit[onclick="keduEditInfo()"]{ min-height:56px !important; margin-top:13px !important; }
+}
+@media (max-width:359px){ html body #keduAttProof .s117 .kap-row > span{ flex-basis:84px; } html body #keduHome .s117 .kh-rows > div > span{ flex-basis:70px !important; } html body #keduAttProof .s117 .kap-auth > b{ font-size:24px !important; } }
+/* 기존 '.kh-rows span' 규칙(제목 칸 너비·작은 글씨)이 담임 이름까지 줄이지 않게 */
+html body :is(#keduHome,#keduAttProof) .s117 b .khp-wrap{ flex:1 1 auto !important; width:auto !important; max-width:none !important; font-size:inherit !important; font-weight:inherit !important; color:inherit !important; }
+html body :is(#keduHome,#keduAttProof) .s117 b .khp-nm{ width:auto !important; max-width:none !important; font-size:20px !important; font-weight:900 !important; color:#0b1a38 !important; }
+html body #keduHome .s117 .kh-att-l, html body #keduHome .s117 .kh-att-r{ white-space:nowrap; }
+@media (max-width:389px){
+  html body #keduHome .s117 #keduAttendBtn.done{ padding:0 12px 0 14px !important; }
+  html body #keduHome .s117 .kh-att-l{ gap:8px; font-size:18px; } html body #keduHome .s117 .kh-att-l i{ font-size:23px; }
+  html body #keduHome .s117 .kh-att-r{ gap:8px; padding-left:12px; font-size:15.5px; }
+  html body #keduAttProof .s117 .kap-row > span{ flex-basis:84px; }
+  html body #keduHome .s117 .kh-roombox b{ font-size:22px; }
+}
+@media (max-width:339px){
+  html body #keduHome .s117 .kh-att-l{ font-size:16.5px; gap:6px; } html body #keduHome .s117 .kh-att-r{ font-size:14px; padding-left:9px; gap:6px; }
+  html body #keduAttProof .s117 .kap-row > span{ flex-basis:70px; } html body #keduAttProof .s117 .kap-row > b, html body :is(#keduHome,#keduAttProof) .s117 b .khp-nm{ font-size:18px !important; }
+  html body :is(#keduHome,#keduAttProof) .s117 b button.kh-callbtn2{ padding:0 11px !important; font-size:16px !important; }
+  html body #keduHome .s117 .kh-roombox b{ font-size:20px; } html body #keduHome .s117 .kh-roombox{ gap:12px; }
+}
+@media (max-height:600px){
+  html body #keduAttProof .s117 .kap-head{ padding:12px 18px 12px !important; }
+  html body #keduAttProof .s117 .kap-head .kap-icon{ width:44px !important; height:44px !important; margin-bottom:6px !important; font-size:23px !important; }
+  html body #keduAttProof .s117 .kap-title{ font-size:24px !important; } html body #keduAttProof .s117 .kap-sub{ font-size:15px !important; margin-top:3px !important; }
+  html body #keduAttProof .s117 .kap-body{ padding:10px 14px 12px !important; }
+  html body #keduAttProof .s117 .kap-when{ height:44px; } html body #keduAttProof .s117 .kap-row{ min-height:43px; } html body #keduAttProof .s117 .kap-auth{ min-height:48px; } html body #keduAttProof .s117 .kap-close{ height:50px !important; }
+}
+/* 시안 맞춤: 정보 수정하기는 연한 파랑 바탕에 파란 글씨, 출결 완료 띠는 초록 테두리 */
+html body #keduHome .s117 button.kh-edit[onclick="keduEditInfo()"]{ background:#dbe8ff !important; color:#1456f0 !important; box-shadow:none !important; }
+html body #keduHome .s117 #keduAttendBtn.done{ background:#d9f7e6 !important; border:1.5px solid #6fcf9f !important; }
+html body #keduHome .s117 .kh-att-r{ border-left:0; padding-left:0; }
+/* 아래 안내 한 줄: 좁은 폰에서도 넘어가지 않게 글자를 화면 폭에 맞춘다 */
+html body #keduHome .kh-foot{ white-space:nowrap; font-size:clamp(11.5px,3.85vw,15.5px); gap:8px; }
+html body #keduHome .kh-foot i{ font-size:clamp(18px,6vw,25px); }
+html body #keduHome .s117 h3, html body #keduHome .s117 .kh-roombox b, html body #keduAttProof .s117 .kap-row > b{ word-break:keep-all; overflow-wrap:anywhere; }
+html body #keduHome .s117 .kh-period{ white-space:nowrap; font-size:clamp(15px,4.7vw,18.5px); }
+html body #keduAttProof .s117 .kap-sub{ white-space:nowrap; font-size:clamp(13.5px,4.3vw,17px) !important; }
+html body #keduAttProof .s117 .kap-when span, html body #keduAttProof .s117 .kap-when b{ white-space:nowrap; font-size:clamp(16px,5.3vw,21px); }
+html body #keduAttProof .s117 .kap-auth > b{ white-space:nowrap; }
+/* 비행 점선은 '입교 완료' 줄 옆에만 — 긴 과정명과 겹치지 않게 */
+html body #keduHome .s117 .kh-head .s117-deco{ top:8px; right:12px; width:150px; height:45px; }
+/* 담임이 여럿일 때: 이름은 줄이지 않고, 좁은 폰에서는 전화 버튼을 그림만 남긴다 */
+html body :is(#keduHome,#keduAttProof) .s117 b .khp-multi .khp-nm{ flex:0 1 auto !important; }
+@media (max-width:389px){
+  html body :is(#keduHome,#keduAttProof) .s117 b .khp-multi button.kh-callbtn2{ font-size:0 !important; gap:0 !important; padding:0 13px !important; }
+  html body :is(#keduHome,#keduAttProof) .s117 b .khp-multi button.kh-callbtn2 i{ font-size:17px !important; }
+  html body :is(#keduHome,#keduAttProof) .s117 b button.kh-morepill{ padding:0 9px !important; font-size:14px !important; }
+  html body :is(#keduHome,#keduAttProof) .s117 .khp-wrap{ gap:7px; }
+}
+/* 담임이 여럿이면 전화 버튼은 늘 그림만 — 이름 자리를 먼저 준다 */
+html body :is(#keduHome,#keduAttProof) .s117 b .khp-multi button.kh-callbtn2{ font-size:0 !important; gap:0 !important; padding:0 13px !important; }
+html body :is(#keduHome,#keduAttProof) .s117 b .khp-multi button.kh-callbtn2 i{ font-size:17px !important; }
+</style>
 </body>
 </html>
