@@ -264,10 +264,10 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
         document.getElementById('reTry').onclick=function(){ refresh(); }; return; }
       var on = cur && !cur.off && !(as && cur.b!==as), wrongOn = cur && !cur.off && as && cur.b!==as, off = cur && cur.off;
       app.innerHTML = topBar(title||'버스 탑승 확인') + routeBar(legName, L)
-        + '<div class="ttl">'+(on?'탑승이 확인됐어요':'내 탑승권')+'</div><div class="dsc">'+(on?'인솔자가 요청하면 이 화면을 보여 주세요.':'버스에 타면서 아래 [버스 QR 찍기]를 눌러 주세요.')+'</div>'
-        + '<div class="tk"><div class="hd" style="'+(on?'background:#0F8A5F':wrongOn?'background:#BB3029':'')+'"><div><small'+(on||wrongOn?' style="color:#fff;opacity:.9"':'')+'>'+(on?'✓ 탑승 완료 · 배정 차량':wrongOn?'✕ 배정 버스 아님 · 배정 차량':'배정 차량')+'</small><b>'+(as?as+'호차':'배정 전')+'</b></div>'+LOGO+'</div>'
+        + '<div class="ttl"'+(wrongOn?' style="color:#BB3029"':'')+'>'+(on?'탑승이 확인됐어요':wrongOn?'이 버스가 아닙니다':'내 탑승권')+'</div><div class="dsc"'+(wrongOn?' style="color:#102642;font-weight:800"':'')+'>'+(on?'인솔자가 요청하면 이 화면을 보여 주세요.':wrongOn?'지금 찍은 '+cur.b+'호차는 내 버스가 아닙니다.':'버스에 타면서 아래 [버스 QR 찍기]를 눌러 주세요.')+'</div>'
+        + '<div class="tk"><div class="hd" style="'+(on?'background:#0F8A5F':wrongOn?'background:#BB3029':'')+'"><div><small'+(on||wrongOn?' style="color:#fff;opacity:.9"':'')+'>'+(on?'✓ 탑승 완료 · 배정 차량':wrongOn?'내 배정 버스는 '+as+'호차입니다':'배정 차량')+'</small><b>'+(wrongOn?as+'호차로 가 주세요':as?as+'호차':'배정 전')+'</b></div>'+(wrongOn?'<div style="flex:0 0 auto;width:64px;height:64px;border-radius:16px;background:#fff;color:#BB3029;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900;line-height:1">✕</div>':LOGO)+'</div>'
         + '<div class="bd"><small>내 탑승 코드</small><b>'+esc(me.code)+'</b>'
-        + '<span class="pill '+(on?'p-green':wrongOn?'p-red':off?'p-amber':'')+'">'+(on?'✓ '+cur.b+'호차 탑승 완료 '+hm(cur.at):wrongOn?'✕ '+cur.b+'호차는 배정 버스가 아님':off?'하차 중':got?'탑승 전':'확인 중…')+'</span></div></div>'
+        + '<span class="pill '+(on?'p-green':wrongOn?'p-red':off?'p-amber':'')+'">'+(on?'✓ '+cur.b+'호차 탑승 완료 '+hm(cur.at):wrongOn?as+'호차에서 다시 찍어 주세요':off?'하차 중':got?'탑승 전':'확인 중…')+'</span></div></div>'
         + (msg?'<div class="msg">'+esc(msg)+'</div>':'')
         /* [S86] 배정 버스에 이미 탔으면 [버스 QR 찍기]를 숨긴다 — 탄 뒤에도 보여 또 찍어야 하는 줄 안다(교수님).
            탑승 전·잠깐 내림·다른 버스에 탐·다음 구간으로 바뀜이면 다시 나온다. 아직 확인 중(got=0)일 때도 숨겨 잠깐 보였다 사라지지 않게 */
@@ -307,8 +307,8 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
       var wrong = a && a!==b; el.style.background = wrong ? '#BB3029' : '#0F8A5F';
       if (a===-2) { el.style.background='#BB3029'; el.innerHTML='<b>✕</b><div>'+b+'호차 배정 없음</div><p>본 과정은 '+b+'호차 배정이 없습니다<br>내 과정 버스를 확인해 주세요</p>'; el.style.display='flex'; sayWrong('이 버스가 아닙니다. 내 과정 버스를 확인해 주세요.'); clearTimeout(fx.t); fx.t=setTimeout(function(){ el.style.display='none'; }, 3500); el.onclick=function(){ el.style.display='none'; }; return; }
       if (a===-1) { el.innerHTML='<b>✕</b><div>해당 버스가 아닙니다</div><p>다른 과정의 버스입니다<br>내 과정 버스를 확인해 주세요</p>'; el.style.display='flex'; sayWrong('이 버스가 아닙니다. 내 과정 버스를 확인해 주세요.'); clearTimeout(fx.t); fx.t=setTimeout(function(){ el.style.display='none'; },3500); el.onclick=function(){ el.style.display='none'; }; return; }
-      el.innerHTML = wrong ? '<b>✕</b><div>해당 버스가 아닙니다</div><p style="font-size:clamp(20px,6.4vw,28px);font-weight:900">배정 버스는 '+a+'호차입니다</p><p>확인 후 '+a+'호차에 타서<br>[버스 QR 찍기]로 다시 찍어 주세요</p>' : '<b>✓</b><div>'+b+'호차 탑승 완료</div><p>'+esc(me.code)+'</p>';
-      el.style.display='flex'; if(wrong) sayWrong('이 버스가 아닙니다. '+a+'호차로 가 주세요.'); else beep(); if(navigator.vibrate) try{ navigator.vibrate(wrong?[80,60,80]:80); }catch(e){}
+      el.innerHTML = wrong ? '<b>✕</b><div>해당 버스가 아닙니다</div><p style="font-size:clamp(20px,6.4vw,28px);font-weight:900">내 배정 버스는 '+a+'호차입니다</p><p style="font-size:clamp(22px,7vw,30px);font-weight:900">'+a+'호차로 가 주세요</p>' : '<b>✓</b><div>'+b+'호차 탑승 완료</div><p>'+esc(me.code)+'</p>';
+      el.style.display='flex'; if(wrong) sayWrong('배정된 버스는 '+a+'호차입니다. '+a+'호차로 가 주세요.'); else beep(); if(navigator.vibrate) try{ navigator.vibrate(wrong?[80,60,80]:80); }catch(e){}
       clearTimeout(fx.t); fx.t=setTimeout(function(){ el.style.display='none'; }, wrong?4500:1800); el.onclick=function(){ el.style.display='none'; }; }
     function board(b, d){
       if (d && d !== DAY) { draw('오늘 버스 QR이 아닙니다'); return; }
@@ -319,7 +319,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
         if (nC && b>nC) { fx(b, -2); draw('본 과정은 '+b+'호차 배정이 없습니다. 내 과정 버스('+(nC===1?'1호차':'1~'+nC+'호차')+')를 확인해 주세요.'); return; }
         var L0=(v[0].val()&&+v[0].val().n)||1, a=+v[1].val()||0;
         return base.child('board/'+me.code).set({ b: b, l: L0, at: firebase.database.ServerValue.TIMESTAMP, k: me.k || '', off: false }).then(function(){
-          fx(b, a); refresh(a && a!==b ? '해당 버스가 아닙니다. 배정 버스는 '+a+'호차입니다. 확인 후 '+a+'호차에 타서 [버스 QR 찍기]로 다시 찍어 주세요.' : ''); });
+          fx(b, a); refresh('');   /* [S123] 같은 안내가 위(제목·빨간 칸)에 크게 나오므로 아래 노란 줄은 뺀다 */ });
       }).catch(function(e){ if(e===0) return; draw('저장하지 못했습니다. 인터넷을 확인해 주세요.'); });
     }
     draw(); refresh();
