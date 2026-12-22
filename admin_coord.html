@@ -5,7 +5,7 @@
 <!-- last-updated: 2026-07-07 / version: D70 (D69: 국제동 2층 실습실 3종(ILS·VCCS/RADIO/ATIS·VOR/DME/TACAN)이 도면에 A/B강의실로 잘못 표기되던 문제 수정 — 등록 옵션 value를 실습실별로 분리(기존 ILS·VCCS 동일값 버그 포함 해소), 강의실 라벨 파서가 실습실 3종을 인식하도록 보강, 도면 좌표 키·표시명을 실습실 풀네임으로 매핑) (D68: [보안] 접속코드 게이트 평문 제거→SHA-256 해시 대조(kacHash 전역), 강의실 초기화 비번 대조 해시 우선+btoa 레거시 호환, 자동 파기 목록 5종 보강) (D67: ①국제동 2층 배치도 연결(classroom_inter2f.png, GitHub 루트 업로드 필요) — 블록 좌표는 롱프레스 편집으로 조정·저장 ②배치도 좌표 조정 방식 통일 — 과정안내 블록(카드) 자체를 5초 롱프레스해도 편집 시작(기존엔 배경만 인식), 편집 배너에 즉시 저장 버튼 추가, 모든 도면 동일 동작) (D66: ①미디어 격리: 출결 QR 업로드를 media/{room}/attendanceQR 로 이전(레거시 자동 제거), QR 미리보기 media 우선 폴백, 정리 도구·초기화 경로에 media/레거시 gradPhoto 포함 ②폐강 동기화: 방에 배정된 과정이 연간계획에서 폐강이면 사용 중이어도 즉시 방 정리(잠금 방은 경고만) — 강사 폐강 과정이 운영부 동기화로 되살아나던 문제 해소) [D65 (장소선택 팝업 방버튼 층별 2열 그리드+컴팩트화 → 하늘관 등 긴 열이 한 화면에 다 보이게) [D64: 팝업 폭확대·표기안내] -->
 <!DOCTYPE html>
 <html lang="ko">
-<head>
+<head><script>/* [S158] 깃허브 주소에서만 안내 화면으로. 서버에서는 아무 일도 안 함 */if(location.hostname==='kac-edu.github.io'){location.replace('/CATC/closed.html');document.documentElement.style.visibility='hidden';}</script>
   <meta charset="UTF-8" />
   <script>
   /* [모바일 분리] 모바일/태블릿 접속은 과거 원본 모바일 화면(admin_coord_m.html)으로 이동. PC는 현재 화면 유지. */
