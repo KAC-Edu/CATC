@@ -293,8 +293,16 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
     /* [S120] 배정 버스가 아닐 때는 음성으로 알린다(교수님 12-22). 녹음 파일 bus_wrong.mp3 가 있으면 그것을, 없으면 휴대폰의 읽어 주기 기능을 쓴다. 둘 다 안 되면 띠딕 소리만 난다 */
     var wbuf=null, wTry=false;
     function wLoad(){ if(wbuf||wTry||!ac) return; wTry=true; try{ fetch('bus_wrong.mp3').then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(function(ab){ ac.decodeAudioData(ab, function(bf){ wbuf=bf; }, function(){}); }).catch(function(){}); }catch(e){} }
+    /* [S122] 틀렸을 때는 띠딕이 아니라 낮고 긴 '삐—' 경고음(0.7초). 소리 장치가 깨어 있으면 바로 만들어 내고, 아니면 같은 소리를 파일처럼 만들어 튼다 */
+    var wsnd=null;
+    function wavUrl(){ var sr=8000, n=Math.floor(sr*0.7), b=new Uint8Array(44+n), dv=new DataView(b.buffer), w=function(o,s){ for(var i=0;i<s.length;i++) b[o+i]=s.charCodeAt(i); };
+      w(0,'RIFF'); dv.setUint32(4,36+n,true); w(8,'WAVEfmt '); dv.setUint32(16,16,true); dv.setUint16(20,1,true); dv.setUint16(22,1,true); dv.setUint32(24,sr,true); dv.setUint32(28,sr,true); dv.setUint16(32,1,true); dv.setUint16(34,8,true); w(36,'data'); dv.setUint32(40,n,true);
+      for(var i=0;i<n;i++){ var e=Math.min(1,i/80,(n-i)/400); b[44+i]=128+Math.round(((Math.floor(i*880/sr)%2)?1:-1)*70*e); }
+      var s=''; for(var k=0;k<b.length;k++) s+=String.fromCharCode(b[k]); return 'data:audio/wav;base64,'+btoa(s); }
+    function warnBeep(){ try{ if(ac && ac.state==='running'){ var o=ac.createOscillator(), g=ac.createGain(), t0=ac.currentTime; o.type='square'; o.frequency.value=440; g.gain.setValueAtTime(0.0001,t0); g.gain.linearRampToValueAtTime(0.3,t0+0.02); g.gain.setValueAtTime(0.3,t0+0.62); g.gain.linearRampToValueAtTime(0.0001,t0+0.7); o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0+0.72); return; } }catch(e){}
+      try{ if(!wsnd) wsnd=new Audio(wavUrl()); wsnd.currentTime=0; var p=wsnd.play(); if(p&&p.catch) p.catch(function(){}); }catch(e){} }
     function sayWrong(msg){ var WMSG = msg || '이 버스가 아닙니다. 배정 버스를 확인해 주세요.'; try{ if(!msg && ac && wbuf && ac.state==='running'){ var s=ac.createBufferSource(); s.buffer=wbuf; s.connect(ac.destination); s.start(0); return; } }catch(e){}
-      beep(); try{ if(window.speechSynthesis && window.SpeechSynthesisUtterance){ var u=new SpeechSynthesisUtterance(WMSG); u.lang='ko-KR'; u.rate=1.05; u.volume=1; speechSynthesis.cancel(); setTimeout(function(){ try{ speechSynthesis.speak(u); }catch(e){} }, 350); } }catch(e){} }
+      warnBeep(); try{ if(window.speechSynthesis && window.SpeechSynthesisUtterance){ var u=new SpeechSynthesisUtterance(WMSG); u.lang='ko-KR'; u.rate=1.05; u.volume=1; speechSynthesis.cancel(); setTimeout(function(){ try{ speechSynthesis.speak(u); }catch(e){} }, 800); } }catch(e){} }
     function fx(b, a){ var el=document.getElementById('okfx'); if(!el){ el=document.createElement('div'); el.id='okfx'; document.body.appendChild(el); }
       var wrong = a && a!==b; el.style.background = wrong ? '#BB3029' : '#0F8A5F';
       if (a===-2) { el.style.background='#BB3029'; el.innerHTML='<b>✕</b><div>'+b+'호차 배정 없음</div><p>본 과정은 '+b+'호차 배정이 없습니다<br>내 과정 버스를 확인해 주세요</p>'; el.style.display='flex'; sayWrong('이 버스가 아닙니다. 내 과정 버스를 확인해 주세요.'); clearTimeout(fx.t); fx.t=setTimeout(function(){ el.style.display='none'; }, 3500); el.onclick=function(){ el.style.display='none'; }; return; }
