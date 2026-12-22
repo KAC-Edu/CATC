@@ -427,9 +427,6 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
     var y=w.querySelector('.dgY'), n=w.querySelector('.dgN'); function end(){ w.remove(); }
     y.onclick=function(){ end(); if(o.cb) o.cb(); }; if(n) n.onclick=end;
     w.onclick=function(e){ if(e.target===w) end(); }; }
-  function wrongH(list){ return '<div class="dgL">'+list.map(function(p){ return '<div><b>'+esc(p.c)+'</b><p><span>배정 <em class="g">'+(p.as?p.as+'호차':'없음')+'</em></span><span>찍은 QR <em class="x">'+p.on+'호차</em></span></p></div>'; }).join('')+'</div>'
-    + '<div class="dgS">배정된 버스로 옮겨 탄 뒤,<br>그 호차 화면에서 <b>[위치 확인]</b>을 누르세요.</div>'; }
-
   function lead(N){
     var ALL = N==='all';
     var G = Q.get('g') || '';   // [S32] 운영 묶음(과정). 여러 과정이 켜져 있으면 먼저 고른다
@@ -467,7 +464,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
         if (p.as===n){ as.push(p); if (p.on===n) ok.push(p); else miss.push(p); }
         else if (p.on===n){ if (p.as) wrong.push(p); else extra.push(p); } });   /* [S50] 배정표에 없는 사람(미배정)이 탄 것은 '다른 호차'가 아니라 따로 센다 — 탑승 완료를 막지 않음 */
       /* [S38] QR로 전원 확인되면 그대로 탑승 완료 (실인원 입력 단계 없음) */
-      var done = as.length && !miss.length && !wrong.length ? { at: Math.max.apply(null, ok.map(function(p){ return +p.at||0; })) } : null;
+      var done = as.length && !miss.length ? {   /* [S162] 인솔자는 탔나 안 탔나만 본다 */ at: Math.max.apply(null, ok.map(function(p){ return +p.at||0; })) } : null;
       return { as:as, ok:ok, miss:miss, wrong:wrong, extra:extra, done:done };
     }
     function isWrong(p){ return p.on && p.as && p.on!==p.as; }
@@ -484,9 +481,9 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
     function rows(list, mode){
       if (!list.length) return '<div class="box"><div class="empty">해당 미확인자가 없습니다</div></div>';
       return '<div class="box">'+list.map(function(p){
-        var w=isWrong(p), st = w ? p.on+'호차 QR' : p.off ? '하차' : mode==='car' ? '미확인' : (p.as? p.as+'호차 배정' : '미배정');
-        var act = mode==='car' ? (w?'위치 확인':'직접 확인') : (p.as? p.as+'호차 ›' : '미배정');
-        return '<div class="row" data-c="'+esc(p.c)+'" data-as="'+p.as+'"><b>'+esc(p.c)+'</b><span class="'+(w||p.off?'a':(st==='미확인'?'m':''))+'">'+st+'</span><span class="pill">'+act+'</span></div>'; }).join('')+'</div>'; }
+        var w=isWrong(p), st = w ? p.on+'호차 QR' : p.off ? '하차' : '';
+        var act = mode==='car' ? '직접 확인' : (p.as? p.as+'호차 ›' : '미배정');
+        return '<div class="row" data-c="'+esc(p.c)+'" data-as="'+p.as+'"><b>'+esc(p.c)+'</b><span class="'+(w||p.off?'a':'')+'">'+st+'</span><span class="pill">'+act+'</span></div>'; }).join('')+'</div>'; }
     function okList(list){ return '<details class="ok"'+(showOk?' open':'')+' id="okD"><summary>확인 명단 '+list.length+'명 보기</summary><div class="box" style="margin:0">'
       + (list.length ? sortCodes && list.slice().sort(function(a,b){return sortCodes(a.c,b.c);}).map(function(p){ return '<div class="row"><b>'+esc(p.c)+'</b><span>'+(ALL?p.on+'호차 · ':'')+hm(p.at)+(p.mby||'')+'</span></div>'; }).join('') : '<div class="empty">아직 없습니다</div>') + '</div></details>'; }
 
@@ -513,7 +510,6 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
         document.getElementById('backB').onclick=function(){ try{ if(bigQR.wl&&bigQR.wl.release) bigQR.wl.release(); if(document.fullscreenElement) document.exitFullscreen(); }catch(e){} bigQR=false; draw(); };
         document.getElementById('qimg').onclick=function(){ var el=document.getElementById('qcard'); try{ if(document.fullscreenElement) document.exitFullscreen(); else if(el.requestFullscreen) el.requestFullscreen(); else if(el.webkitRequestFullscreen) el.webkitRequestFullscreen(); }catch(e){} };
         wire(S); return; }
-      var warnL = cs.wrong.concat(cs.miss.filter(isWrong));
       var miss=sortW(fg(cs.miss)), can = cs.as.length && !cs.miss.length && !cs.wrong.length && !cs.done;
       var LG=legOf(), legT = LG.name ? esc(LG.name).split(' → ').join(' → ') : LG.n+'차 탑승 확인', mN=cs.miss.length, asN=cs.as.length;
       var okRows = cs.ok.slice().sort(function(a,b){return sortCodes(a.c,b.c);}).map(function(p){ return '<div class="row"><b>'+esc(p.c)+'</b><span>'+hm(p.at)+(p.mby||'')+'</span></div>'; }).join('') || '<div class="empty">아직 없습니다</div>';
@@ -525,7 +521,6 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
         + '<div class="bar"><div style="width:'+(asN?Math.round(100*cs.ok.length/asN):0)+'%;background:'+(cs.done?'#2ECC71':!asN?'#5B8CFF':!mN?'var(--mint)':cs.ok.length?'#FF9F43':'#5B8CFF')+'"></div></div>'+(cs.done?'<div class="s2done">✓ 탑승 완료 '+(cs.done.at?hm(cs.done.at):'')+'</div>':'')+'</div>'
         + (S.anyAs||!S.codes.length?'':'<div class="warn" style="cursor:default">호차 배정표가 아직 없어 전체 인원으로 보여 줍니다</div>')
         + (FROM ? '' : QRB)
-        + (warnL.length?'<div class="warn" id="warnB"><span>!   다른 호차 QR 인식  '+warnL.length+'건</span><span>확인 ›</span></div>':'')
         + (cs.extra.length?'<div class="warn" id="extraB" style="background:#EEF3FB;color:#1b3a6b"><span>＋  배정표에 없는 탑승  '+cs.extra.length+'명</span><span>보기 ›</span></div>':'')
         + (!asN ? '<div class="allok" style="background:#fff;border-radius:18px;margin-bottom:14px"><b>배정된 인원이 없습니다</b><span>이 호차에 배정된 교육생이 없습니다</span></div>' : '')
         + (!asN ? '' : '<div class="lh"><b class="'+(miss.length?'m':'')+'">미확인 명단</b>'+'</div>'
@@ -538,7 +533,6 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
         try{ var au=new Audio('beep_tidik.mp3'); au.preload='auto'; au.muted=true; var pr=au.play(); if(pr&&pr.then) pr.then(function(){ au.pause(); au.currentTime=0; au.muted=false; }).catch(function(){ au.muted=false; }); bigQR.au=au; }catch(e){}
         draw(); scrollTo(0,0); };
       var xb=document.getElementById('extraB'); if(xb) xb.onclick=function(){ dlg({ t:'배정표에 없는 탑승 '+cs.extra.length+'명', h:'<div class="dgL">'+cs.extra.map(function(p){ return '<div><b>'+esc(p.c)+'</b><p><span>'+hm(p.at)+esc(p.mby||'')+'</span></p></div>'; }).join('')+'</div><div class="dgS">호차 배정 없이 이 버스 QR을 찍었습니다.<br>강사 플랫폼에서 호차를 배정하면 명단에 들어갑니다.</div>' }); };
-      var wb=document.getElementById('warnB'); if(wb) wb.onclick=function(){ dlg({ t:'다른 호차 QR 인식 '+warnL.length+'건', h:wrongH(warnL) }); };
       wire(S);
       var dB=document.getElementById('doneBtn'); if(dB) dB.onclick=function(){ if(!can||blocked()) return;
         var n=prompt('인솔자를 제외하고 직접 센 교육생 수를 입력하세요.', ''); if(n===null) return;
@@ -565,7 +559,6 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
         + '<div class="s2c"><div><small>전체 탑승 확인</small><p><b>'+okN+'</b><i>/ '+tot+'명</i></p></div><div><small>미확인</small><p class="'+(mN?'bad':'ok')+'"><b>'+mN+'</b><i>명</i></p></div></div>'
         + '<div class="bar"><div style="width:'+(tot?Math.round(100*okN/tot):0)+'%;background:'+(all4?'#2ECC71':!tot?'#5B8CFF':!mN?'var(--mint)':okN?'#FF9F43':'#5B8CFF')+'"></div></div></div>'
         + (unaMsg?'<div class="warn2"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#934600" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div><b>'+unaMsg+'</b><span>강사 플랫폼에서 호차를 배정해 주세요.</span></div></div>':'')
-        + (warnN?'<div class="warn" id="warnB"><span>!   다른 호차 QR 인식  '+warnN+'건</span><span>확인 ›</span></div>':'')
         + '<div class="lh2"><b>호차별 현황</b><span>탑승 완료 '+doneN+' / '+(need||CARS())+'대</span></div>'
         + '<div class="list2 cars2">'+cars+'</div>'
         + filt(list.length) + '<div class="list2'+(list.length?'':' lg')+'">'+(list.length ? rows(list,'all').replace(/^<div class="box">|<\/div>$/g,'') : '<div class="allok done"><div class="ck">✓</div><b>전원 탑승 확인</b><span>미확인 인원이 없습니다</span></div>')+'</div>'
@@ -574,7 +567,6 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
         + (PRACTICE?'<button class="btn lt" id="simBtn">↻ 연습 처음부터 다시</button>':'')
         + '<div class="foot">다음 구간에서는 전원이 QR을 다시 찍습니다.<br>이전 구간 결과는 별도로 보관됩니다.</div>';
       [].forEach.call(document.querySelectorAll('.car'), function(el){ el.onclick=function(){ goCar(+el.getAttribute('data-n')); }; });
-      var wb=document.getElementById('warnB'); if(wb) wb.onclick=function(){ var L=S.codes.map(function(c){return S.P[c];}).filter(isWrong); dlg({ t:'다른 호차 QR 인식 '+L.length+'건', h:wrongH(L) }); };
       wire(S);
       function save(name, next){
         var lg=legOf();
@@ -628,7 +620,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
       [].forEach.call(document.querySelectorAll('.row[data-c]'), function(tr){ tr.onclick=function(){
         var c=tr.getAttribute('data-c'), p=S.P[c];
         if (ALL) { if (p && p.as) goCar(p.as); return; }
-        dlg({ t:(p&&isWrong(p)?'위치 확인':'직접 확인'), h:'<div class="dgS"><b class="big">'+esc(c)+'</b>지금 '+N+'호차에 타고 있나요?'+(p&&isWrong(p)?'<br>'+p.on+'호차 QR 기록은 함께 정리됩니다.':'')+'</div>', no:'취소', yes:'네, 탔습니다', cb:function(){
+        dlg({ t:'직접 확인', h:'<div class="dgS"><b class="big">'+esc(c)+'</b>지금 '+N+'호차에 타고 있나요?'+'</div>', no:'취소', yes:'네, 탔습니다', cb:function(){
         if (PRACTICE) { data.board[c]={ b:N, l:S.L, at:Date.now(), k:'', off:false }; hv[c+'|']='manual'; draw(); return; }
         db().ref('bus/'+DAY+'/board/'+c).set({ b:N, l:S.L, at: firebase.database.ServerValue.TIMESTAMP, k:'', off:false, by:'lead' }); } }); }; });
       var sb=document.getElementById('simBtn'); if(sb) sb.onclick=function(){ simStop(); simStart(); };
