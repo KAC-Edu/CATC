@@ -291,16 +291,16 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
       try{ if(snd){ snd.muted=false; snd.currentTime=0; var p=snd.play(); if(p&&p.catch) p.catch(function(){ beep.miss=1; }); } }catch(e){} return false; }
     ['touchend','pointerdown','click','keydown'].forEach(function(ev){ document.addEventListener(ev, function(){ unlock(); if(beep.miss){ var o=document.getElementById('okfx'); if(o && o.style.display==='flex'){ beep.miss=0; try{ snd.muted=false; snd.currentTime=0; snd.play().catch(function(){}); }catch(e){} } } }, true); });
     /* [S120] 배정 버스가 아닐 때는 음성으로 알린다(교수님 12-22). 녹음 파일 bus_wrong.mp3 가 있으면 그것을, 없으면 휴대폰의 읽어 주기 기능을 쓴다. 둘 다 안 되면 띠딕 소리만 난다 */
-    var wbuf=null, wTry=false, WMSG='본 차량에 등록된 교육생이 아닙니다';
+    var wbuf=null, wTry=false;
     function wLoad(){ if(wbuf||wTry||!ac) return; wTry=true; try{ fetch('bus_wrong.mp3').then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(function(ab){ ac.decodeAudioData(ab, function(bf){ wbuf=bf; }, function(){}); }).catch(function(){}); }catch(e){} }
-    function sayWrong(){ try{ if(ac && wbuf && ac.state==='running'){ var s=ac.createBufferSource(); s.buffer=wbuf; s.connect(ac.destination); s.start(0); return; } }catch(e){}
+    function sayWrong(msg){ var WMSG = msg || '이 버스가 아닙니다. 배정 버스를 확인해 주세요.'; try{ if(!msg && ac && wbuf && ac.state==='running'){ var s=ac.createBufferSource(); s.buffer=wbuf; s.connect(ac.destination); s.start(0); return; } }catch(e){}
       beep(); try{ if(window.speechSynthesis && window.SpeechSynthesisUtterance){ var u=new SpeechSynthesisUtterance(WMSG); u.lang='ko-KR'; u.rate=1.05; u.volume=1; speechSynthesis.cancel(); setTimeout(function(){ try{ speechSynthesis.speak(u); }catch(e){} }, 350); } }catch(e){} }
     function fx(b, a){ var el=document.getElementById('okfx'); if(!el){ el=document.createElement('div'); el.id='okfx'; document.body.appendChild(el); }
       var wrong = a && a!==b; el.style.background = wrong ? '#BB3029' : '#0F8A5F';
-      if (a===-2) { el.style.background='#BB3029'; el.innerHTML='<b>✕</b><div>'+b+'호차 배정 없음</div><p>본 과정은 '+b+'호차 배정이 없습니다<br>내 과정 버스를 확인해 주세요</p>'; el.style.display='flex'; sayWrong(); clearTimeout(fx.t); fx.t=setTimeout(function(){ el.style.display='none'; }, 3500); el.onclick=function(){ el.style.display='none'; }; return; }
-      if (a===-1) { el.innerHTML='<b>✕</b><div>해당 버스가 아닙니다</div><p>다른 과정의 버스입니다<br>내 과정 버스를 확인해 주세요</p>'; el.style.display='flex'; sayWrong(); clearTimeout(fx.t); fx.t=setTimeout(function(){ el.style.display='none'; },3500); el.onclick=function(){ el.style.display='none'; }; return; }
+      if (a===-2) { el.style.background='#BB3029'; el.innerHTML='<b>✕</b><div>'+b+'호차 배정 없음</div><p>본 과정은 '+b+'호차 배정이 없습니다<br>내 과정 버스를 확인해 주세요</p>'; el.style.display='flex'; sayWrong('이 버스가 아닙니다. 내 과정 버스를 확인해 주세요.'); clearTimeout(fx.t); fx.t=setTimeout(function(){ el.style.display='none'; }, 3500); el.onclick=function(){ el.style.display='none'; }; return; }
+      if (a===-1) { el.innerHTML='<b>✕</b><div>해당 버스가 아닙니다</div><p>다른 과정의 버스입니다<br>내 과정 버스를 확인해 주세요</p>'; el.style.display='flex'; sayWrong('이 버스가 아닙니다. 내 과정 버스를 확인해 주세요.'); clearTimeout(fx.t); fx.t=setTimeout(function(){ el.style.display='none'; },3500); el.onclick=function(){ el.style.display='none'; }; return; }
       el.innerHTML = wrong ? '<b>✕</b><div>해당 버스가 아닙니다</div><p style="font-size:clamp(20px,6.4vw,28px);font-weight:900">배정 버스는 '+a+'호차입니다</p><p>확인 후 '+a+'호차에 타서<br>[버스 QR 찍기]로 다시 찍어 주세요</p>' : '<b>✓</b><div>'+b+'호차 탑승 완료</div><p>'+esc(me.code)+'</p>';
-      el.style.display='flex'; if(wrong) sayWrong(); else beep(); if(navigator.vibrate) try{ navigator.vibrate(wrong?[80,60,80]:80); }catch(e){}
+      el.style.display='flex'; if(wrong) sayWrong('이 버스가 아닙니다. '+a+'호차로 가 주세요.'); else beep(); if(navigator.vibrate) try{ navigator.vibrate(wrong?[80,60,80]:80); }catch(e){}
       clearTimeout(fx.t); fx.t=setTimeout(function(){ el.style.display='none'; }, wrong?4500:1800); el.onclick=function(){ el.style.display='none'; }; }
     function board(b, d){
       if (d && d !== DAY) { draw('오늘 버스 QR이 아닙니다'); return; }
