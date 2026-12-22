@@ -422,8 +422,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
           + '<div class="box cd">'
           + (GS.length>1 ? '<div class="cdl">구분</div><div class="cdg">'+GS.map(function(x){ return '<button type="button" data-p="'+esc(x)+'">'+esc(x)+'</button>'; }).join('')+'</div>' : '')
           + '<label class="cdl" for="num">'+(P?esc(P)+' ':'')+'번호</label><input id="num" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="예) 12" autocomplete="off">'
-          + '<label class="cdl" for="chk">사번 끝 2자리</label><input id="chk" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="예) 34" autocomplete="off">'
-          + '<div class="cds">전화번호로 입교했으면 전화번호 끝 2자리</div>'
+          + '<label class="cdl" for="chk">전화번호 또는 사번 끝 2자리</label><input id="chk" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="예) 34" autocomplete="off">'
           + '<div id="err"></div></div>'
           + '<button class="btn" id="go">내 탑승권 보기</button><div class="foot">번호를 모르면 인솔자에게 문의하세요.</div>';
         [].forEach.call(document.querySelectorAll('[data-p]'), function(el){ el.onclick=function(){ P=el.getAttribute('data-p'); document.getElementById('err').textContent=''; [].forEach.call(document.querySelectorAll('[data-p]'), function(x){ x.className = x===el?'on':''; }); document.getElementById('num').focus(); }; });
@@ -437,20 +436,20 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
           function okGo(){ lg('num'); ls('kac_bus', JSON.stringify({ code: hit[0], k: '', at: Date.now() })); ckSet(hit[0]); student(qBus, qDay); }
           if (!want) return okGo();                                   // 확인값이 없는 코드(예전 명단)는 그대로
           var lock=+ls('kac_bus_lock')||0; if (lock>Date.now()) { E.textContent='여러 번 틀렸습니다. '+Math.ceil((lock-Date.now())/60000)+'분 뒤에 다시 해 주세요'; return; }
-          if (c2.length!==2) { E.textContent='사번(또는 전화번호) 끝 2자리를 넣어 주세요'; return; }
+          if (c2.length!==2) { E.textContent='전화번호 또는 사번 끝 2자리를 넣어 주세요'; return; }
           sha16('v|'+hit[0]+'|'+c2).then(function(h){
             if (h.slice(0,6)===want) { ls('kac_bus_try',null); return okGo(); }
             var t=(+ls('kac_bus_try')||0)+1; if (t>=5) { ls('kac_bus_try',null); ls('kac_bus_lock', String(Date.now()+5*60000)); E.textContent='5번 틀려서 5분 동안 잠깁니다'; } else { ls('kac_bus_try', String(t)); E.textContent='번호 또는 끝 2자리가 맞지 않습니다 ('+t+'/5)'; } }); };
         inp.onkeydown=function(e){ if(e.key==='Enter') document.getElementById('chk').focus(); };
         document.getElementById('chk').onkeydown=function(e){ if(e.key==='Enter') document.getElementById('go').click(); };
       }
-      /* [S168] 첫 화면 = 사번 끝 2자리만. 맞는 코드를 호차와 함께 보여 주고 본인이 누른다. 과정 고르기·번호 외우기가 필요 없다(교수님: 밖에서 140명 번호 알려 주기 힘듦) */
+      /* [S168] 첫 화면 = 전화번호 또는 사번 끝 2자리만(신입사원은 사번이 없어 전화번호가 먼저 — 교수님 12-23). 맞는 코드를 호차와 함께 보여 주고 본인이 누른다. 과정 고르기·번호 외우기가 필요 없다(교수님: 밖에서 140명 번호 알려 주기 힘듦) */
       var pool = Object.keys(ro).filter(function(c){ return !(qg && gs[qg]) || (ro[c]&&ro[c].g)===qg; });
       function save(c){ lg('two'); ls('kac_bus', JSON.stringify({ code: c, k: '', at: Date.now() })); ckSet(c); student(qBus, qDay); }
       function find(){
-        app.innerHTML = topBar('버스 탑승 확인') + '<div class="ttl">내 탑승권 찾기</div><div class="dsc">사번 끝 2자리를 넣어 주세요.</div>'
-          + '<div class="box cd"><label class="cdl" for="two">사번 끝 2자리</label><input id="two" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="예) 34" autocomplete="off">'
-          + '<div class="cds">전화번호로 입교했으면 전화번호 끝 2자리</div><div id="err"></div></div><div id="hits"></div>'
+        app.innerHTML = topBar('버스 탑승 확인') + '<div class="ttl">내 탑승권 찾기</div><div class="dsc">입교할 때 넣은 번호의 끝 2자리입니다.</div>'
+          + '<div class="box cd"><label class="cdl" for="two">전화번호 또는 사번 끝 2자리</label><input id="two" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="예) 34" autocomplete="off">'
+          + '<div id="err"></div></div><div id="hits"></div>'
           + '<div class="foot"><button type="button" class="lnk" id="byNum">탑승 번호로 찾기</button><button type="button" class="lnk" id="lgB">기록 보기</button></div>';
         var two=document.getElementById('two'), H=document.getElementById('hits'), E=document.getElementById('err'); try{ two.focus(); }catch(e){}
         document.getElementById('byNum').onclick=byNum; document.getElementById('lgB').onclick=lgShow;
