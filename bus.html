@@ -188,6 +188,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
 .hitT{font-size:18px;font-weight:800;margin:4px 0 10px}.hit{display:flex;align-items:center;gap:16px;width:100%;padding:14px 18px;margin:0 0 10px;border:1.5px solid #B9C6DA;border-radius:16px;background:#fff;color:#102642;font:inherit;text-align:left;cursor:pointer}.hit:active{background:#EAF0FF}
 .hit b{font-size:23px;font-weight:900;color:#144EDF;white-space:nowrap}.hit span{flex:1;min-width:0;font-size:19px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hit small{display:block;font-size:14px;font-weight:600;color:#5A6B82;overflow:hidden;text-overflow:ellipsis}.hit i{font-style:normal;font-size:24px;color:#8494AA}
 .lnk{border:0;background:none;color:#5A6B82;font:inherit;font-size:15px;text-decoration:underline;padding:10px;cursor:pointer}
+#lgT{width:100%;height:240px;box-sizing:border-box;border:1px solid #B9C6DA;border-radius:12px;padding:12px;font:14px/1.55 inherit;font-family:inherit;color:#102642;background:#F6F8FC;resize:none;text-align:left}
 </style>
 </head><body>
 <div id="app"><div class="empty" style="padding:60px 0">불러오는 중…</div></div>
@@ -213,6 +214,40 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
   /* [S26] 공통: 로고·머리줄 */
   var LOGO = '<svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="26" fill="#144EDF"/><path fill="#fff" d="M21 66V30Q21 17 35 17H65Q79 17 79 30V66Q79 73 73 74V81H62V75H38V81H27V74Q21 73 21 66Z"/><rect x="28" y="27" width="44" height="25" rx="5" fill="#102642"/><path d="M37 39l9 8 17-16" stroke="#68F2CF" stroke-width="5" fill="none"/><path stroke="#144EDF" stroke-width="6" stroke-linecap="round" d="M32 63h6m24 0h6"/></svg>';
   function dayDot(d){ var y=+d.slice(0,4), m=+d.slice(4,6), dd=+d.slice(6,8), w='일월화수목금토'[new Date(y,m-1,dd).getDay()]; return m+'.'+dd+' ('+w+')'; }
+  /* [S169] 탑승코드 기록 — 코드가 폰에서 사라졌을 때 원인을 좁히려고 저장·지움·열림을 폰 안에만 적는다(최근 40건, 밖으로 보내지 않음).
+     저장소(localStorage)·예비 저장소(IndexedDB)·쿠키 세 곳에 흔적을 남겨, 어느 것이 남았는지로 원인을 가른다. 이름·사번·탑승 번호는 적지 않는다.
+     보는 곳: 탑승권 찾기 화면의 [기록 보기], 또는 아무 화면에서나 맨 위 버스 그림을 5번 누르기 */
+  var EV={ en:'입교 때 저장', two:'끝 2자리로 찾아 저장', num:'탑승 번호로 찾아 저장', rs:'[내 코드 다시 입력]을 눌러 지움', rn:'명단에 없어 [내 번호 다시 입력]을 눌러 지움', ok:'열림: 코드 있음', ck:'열림: 저장소가 비어 쿠키에서 되살림', no:'열림: 코드 없음', wipe:'저장소가 비워진 것을 발견' }, FIRST=null;
+  function wh(){ var u=navigator.userAgent; return (/KAKAOTALK/i.test(u)?'카카오톡':/NAVER/i.test(u)?'네이버':/CriOS|Chrome/.test(u)?(/SamsungBrowser/.test(u)?'삼성 인터넷':'크롬'):/Safari/.test(u)?'사파리':'기타 앱')+'·'+(/iPhone|iPad|iPod/.test(u)?'아이폰':/Android/.test(u)?'안드로이드':'PC'); }
+  function lgR(){ try{ var a=JSON.parse(ls('kac_bus_log')||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+  function idb(m,cb){ var done=0, fin=function(v){ if(!done){ done=1; cb&&cb(v); } }; setTimeout(function(){ fin(null); },1500);
+    try{ var q=indexedDB.open('kac_bus',1); q.onupgradeneeded=function(){ q.result.createObjectStore('s'); }; q.onerror=function(){ fin(null); };
+      q.onsuccess=function(){ try{ var d=q.result, t=d.transaction('s',m?'readwrite':'readonly'), o=t.objectStore('s'); if(m){ o.put(m,'log'); t.oncomplete=function(){ d.close(); fin(1); }; } else { var g=o.get('log'); g.onsuccess=function(){ d.close(); fin(g.result||null); }; g.onerror=function(){ fin(null); }; } }catch(e){ fin(null); } }; }catch(e){ fin(null); } }
+  function lg(ev){ var a=lgR(), l=a[a.length-1], n=Date.now(); if (l && l[1]===ev && n-l[0]<(ev==='ok'?6*3600e3:3000)) return;
+    a.push([n,ev,wh()]); a=a.slice(-40); ls('kac_bus_log',JSON.stringify(a)); idb(a);
+    try{ document.cookie='kac_bus_d='+n+'.'+ev+'; path=/CATC/; max-age=31536000; SameSite=Lax; Secure'; }catch(e){} }
+  /* 화면이 처음 열릴 때의 상태를 먼저 적어 둔다(뒤에서 기록을 새로 쓰기 전에) */
+  function lgOpen(){ if (FIRST) return; var a=lgR(), c=(document.cookie.match(/(?:^|; )kac_bus_d=(\d+)\.(\w+)/)||[]);
+    FIRST={ code:!!ls('kac_bus'), log:a.length, cc:/(?:^|; )kac_bus_c=/.test(document.cookie), ck:c[1]?[+c[1],c[2]]:null, idb:null, old:a };
+    FIRST.p=new Promise(function(ok){ idb(null,function(v){ FIRST.idb=v?v.length:0; if (v && v.length && !FIRST.log) { FIRST.old=v; var now=lgR(); ls('kac_bus_log',JSON.stringify(v.concat([[Date.now(),'wipe',wh()]],now).slice(-40))); idb(lgR()); } ok(); }); }); }
+  function dt(t){ var d=new Date(t), z=function(n){ return ('0'+n).slice(-2); }; return z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes()); }
+  function lgWhy(){ var F=FIRST, o=F.old, l=null, i, sv=false; for(i=0;i<o.length;i++){ if(/^(en|two|num)$/.test(o[i][1])) sv=true; if(/^(en|two|num|rs|rn)$/.test(o[i][1])) l=o[i]; }
+    if (!l && F.ck && /^(rs|rn)$/.test(F.ck[1])) l=F.ck;
+    if (F.code) return '열 때 코드가 있었음 (정상)';
+    if (F.cc) return '저장소의 코드만 비워짐 → 쿠키에서 되살림';
+    if (l && /^(rs|rn)$/.test(l[1])) return dt(l[0])+' '+EV[l[1]];
+    if (F.log && sv) return '누른 적이 없는데 코드만 없어짐 → 플랫폼 점검 필요';
+    if (F.log) return '이 앱에는 코드를 저장한 기록이 없음';
+    if (F.idb || F.ck) return '휴대폰(앱)이 저장소를 비움 — 플랫폼에서 지운 것이 아님';
+    return '이 앱에는 흔적이 전혀 없음 → 입교 때와 다른 앱으로 열었거나, 휴대폰이 전부 비움'; }
+  function lgShow(){ FIRST.p.then(function(){ var F=FIRST, yn=function(v){ return v?'있음':'없음'; };
+    var tx='[버스 탑승코드 기록]\n판정: '+lgWhy()+'\n지금: '+dt(Date.now())+' · '+wh()+'\n열 때: 코드 '+yn(F.code)+' / 기록 '+yn(F.log)+' / 예비 기록 '+yn(F.idb)+' / 쿠키 코드 '+yn(F.cc)+' / 쿠키 기록 '+(F.ck?dt(F.ck[0])+' '+(EV[F.ck[1]]||F.ck[1]):'없음')+'\n--- 최근 기록\n'
+      +(lgR().slice().reverse().slice(0,15).map(function(x){ return dt(x[0])+' '+(EV[x[1]]||x[1])+' ('+x[2]+')'; }).join('\n')||'없음')+'\n--- '+navigator.userAgent;
+    dlg({ t:'탑승코드 기록', h:'<textarea id="lgT" readonly>'+esc(tx)+'</textarea><div class="dgS">이름·사번·탑승 번호는 들어 있지 않습니다.</div>', no:'닫기', yes:'복사하기', cb:function(){
+      var ok=function(y){ dlg({ t:y?'복사했습니다':'복사하지 못했습니다', h:'<div class="dgS">'+(y?'대화창에 붙여 넣어 보내 주세요.':'화면을 캡처해 보내 주세요.')+'</div>', yes:'확인' }); };
+      var old=function(){ var x=document.createElement('textarea'), y=false; x.value=tx; x.style.cssText='position:fixed;top:0;opacity:0'; document.body.appendChild(x); x.select(); x.setSelectionRange(0,tx.length); try{ y=document.execCommand('copy'); }catch(e){} x.remove(); ok(y); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(tx).then(function(){ ok(true); }, old); else old(); } }); }); }
+  (function(){ var n=0, t=0; document.addEventListener('click', function(e){ if (!e.target.closest || !e.target.closest('.top svg, .top img')) return; var w=Date.now(); n=w-t<700?n+1:1; t=w; if (n>=5) { n=0; lgOpen(); lgShow(); } }); })();
   function topBar(title, pill, pillCls){ return '<div class="top">'+LOGO+'<b>'+esc(title||'버스 탑승 확인')+'</b>'+(pill?'<span class="pill '+(pillCls||'p-gray')+'">'+esc(pill)+'</span>':'')+'</div>'; }
   function routeBar(name, L){ var t = name ? esc(name).split(' → ').join('<span class="ar">→</span>') : L+'차 탑승 확인';
     return '<div class="route"><h1>'+t+'</h1><span>'+dayDot(DAY)+'  ·  '+L+'차</span></div>'; }
@@ -220,7 +255,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
   /* ── 입교등록 때 한 번: 코드 저장 후 돌아가기 ── */
   if (Q.get('save')) {
     var code = norm(Q.get('save')), k = String(Q.get('k')||'').replace(/[^0-9a-f]/gi,'').slice(0,32), back = Q.get('back')||'';
-    if (code) { ls('kac_bus', JSON.stringify({ code: code, k: k, at: Date.now() })); try{ document.cookie='kac_bus_c='+encodeURIComponent(code)+'; path=/CATC/; max-age=31536000; SameSite=Lax; Secure'; }catch(e){} }
+    if (code) { lgOpen(); lg('en'); ls('kac_bus', JSON.stringify({ code: code, k: k, at: Date.now() })); try{ document.cookie='kac_bus_c='+encodeURIComponent(code)+'; path=/CATC/; max-age=31536000; SameSite=Lax; Secure'; }catch(e){} }
     var okBack = /^https?:\/\/(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)[\d.]+(:\d+)?\//.test(back) || back.indexOf('https://kac-edu.github.io/')===0;
     app.innerHTML = topBar('버스 탑승 확인') + '<div class="ttl">탑승 코드를 저장했어요</div><div class="dsc">버스에 탈 때 이 코드로 확인합니다.</div>'
       + '<div class="tk"><div class="bd"><small>내 탑승 코드</small><b>'+esc(code||'-')+'</b></div></div>';
@@ -278,7 +313,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
   function ckSet(c){ try{ document.cookie='kac_bus_c='+(c?encodeURIComponent(c):'')+'; path=/CATC/; max-age='+(c?31536000:0)+'; SameSite=Lax; Secure'; }catch(e){} }
 
   function student(qBus, qDay){
-    var me = mine();
+    lgOpen(); var had=!!ls('kac_bus'), me = mine(); lg(me&&me.code?(had?'ok':'ck'):'no');
     if (!me || !me.code) { askCode(qBus, qDay); return; }
     var cur = null, offT = null, as = 0, L = 1, legName = '', title = '', got = 0; var myG = '', qG = Q.get('g') || '', noRo = false;   /* [S50] noRo: 내 코드가 오늘 명단에 없음(코드가 바뀌었거나 다른 과정 코드) */
     /* 140명이 동시에 붙어 있지 않게: 읽기·쓰기 할 때만 잠깐 붙었다가 15초 뒤 끊는다 */
@@ -293,7 +328,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
     function draw(msg){
       if (noRo) { app.innerHTML = topBar('버스 탑승 확인') + '<div class="allok" style="background:#fff;border-radius:22px;padding:30px 16px;margin:10px 0 16px;box-shadow:0 6px 18px rgba(16,38,66,.12)"><div class="ck" style="background:#FCE8C8;color:#934600">!</div><b style="font-size:clamp(18px,5.6vw,22px)">오늘 탑승 명단에 없는 코드입니다</b><span>저장된 코드: '+esc(me.code)+'<br>코드가 바뀌었거나 다른 과정의 코드일 수 있어요</span></div>'
           + '<button class="btn" id="reNum">내 번호 다시 입력</button><button class="btn lt" id="reTry">다시 확인</button><div class="foot">번호를 모르면 인솔자에게 문의하세요.</div>';
-        document.getElementById('reNum').onclick=function(){ ls('kac_bus',null); ckSet(''); location.replace('bus.html'+(Q.get('bus')?'?bus='+(+Q.get('bus'))+(qG?'&g='+encodeURIComponent(qG):''):'')); };
+        document.getElementById('reNum').onclick=function(){ lg('rn'); ls('kac_bus',null); ckSet(''); location.replace('bus.html'+(Q.get('bus')?'?bus='+(+Q.get('bus'))+(qG?'&g='+encodeURIComponent(qG):''):'')); };
         document.getElementById('reTry').onclick=function(){ refresh(); }; return; }
       var on = cur && !cur.off && !(as && cur.b!==as), wrongOn = cur && !cur.off && as && cur.b!==as, off = cur && cur.off;
       app.innerHTML = topBar(title||'버스 탑승 확인') + routeBar(legName, L)
@@ -309,7 +344,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
         + '<button class="link" id="reset">내 코드 다시 입력</button>';
       var sb=document.getElementById('scan'); if(sb) sb.onclick = function(){ unlock(); scan(function(b,d,g){ qG=g||''; board(b,d); }); };
       var o=document.getElementById('off'); if(o) o.onclick = function(){ dlg({ t:'잠깐 내리기', h:'<div class="dgS"><b class="big">하차로 바꿀까요?</b>다시 탈 때는 [버스 QR 찍기]로<br>한 번 더 찍어야 합니다.</div>', no:'취소', yes:'하차로 바꾸기', cb:function(){ online(); db().ref('bus/'+DAY+'/board/'+me.code).update({ off:true, at: firebase.database.ServerValue.TIMESTAMP }).then(function(){ refresh(); }); } }); };
-      document.getElementById('reset').onclick = function(){ dlg({ t:'탑승 코드 다시 입력', h:'<div class="dgS">저장된 탑승 코드를 지우고<br>다시 입력할까요?</div>', no:'취소', yes:'다시 입력', cb:function(){ ls('kac_bus',null); ckSet(''); location.replace('bus.html'); } }); };
+      document.getElementById('reset').onclick = function(){ dlg({ t:'탑승 코드 다시 입력', h:'<div class="dgS">저장된 탑승 코드를 지우고<br>다시 입력할까요?</div>', no:'취소', yes:'다시 입력', cb:function(){ lg('rs'); ls('kac_bus',null); ckSet(''); location.replace('bus.html'); } }); };
     }
     /* [S30] 띠딕 소리 + 초록(다른 호차면 주황) 전체 화면 1.8초 */
     var snd=null; try{ snd=new Audio('beep_tidik.mp3'); snd.preload='auto'; }catch(e){}
@@ -399,7 +434,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
           var hit = mine.filter(function(c){ return split(c).n===n && (!P || split(c).g===P); });
           if (hit.length!==1) { document.getElementById('err').textContent = hit.length ? '같은 번호가 여러 개입니다. 인솔자에게 문의하세요' : n+'번은 이 과정에 없습니다. 번호를 확인해 주세요'; return; }
           var E=document.getElementById('err'), want=(ro[hit[0]]||{}).v, c2=String(document.getElementById('chk').value).replace(/\D/g,'');
-          function okGo(){ ls('kac_bus', JSON.stringify({ code: hit[0], k: '', at: Date.now() })); ckSet(hit[0]); student(qBus, qDay); }
+          function okGo(){ lg('num'); ls('kac_bus', JSON.stringify({ code: hit[0], k: '', at: Date.now() })); ckSet(hit[0]); student(qBus, qDay); }
           if (!want) return okGo();                                   // 확인값이 없는 코드(예전 명단)는 그대로
           var lock=+ls('kac_bus_lock')||0; if (lock>Date.now()) { E.textContent='여러 번 틀렸습니다. '+Math.ceil((lock-Date.now())/60000)+'분 뒤에 다시 해 주세요'; return; }
           if (c2.length!==2) { E.textContent='사번(또는 전화번호) 끝 2자리를 넣어 주세요'; return; }
@@ -411,14 +446,14 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
       }
       /* [S168] 첫 화면 = 사번 끝 2자리만. 맞는 코드를 호차와 함께 보여 주고 본인이 누른다. 과정 고르기·번호 외우기가 필요 없다(교수님: 밖에서 140명 번호 알려 주기 힘듦) */
       var pool = Object.keys(ro).filter(function(c){ return !(qg && gs[qg]) || (ro[c]&&ro[c].g)===qg; });
-      function save(c){ ls('kac_bus', JSON.stringify({ code: c, k: '', at: Date.now() })); ckSet(c); student(qBus, qDay); }
+      function save(c){ lg('two'); ls('kac_bus', JSON.stringify({ code: c, k: '', at: Date.now() })); ckSet(c); student(qBus, qDay); }
       function find(){
         app.innerHTML = topBar('버스 탑승 확인') + '<div class="ttl">내 탑승권 찾기</div><div class="dsc">사번 끝 2자리를 넣어 주세요.</div>'
           + '<div class="box cd"><label class="cdl" for="two">사번 끝 2자리</label><input id="two" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="예) 34" autocomplete="off">'
           + '<div class="cds">전화번호로 입교했으면 전화번호 끝 2자리</div><div id="err"></div></div><div id="hits"></div>'
-          + '<div class="foot"><button type="button" class="lnk" id="byNum">탑승 번호로 찾기</button></div>';
+          + '<div class="foot"><button type="button" class="lnk" id="byNum">탑승 번호로 찾기</button><button type="button" class="lnk" id="lgB">기록 보기</button></div>';
         var two=document.getElementById('two'), H=document.getElementById('hits'), E=document.getElementById('err'); try{ two.focus(); }catch(e){}
-        document.getElementById('byNum').onclick=byNum;
+        document.getElementById('byNum').onclick=byNum; document.getElementById('lgB').onclick=lgShow;
         two.oninput=function(){ var d=String(two.value).replace(/\D/g,''); H.innerHTML=''; E.textContent=''; if (d.length!==2) return;
           Promise.all(pool.map(function(c){ return (ro[c]||{}).v ? sha16('v|'+c+'|'+d).then(function(h){ return h.slice(0,6)===ro[c].v ? c : null; }) : null; })).then(function(L){
             if (String(two.value).replace(/\D/g,'')!==d) return;
