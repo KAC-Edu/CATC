@@ -277,13 +277,22 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
     }
     /* [S30] 띠딕 소리 + 초록(다른 호차면 주황) 전체 화면 1.8초 */
     var snd=null; try{ snd=new Audio('beep_tidik.mp3'); snd.preload='auto'; }catch(e){}
-    function unlock(){ try{ if(snd){ snd.muted=true; var p=snd.play(); if(p&&p.then) p.then(function(){ snd.pause(); snd.currentTime=0; snd.muted=false; }).catch(function(){ snd.muted=false; }); } }catch(e){} }
+    /* [S68] 아이폰 탑승 완료음 — 예전 방식(소리 끈 채 한 번 재생)은 아이폰에서 '잠금 풀기'로 쳐 주지 않아 뒤에 나는 소리가 막혔다.
+       화면을 처음 건드릴 때 소리 장치(AudioContext)를 깨워 두고, 완료음은 그 장치로 낸다. 안 되면 예전 방식으로 낸다.
+       ※ 휴대폰 기본 카메라로 QR을 찍어 바로 들어온 경우는 화면을 한 번도 건드리지 않아 아이폰이 소리를 막는다(진동 없음도 아이폰 제한) — 이때는 초록 화면을 누르면 소리가 난다 */
+    var ac=null, abuf=null, aBusy=false;
+    function aLoad(){ if(abuf||aBusy||!ac) return; aBusy=true; try{ fetch('beep_tidik.mp3').then(function(r){ return r.arrayBuffer(); }).then(function(ab){ ac.decodeAudioData(ab, function(bf){ abuf=bf; aBusy=false; }, function(){ aBusy=false; }); }).catch(function(){ aBusy=false; }); }catch(e){ aBusy=false; } }
+    function unlock(){ try{ var AC=window.AudioContext||window.webkitAudioContext; if(AC){ if(!ac) ac=new AC(); if(ac.state!=='running' && ac.resume) ac.resume(); var s=ac.createBufferSource(); s.buffer=ac.createBuffer(1,1,22050); s.connect(ac.destination); s.start(0); aLoad(); } }catch(e){}
+      try{ if(snd && !snd._u){ snd._u=1; snd.muted=true; var p=snd.play(); if(p&&p.then) p.then(function(){ snd.pause(); snd.currentTime=0; snd.muted=false; }).catch(function(){ snd.muted=false; }); } }catch(e){} }
+    function beep(){ try{ if(ac && abuf && ac.state==='running'){ var s=ac.createBufferSource(); s.buffer=abuf; s.connect(ac.destination); s.start(0); return true; } }catch(e){}
+      try{ if(snd){ snd.muted=false; snd.currentTime=0; var p=snd.play(); if(p&&p.catch) p.catch(function(){ beep.miss=1; }); } }catch(e){} return false; }
+    ['touchend','pointerdown','click','keydown'].forEach(function(ev){ document.addEventListener(ev, function(){ unlock(); if(beep.miss){ var o=document.getElementById('okfx'); if(o && o.style.display==='flex'){ beep.miss=0; try{ snd.muted=false; snd.currentTime=0; snd.play().catch(function(){}); }catch(e){} } } }, true); });
     function fx(b, a){ var el=document.getElementById('okfx'); if(!el){ el=document.createElement('div'); el.id='okfx'; document.body.appendChild(el); }
       var wrong = a && a!==b; el.style.background = wrong ? '#BB3029' : '#0F8A5F';
       if (a===-2) { el.style.background='#BB3029'; el.innerHTML='<b>✕</b><div>'+b+'호차 배정 없음</div><p>본 과정은 '+b+'호차 배정이 없습니다<br>내 과정 버스를 확인해 주세요</p>'; el.style.display='flex'; clearTimeout(fx.t); fx.t=setTimeout(function(){ el.style.display='none'; }, 3500); el.onclick=function(){ el.style.display='none'; }; return; }
-      if (a===-1) { el.innerHTML='<b>✕</b><div>해당 버스가 아닙니다</div><p>다른 과정의 버스입니다<br>내 과정 버스를 확인해 주세요</p>'; el.style.display='flex'; try{ if(snd){ snd.currentTime=0; snd.play().catch(function(){}); } }catch(e){} clearTimeout(fx.t); fx.t=setTimeout(function(){ el.style.display='none'; },3500); el.onclick=function(){ el.style.display='none'; }; return; }
+      if (a===-1) { el.innerHTML='<b>✕</b><div>해당 버스가 아닙니다</div><p>다른 과정의 버스입니다<br>내 과정 버스를 확인해 주세요</p>'; el.style.display='flex'; beep(); clearTimeout(fx.t); fx.t=setTimeout(function(){ el.style.display='none'; },3500); el.onclick=function(){ el.style.display='none'; }; return; }
       el.innerHTML = wrong ? '<b>✕</b><div>해당 버스가 아닙니다</div><p style="font-size:clamp(20px,6.4vw,28px);font-weight:900">배정 버스는 '+a+'호차입니다</p><p>확인 후 '+a+'호차에 타서 다시 QR을 찍어 주세요</p>' : '<b>✓</b><div>'+b+'호차 탑승 완료</div><p>'+esc(me.code)+'</p>';
-      el.style.display='flex'; try{ if(snd){ snd.currentTime=0; snd.play().catch(function(){}); } }catch(e){} if(navigator.vibrate) try{ navigator.vibrate(wrong?[80,60,80]:80); }catch(e){}
+      el.style.display='flex'; beep(); if(navigator.vibrate) try{ navigator.vibrate(wrong?[80,60,80]:80); }catch(e){}
       clearTimeout(fx.t); fx.t=setTimeout(function(){ el.style.display='none'; }, wrong?3500:1800); el.onclick=function(){ el.style.display='none'; }; }
     function board(b, d){
       if (d && d !== DAY) { draw('오늘 버스 QR이 아닙니다'); return; }
