@@ -830,7 +830,7 @@ try{
                 <input type="checkbox" id="privacyAgree" style="width:18px; height:18px; margin-top:2px;">
                 <span style="font-size:12px; color:#475569; line-height:1.4;">
                     (필수) <b>개인정보 수집 및 이용</b>에 동의합니다. 
-                    <br><small style="color:#94a3b8;">*목적: 교육운영 및 수송관리<br>*항목: 성명, 사번(또는 전화 뒤 4자리)<br>*보유: 교육 종료 시 즉시 파기</small>
+                    <br><small style="color:#94a3b8;">*목적: 교육운영 및 수송관리<br>*항목: 성명, 사번(또는 전화 뒤 4자리)<br>*보유: 교육 종료 후 1년(출석부·외출외박 대장 발급용), 이후 파기</small>
                 </span>
             </label>
         </div>
@@ -9825,7 +9825,7 @@ function kacOutVisible(it, dateKey){
         '<div class="ke-field"><i class="fa-regular fa-id-badge"></i><input id="keduSabun" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="숫자만 입력 (4~5자리)"></div>'+
         '<label>이름</label>'+
         '<div class="ke-field"><i class="fa-regular fa-user"></i><input id="keduName" autocomplete="name" placeholder="이름을 입력하세요"></div>'+
-        '<label class="ke-consent" id="keduConsentBox"><input type="checkbox" id="keduPrivacyAgree"><span><b>(필수) 개인정보 수집 및 이용</b>에 동의합니다.<small>수집 항목: 성명·사번(또는 연락처 뒷자리)·소속, 외출외박 신청 시 연락처 · 목적: 교육운영, 출결, 수송, 생활관 배정 · 보유기간: 교육 종료 시까지(종료 다음 날 자동 파기)</small></span></label>'+
+        '<label class="ke-consent" id="keduConsentBox"><input type="checkbox" id="keduPrivacyAgree"><span><b>(필수) 개인정보 수집 및 이용</b>에 동의합니다.<small>수집 항목: 성명·사번(또는 연락처 뒷자리)·소속, 외출외박 신청 시 연락처 · 목적: 교육운영, 출결, 수송, 생활관 배정 · 보유기간: 교육 종료 후 1년(출석부·외출외박 대장 발급용), 이후 파기</small></span></label>'+
         '<div class="ke-actions"><button class="ke-back" id="keduBackBtn" type="button"><i class="fa-solid fa-arrow-left"></i> 뒤로가기</button><button class="ke-btn" id="keduEnrollBtn">정보 수정하기</button></div>'+
         /* [K61] 게스트 입장 — 이름·사번 없이 질문·퀴즈만 이용. 개인정보를 전혀 남기지 않는다. */
         '<div class="ke-guest-wrap">'+
@@ -9838,7 +9838,7 @@ function kacOutVisible(it, dateKey){
         '<button type="button" class="ke-info-btn" onclick="var p=document.getElementById(\'keInfoPanel\');var o=p.hasAttribute(\'hidden\');if(o)p.removeAttribute(\'hidden\');else p.setAttribute(\'hidden\',\'\');this.classList.toggle(\'open\',o);"><i class="fa-solid fa-circle-info"></i> 게스트·개인정보 안내</button>'+
         '<div id="keInfoPanel" class="ke-info-panel" hidden>'+
           '<div><b>게스트 입장</b> — 개인정보 없이 <b>질문하기·퀴즈 풀기</b>만 이용합니다. 출결·외출외박·차량·석식 신청은 입교등록이 필요합니다.</div>'+
-          '<div><b>개인정보</b> — 교육 운영 목적에 한해 사용되며, 과정 종료 다음 날 자동 파기됩니다. 훈련원 내부 서버에만 저장되며 외부로 전송되지 않습니다.</div>'+
+          '<div><b>개인정보</b> — 교육 운영 목적에 한해 사용되며, 출석부·외출외박 대장 발급을 위해 교육 종료 후 1년간 보관한 뒤 파기됩니다. 훈련원 내부 서버에만 저장되며 외부로 전송되지 않습니다.</div>'+
         '</div></div>';
       document.body.appendChild(d);
     }

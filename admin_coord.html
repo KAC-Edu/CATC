@@ -2821,7 +2821,7 @@ body.pc-mode .hdr-stat .hb-value small{ font-size:clamp(9px,.62vw,11px) !importa
       <div class="setup-box" style="max-width: 460px;">
           <div style="text-align:center; margin-bottom:16px;">
               <h3 style="margin:0; font-size:18px; color:var(--navy-dark);"><i class="fa-solid fa-file-signature" style="margin-right:6px;"></i>외출·외박 대장</h3>
-              <p style="font-size:12px; color:#64748b; margin-top:5px;">주차를 선택하면 그 주 과정별 외출·외박 대장을 PDF로 출력할 수 있습니다. (기록 90일 보관)</p>
+              <p style="font-size:12px; color:#64748b; margin-top:5px;">주차를 선택하면 그 주 과정별 외출·외박 대장을 PDF로 출력할 수 있습니다. (기록 1년 보관)</p>
           </div>
           <select id="olWeekSelect" class="navy-input" style="margin-bottom:14px;" onchange="_olRenderWeek(this.value)"></select>
           <div id="olCourseList" style="display:flex; flex-direction:column; gap:8px; max-height:360px; overflow-y:auto;"></div>
@@ -4783,7 +4783,7 @@ function openAttendanceManager() {
 async function purgeOldOutingRecords() {
     try {
         const d = new Date();
-        d.setDate(d.getDate() - 90);   // 외출·외박 기록 90일(약 3개월) 보관 후 자동 삭제
+        d.setDate(d.getDate() - 365);   // [S166] 외출·외박 기록 1년 보관 후 자동 삭제(동의 문구와 같게)
         const limit = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 
         const snap = await firebase.database().ref('courses').once('value');
@@ -4804,12 +4804,12 @@ async function purgeOldOutingRecords() {
 
         if (cnt > 0) {
             await firebase.database().ref().update(updates);
-            console.log(`[보존정책] 90일 경과 외출·외박 기록 ${cnt}건 자동 삭제 (${limit} 이전)`);
+            console.log(`[보존정책] 1년 경과 외출·외박 기록 ${cnt}건 자동 삭제 (${limit} 이전)`);
         }
         // 아카이브(course_archive)도 90일 경과분 삭제
         try {
             const arSnap = await firebase.database().ref('system/course_archive').once('value');
-            const ar = arSnap.val() || {}; const arUpd = {}; const cut90 = Date.now() - 90*86400000;
+            const ar = arSnap.val() || {}; const arUpd = {}; const cut90 = Date.now() - 365*86400000;   /* [S166] 1년 */
             Object.keys(ar).forEach(id => { const at = ar[id] && ar[id].archivedAt; if (typeof at === 'number' && at < cut90) arUpd['system/course_archive/'+id] = null; });
             if (Object.keys(arUpd).length) await firebase.database().ref().update(arUpd);
         } catch(e2) { console.warn('[보존정책] 아카이브 정리 오류:', e2); }
@@ -9203,7 +9203,7 @@ function _lcMondayStr(d){ return _olMonday(d.getFullYear()+'-'+String(d.getMonth
 async function openLedgerCenter(){
   _cpop('<i class="fa-solid fa-folder-open"></i> 출석부 · 외출외박 대장', '<div id="lcBody"><div class="cpop-empty">불러오는 중...</div></div>');
   var todayWk=_olMonday(getTodayString());
-  var cutD=new Date(todayWk+'T00:00:00'); cutD.setDate(cutD.getDate()-90); var cutWk=_lcMondayStr(cutD);
+  var cutD=new Date(todayWk+'T00:00:00'); cutD.setDate(cutD.getDate()-365); var cutWk=_lcMondayStr(cutD);
   var weeks={};
   // [주차 버그 수정] 과정 기간이 '걸치는 모든 주'에 넣음(여러 주 과정이 이번주에도 보이도록). 표시범위: 최근 90일~이번주
   function _weeksOf(start, end){
@@ -9259,7 +9259,7 @@ function _lcPick(wk){ _lcSel=wk; _lcRender(); }
 window._lcPick=_lcPick;
 function _lcRender(){
   var body=document.getElementById('lcBody'); if(!body) return;
-  var picker='<div style="margin:0 2px 7px;font-size:12.5px;font-weight:800;color:#475569;"><i class="fa-regular fa-calendar" style="color:#2563eb;"></i> 주차 선택 <span style="color:#94a3b8;font-weight:700;">· 최근 90일 · 마우스를 올리면 파란 테두리로 검색할 주차가 표시됩니다</span></div>';
+  var picker='<div style="margin:0 2px 7px;font-size:12.5px;font-weight:800;color:#475569;"><i class="fa-regular fa-calendar" style="color:#2563eb;"></i> 주차 선택 <span style="color:#94a3b8;font-weight:700;">· 최근 1년 · 마우스를 올리면 파란 테두리로 검색할 주차가 표시됩니다</span></div>';
   picker+='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:9px;margin-bottom:18px;">';
   picker+=_lcWeeks.map(function(o){
     var on=o.key===_lcSel, dis=o.count<=0, bd=on?'#2563eb':(dis?'#e6eaf2':'#dbeafe'), bg=on?'#eff6ff':'#fff';
