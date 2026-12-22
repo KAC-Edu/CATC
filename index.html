@@ -5662,6 +5662,53 @@ function closeMaterials(){
     var ov = document.getElementById('kacMatOverlay');
     if(ov) ov.style.display='none';
 }
+/* ══ [S140] 교재 보기 — 입교 화면 안에서 연다 (교수님 2026-12-22)
+     전에는 새 창으로 열려, 카카오톡 위쪽 ✕를 누르면 입교 화면까지 통째로 닫혔다.
+     서버가 하단 문구·코드를 찍은 사본을 보내므로 여기 보이는 것도 워터마크본이다. 저장 단추는 없다(저장은 [받기]) */
+function _kacPdfLib(){
+    if(window._kacPdfP) return window._kacPdfP;
+    var B = '/_local/pdf/', C = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@2.16.105/';
+    var add = function(src){ return new Promise(function(ok, no){ var s = document.createElement('script'); s.src = src; s.onload = function(){ window.pdfjsLib ? ok() : no(new Error('pdf')); }; s.onerror = function(){ no(new Error('pdf')); }; document.head.appendChild(s); }); };
+    window._kacPdfP = add(B + 'pdf.min.js').then(function(){ pdfjsLib.GlobalWorkerOptions.workerSrc = B + 'pdf.worker.min.js'; return { cMapUrl: B, cMapPacked: true }; },
+        function(){ return add(C + 'legacy/build/pdf.min.js').then(function(){ pdfjsLib.GlobalWorkerOptions.workerSrc = C + 'legacy/build/pdf.worker.min.js'; return { cMapUrl: C + 'cmaps/', cMapPacked: true }; }); });
+    window._kacPdfP.catch(function(){ window._kacPdfP = null; });
+    return window._kacPdfP;
+}
+function kacMatView(id){
+    var m = (window._kacMatList || []).filter(function(x){ return x.id === id; })[0]; if(!m) return;
+    var old = document.getElementById('kacPdfView'); if(old) old.remove();
+    var o = document.createElement('div'); o.id = 'kacPdfView';
+    o.innerHTML = '<div class="pv-h"><button type="button" class="pv-x"><i class="fa-solid fa-chevron-left"></i>닫기</button><b>' + escapeHtml(m.title || m.fileName || '') + '</b><span class="pv-n"></span></div>'
+        + '<div class="pv-p"><div class="pv-m"><i class="fa-solid fa-spinner fa-spin"></i> 교재를 여는 중입니다…</div></div>'
+        + '<div class="pv-z"><button type="button" data-z="-1" aria-label="작게"><i class="fa-solid fa-minus"></i></button><button type="button" data-z="1" aria-label="크게"><i class="fa-solid fa-plus"></i></button></div>';
+    document.body.appendChild(o);
+    var P = o.querySelector('.pv-p'), N = o.querySelector('.pv-n'), Z = 1, doc = null, task = null, io = null, cur = 1, base = 1.414, W = null, closed = false;
+    /* 안드로이드 '뒤로' 단추로도 이 창만 닫힌다(아이폰은 뒤로 밀기 미리보기가 어색해져 넣지 않음) */
+    var hist = /Android/i.test(navigator.userAgent), pop = function(){ hist = false; end(); };
+    function end(){ if(closed) return; closed = true; window.removeEventListener('popstate', pop); window.removeEventListener('resize', re); if(io) io.disconnect(); try{ if(task) task.destroy(); }catch(e){} o.remove(); if(hist){ hist = false; try{ history.back(); }catch(e){} } }
+    if(hist){ try{ history.pushState({ kacPdf: 1 }, ''); window.addEventListener('popstate', pop); }catch(e){ hist = false; } }
+    o.querySelector('.pv-x').onclick = end; o.oncontextmenu = function(e){ e.preventDefault(); };
+    function size(){ var w = Math.floor((P.clientWidth - 16) * Z); W.style.width = Math.max(w, P.clientWidth - 16) + 'px'; [].forEach.call(W.children, function(g){ g.style.width = w + 'px'; g.style.height = Math.round(w * (g._r || base)) + 'px'; }); }
+    function draw(g){ var n = +g.getAttribute('data-n'), w = Math.min(g.clientWidth * Math.min(2, window.devicePixelRatio || 1), 2400); if(g._b || Math.abs((g._w || 0) - w) < 2) return; g._b = 1;
+        doc.getPage(n).then(function(pg){ var v = pg.getViewport({ scale: 1 }); g._r = v.height / v.width; g.style.height = Math.round(g.clientWidth * g._r) + 'px'; v = pg.getViewport({ scale: w / v.width }); var c = document.createElement('canvas'); c.width = Math.floor(v.width); c.height = Math.floor(v.height);
+            return pg.render({ canvasContext: c.getContext('2d'), viewport: v }).promise.then(function(){ g.innerHTML = ''; g.appendChild(c); g._w = w; }); }).catch(function(){}).then(function(){ g._b = 0; if(closed) return; if(g._on && Math.abs(Math.min(g.clientWidth * Math.min(2, window.devicePixelRatio || 1), 2400) - (g._w || 0)) > 2 && g._w) draw(g); }); }
+    function num(){ var y = P.scrollTop + P.clientHeight * .3; [].some.call(W.children, function(g){ if(g.offsetTop + g.offsetHeight >= y){ cur = +g.getAttribute('data-n'); return true; } }); N.textContent = cur + ' / ' + doc.numPages; }
+    function zoom(z, cx, cy){ z = Math.max(1, Math.min(4, z)); if(!W || z === Z) return; if(cx == null){ cx = P.clientWidth / 2; cy = P.clientHeight / 2; } var k = z / Z, x = P.scrollLeft + cx, y = P.scrollTop + cy; Z = z; size(); P.scrollLeft = x * k - cx; P.scrollTop = y * k - cy; [].forEach.call(W.children, function(g){ if(g._on) draw(g); }); }
+    function re(){ if(W){ var n = cur; size(); var g = W.children[n - 1]; if(g) P.scrollTop = g.offsetTop - 8; [].forEach.call(W.children, function(x){ if(x._on) draw(x); }); } }
+    o.querySelectorAll('[data-z]').forEach(function(b){ b.onclick = function(){ zoom(Z * (b.getAttribute('data-z') > 0 ? 1.4 : 1 / 1.4)); }; });
+    /* 두 손가락으로 벌리면 크게 */
+    var p0 = null; var ds = function(t){ return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); };
+    P.addEventListener('touchstart', function(e){ if(e.touches.length === 2){ var r = P.getBoundingClientRect(); p0 = { d: ds(e.touches), z: Z, x: (e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left, y: (e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top, k: 1 }; } }, { passive: true });
+    P.addEventListener('touchmove', function(e){ if(!p0 || e.touches.length !== 2 || !W) return; e.preventDefault(); p0.k = Math.max(1 / p0.z, Math.min(4 / p0.z, ds(e.touches) / p0.d)); W.style.transformOrigin = (P.scrollLeft + p0.x) + 'px ' + (P.scrollTop + p0.y) + 'px'; W.style.transform = 'scale(' + p0.k + ')'; }, { passive: false });
+    P.addEventListener('touchend', function(e){ if(!p0 || e.touches.length > 1) return; var q = p0; p0 = null; if(W){ W.style.transform = ''; zoom(q.z * q.k, q.x, q.y); } });
+    _kacPdfLib().then(function(opt){ if(closed) return; task = pdfjsLib.getDocument(Object.assign({ url: window.kacMaterials.fileUrl(m) + '?view=1' }, opt)); return task.promise; }).then(function(d){ if(!d || closed) return; doc = d; return d.getPage(1); }).then(function(pg){ if(!pg || closed) return;
+        var v = pg.getViewport({ scale: 1 }); base = v.height / v.width; W = document.createElement('div'); W.className = 'pv-w';
+        for(var i = 1; i <= doc.numPages; i++){ var g = document.createElement('div'); g.className = 'pv-g'; g.setAttribute('data-n', i); W.appendChild(g); }
+        P.innerHTML = ''; P.appendChild(W); size(); window.addEventListener('resize', re);
+        io = new IntersectionObserver(function(es){ es.forEach(function(e){ var g = e.target; g._on = e.isIntersecting; if(g._on) draw(g); else if(!g._b){ g.innerHTML = ''; g._w = 0; } }); }, { root: P, rootMargin: '900px 0px' });
+        [].forEach.call(W.children, function(g){ io.observe(g); }); P.onscroll = num; num();
+    }).catch(function(){ if(!closed) P.innerHTML = '<div class="pv-m">교재를 열지 못했습니다.<br>[닫기]를 누르고 [받기]로 저장해서 봐 주세요.</div>'; });
+}
 function _kacMatRender(){
     var body = document.getElementById('kacMatBody'); if(!body) return;
     var list = window._kacMatList || [];
@@ -5714,7 +5761,7 @@ function _kacMatRender(){
                 + '<div style="font-size:11.5px; color:#94a3b8; font-weight:700; margin-top:3px;">'+escapeHtml(String(m.size>=1048576?(m.size/1048576).toFixed(1)+'MB':Math.round((m.size||0)/1024)+'KB'))+'</div>'
               + '</div>'
               /* [K70] PDF 는 내려받지 않고 바로 볼 수 있게 — Worker 의 ?view=1 */
-              + (isPdf ? '<a href="'+escapeHtml(url)+'?view=1&v=2" target="_blank" rel="noopener" style="flex-shrink:0; padding:8px 13px; border-radius:10px; background:#f0fdf4; color:#15803d; font-size:13px; font-weight:800; text-decoration:none;">보기</a>' : '')
+              + (isPdf ? '<button type="button" onclick="kacMatView(\''+escapeHtml(m.id)+'\')" style="flex-shrink:0; padding:8px 13px; border:0; border-radius:10px; background:#f0fdf4; color:#15803d; font-family:inherit; font-size:13px; font-weight:800;">보기</button>' : '')
               + '<a href="'+escapeHtml(url)+'" target="_blank" rel="noopener" style="flex-shrink:0; padding:8px 13px; border-radius:10px; background:#eef2ff; color:#4338ca; font-size:13px; font-weight:800; text-decoration:none;">받기</a>'
               + '</div>';
         }).join('');
@@ -12213,6 +12260,16 @@ html body #keduHome .s117 .kh-body > button#keduMatBtn > i{ font-size:22px; }
 html body #keduHome .s117 #keduMatCount:not(:empty){ background:#1456f0 !important; color:#fff; border-radius:999px; padding:3px 11px !important; margin:0 !important; font-size:15px !important; }
 html body #keduHome .s117 #keduMatCount:empty{ display:none; }
 @media (max-height:740px){ html body #keduHome .s117 .kh-body > button#keduMatBtn{ min-height:56px !important; } }
+/* [S140] 교재 보기 창 */
+#kacPdfView{ position:fixed; inset:0; z-index:12500; display:flex; flex-direction:column; background:#475569; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+#kacPdfView .pv-h{ flex:0 0 auto; display:flex; align-items:center; gap:12px; padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px 10px; background:#0c2452; color:#fff; }
+#kacPdfView .pv-h b{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:17px; font-weight:800; }
+#kacPdfView .pv-x{ flex:0 0 auto; display:inline-flex; align-items:center; gap:8px; height:44px; padding:0 16px; border:0; border-radius:12px; background:#fff; color:#0c2452; font-family:inherit; font-size:17px; font-weight:900; white-space:nowrap; }
+#kacPdfView .pv-n{ flex:0 0 auto; font-size:16px; font-weight:800; font-variant-numeric:tabular-nums; }
+#kacPdfView .pv-p{ position:relative; flex:1; min-height:0; overflow:auto; padding:8px; -webkit-overflow-scrolling:touch; touch-action:pan-x pan-y; }
+#kacPdfView .pv-g{ margin:0 auto 10px; background:#fff; box-shadow:0 2px 10px rgba(0,0,0,.3); } #kacPdfView .pv-g canvas{ display:block; width:100%; height:100%; pointer-events:none; }
+#kacPdfView .pv-m{ padding:120px 20px; text-align:center; color:#fff; font-size:18px; font-weight:800; line-height:1.7; }
+#kacPdfView .pv-z{ position:absolute; right:16px; bottom:calc(env(safe-area-inset-bottom,0px) + 20px); display:flex; gap:10px; } #kacPdfView .pv-z button{ width:52px; height:52px; border:0; border-radius:50%; background:rgba(12,36,82,.92); color:#fff; font-size:19px; box-shadow:0 6px 18px rgba(0,0,0,.35); }
 </style>
 </body>
 </html>
