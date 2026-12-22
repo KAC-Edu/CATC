@@ -181,6 +181,13 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
 .pill.pout{background:#FFF1ED!important;border-color:#E3A08F!important;color:#BB3029!important}
 .outs{border:1px solid #D5DEEC;border-radius:18px;background:#F7F9FC;padding:12px 16px 4px;margin:0 0 16px}.outsT{font-size:17px;font-weight:800;color:#33455E;margin-bottom:4px}.outsT small{font-size:14px;font-weight:600;color:#5A6B82;margin-left:4px}
 .outs>div+div{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid #E3E9F2}.outs b{font-size:17px;color:#5A6B82}.outs button{height:38px;padding:0 14px;border:0;border-radius:10px;background:#E3ECFF;color:#144EDF;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+.cd{padding:20px 20px 14px}.cdl{display:block;font-size:17px;font-weight:800;color:#102642;margin:0 0 8px}
+.cd input{display:block;width:100%;margin:0 0 18px;font-size:24px;font-weight:800;text-align:center}.cd input::placeholder{color:#A9B4C4;font-weight:600}.cd #chk{margin-bottom:8px}
+.cds{font-size:clamp(13px,3.9vw,15px);color:#5A6B82;font-weight:600;white-space:nowrap}.cd #err{color:#BB3029;font-weight:700;font-size:16px;margin-top:10px;min-height:22px;word-break:keep-all}
+.cdg{display:flex;gap:10px;margin:0 0 18px}.cdg button{flex:1;height:54px;border:1.5px solid #B9C6DA;border-radius:14px;background:#fff;color:#33455E;font:inherit;font-size:19px;font-weight:800;cursor:pointer}.cdg button.on{background:#144EDF;border-color:#144EDF;color:#fff}
+.hitT{font-size:18px;font-weight:800;margin:4px 0 10px}.hit{display:flex;align-items:center;gap:16px;width:100%;padding:14px 18px;margin:0 0 10px;border:1.5px solid #B9C6DA;border-radius:16px;background:#fff;color:#102642;font:inherit;text-align:left;cursor:pointer}.hit:active{background:#EAF0FF}
+.hit b{font-size:23px;font-weight:900;color:#144EDF;white-space:nowrap}.hit span{flex:1;min-width:0;font-size:19px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hit small{display:block;font-size:14px;font-weight:600;color:#5A6B82;overflow:hidden;text-overflow:ellipsis}.hit i{font-style:normal;font-size:24px;color:#8494AA}
+.lnk{border:0;background:none;color:#5A6B82;font:inherit;font-size:15px;text-decoration:underline;padding:10px;cursor:pointer}
 </style>
 </head><body>
 <div id="app"><div class="empty" style="padding:60px 0">불러오는 중…</div></div>
@@ -213,7 +220,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
   /* ── 입교등록 때 한 번: 코드 저장 후 돌아가기 ── */
   if (Q.get('save')) {
     var code = norm(Q.get('save')), k = String(Q.get('k')||'').replace(/[^0-9a-f]/gi,'').slice(0,32), back = Q.get('back')||'';
-    if (code) { ls('kac_bus', JSON.stringify({ code: code, k: k, at: Date.now() })); }
+    if (code) { ls('kac_bus', JSON.stringify({ code: code, k: k, at: Date.now() })); try{ document.cookie='kac_bus_c='+encodeURIComponent(code)+'; path=/CATC/; max-age=31536000; SameSite=Lax; Secure'; }catch(e){} }
     var okBack = /^https?:\/\/(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)[\d.]+(:\d+)?\//.test(back) || back.indexOf('https://kac-edu.github.io/')===0;
     app.innerHTML = topBar('버스 탑승 확인') + '<div class="ttl">탑승 코드를 저장했어요</div><div class="dsc">버스에 탈 때 이 코드로 확인합니다.</div>'
       + '<div class="tk"><div class="bd"><small>내 탑승 코드</small><b>'+esc(code||'-')+'</b></div></div>';
@@ -263,7 +270,12 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
   /* ── 교육생 화면 ── */
   student(+Q.get('bus')||0, Q.get('d')||'');
 
-  function mine(){ try{ return JSON.parse(ls('kac_bus')||'null'); }catch(e){ return null; } }
+  /* [S168] 폰이 저장소(localStorage)를 비우는 일이 있어 코드만 쿠키에도 둔다(1년). 저장소가 비면 쿠키에서 되살린다. 열쇠(k)는 쿠키에 넣지 않는다 */
+  function mine(){ var m=null; try{ m=JSON.parse(ls('kac_bus')||'null'); }catch(e){}
+    if (m && m.code) { ckSet(m.code); return m; }
+    var c=(document.cookie.match(/(?:^|; )kac_bus_c=([^;]+)/)||[])[1]; if (!c) return null;
+    try { m={ code: decodeURIComponent(c), k:'', at: Date.now() }; ls('kac_bus', JSON.stringify(m)); return m; } catch(e){ return null; } }
+  function ckSet(c){ try{ document.cookie='kac_bus_c='+(c?encodeURIComponent(c):'')+'; path=/CATC/; max-age='+(c?31536000:0)+'; SameSite=Lax; Secure'; }catch(e){} }
 
   function student(qBus, qDay){
     var me = mine();
@@ -281,7 +293,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
     function draw(msg){
       if (noRo) { app.innerHTML = topBar('버스 탑승 확인') + '<div class="allok" style="background:#fff;border-radius:22px;padding:30px 16px;margin:10px 0 16px;box-shadow:0 6px 18px rgba(16,38,66,.12)"><div class="ck" style="background:#FCE8C8;color:#934600">!</div><b style="font-size:clamp(18px,5.6vw,22px)">오늘 탑승 명단에 없는 코드입니다</b><span>저장된 코드: '+esc(me.code)+'<br>코드가 바뀌었거나 다른 과정의 코드일 수 있어요</span></div>'
           + '<button class="btn" id="reNum">내 번호 다시 입력</button><button class="btn lt" id="reTry">다시 확인</button><div class="foot">번호를 모르면 인솔자에게 문의하세요.</div>';
-        document.getElementById('reNum').onclick=function(){ ls('kac_bus',null); location.replace('bus.html'+(Q.get('bus')?'?bus='+(+Q.get('bus'))+(qG?'&g='+encodeURIComponent(qG):''):'')); };
+        document.getElementById('reNum').onclick=function(){ ls('kac_bus',null); ckSet(''); location.replace('bus.html'+(Q.get('bus')?'?bus='+(+Q.get('bus'))+(qG?'&g='+encodeURIComponent(qG):''):'')); };
         document.getElementById('reTry').onclick=function(){ refresh(); }; return; }
       var on = cur && !cur.off && !(as && cur.b!==as), wrongOn = cur && !cur.off && as && cur.b!==as, off = cur && cur.off;
       app.innerHTML = topBar(title||'버스 탑승 확인') + routeBar(legName, L)
@@ -297,7 +309,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
         + '<button class="link" id="reset">내 코드 다시 입력</button>';
       var sb=document.getElementById('scan'); if(sb) sb.onclick = function(){ unlock(); scan(function(b,d,g){ qG=g||''; board(b,d); }); };
       var o=document.getElementById('off'); if(o) o.onclick = function(){ dlg({ t:'잠깐 내리기', h:'<div class="dgS"><b class="big">하차로 바꿀까요?</b>다시 탈 때는 [버스 QR 찍기]로<br>한 번 더 찍어야 합니다.</div>', no:'취소', yes:'하차로 바꾸기', cb:function(){ online(); db().ref('bus/'+DAY+'/board/'+me.code).update({ off:true, at: firebase.database.ServerValue.TIMESTAMP }).then(function(){ refresh(); }); } }); };
-      document.getElementById('reset').onclick = function(){ dlg({ t:'탑승 코드 다시 입력', h:'<div class="dgS">저장된 탑승 코드를 지우고<br>다시 입력할까요?</div>', no:'취소', yes:'다시 입력', cb:function(){ ls('kac_bus',null); location.replace('bus.html'); } }); };
+      document.getElementById('reset').onclick = function(){ dlg({ t:'탑승 코드 다시 입력', h:'<div class="dgS">저장된 탑승 코드를 지우고<br>다시 입력할까요?</div>', no:'취소', yes:'다시 입력', cb:function(){ ls('kac_bus',null); ckSet(''); location.replace('bus.html'); } }); };
     }
     /* [S30] 띠딕 소리 + 초록(다른 호차면 주황) 전체 화면 1.8초 */
     var snd=null; try{ snd=new Audio('beep_tidik.mp3'); snd.preload='auto'; }catch(e){}
@@ -369,37 +381,62 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
       var inf = v[0].val()||{}, gs = inf.groups||{}, ro = v[1].val()||{}, keys = Object.keys(gs);
       function pick(g){ var t = (gs[g]&&gs[g].t)||inf.title||'', pre = {}, mine = Object.keys(ro).filter(function(c){ return !g || (ro[c]&&ro[c].g)===g; });
         mine.forEach(function(c){ var x=split(c); pre[x.g]=(pre[x.g]||0)+1; });
-        var P = Object.keys(pre).sort(function(x,y){ return pre[y]-pre[x]; })[0] || '';
-        app.innerHTML = topBar(t||'버스 탑승 확인') + '<div class="ttl">내 번호를 입력하세요</div><div class="dsc">'+(t?esc(t)+' · ':'')+'입교할 때 받은 탑승코드의 번호만 넣으면 됩니다.</div>'
-          + '<div class="box" style="padding:20px;text-align:center"><b>탑승 코드</b>'   /* [S48] 과정명·번호 칸 가운데, 하이픈 없음 */
-          + (P?'<div style="font-size:clamp(20px,6.2vw,26px);font-weight:900;color:var(--navy);margin:10px 0 8px">'+esc(P)+'</div>':'<div style="height:10px"></div>')
-          + '<input id="num" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="번호" autocomplete="off" style="display:block;width:60%;max-width:220px;margin:0 auto;font-size:26px;font-weight:900;text-align:center">'
-          + '<div style="margin-top:14px;font-weight:800;color:var(--gray);font-size:14px">본인 확인 — 입교 때 넣은 사번(또는 전화 뒤 4자리)의 <b style="color:var(--navy)">끝 2자리</b></div>'   /* [S51] */
-          + '<input id="chk" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="끝 2자리" autocomplete="off" style="display:block;width:60%;max-width:220px;margin:8px auto 0;font-size:26px;font-weight:900;text-align:center">'
-          + '<div id="err" style="color:var(--red);font-weight:700;margin-top:10px;min-height:20px"></div></div>'
+        /* [S167] 일반·안전처럼 구분이 둘 이상이면 고르게 한다. 전에는 인원이 많은 쪽으로 잡아서, 같은 번호의 다른 쪽 교육생이 본인 확인에서 계속 틀렸다 */
+        var GS = Object.keys(pre).sort(function(x,y){ return pre[y]-pre[x]; }), P = GS.length===1 ? GS[0] : '';
+        app.innerHTML = topBar(t||'버스 탑승 확인') + '<div class="ttl">내 탑승 번호를 입력하세요</div><div class="dsc">입교할 때 받은 번호입니다.</div>'
+          + '<div class="box cd">'
+          + (GS.length>1 ? '<div class="cdl">구분</div><div class="cdg">'+GS.map(function(x){ return '<button type="button" data-p="'+esc(x)+'">'+esc(x)+'</button>'; }).join('')+'</div>' : '')
+          + '<label class="cdl" for="num">'+(P?esc(P)+' ':'')+'번호</label><input id="num" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="예) 12" autocomplete="off">'
+          + '<label class="cdl" for="chk">사번 끝 2자리</label><input id="chk" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="예) 34" autocomplete="off">'
+          + '<div class="cds">전화번호로 입교했으면 전화번호 끝 2자리</div>'
+          + '<div id="err"></div></div>'
           + '<button class="btn" id="go">내 탑승권 보기</button><div class="foot">번호를 모르면 인솔자에게 문의하세요.</div>';
-        var inp=document.getElementById('num'); try{ inp.focus(); }catch(e){}
+        [].forEach.call(document.querySelectorAll('[data-p]'), function(el){ el.onclick=function(){ P=el.getAttribute('data-p'); document.getElementById('err').textContent=''; [].forEach.call(document.querySelectorAll('[data-p]'), function(x){ x.className = x===el?'on':''; }); document.getElementById('num').focus(); }; });
+        var inp=document.getElementById('num'); if (GS.length<2) { try{ inp.focus(); }catch(e){} }
         document.getElementById('go').onclick = function(){
+          if (GS.length>1 && !P) { document.getElementById('err').textContent=GS.join('·')+' 중 하나를 골라 주세요'; return; }
           var n = +String(inp.value).replace(/\D/g,''); if (!n) { document.getElementById('err').textContent='번호를 넣어 주세요'; return; }
-          var hit = mine.filter(function(c){ return split(c).n===n; });
-          if (hit.length>1) { var hp = hit.filter(function(c){ return split(c).g===P; }); if (hp.length===1) hit=hp; }
+          var hit = mine.filter(function(c){ return split(c).n===n && (!P || split(c).g===P); });
           if (hit.length!==1) { document.getElementById('err').textContent = hit.length ? '같은 번호가 여러 개입니다. 인솔자에게 문의하세요' : n+'번은 이 과정에 없습니다. 번호를 확인해 주세요'; return; }
           var E=document.getElementById('err'), want=(ro[hit[0]]||{}).v, c2=String(document.getElementById('chk').value).replace(/\D/g,'');
-          function okGo(){ ls('kac_bus', JSON.stringify({ code: hit[0], k: '', at: Date.now() })); student(qBus, qDay); }
+          function okGo(){ ls('kac_bus', JSON.stringify({ code: hit[0], k: '', at: Date.now() })); ckSet(hit[0]); student(qBus, qDay); }
           if (!want) return okGo();                                   // 확인값이 없는 코드(예전 명단)는 그대로
           var lock=+ls('kac_bus_lock')||0; if (lock>Date.now()) { E.textContent='여러 번 틀렸습니다. '+Math.ceil((lock-Date.now())/60000)+'분 뒤에 다시 해 주세요'; return; }
-          if (c2.length!==2) { E.textContent='본인 확인 끝 2자리를 넣어 주세요'; return; }
+          if (c2.length!==2) { E.textContent='사번(또는 전화번호) 끝 2자리를 넣어 주세요'; return; }
           sha16('v|'+hit[0]+'|'+c2).then(function(h){
             if (h.slice(0,6)===want) { ls('kac_bus_try',null); return okGo(); }
             var t=(+ls('kac_bus_try')||0)+1; if (t>=5) { ls('kac_bus_try',null); ls('kac_bus_lock', String(Date.now()+5*60000)); E.textContent='5번 틀려서 5분 동안 잠깁니다'; } else { ls('kac_bus_try', String(t)); E.textContent='번호 또는 끝 2자리가 맞지 않습니다 ('+t+'/5)'; } }); };
         inp.onkeydown=function(e){ if(e.key==='Enter') document.getElementById('chk').focus(); };
         document.getElementById('chk').onkeydown=function(e){ if(e.key==='Enter') document.getElementById('go').click(); };
       }
+      /* [S168] 첫 화면 = 사번 끝 2자리만. 맞는 코드를 호차와 함께 보여 주고 본인이 누른다. 과정 고르기·번호 외우기가 필요 없다(교수님: 밖에서 140명 번호 알려 주기 힘듦) */
+      var pool = Object.keys(ro).filter(function(c){ return !(qg && gs[qg]) || (ro[c]&&ro[c].g)===qg; });
+      function save(c){ ls('kac_bus', JSON.stringify({ code: c, k: '', at: Date.now() })); ckSet(c); student(qBus, qDay); }
+      function find(){
+        app.innerHTML = topBar('버스 탑승 확인') + '<div class="ttl">내 탑승권 찾기</div><div class="dsc">사번 끝 2자리를 넣어 주세요.</div>'
+          + '<div class="box cd"><label class="cdl" for="two">사번 끝 2자리</label><input id="two" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="예) 34" autocomplete="off">'
+          + '<div class="cds">전화번호로 입교했으면 전화번호 끝 2자리</div><div id="err"></div></div><div id="hits"></div>'
+          + '<div class="foot"><button type="button" class="lnk" id="byNum">탑승 번호로 찾기</button></div>';
+        var two=document.getElementById('two'), H=document.getElementById('hits'), E=document.getElementById('err'); try{ two.focus(); }catch(e){}
+        document.getElementById('byNum').onclick=byNum;
+        two.oninput=function(){ var d=String(two.value).replace(/\D/g,''); H.innerHTML=''; E.textContent=''; if (d.length!==2) return;
+          Promise.all(pool.map(function(c){ return (ro[c]||{}).v ? sha16('v|'+c+'|'+d).then(function(h){ return h.slice(0,6)===ro[c].v ? c : null; }) : null; })).then(function(L){
+            if (String(two.value).replace(/\D/g,'')!==d) return;
+            L=L.filter(Boolean).sort(function(a,b){ return (ro[a].c||9)-(ro[b].c||9) || split(a).n-split(b).n; });
+            if (!L.length) { E.textContent='맞는 사람이 없습니다. 숫자를 확인해 주세요.'; return; }
+            try{ two.blur(); }catch(e){}
+            H.innerHTML='<div class="hitT">'+(L.length>1?'내 호차와 번호를 눌러 주세요':'내 것이 맞으면 눌러 주세요')+'</div>'+L.map(function(c){ var x=ro[c]; return '<button type="button" class="hit" data-c="'+esc(c)+'"><b>'+(x.c?x.c+'호차':'배정 전')+'</b><span>'+esc(c)+'<small>'+esc((gs[x.g]&&gs[x.g].t)||'')+'</small></span><i>›</i></button>'; }).join('');
+            [].forEach.call(H.querySelectorAll('.hit'), function(el){ el.onclick=function(){ save(el.getAttribute('data-c')); }; }); }); };
+      }
+      function byNum(){
+      keys = keys.filter(function(k){ return pool.some(function(c){ return ro[c].g===k; }); });
       if (qg && gs[qg]) return pick(qg);
       if (keys.length<=1) return pick(keys[0]||'');
       app.innerHTML = topBar('버스 탑승 확인') + '<div class="ttl">내 과정을 고르세요</div><div class="dsc">고른 뒤 번호만 넣으면 됩니다.</div>'
         + keys.map(function(k){ return '<button class="gcard" data-g="'+k+'"><i class="gc-ck"></i><span class="gc-t">'+esc(gs[k].t)+'</span><span class="gc-s">'+gs[k].n+'명</span></button>'; }).join('');
       [].forEach.call(document.querySelectorAll('[data-g]'), function(el){ el.onclick=function(){ pick(el.getAttribute('data-g')); }; });
+      }
+      if (pool.some(function(c){ return (ro[c]||{}).v; })) find(); else byNum();
     }).catch(function(){ app.innerHTML = topBar('버스 탑승 확인') + '<div class="empty" style="padding:40px 0">불러오지 못했습니다. 인터넷을 확인해 주세요.</div>'; });
   }
 
