@@ -12159,9 +12159,9 @@ html body #keduAttProof .s117 .kap-title{ position:relative; font-size:30px !imp
 html body #keduAttProof .s117 .kap-sub{ position:relative; margin-top:8px !important; font-size:17px !important; font-weight:700 !important; color:#fff !important; }
 html body #keduAttProof .s117 .kap-body{ padding:16px 18px 18px !important; }
 html body #keduAttProof .s117 .kap-when{ display:flex; align-items:center; height:54px; margin-bottom:4px; border-radius:13px; background:#dbe8fb; color:#1456f0; font-variant-numeric:tabular-nums; }
-html body #keduAttProof .s117 .kap-when span{ flex:1; display:flex; align-items:center; justify-content:center; gap:11px; font-size:21px; }
+html body #keduAttProof .s117 .kap-when span{ flex:1 1 auto; display:flex; align-items:center; justify-content:center; gap:8px; font-size:20px; white-space:nowrap; }   /* [S150] 반반이 아니라 글 길이대로 — 날짜 쪽만 꽉 차 보이던 것 */
 html body #keduAttProof .s117 .kap-when span + span{ border-left:1.5px solid #9dbbe8; }
-html body #keduAttProof .s117 .kap-when b{ font-size:21px; font-weight:900; color:#1456f0; }
+html body #keduAttProof .s117 .kap-when b{ font-size:20px; font-weight:900; color:#1456f0; letter-spacing:-.01em; }
 html body #keduAttProof .s117 .kap-row{ align-items:center !important; justify-content:flex-start !important; gap:0 !important; min-height:56px; padding:6px 6px !important; border-bottom:1.5px solid #e3e9f2 !important; }
 html body #keduAttProof .s117 .kap-row > span{ flex:0 0 106px; font-size:16.5px !important; font-weight:800 !important; color:#64748b !important; }
 html body #keduAttProof .s117 .kap-row > b{ flex:1 1 auto; min-width:0; text-align:left !important; font-size:20px !important; font-weight:900 !important; color:#0b1a38 !important; }
@@ -12173,6 +12173,15 @@ html body #keduAttProof .s117 .kap-cut::before{ left:-11px; } html body #keduAtt
 html body #keduAttProof .s117 .kap-auth{ min-height:66px; border-bottom:0 !important; }
 html body #keduAttProof .s117 .kap-auth > b{ text-align:right !important; font-size:27px !important; letter-spacing:.02em; }
 html body #keduAttProof .s117 .kap-close{ height:62px !important; margin-top:6px !important; border-radius:14px !important; background:#1456f0 !important; font-size:21px !important; font-weight:900 !important; }
+/* [S151] 출석 인증 완료 창은 초록 계열(교수님 12-22) — 입교 완료 카드(남색)와 한눈에 구분 */
+html body #keduAttProof .s117 .kap-head:not(#_a){ background:#0b7a53 !important; background-image:none !important; }
+html body #keduAttProof .s117 .kap-head .kap-icon:not(#_a){ background:#fff !important; color:#0b7a53 !important; }
+html body #keduAttProof .s117 .kap-head .s117-deco path:last-of-type:not(#_a){ fill:#d3f5e2 !important; }
+html body #keduAttProof .s117 .kap-when:not(#_a){ background:#e2f6ec; color:#0b7a53; }
+html body #keduAttProof .s117 .kap-when b:not(#_a){ color:#0b7a53; }
+html body #keduAttProof .s117 .kap-when span + span:not(#_a){ border-left-color:#a5dcc2; }
+html body #keduAttProof .s117 b button.kh-callbtn2:not(#_a){ border-color:#0b7a53 !important; color:#0b7a53 !important; }
+html body #keduAttProof .s117 .kap-close:not(#_a){ background:#0b7a53 !important; }
 @media (max-width:359px){ html body #keduHome .s117 h3{ font-size:23px !important; } html body #keduHome .s117 .kh-att-r{ padding-left:12px; font-size:15px; } html body #keduHome .s117 .kh-att-l{ font-size:18px; } html body #keduAttProof .s117 .kap-when span, html body #keduAttProof .s117 .kap-when b{ font-size:18px; } html body .s117 .s117-deco{ width:150px; } }
 /* 담임 줄: 이름은 왼쪽, 전화는 오른쪽 끝. 좁아도 이름이 먼저 보이게 */
 html body #keduHome .s117 .kh-rows > div > b, html body #keduAttProof .s117 .kap-row > b{ flex:1 1 0% !important; min-width:0 !important; }
