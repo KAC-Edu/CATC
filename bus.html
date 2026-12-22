@@ -247,14 +247,15 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
   function student(qBus, qDay){
     var me = mine();
     if (!me || !me.code) { askCode(qBus, qDay); return; }
-    var cur = null, offT = null, as = 0, L = 1, legName = '', title = ''; var myG = '', qG = Q.get('g') || '', noRo = false;   /* [S50] noRo: 내 코드가 오늘 명단에 없음(코드가 바뀌었거나 다른 과정 코드) */
+    var cur = null, offT = null, as = 0, L = 1, legName = '', title = '', got = 0; var myG = '', qG = Q.get('g') || '', noRo = false;   /* [S50] noRo: 내 코드가 오늘 명단에 없음(코드가 바뀌었거나 다른 과정 코드) */
     /* 140명이 동시에 붙어 있지 않게: 읽기·쓰기 할 때만 잠깐 붙었다가 15초 뒤 끊는다 */
     function online(){ try{ firebase.database().goOnline(); }catch(e){} clearTimeout(offT); offT=setTimeout(function(){ try{ firebase.database().goOffline(); }catch(e){} }, 15000); }
     function refresh(msg){ online(); var base=db().ref('bus/'+DAY);
       base.child('roster/'+me.code).once('value').then(function(rs){ var ro=rs.val()||{}; myG=ro.g||''; noRo=!rs.exists(); return Promise.all([base.child('board/'+me.code).once('value'), base.child('done/'+(myG?'leg_'+myG:'leg')).once('value'), Promise.resolve({val:function(){return ro.c;}}), base.child('info').once('value')]); }).then(function(v){
         var inf=v[3].val()||{}; v[3]={val:function(){ return (myG&&inf.groups&&inf.groups[myG]&&inf.groups[myG].t)||inf.title||''; }};
         cur=v[0].val(); var lg=v[1].val()||{}; L=+lg.n||1; legName=lg.name||''; as=+v[2].val()||0; title=v[3].val()||'';
-        if (cur && (cur.l||1)!==L) cur=null; draw(msg); }).catch(function(){ draw(msg); }); }
+        if (cur && (cur.l||1)!==L) cur=null; got=1; draw(msg); }).catch(function(){ got=1; draw(msg); }); }
+    setInterval(function(){ if(!document.hidden && cur && !cur.off) refresh(); }, 180000);   /* [S86] 탄 채로 화면을 켜 두어도 다음 구간이 되면 QR 버튼이 다시 나오게 3분마다 확인 */
     document.addEventListener('visibilitychange', function(){ if(!document.hidden) refresh(); });
     function draw(msg){
       if (noRo) { app.innerHTML = topBar('버스 탑승 확인') + '<div class="allok" style="background:#fff;border-radius:22px;padding:30px 16px;margin:10px 0 16px;box-shadow:0 6px 18px rgba(16,38,66,.12)"><div class="ck" style="background:#FCE8C8;color:#934600">!</div><b style="font-size:clamp(18px,5.6vw,22px)">오늘 탑승 명단에 없는 코드입니다</b><span>저장된 코드: '+esc(me.code)+'<br>코드가 바뀌었거나 다른 과정의 코드일 수 있어요</span></div>'
@@ -266,12 +267,14 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
         + '<div class="ttl">'+(on?'탑승이 확인됐어요':'내 탑승권')+'</div><div class="dsc">'+(on?'인솔자가 요청하면 이 화면을 보여 주세요.':'배정된 버스에서 QR을 찍어 주세요.')+'</div>'
         + '<div class="tk"><div class="hd" style="'+(on?'background:#0F8A5F':wrongOn?'background:#BB3029':'')+'"><div><small'+(on||wrongOn?' style="color:#fff;opacity:.9"':'')+'>'+(on?'✓ 탑승 완료 · 배정 차량':wrongOn?'✕ 배정 버스 아님 · 배정 차량':'배정 차량')+'</small><b>'+(as?as+'호차':'배정 전')+'</b></div>'+LOGO+'</div>'
         + '<div class="bd"><small>내 탑승 코드</small><b>'+esc(me.code)+'</b>'
-        + '<span class="pill '+(on?'p-green':wrongOn?'p-red':off?'p-amber':'')+'">'+(on?'✓ '+cur.b+'호차 탑승 완료 '+hm(cur.at):wrongOn?'✕ '+cur.b+'호차는 배정 버스가 아님':off?'하차 중':'탑승 전')+'</span></div></div>'
+        + '<span class="pill '+(on?'p-green':wrongOn?'p-red':off?'p-amber':'')+'">'+(on?'✓ '+cur.b+'호차 탑승 완료 '+hm(cur.at):wrongOn?'✕ '+cur.b+'호차는 배정 버스가 아님':off?'하차 중':got?'탑승 전':'확인 중…')+'</span></div></div>'
         + (msg?'<div class="msg">'+esc(msg)+'</div>':'')
-        + '<button class="btn" id="scan">버스 QR 찍기</button>'
+        /* [S86] 배정 버스에 이미 탔으면 [버스 QR 찍기]를 숨긴다 — 탄 뒤에도 보여 또 찍어야 하는 줄 안다(교수님).
+           탑승 전·잠깐 내림·다른 버스에 탐·다음 구간으로 바뀜이면 다시 나온다. 아직 확인 중(got=0)일 때도 숨겨 잠깐 보였다 사라지지 않게 */
+        + (on || !got ? '' : '<button class="btn" id="scan">버스 QR 찍기</button>')
         + (on ? '<button class="btn lt" id="off">잠깐 내리기 (휴게소)</button>' : '')
         + '<button class="link" id="reset">내 코드 다시 입력</button>';
-      document.getElementById('scan').onclick = function(){ unlock(); scan(function(b,d,g){ qG=g||''; board(b,d); }); };
+      var sb=document.getElementById('scan'); if(sb) sb.onclick = function(){ unlock(); scan(function(b,d,g){ qG=g||''; board(b,d); }); };
       var o=document.getElementById('off'); if(o) o.onclick = function(){ if(!confirm('하차로 바꿀까요? 다시 탈 때 QR을 찍어야 합니다.')) return; online(); db().ref('bus/'+DAY+'/board/'+me.code).update({ off:true, at: firebase.database.ServerValue.TIMESTAMP }).then(function(){ refresh(); }); };
       document.getElementById('reset').onclick = function(){ if(confirm('저장된 탑승 코드를 지우고 다시 입력할까요?')){ ls('kac_bus',null); location.replace('bus.html'); } };
     }
