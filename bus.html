@@ -249,8 +249,9 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(tx).then(function(){ ok(true); }, old); else old(); } }); }); }
   (function(){ var n=0, t=0; document.addEventListener('click', function(e){ if (!e.target.closest || !e.target.closest('.top svg, .top img')) return; var w=Date.now(); n=w-t<700?n+1:1; t=w; if (n>=5) { n=0; lgOpen(); lgShow(); } }); })();
   function topBar(title, pill, pillCls){ return '<div class="top">'+LOGO+'<b>'+esc(title||'버스 탑승 확인')+'</b>'+(pill?'<span class="pill '+(pillCls||'p-gray')+'">'+esc(pill)+'</span>':'')+'</div>'; }
-  function routeBar(name, L){ var t = name ? esc(name).split(' → ').join('<span class="ar">→</span>') : L+'차 탑승 확인';
-    return '<div class="route"><h1>'+t+'</h1><span>'+dayDot(DAY)+'  ·  '+L+'차</span></div>'; }
+  /* [S170] 교육생 화면(me)에는 'N차'를 쓰지 않는다 — 교육생에게는 뜻이 없다(교수님 12-23). 인솔자 화면만 N차 표시 */
+  function routeBar(name, L, me){ var t = name ? esc(name).split(' → ').join('<span class="ar">→</span>') : me ? '오늘 탑승' : L+'차 탑승 확인';
+    return '<div class="route"><h1>'+t+'</h1><span>'+dayDot(DAY)+(me?'':'  ·  '+L+'차')+'</span></div>'; }
 
   /* ── 입교등록 때 한 번: 코드 저장 후 돌아가기 ── */
   if (Q.get('save')) {
@@ -331,7 +332,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
         document.getElementById('reNum').onclick=function(){ lg('rn'); ls('kac_bus',null); ckSet(''); location.replace('bus.html'+(Q.get('bus')?'?bus='+(+Q.get('bus'))+(qG?'&g='+encodeURIComponent(qG):''):'')); };
         document.getElementById('reTry').onclick=function(){ refresh(); }; return; }
       var on = cur && !cur.off && !(as && cur.b!==as), wrongOn = cur && !cur.off && as && cur.b!==as, off = cur && cur.off;
-      app.innerHTML = topBar(title||'버스 탑승 확인') + routeBar(legName, L)
+      app.innerHTML = topBar(title||'버스 탑승 확인') + routeBar(legName, L, 1)
         + '<div class="ttl"'+(wrongOn?' style="color:#BB3029"':'')+'>'+(on?'탑승이 확인됐어요':wrongOn?'이 버스가 아닙니다':'내 탑승권')+'</div><div class="dsc"'+(wrongOn?' style="color:#102642;font-weight:800"':'')+'>'+(on?'인솔자가 요청하면 이 화면을 보여 주세요.':wrongOn?'지금 찍은 '+cur.b+'호차는 내 버스가 아닙니다.':'버스에 타면서 아래 [버스 QR 찍기]를 눌러 주세요.')+'</div>'
         + '<div class="tk"><div class="hd" style="'+(on?'background:#0F8A5F':wrongOn?'background:#BB3029':'')+'"><div><small'+(on||wrongOn?' style="color:#fff;opacity:.9"':'')+'>'+(on?'✓ 탑승 완료 · 배정 차량':wrongOn?'내 배정 버스는 '+as+'호차입니다':'배정 차량')+'</small><b>'+(wrongOn?as+'호차로 가 주세요':as?as+'호차':'배정 전')+'</b></div>'+(wrongOn?'':LOGO)+'</div>'
         + '<div class="bd"><small>내 탑승 코드</small><b>'+esc(me.code)+'</b>'
