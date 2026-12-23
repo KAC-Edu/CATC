@@ -186,7 +186,40 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
 .cds{font-size:clamp(13px,3.9vw,15px);color:#5A6B82;font-weight:600;white-space:nowrap}.cd #err{color:#BB3029;font-weight:700;font-size:16px;margin-top:10px;min-height:22px;word-break:keep-all}
 .cdg{display:flex;gap:10px;margin:0 0 18px}.cdg button{flex:1;height:54px;border:1.5px solid #B9C6DA;border-radius:14px;background:#fff;color:#33455E;font:inherit;font-size:19px;font-weight:800;cursor:pointer}.cdg button.on{background:#144EDF;border-color:#144EDF;color:#fff}
 .cnm{display:inline-flex;align-items:baseline;gap:5px;max-width:100%;min-width:0;text-decoration:none;vertical-align:bottom}u.cnm i{font-style:normal;font-size:.86em;color:inherit;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}u.cnm em{flex:none;font-style:normal;font-weight:900;font-size:1.12em;margin:0;white-space:nowrap}.row b{min-width:0;flex:0 1 auto;overflow:hidden}.row span,.row .pill{flex:none}.outs b{min-width:0;overflow:hidden;margin-right:10px}.outs button{flex:none}.tk .bd b{padding:0 14px}.tk .bd b u.cnm i{font-size:.5em}.dgS .big{overflow:hidden}
-.row.okr b{flex:1 1 auto}.row .mk{border-radius:8px;padding:4px 0;width:44px;text-align:center;font-size:13px;font-weight:800;background:#E3F5EC;color:#0B6B47}.row .mk.ld{background:#FFF0D6;color:#8A4B00}.undo{flex:none;width:52px;height:38px;border:1px solid #D9A79A;border-radius:10px;background:#fff;color:#BB3029;font:inherit;font-size:14px;font-weight:800;padding:0;cursor:pointer}.undoX{flex:none;width:52px}.okn{font-size:13px;font-weight:700;color:#5A6B82;white-space:nowrap}details.ok .okn{margin-left:8px}@media (max-width:340px){.row .mk{display:inline-block!important}.okn{display:none}}
+.undo{flex:none;width:52px;height:38px;border:1px solid #D9A79A;border-radius:10px;background:#fff;color:#BB3029;font:inherit;font-size:14px;font-weight:800;padding:0;cursor:pointer}
+/* [S211] 인솔자·총괄 화면 새 디자인(교수님 시안 12-23) — body.L 에서만. 교육생 화면은 그대로 */
+body.L{--navy:#0B1430;--blue:#0A4DF5;--gray:#59647A;--red:#E0202B;--green:#0B7A3B;--bg:#F6F8FD;background:var(--bg);color:var(--navy)}html.L{background:#F6F8FD}
+.L .top{margin-bottom:14px;gap:9px}.L .top .logo{width:28px;height:28px}.L .top b{font-weight:800;font-size:clamp(16px,4.7vw,19px);flex:1;min-width:0}.L .top .role{flex:none;border-left:1px solid #D3DAE8;padding-left:14px;color:#454F64;font-size:clamp(14px,4vw,16px);font-weight:700}
+.tkt{position:relative;overflow:hidden;border-radius:18px;color:#fff;background:linear-gradient(160deg,var(--c1),var(--c2));box-shadow:0 8px 20px rgba(11,43,127,.16);margin-bottom:16px}
+.tkt>svg{position:absolute;right:16px;top:12px;width:46%;max-width:170px;height:auto;opacity:.95}
+.tkA{padding:20px 20px 14px;position:relative}.tkA h1{font-size:clamp(34px,11vw,44px);font-weight:900;line-height:1.05;letter-spacing:-1.5px}.tkA .d{position:absolute;right:20px;top:58px;font-size:clamp(14px,4.3vw,17px);font-weight:700}
+.tkA p{font-size:clamp(17px,5.4vw,22px);font-weight:800;margin-top:8px;line-height:1.3}
+.cut{position:relative;height:0;border-top:2px dashed rgba(255,255,255,.55);margin:0 22px}.cut:before,.cut:after{content:'';position:absolute;top:-14px;width:26px;height:26px;border-radius:50%;background:var(--bg)}.cut:before{left:-35px}.cut:after{right:-35px}
+.tkB{display:flex;align-items:center;padding:14px 20px 0;white-space:nowrap}.tkB>div+div{border-left:1.5px solid rgba(255,255,255,.4);margin-left:16px;padding-left:16px}
+.tkB small{display:block;font-size:clamp(13px,3.8vw,15px);font-weight:700}.tkB p{font-size:clamp(15px,4.5vw,18px);font-weight:800;margin-top:2px}.tkB p b{font-size:clamp(23px,7.2vw,29px);font-weight:900}.tkB em{margin-left:auto;font-style:normal;font-size:clamp(23px,7.6vw,31px);font-weight:900;letter-spacing:-1px}
+.tkt .bar{height:13px;border-radius:7px;margin:12px 20px 20px;background:rgba(255,255,255,.22)}.tkt .bar>div{border-radius:7px;background:#6FF7C6;transition:width .4s}
+.L input{border:1.5px solid #B9C6DA;border-radius:14px}.L input:focus{outline:0;border-color:var(--blue)}.qrL{display:flex;align-items:center;gap:14px;width:100%;height:64px;padding:0 18px 0 14px;margin-bottom:16px;border:1.5px solid #C9D8FB;border-radius:15px;background:#EFF4FF;color:var(--blue);font-size:clamp(17px,5.2vw,20px);font-weight:800;text-align:left}.qrL .qi{width:42px;height:42px;border-radius:11px;background:#DCE7FF;display:flex;align-items:center;justify-content:center}
+.chv{margin-left:auto;flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.sec{border-top:1.5px solid #DDE3EF;padding:16px 0 10px}.secH{display:flex;align-items:center;gap:10px;min-height:32px;margin:0 2px 6px;font-size:clamp(18px,5.4vw,21px);font-weight:900}.secH.m{color:var(--red)}.secH.g{color:var(--green)}.secH small{font-size:14px;font-weight:700;color:var(--gray)}.secH .outB{height:38px;font-size:15px}
+.L .row{min-height:58px;padding:0 2px;gap:11px;border-top:1px solid #E6EBF4}.L .row:first-child{border-top:0}.L .row>svg{flex:none;width:26px;height:26px;color:#7A859A}.L .row b{font-size:clamp(15px,4.6vw,18px);font-weight:800;min-width:0;width:auto;flex:1 1 auto}
+.L u.cnm i,.L u.cnm em{font-size:1em;font-weight:800}
+.L .row .pill{border:0;border-radius:12px;padding:10px 13px;font-size:clamp(14px,4vw,16px);font-weight:800;margin-left:0}.L .row .pill.go{background:var(--blue);color:#fff}.L .row .pill.to{background:#DFE9FF;color:var(--blue)}
+.okr2{display:flex;align-items:center;gap:13px;min-height:66px;padding:8px 2px;border-top:1px solid #E6EBF4}.okr2:first-child{border-top:0}.okr2>i{flex:none;width:46px;height:46px;border-radius:12px;background:#E2F8EA;color:var(--green);display:flex;align-items:center;justify-content:center}.okr2>i svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
+.okr2.ldr>i{background:#FFEBCF;color:#B45F06}.okr2>div{flex:1;min-width:0}.okr2 b{display:block;font-size:clamp(15px,4.6vw,18px);font-weight:800;overflow:hidden}.okr2 span{font-size:clamp(13px,3.8vw,15px);font-weight:600;color:var(--gray)}.okr2 span em{font-style:normal;font-weight:800;color:var(--green)}.okr2.ldr span em{color:#B45F06}
+.L .undo{width:58px;height:42px;border-radius:12px;font-size:15px}
+.fullB{position:relative;border:1.5px solid #BDEBCF;border-radius:18px;background:linear-gradient(180deg,#F7FFFA,#ECFBF2);text-align:center;padding:26px 14px 22px;margin-bottom:14px}.fullB>svg{width:190px;max-width:62%;height:auto;display:block;margin:0 auto 8px}.fullB b{display:block;color:var(--green);font-size:clamp(25px,8vw,32px);font-weight:900;letter-spacing:-1px}.fullB span{display:inline-block;margin-top:10px;background:#C9F5D8;color:var(--green);border-radius:14px;padding:6px 24px;font-size:18px;font-weight:800}
+.okB{border:1.5px solid #DDE3EF;border-radius:15px;background:#fff;margin-bottom:14px;padding:0 16px}.okB summary{list-style:none;display:flex;align-items:center;gap:13px;height:62px;font-size:clamp(16px,5vw,19px);font-weight:800;cursor:pointer}.okB summary::-webkit-details-marker{display:none}.okB summary>svg:first-child{width:24px;height:24px;flex:none;color:#59647A}.okB .chv{transition:transform .2s;color:#59647A}.okB[open] .chv{transform:rotate(90deg)}.okB[open] summary{border-bottom:1px solid #E6EBF4}
+.secT{font-size:clamp(18px,5.4vw,21px);font-weight:900;margin:18px 2px 6px;display:flex;align-items:baseline;justify-content:space-between}.secT small{font-size:14px;font-weight:700;color:var(--gray)}
+.L .car{height:62px;padding:0 4px;gap:10px;border-top:1px solid #DDE3EF}.L .car:first-child{border-top:0}.L .car>svg:first-child{flex:none;width:26px;height:26px}.L .car b{font-size:clamp(16px,5vw,19px);font-weight:800;min-width:0;width:auto;padding-right:12px;border-right:1.5px solid #DDE3EF}.L .car span{font-size:clamp(15px,4.6vw,18px);font-weight:800;min-width:0;width:auto}.L .car .pill{margin-left:auto;border-radius:12px;padding:7px 12px;font-size:clamp(13px,3.7vw,15px)}.L .car .chv{margin-left:0;color:#59647A;width:18px}
+.L .p-red{background:#FFE0E0;color:#D91F2A}.L .p-green{background:#D3F6DF;color:var(--green)}
+.L .btn{height:60px;border-radius:15px;font-weight:800;font-size:clamp(17px,5.2vw,20px)}.L .link{font-size:18px;font-weight:800;padding:8px}
+.cpk{display:flex;align-items:center;gap:14px;width:100%;height:64px;padding:0 18px;margin:0 0 10px;border:1.5px solid #DDE3EF;border-radius:15px;background:#fff;color:var(--navy);font-size:clamp(18px,5.4vw,21px);font-weight:800;text-align:left}.cpk>svg:first-child{width:30px;height:30px;flex:none}.cpk .chv{color:#59647A}.cpk:active{background:#EFF4FF}
+.noB{text-align:center;border-bottom:1.5px solid #DDE3EF;padding:4px 0 24px;margin-bottom:4px}.noB svg{width:100%;max-width:330px;height:auto}.noB b{display:block;font-size:clamp(24px,7.8vw,31px);font-weight:900;letter-spacing:-1px;margin-top:8px;white-space:nowrap}.noB span{display:block;color:var(--gray);font-size:clamp(15px,4.6vw,18px);font-weight:600;margin-top:8px}
+.gsel{display:flex;align-items:center;gap:12px;width:100%;padding:18px 6px;border-top:1.5px solid #DDE3EF;background:none;color:var(--navy);text-align:left}.gsel:last-of-type{border-bottom:1.5px solid #DDE3EF}.gsel div{flex:1;min-width:0}.gsel b{display:block;font-size:clamp(17px,5.2vw,20px);font-weight:800;line-height:1.3}.gsel span{display:block;margin-top:5px;color:var(--gray);font-size:clamp(14px,4vw,16px);font-weight:600}.gsel i{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid #7A859A;display:flex;align-items:center;justify-content:center}.gsel.on i{border-color:var(--blue)}.gsel.on i:after{content:'';width:14px;height:14px;border-radius:50%;background:var(--blue)}
+.sht{position:fixed;inset:0;background:rgba(11,20,48,.42);z-index:70;display:flex;align-items:flex-end;justify-content:center}.sht>div{background:#fff;border-radius:26px 26px 0 0;width:100%;max-width:440px;padding:12px 20px calc(24px + env(safe-area-inset-bottom));text-align:center;animation:shU .22s ease-out}.sht>div:before{content:'';display:block;width:48px;height:5px;border-radius:3px;background:#C5CDDC;margin:0 auto 22px}.sht svg{width:104px;height:104px;display:block;margin:0 auto 12px}.sht h2{font-size:clamp(24px,7.4vw,29px);font-weight:900;letter-spacing:-1px}.sht b{display:block;font-size:clamp(17px,5.4vw,21px);font-weight:800;margin-top:12px}.sht span{display:block;color:var(--gray);font-size:17px;font-weight:600;margin:8px 0 26px}@keyframes shU{from{transform:translateY(60px);opacity:.4}to{transform:none;opacity:1}}
+.L .qh,.L .qcard.full .qh{background:linear-gradient(160deg,var(--c1),var(--c2));color:#fff}.L .qcard.full .qh *{color:#fff}.L .qh small{color:rgba(255,255,255,.85)}.L .qp .bar{background:#E1E7F3}
+.L .dgT{background:#fff;color:var(--navy);font-size:22px;font-weight:900;padding:24px 20px 2px}.L .dgY{background:var(--blue)}.L .outs b{color:#454F64}
+@media (max-width:340px){.L .car b{padding-right:8px}.tkB>div+div{margin-left:11px;padding-left:11px}.L .car{gap:7px}.L .car .pill{padding:7px 8px}}
 .hitT{font-size:18px;font-weight:800;margin:4px 0 10px}.hit{display:flex;align-items:center;gap:16px;width:100%;padding:14px 18px;margin:0 0 10px;border:1.5px solid #B9C6DA;border-radius:16px;background:#fff;color:#102642;font:inherit;text-align:left;cursor:pointer}.hit:active{background:#EAF0FF}
 .hit b{font-size:23px;font-weight:900;color:#144EDF;white-space:nowrap}.hit span{flex:1;min-width:0;font-size:19px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hit small{display:block;font-size:14px;font-weight:600;color:#5A6B82;overflow:hidden;text-overflow:ellipsis}.hit i{font-style:normal;font-size:24px;color:#8494AA}
 .lnk{border:0;background:none;color:#5A6B82;font:inherit;font-size:15px;text-decoration:underline;padding:10px;cursor:pointer}
@@ -260,6 +293,26 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
       var old=function(){ var x=document.createElement('textarea'), y=false; x.value=tx; x.style.cssText='position:fixed;top:0;opacity:0'; document.body.appendChild(x); x.select(); x.setSelectionRange(0,tx.length); try{ y=document.execCommand('copy'); }catch(e){} x.remove(); ok(y); };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(tx).then(function(){ ok(true); }, old); else old(); } }); }); }
   (function(){ var n=0, t=0; document.addEventListener('click', function(e){ if (!e.target.closest || !e.target.closest('.top svg, .top img')) return; var w=Date.now(); n=w-t<700?n+1:1; t=w; if (n>=5) { n=0; lgOpen(); lgShow(); } }); })();
+  /* [S211] 인솔자 화면 그림들 */
+  var CHV='<svg class="chv" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>', CK='<svg viewBox="0 0 24 24"><path d="M5 12.5l5 5L19.500 7.500"/></svg>';
+  var PLN='<svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0A4DF5" d="M22.070 9.640c-.21-.8-1.040-1.280-1.840-1.060L14.920 10l-6.900-6.430-1.930.51 4.140 7.170-4.970 1.330-1.970-1.540-1.450.39 2.590 4.490 1.600-.43 5.310-1.420 4.350-1.160L21 11.490c.81-.23 1.280-1.050 1.070-1.850z"/></svg>';
+  function BUS(c){ return '<svg viewBox="0 0 24 24" fill="none" stroke="'+(c||'currentColor')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17V6.500A3 3 0 0 1 7 3.500h10a3 3 0 0 1 3 3V17a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 12.500h16M9 6.800h6M6.500 18v2.500M17.500 18v2.500M7.600 15.300h.01M16.400 15.300h.01"/></svg>'; }
+  function BIGCK(sp){ return '<svg viewBox="0 0 '+(sp?'190 120':'104 104')+'" aria-hidden="true"><defs><linearGradient id="gk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FE3A0"/><stop offset="1" stop-color="#22B566"/></linearGradient></defs><g transform="translate('+(sp?'95 58':'52 50')+')"><ellipse cy="50" rx="34" ry="5" fill="#0B7A3B" opacity=".14"/><circle r="46" fill="url(#gk)"/><path d="M-20 2l14 14L21-13" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g>'
+    + (sp?'<g fill="#4FD890"><path d="M22 32c1 8 3 10 11 11-8 1-10 3-11 11-1-8-3-10-11-11 8-1 10-3 11-11z"/><path d="M165 12c1 8 3 10 11 11-8 1-10 3-11 11-1-8-3-10-11-11 8-1 10-3 11-11z"/><path d="M12 74c.6 4.500 1.500 5.500 6 6-4.500.6-5.400 1.500-6 6-.6-4.500-1.500-5.400-6-6 4.500-.5 5.400-1.500 6-6z"/><path d="M178 60c.6 4.500 1.500 5.500 6 6-4.500.6-5.400 1.500-6 6-.6-4.500-1.500-5.400-6-6 4.500-.5 5.400-1.500 6-6z"/></g>':'')+'</svg>'; }
+  /* 호차마다 카드 색이 다르다(1 파랑·2 청록·3 보라·4 주황). 총괄은 남색 */
+  var CC=[['#0135A8','#0149DC'],['#017582','#01525A'],['#5A2CB4','#431C8F'],['#B04A06','#8A3500']];
+  function cc(n){ return n==='all' ? ['#0B2F8C','#011549'] : CC[(n-1)%CC.length]; }
+  function ccs(n){ var c=cc(n); return '--c1:'+c[0]+';--c2:'+c[1]; }
+  function gList(gs, sel){ return Object.keys(gs).map(function(k){ return '<button type="button" class="gsel'+(k===sel?' on':'')+'" data-g="'+k+'"><div><b>'+esc(gs[k].t)+'</b><span>'+gs[k].n+'명 · 버스 '+gs[k].c+'대</span></div><i></i></button>'; }).join(''); }
+  function topL(title, role){ return '<div class="top">'+PLN+'<b>'+esc(title||'버스 탑승 확인')+'</b><span class="role">'+esc(role)+'</span></div>'; }
+  function isL(){ document.body.classList.add('L'); document.documentElement.classList.add('L'); }
+  function tkt(n, sub, ok, tot, miss){ var pc=!tot?0:ok>=tot?100:Math.min(99,Math.round(100*ok/tot));
+    return '<div class="tkt" style="'+ccs(n)+'"><svg viewBox="0 0 170 56" aria-hidden="true"><path d="M34 44Q78 18 132 17" fill="none" stroke="#fff" stroke-width="1.600" stroke-dasharray="6 6" opacity=".75"/><path transform="translate(151 15) rotate(78) scale(1.350) translate(-12 -12)" fill="#fff" d="M21 16v-2l-8-5V3.500c0-.83-.67-1.500-1.500-1.500S10 2.670 10 3.500V9l-8 5v2l8-2.500V19l-2 1.500V22l3.500-1 3.500 1v-1.500L13 19v-5.500l8 2.500z"/></svg>'
+      + '<div class="tkA"><h1>'+(n==='all'?'전체 호차':n+'호차')+'</h1><span class="d">'+dayDot(DAY)+'</span><p>'+sub+'</p></div><div class="cut"></div>'
+      + '<div class="tkB"><div><small>탑승 확인</small><p><b>'+ok+'</b> / '+tot+'명</p></div><div><small>미확인</small><p><b>'+miss+'</b>명</p></div><em>'+pc+'%</em></div><div class="bar"><div style="width:'+pc+'%"></div></div></div>'; }
+  var FULLB=function(t){ return '<div class="fullB">'+BIGCK(1)+'<b>전원 탑승 완료</b>'+(t?'<span>'+hm(t)+'</span>':'')+'</div>'; };
+  function carPick(cars, at){ var h=''; for (var n=1;n<=cars;n++) h+='<button type="button" class="cpk" '+at+'="'+n+'">'+BUS(cc(n)[n===1?1:0])+n+'호차'+CHV+'</button>'; return h; }
+  var BUSBIG='<svg viewBox="0 0 330 170" aria-hidden="true"><defs><linearGradient id="bb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#C6D8FF"/></linearGradient><linearGradient id="bw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#31456F"/><stop offset="1" stop-color="#101B38"/></linearGradient></defs><ellipse cx="165" cy="142" rx="146" ry="20" fill="#E3ECFF"/><path d="M34 128Q12 104 40 84M214 32Q250 18 284 40" fill="none" stroke="#0A4DF5" stroke-width="2.500" stroke-dasharray="6 6"/><path d="M296 8a13 13 0 0 0-13 13c0 9 13 23 13 23s13-14 13-23a13 13 0 0 0-13-13zm0 17.500a4.500 4.500 0 1 1 0-9 4.500 4.500 0 0 1 0 9z" fill="#0A4DF5"/><rect x="118" y="36" width="74" height="10" rx="5" fill="#A9C2FF"/><path d="M62 134V66Q64 44 88 43H262Q276 43 277 58V128Q277 134 270 134z" fill="url(#bb)" stroke="#9DB6EE" stroke-width="1.500"/><path d="M66 92V69Q68 53 84 53H98V92zM104 53h38v34h-38zM147 53h38v34h-38zM190 53h38v34h-38zM233 53h27q8 0 8 8v26h-35z" fill="url(#bw)"/><path d="M62 108H277" stroke="#0A4DF5" stroke-width="5" opacity=".85"/><path d="M62 116H277" stroke="#7EA2FF" stroke-width="2"/><rect x="62" y="116" width="9" height="8" rx="3" fill="#FFD76A"/><rect x="270" y="112" width="7" height="12" rx="2" fill="#E0202B"/><path d="M62 62q-9 1-9 9v13" fill="none" stroke="#31456F" stroke-width="4" stroke-linecap="round"/><g fill="#17223F"><circle cx="104" cy="134" r="16"/><circle cx="228" cy="134" r="16"/></g><g fill="#D5DEF2"><circle cx="104" cy="134" r="7.500"/><circle cx="228" cy="134" r="7.500"/></g></svg>';
   function topBar(title, pill, pillCls){ return '<div class="top">'+LOGO+'<b>'+esc(title||'버스 탑승 확인')+'</b>'+(pill?'<span class="pill '+(pillCls||'p-gray')+'">'+esc(pill)+'</span>':'')+'</div>'; }
   /* [S170] 교육생 화면(me)에는 'N차'를 쓰지 않는다 — 교육생에게는 뜻이 없다(교수님 12-23). 인솔자 화면만 N차 표시 */
   function routeBar(name, L, me){ var t = name ? esc(name).split(' → ').join('<span class="ar">→</span>') : me ? '오늘 탑승' : L+'차 탑승 확인';
@@ -282,16 +335,14 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
   /* [S27] 인솔자 바로가기(QR·링크): bus.html?pick → 담당 호차 고르기. 고른 호차는 이 폰에 기억 */
   /* [S27/S32] 인솔자 바로가기: bus.html?pick → (과정이 여러 개면 과정 고르기) → 호차 고르기. ?pick&setg = 과정 다시 고르기 */
   if (Q.has('pick')) {
-    app.innerHTML = topBar('버스 탑승 확인', '인솔자', '') + '<div class="empty" style="padding:60px 0">불러오는 중…</div>';
+    isL(); app.innerHTML = topL('버스 탑승 확인', '인솔자') + '<div class="empty" style="padding:60px 0">불러오는 중…</div>';
     db().ref('bus/'+DAY+'/info').once('value').then(function(sn){ var inf=sn.val()||{}, gs=inf.groups||{}, keys=Object.keys(gs), g=gPick(gs);
       if (keys.length===1) g=keys[0];
       if (Q.has('setg') || (keys.length>1 && !gs[g])) {   // [S34] 과정 선택만 — 고르면 초록으로 '선택되었습니다' 하고 끝
         function paintG(sel, done){
-          app.innerHTML = topBar('버스 탑승 확인', '인솔자', '') + '<div class="ttl">과정 선택</div><div class="dsc">담당하는 과정을 누르세요.</div>'
-            + (keys.length ? keys.map(function(k){ var on=k===sel;
-                return '<button class="gcard'+(on?' on':'')+'" data-g="'+k+'"><i class="gc-ck">'+(on?'✓':'')+'</i><span class="gc-t">'+esc(gs[k].t)+'</span><span class="gc-s">'+(on?'✓ 선택됨':gs[k].n+'명 · 버스 '+gs[k].c+'대')+'</span></button>'; }).join('')
-              : '<div class="empty">오늘 버스 탑승 확인을 쓰는 과정이 없습니다</div>')
-            + (done ? '<div class="gpop" id="gpop"><div><div class="ck">✓</div><b>'+esc(gs[sel].t)+'</b><span>과정이 선택되었습니다</span><button class="btn" id="gpopB">확인</button></div></div>' : '');
+          app.innerHTML = topL('버스 탑승 확인', '인솔자') + '<div class="ttl">과정 선택</div><div class="dsc">담당하는 과정을 누르세요.</div>' + gList(gs, sel)
+            + (keys.length ? '' : '<div class="empty">오늘 버스 탑승 확인을 쓰는 과정이 없습니다</div>')
+            + (done ? '<div class="sht" id="gpop"><div>'+BIGCK()+'<h2>과정 선택 완료</h2><b>'+esc(gs[sel].t)+'</b><span>'+gs[sel].n+'명 · 버스 '+gs[sel].c+'대</span><button class="btn" id="gpopB">확인</button></div></div>' : '');
           var gp=document.getElementById('gpop'); if(gp){ document.getElementById('gpopB').onclick=function(){ gp.remove(); }; gp.onclick=function(e){ if(e.target===gp) gp.remove(); }; }
           [].forEach.call(document.querySelectorAll('[data-g]'), function(el){ el.onclick=function(){ var k=el.getAttribute('data-g'); gSave(k); paintG(k, true); if (navigator.vibrate) try{ navigator.vibrate(40); }catch(e){} }; });
         }
@@ -299,13 +350,11 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
         return; }
       var cars=Math.min(4,Math.max(1,+((gs[g]&&gs[g].c)||inf.cars)||4)), title=(gs[g]&&gs[g].t)||inf.title||'', last=ls('kac_bus_lead')||'', gq=g?'&g='+g:'';
       if (last!=='all' && +last>cars) last='';
-      var h='';
-      for (var n=1;n<=cars;n++) h+='<div class="car" data-l="'+n+'"><b>'+n+'호차</b><span style="width:auto;color:var(--gray);font-size:15px">인솔자 화면</span><i style="margin-left:auto">›</i></div>';
-      h+='<div class="car" data-l="all"><b style="width:auto">전체 현황</b><span style="width:auto;color:var(--gray);font-size:15px;margin-left:12px">총괄</span><i style="margin-left:auto">›</i></div>';
-      app.innerHTML = topBar(title||'버스 탑승 확인', '인솔자', '') + '<div class="ttl">담당 호차를 고르세요</div><div class="dsc">'+(title?esc(title)+' · ':'')+'고른 화면이 바로 열립니다.</div>'
-        + (last ? '<button class="btn" data-l="'+esc(last)+'" style="margin-bottom:16px">'+(last==='all'?'전체 현황':last+'호차')+' 계속하기</button>' : '')
-        + '<div class="box">'+h+'</div>'
-        + (keys.length>1 ? '<button class="btn lt" id="setg">과정 다시 고르기</button>' : '');
+      app.innerHTML = topL(title||'버스 탑승 확인', '인솔자') + '<div class="ttl">담당 호차 선택</div><div class="dsc">고른 화면이 바로 열립니다.</div>'
+        + (last ? '<button class="btn" data-l="'+esc(last)+'" style="margin-bottom:18px">'+(last==='all'?'전체 현황':last+'호차')+' 계속하기</button>' : '')
+        + carPick(cars, 'data-l')
+        + '<button class="link" data-l="all">전체 현황 보기 ›</button>'
+        + (keys.length>1 ? '<button class="link" id="setg" style="font-size:16px;color:var(--gray)">과정 다시 고르기</button>' : '');
       [].forEach.call(document.querySelectorAll('[data-l]'), function(el){ el.onclick=function(){ var v=el.getAttribute('data-l'); ls('kac_bus_lead', v); location.href='bus.html?lead='+v+gq; }; });
       var sg=document.getElementById('setg'); if(sg) sg.onclick=function(){ location.href='bus.html?pick&setg'; };
     }).catch(function(){ app.innerHTML = topBar('버스 탑승 확인') + '<div class="empty">불러오지 못했습니다. 인터넷을 확인해 주세요.</div>'; });
@@ -528,7 +577,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
     y.onclick=function(){ end(); if(o.cb) o.cb(); }; if(n) n.onclick=end;
     w.onclick=function(e){ if(e.target===w) end(); }; }
   function lead(N){
-    var ALL = N==='all';
+    isL(); var ALL = N==='all';
     var G = Q.get('g') || '';   // [S32] 운영 묶음(과정). 여러 과정이 켜져 있으면 먼저 고른다
     function K(x){ return G ? x+'_'+G : String(x); }
     function GQ(){ return G ? '&g='+G : ''; }
@@ -547,9 +596,8 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
       draw();
     }
     /* [S210] 확인 명단: QR로 찍은 사람과 인솔자가 [직접 확인]한 사람을 표로 구분하고, 직접 확인한 것만 되돌릴 수 있다(잘못 누를 수 있어서 — 교수님 12-23). QR 기록은 인솔자가 지우지 못한다 */
-    function MK(p){ return p.lead ? '<span class="mk ld">직접</span>' : '<span class="mk">QR</span>'; }
-    function okRow(p, pre){ return '<div class="row okr"><b>'+NC(p.c)+'</b><span class="tm">'+(pre||'')+hm(p.at)+'</span>'+MK(p)+(ALL?'':p.lead?'<button type="button" class="undo" data-undo="'+esc(p.c)+'">취소</button>':'<i class="undoX"></i>')+'</div>'; }
-    function okCnt(L){ var d=L.filter(function(p){ return p.lead; }).length; return d ? '<small class="okn">QR '+(L.length-d)+' · 직접 '+d+'</small>' : ''; }
+    function okRow(p){ return '<div class="okr2'+(p.lead?' ldr':'')+'"><i>'+CK+'</i><div><b>'+NC(p.c)+'</b><span>'+hm(p.at)+' · <em>'+(p.lead?'직접 확인':'QR')+'</em></span></div>'+(p.lead?'<button type="button" class="undo" data-undo="'+esc(p.c)+'">취소</button>':'')+'</div>'; }
+    function okCnt(L){ var d=L.filter(function(p){ return p.lead; }).length; return d ? '<small>QR '+(L.length-d)+' · 직접 '+d+'</small>' : ''; }
     function undo(c){ dlg({ t:'직접 확인 취소', h:'<div class="dgS"><b class="big">'+NC(c)+'</b>미확인 명단으로 되돌릴까요?</div>', no:'아니요', yes:'네, 되돌립니다', cb:function(){
       if (PRACTICE) { delete data.board[c]; draw(); return; }
       function bad(){ dlg({ t:'취소하지 못했습니다', h:'<div class="dgS">인터넷 연결을 확인하고<br>다시 눌러 주세요.</div>' }); }
@@ -559,8 +607,6 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
     function GR(){ return (data.info||{}).groups || {}; }
     function CARS(){ var g=GR()[G]; return Math.min(4, Math.max(1, +((g&&g.c) || (data.info||{}).cars) || 4)); }
     function carList(){ var a=[]; for (var i=1;i<=CARS();i++) a.push(i); return a; }
-    var CARCOL=['#144EDF','#D9381E','#0F8A5F','#B8860B','#7B3FC4','#C2185B','#00838F','#5D4037','#455A64','#E65100'];
-    function carCol(n){ return CARCOL[(n-1)%CARCOL.length]; }
     function legOf(){ var l=(data.done||{})[K('leg')]; return { n:(l&&+l.n)||1, name:(l&&l.name)||'' }; }
     function calc(){
       var r=data.roster||{}, b=data.board||{}, L=legOf().n, codes=Object.keys(r).filter(function(c){ return !G || (r[c]&&r[c].g)===G; }).sort(sortCodes), P={};
@@ -588,27 +634,22 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
     function sortW(list){ return list.slice().sort(function(a,b){ return (isWrong(b)?1:0)-(isWrong(a)?1:0) || sortCodes(a.c,b.c); }); }
     function blocked(){ if(PRACTICE){ dlg({t:'연습 화면',h:'<div class="dgS">연습 화면에서는 저장되지 않습니다.</div>'}); return true; } return false; }
     function head(noRoute){ var lg=legOf(), title=((GR()[G]&&GR()[G].t) || (data.info||{}).title||'버스 탑승 확인').replace(/\s*\(.*\)$/,'');
-      return topBar(title, PRACTICE?'연습 · 저장 안 됨':(ALL||FROM?'총괄':N+'호차 인솔자'), PRACTICE?'p-gray':'')
+      return topL(title, PRACTICE?'연습':(ALL||FROM?'총괄':'인솔자'))
         + (FROM && !ALL && !bigQR ? '<button class="bkAll" id="bkAll"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>과정 현황으로 돌아가기</button>' : '')
         + (noRoute?'':routeBar(lg.name, lg.n))
-        + (PRACTICE || CARS()>4 ? '<div class="tabs'+(CARS()>4?' many':'')+'">'+['all'].concat(carList()).map(function(n){ return '<button class="tabB'+(String(N)===String(n)?' on':'')+'" data-n="'+n+'"'+(String(N)===String(n)&&n!=='all'?' style="background:'+carCol(n)+';border-color:'+carCol(n)+'"':'')+'>'+(n==='all'?'전체':n+'호차')+'</button>'; }).join('')+'</div>' : ''); }
-    function sum(t, st, k, n, m){ return '<div class="sum"><div class="h">'+t+'<span>'+st+'</span></div><div class="n"><b>'+k+'</b><i>/ '+n+'명</i><em>'+(n?'미확인 '+m+'명':'명단 없음')+'</em></div><div class="bar"><div style="width:'+(n?Math.round(100*k/n):0)+'%"></div></div></div>'; }
-    function filt(cnt){ return '<div class="lh"><b class="'+(cnt?'m':'')+'">미확인 '+cnt+'명</b>'+'</div>'; }
+        + (PRACTICE || CARS()>4 ? '<div class="tabs'+(CARS()>4?' many':'')+'">'+['all'].concat(carList()).map(function(n){ return '<button class="tabB'+(String(N)===String(n)?' on':'')+'" data-n="'+n+'"'+(String(N)===String(n)&&n!=='all'?' style="background:'+cc(n)[0]+';border-color:'+cc(n)[0]+'"':'')+'>'+(n==='all'?'전체':n+'호차')+'</button>'; }).join('')+'</div>' : ''); }
     function rows(list, mode){
-      if (!list.length) return '<div class="box"><div class="empty">해당 미확인자가 없습니다</div></div>';
-      return '<div class="box">'+list.map(function(p){
+      return list.map(function(p){
         var w=isWrong(p), st = w ? p.on+'호차 QR' : p.off ? '하차' : '';
         var act = mode==='out' ? '열외' : mode==='car' ? '직접 확인' : (p.as? p.as+'호차 ›' : '미배정');
-        return '<div class="row" data-c="'+esc(p.c)+'" data-as="'+p.as+'"><b>'+NC(p.c)+'</b><span class="'+(w||p.off?'a':'')+'">'+st+'</span><span class="pill'+(mode==='out'?' pout':'')+'">'+act+'</span></div>'; }).join('')+'</div>'; }
-    function okList(list){ return '<details class="ok"'+(showOk?' open':'')+' id="okD"><summary>확인 명단 '+list.length+'명 보기'+okCnt(list)+'</summary><div class="box" style="margin:0">'
-      + (list.length ? sortCodes && list.slice().sort(function(a,b){return sortCodes(a.c,b.c);}).map(function(p){ return okRow(p, ALL?p.on+'호차 · ':''); }).join('') : '<div class="empty">아직 없습니다</div>') + '</div></details>'; }
+        return '<div class="row" data-c="'+esc(p.c)+'" data-as="'+p.as+'">'+BUS()+'<b>'+NC(p.c)+'</b>'+(st?'<span class="a">'+st+'</span>':'')+'<span class="pill '+(mode==='out'?'pout':mode==='car'?'go':'to')+'">'+act+'</span></div>'; }).join(''); }
 
     function draw(){ if (ALL) drawAll(); else drawCar(); }
     function drawCar(){
       if (+N > CARS()) {   /* [S43] 이 과정에 없는 호차 */
-        app.innerHTML = head(true) + '<div class="allok" style="background:#fff;border-radius:22px;padding:34px 16px;margin:6px 0 16px;box-shadow:0 6px 18px rgba(16,38,66,.12)"><div class="ck" style="background:#FCE8C8;color:#934600">!</div><b>본 과정은 '+N+'호차 배정이 없습니다</b><span>이 과정 버스는 '+(CARS()===1?'1호차':'1~'+CARS()+'호차')+'입니다</span></div>'
-          + '<button class="btn" id="go1">1호차 화면으로</button><button class="btn lt" id="goAll">전체 현황</button>';
-        document.getElementById('go1').onclick=function(){ goCar(1); }; document.getElementById('goAll').onclick=function(){ goCar('all'); }; return; }
+        app.innerHTML = head(true) + '<div class="noB">'+BUSBIG+'<b>'+N+'호차 배정이 없습니다</b><span>이 과정은 '+carList().join('·')+'호차만 운행합니다.</span></div>'
+          + '<div class="secT" style="margin-bottom:12px">담당 호차 선택</div>' + carPick(CARS(), 'data-go') + '<button class="link" id="goAll">전체 현황 보기 ›</button>';
+        [].forEach.call(document.querySelectorAll('[data-go]'), function(b){ b.onclick=function(){ goCar(+b.getAttribute('data-go')); }; }); document.getElementById('goAll').onclick=function(){ goCar('all'); }; return; }
       var S=calc(), cs=carStat(S,N), tot=0, totOk=0;
       S.codes.forEach(function(c){ var p=S.P[c]; if(p.as){ tot++; if(p.on===p.as) totOk++; } });
       if (!S.anyAs) { cs = { as:[], ok:[], miss:[], wrong:[], extra:[], done:cs.done }; S.codes.forEach(function(c){ var p=S.P[c]; cs.as.push(p); (p.on?cs.ok:cs.miss).push(p); }); }
@@ -618,7 +659,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
         if (typeof bigQR!=='object') bigQR={}; bigQR.last=okB;
         if (!bigQR.wl && navigator.wakeLock) { bigQR.wl=1; navigator.wakeLock.request('screen').then(function(l){ bigQR.wl=l; }).catch(function(){}); }
         app.innerHTML = head(true)
-          + '<div class="qcard'+(cs.done?' full':'')+'" id="qcard"><div class="qh"><b>'+N+'호차</b><div class="scr"><span>'+(lgB.name?esc(lgB.name):lgB.n+'차 탑승 확인')+'</span><small>'+dayDot(DAY)+'</small></div><div class="prt"><span>버스 탑승 확인</span><small>탑승용 QR</small></div></div>'
+          + '<div class="qcard'+(cs.done?' full':'')+'" id="qcard" style="'+ccs(N)+'"><div class="qh"><b>'+N+'호차</b><div class="scr"><span>'+(lgB.name?esc(lgB.name):lgB.n+'차 탑승 확인')+'</span><small>'+dayDot(DAY)+'</small></div><div class="prt"><span>버스 탑승 확인</span><small>탑승용 QR</small></div></div>'
           + '<div class="qb" id="qimg">'+(qrImg?'<img src="'+qrImg+'" alt="'+N+'호차 탑승 QR">':'<div class="empty">QR을 만들지 못했습니다</div>')+'</div>'
           + '<div class="qs"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#144EDF" stroke-width="2.4" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/></svg>카카오채널 [버스탑승]으로 찍어 주세요</div>'
           + '<div class="qp"><div><span>탑승 확인</span><b>'+okB+' / '+asB+'명</b></div><div class="bar"><div style="width:'+(asB?Math.round(100*okB/asB):0)+'%;background:'+(asB&&okB>=asB?'#2ECC71':'var(--blue)')+'"></div></div></div></div>'
@@ -628,20 +669,16 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
         wire(S); return; }
       var miss=sortW(fg(cs.miss)), can = cs.as.length && !cs.miss.length && !cs.wrong.length && !cs.done;
       var LG=legOf(), legT = LG.name ? esc(LG.name).split(' → ').join(' → ') : LG.n+'차 탑승 확인', mN=cs.miss.length, asN=cs.as.length;
-      var okRows = cs.ok.slice().sort(function(a,b){return sortCodes(a.c,b.c);}).map(function(p){ return okRow(p); }).join('') || '<div class="empty">아직 없습니다</div>';
-      var QRB = '<div class="qr2" id="qrB">'+(qrImg?'<img src="'+qrImg+'" alt="">':'')+'<div class="qr2t"><b>탑승 QR 크게 보기</b><span>명단을 숨기고 표시합니다</span></div><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#144EDF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></div>';
-      app.innerHTML = head(true)
-        /* [S35] 시안: 남색 요약 카드에 호차·구간·날짜, 탑승 확인 / 미확인 두 칸 */
-        + '<div class="sum2'+(cs.done?' full':'')+'"><div class="s2h"><b><i class="s2dot" style="background:'+carCol(N)+'"></i>'+N+'호차</b><span class="s2l">'+legT+'</span><span class="s2d">'+dayDot(DAY)+'</span></div>'
-        + '<div class="s2c"><div><small>탑승 확인</small><p><b>'+cs.ok.length+'</b><i>/ '+asN+'명</i></p></div><div><small>미확인</small><p class="'+(mN?'bad':'ok')+'"><b>'+mN+'</b><i>명</i></p></div></div>'
-        + '<div class="bar"><div style="width:'+(asN?Math.round(100*cs.ok.length/asN):0)+'%;background:'+(cs.done?'#2ECC71':!asN?'#5B8CFF':!mN?'var(--mint)':cs.ok.length?'#FF9F43':'#5B8CFF')+'"></div></div>'+(cs.done?'<div class="s2done">✓ 탑승 완료 '+(cs.done.at?hm(cs.done.at):'')+'</div>':'')+'</div>'
+      var okS = cs.ok.slice().sort(function(a,b){return sortCodes(a.c,b.c);}), okRows = okS.map(okRow).join('');
+      var QRB = '<button type="button" class="qrL" id="qrB"><span class="qi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M7.500 7.500h3v3h-3zM13.500 7.500h3v3h-3zM7.500 13.500h3v3h-3zM13.500 13.500h.01M16.500 16.500h.01M16.500 13.500h.01M13.500 16.500h.01"/></svg></span>탑승 QR 크게 보기'+CHV+'</button>';
+      /* [S211] 미확인과 탑승 확인을 제목이 따로 있는 두 칸으로 나눈다 — 한 상자에 붙어 있으면 명단이 이어지는 것처럼 보인다(교수님 12-23). 전원이 타면 큰 완료 표시 + 접힌 명단 */
+      app.innerHTML = head(true) + tkt(N, legT, cs.ok.length, asN, mN)
         + (S.anyAs||!S.codes.length?'':'<div class="warn" style="cursor:default">호차 배정표가 아직 없어 전체 인원으로 보여 줍니다</div>')
         + (FROM ? '' : QRB)
-        + (cs.extra.length?'<div class="warn" id="extraB" style="background:#EEF3FB;color:#1b3a6b"><span>＋  배정표에 없는 탑승  '+cs.extra.length+'명</span><span>보기 ›</span></div>':'')
-        + (!asN ? '<div class="allok" style="background:#fff;border-radius:18px;margin-bottom:14px"><b>배정된 인원이 없습니다</b><span>이 호차에 배정된 교육생이 없습니다</span></div>' : '')
-        + (!asN ? '' : '<div class="lh"><b class="'+(miss.length?'m':'')+'">미확인 명단</b>'+'</div>'
-        + '<div class="list2'+(miss.length?'':' lg')+'">'+(miss.length ? rows(miss,'car').replace(/^<div class="box">|<\/div>$/g,'') : '<div class="allok done"><div class="ck">✓</div><b>전원 탑승 확인</b><span>미확인 인원이 없습니다</span></div>')
-        + '<details class="okd"'+(showOk?' open':'')+' id="okD"><summary><span class="ic">☰</span>확인 명단 '+cs.ok.length+'명 보기'+okCnt(cs.ok)+'<span class="cv">⌄</span></summary>'+okRows+'</details></div>')
+        + (cs.extra.length?'<div class="warn" id="extraB" style="background:#EEF3FB;color:#1b3a6b;border-color:#C9D8FB"><span>＋  배정표에 없는 탑승  '+cs.extra.length+'명</span><span>보기 ›</span></div>':'')
+        + (!asN ? '<div class="allok" style="background:#fff;border-radius:18px;margin-bottom:14px"><b>배정된 인원이 없습니다</b><span>이 호차에 배정된 교육생이 없습니다</span></div>'
+          : miss.length ? '<div class="sec"><div class="secH m">미확인 '+mN+'명</div><div>'+rows(miss,'car')+'</div></div>' + (okS.length?'<div class="sec"><div class="secH g">탑승 확인 '+okS.length+'명'+okCnt(okS)+'</div><div>'+okRows+'</div></div>':'')
+          : FULLB(cs.done&&cs.done.at) + '<details class="okB"'+(showOk?' open':'')+' id="okD"><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"><path d="M9 6h12M9 12h12M9 18h12M3.500 6h.01M3.500 12h.01M3.500 18h.01"/></svg>확인 명단 '+okS.length+'명 보기'+CHV+'</summary><div>'+okRows+'</div></details>')
         + (FROM ? QRB : '')
         + (PRACTICE?'<button class="btn lt" id="simBtn">↻ 연습 처음부터 다시</button>':'');
       document.getElementById('qrB').onclick=function(){ bigQR={};
@@ -663,21 +700,17 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
         var pl = cs.miss.length ? '<span class="pill p-red">미확인 '+cs.miss.length+'명</span>' : cs.done ? '<span class="pill p-green">탑승 완료</span>' : cs.as.length ? '<span class="pill p-amber">다른 호차 기록</span>' : '<span class="pill p-gray">배정 없음</span>';
         /* [S36] 문제 있는 호차를 위로: 미확인 많은 순 → 실인원 대기 → 완료 → 배정 없음 */
         var rk = cs.miss.length ? 1000-cs.miss.length : !cs.as.length ? 3000 : cs.done ? 2000 : 1500;
-        carArr.push({ rk:rk, n:n, h:'<div class="car" data-n="'+n+'"><b style="color:'+carCol(n)+'">'+n+'호차</b><span>'+cs.ok.length+' / '+cs.as.length+'명 확인</span>'+pl+'<i>›</i></div>' }); });
+        carArr.push({ rk:rk, n:n, h:'<div class="car" data-n="'+n+'">'+BUS(cc(n)[n===1?1:0])+'<b>'+n+'호차</b><span>'+cs.ok.length+' / '+cs.as.length+'명</span>'+pl+CHV+'</div>' }); });
       carArr.sort(function(x,y){ return x.rk-y.rk || x.n-y.n; }); cars=carArr.map(function(x){return x.h;}).join('');
       var una=S.codes.filter(function(c){ return !S.P[c].as; }).length;
       var list=sortW(fg(miss)), all4 = need && doneN>=need, LG=legOf(), mN=miss.length;
       var legT = LG.name ? esc(LG.name) : LG.n+'차 탑승 확인';
       var unaMsg = !tot ? '' : !S.anyAs ? '호차 배정표가 아직 없습니다' : una ? (una===mN ? '미확인 '+una+'명 모두 호차 미배정' : '호차 미배정 '+una+'명') : '';
       app.innerHTML = head(true)
-        /* [S36] 총괄 화면 시안 */
-        + '<div class="sum2 all'+(all4&&!mN?' full':'')+'"><div class="s2h"><span class="s2d">'+dayDot(DAY)+'</span><b class="s2t">'+legT+'</b></div>'
-        + '<div class="s2c"><div><small>전체 탑승 확인</small><p><b>'+okN+'</b><i>/ '+tot+'명</i></p></div><div><small>미확인</small><p class="'+(mN?'bad':'ok')+'"><b>'+mN+'</b><i>명</i></p></div></div>'
-        + '<div class="bar"><div style="width:'+(tot?Math.round(100*okN/tot):0)+'%;background:'+(all4?'#2ECC71':!tot?'#5B8CFF':!mN?'var(--mint)':okN?'#FF9F43':'#5B8CFF')+'"></div></div></div>'
+        + tkt('all', legT, okN, tot, mN)
         + (unaMsg?'<div class="warn2"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#934600" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div><b>'+unaMsg+'</b><span>강사 플랫폼에서 호차를 배정해 주세요.</span></div></div>':'')
-        + '<div class="lh2"><b>호차별 현황</b><span>탑승 완료 '+doneN+' / '+(need||CARS())+'대</span></div>'
-        + '<div class="list2 cars2">'+cars+'</div>'
-        + '<div class="lh"><b class="'+(list.length?'m':'')+'">미확인 '+list.length+'명</b>'+(list.length?'<button class="outB'+(outM?' on':'')+'" id="outB">'+(outM?'열외 끝내기':'열외 처리')+'</button>':'')+'</div>' + '<div class="list2'+(list.length?'':' lg')+'">'+(list.length ? rows(list, outM?'out':'all').replace(/^<div class="box">|<\/div>$/g,'') : '<div class="allok done"><div class="ck">✓</div><b>전원 탑승 확인</b><span>미확인 인원이 없습니다</span></div>')+'</div>'
+        + '<div class="secT">호차별 현황<small>탑승 완료 '+doneN+' / '+(need||CARS())+'대</small></div><div style="margin-bottom:6px">'+cars+'</div>'
+        + (list.length ? '<div class="sec"><div class="secH m">미확인 '+list.length+'명<button class="outB'+(outM?' on':'')+'" id="outB">'+(outM?'열외 끝내기':'열외 처리')+'</button></div><div>'+rows(list, outM?'out':'all')+'</div></div>' : tot ? FULLB(0) : '')
         + (S.outs.length ? '<div class="outs"><div class="outsT">열외 '+S.outs.length+'명 <small>오늘 인원에서 뺌</small></div>'+S.outs.map(function(o){ return '<div><b>'+NC(o.c)+'</b><button data-back="'+esc(o.c)+'">되돌리기</button></div>'; }).join('')+'</div>' : '')
         + '<button class="btn" id="legBtn">다음 구간 시작 →</button>'
         + '<button class="link" id="legName">✎ 현재 구간 이름 변경</button>'
@@ -705,12 +738,12 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
     }
     function legForm(title, a, b, cb, hintA){   // 출발·도착만 넣으면 '출발 → 도착'
       var w=document.createElement('div'); w.style.cssText='position:fixed;inset:0;background:rgba(8,23,42,.6);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px';
-      w.innerHTML='<div style="background:#fff;border-radius:22px;padding:22px;width:100%;max-width:380px"><b style="font-size:20px">'+esc(title)+'</b>'
-        +'<div style="color:var(--gray);font-size:14px;margin:6px 0 4px">출발지와 도착지만 넣으면 화살표가 자동으로 붙습니다</div>'
+      w.innerHTML='<div style="background:#fff;border-radius:22px;padding:22px;width:100%;max-width:380px"><b style="display:block;text-align:center;font-size:22px;font-weight:900">'+esc(title)+'</b>'
+        +'<div style="color:var(--gray);font-size:15px;margin:8px 0 4px;text-align:center">출발지와 도착지를 넣어 주세요</div>'
         +'<input id="lgA" placeholder="출발 (예: '+esc(hintA||'항공기술훈련원')+')" value="'+esc(a)+'" style="font-size:20px;height:56px"><div style="text-align:center;font-size:22px;color:var(--blue);margin:6px 0 -6px">↓</div>'
         +'<input id="lgB" placeholder="도착 (예: 김포공항)" value="'+esc(b)+'" style="font-size:20px;height:56px">'
         +'<div id="lgP" style="text-align:center;font-weight:800;font-size:18px;margin:14px 0 2px;min-height:24px"></div>'
-        +'<div style="display:flex;gap:8px"><button class="btn lt" id="lgN" style="background:#EAF0FF">취소</button><button class="btn" id="lgY">'+(title==='다음 구간 시작'?'시작':'저장')+'</button></div></div>';
+        +'<div style="display:flex;gap:8px"><button class="btn lt" id="lgN" style="background:#E9EEF6;color:#33455E;border:0;flex:0 0 34%">취소</button><button class="btn" id="lgY">'+(title==='다음 구간 시작'?'시작':'저장')+'</button></div></div>';
       document.body.appendChild(w);
       var A=w.querySelector('#lgA'), B=w.querySelector('#lgB'), P=w.querySelector('#lgP');
       function nm(){ var x=A.value.trim().replace(/→/g,''), y=B.value.trim().replace(/→/g,''); return (x&&y? x+' → '+y : x||y).slice(0,40); }
@@ -719,9 +752,8 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
       w.querySelector('#lgY').onclick=function(){ var n=nm(); if(!n){ A.focus(); return; } w.remove(); cb(n); };
     }
     function chooseG(gs){   // [S32] 과정 고르기
-      app.innerHTML = topBar('버스 탑승 확인', ALL?'총괄':N+'호차 인솔자', '') + '<div class="ttl">어느 과정 버스인가요?</div><div class="dsc">오늘 버스 탑승 확인을 쓰는 과정이 여러 개입니다. 담당 과정을 고르세요.</div>'
-        + Object.keys(gs).map(function(k){ return '<button class="gcard" data-g="'+k+'"><span class="gc-t">'+esc(gs[k].t)+'</span><span class="gc-s">'+gs[k].n+'명 · 버스 '+gs[k].c+'대</span></button>'; }).join('');
-      [].forEach.call(document.querySelectorAll('[data-g]'), function(el){ el.onclick=function(){ var k=el.getAttribute('data-g'); gSave(k); el.classList.add('on'); el.querySelector('.gc-s').textContent='✓ 선택됨'; setTimeout(function(){ location.href=location.pathname+'?lead='+N+'&g='+k; }, 500); }; });
+      app.innerHTML = topL('버스 탑승 확인', ALL?'총괄':'인솔자') + '<div class="ttl">과정 선택</div><div class="dsc">담당하는 과정을 누르세요.</div>' + gList(gs, '');
+      [].forEach.call(document.querySelectorAll('[data-g]'), function(el){ el.onclick=function(){ var k=el.getAttribute('data-g'); gSave(k); el.classList.add('on'); setTimeout(function(){ location.href=location.pathname+'?lead='+N+'&g='+k; }, 350); }; });
     }
     /* [S159] 총괄에서 호차를 누르면 페이지를 새로 열지 않고 그 자리에서 보여 준다. [← 과정 현황]·휴대폰 뒤로가기 모두 총괄의 보던 자리로 */
     function goCar(n){
