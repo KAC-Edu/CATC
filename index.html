@@ -9817,21 +9817,22 @@ function kacOutVisible(it, dateKey){
   function build(){
     if(!document.getElementById('keduEnroll')){
       var d=document.createElement('div'); d.id='keduEnroll';
-      d.innerHTML='<div class="ke-card"><h2>항공기술훈련원 입교</h2>'+
-        '<p class="ke-sub">본인 과정을 선택하고 사번·이름을 입력하세요.</p>'+
-        '<label>과정 선택</label><select id="keduCourse"><option value="">불러오는 중...</option></select>'+
+      /* [S175] 입교 화면 새 모양(교수님 시안 12-23): 공항 그림 머리, 새로고침은 과정 선택 옆, 동의 내용은 [상세보기]. id·등록 동작은 모두 그대로 */
+      d.innerHTML='<div class="ke-card"><div class="ke-hero"><h2>항공기술훈련원 입교</h2>'+
+        '<p class="ke-sub">과정을 선택하고<br>본인 정보를 입력해 주세요.</p></div>'+
+        '<div class="ke-row"><label>과정 선택</label><button type="button" id="keduReload" class="ke-reload"><i class="fa-solid fa-rotate"></i> 새로고침</button></div><select id="keduCourse"><option value="">불러오는 중...</option></select>'+
         /* [K91] 입력칸 디자인 정리 — 색 섞인 라벨·OR 배지 제거, 아이콘 들어간 깔끔한 입력칸 */
-        '<label class="ke-id-label">사번 또는 전화번호 뒷 4자리</label>'+
-        '<div class="ke-field"><i class="fa-regular fa-id-badge"></i><input id="keduSabun" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="숫자만 입력 (4~5자리)"></div>'+
+        '<label class="ke-id-label">전화번호 뒷 4자리 또는 사번</label>'+
+        '<div class="ke-field"><i class="fa-regular fa-id-badge"></i><input id="keduSabun" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="숫자 4~5자리 입력"></div>'+
         '<label>이름</label>'+
-        '<div class="ke-field"><i class="fa-regular fa-user"></i><input id="keduName" autocomplete="name" placeholder="이름을 입력하세요"></div>'+
-        '<label class="ke-consent" id="keduConsentBox"><input type="checkbox" id="keduPrivacyAgree"><span><b>(필수) 개인정보 수집 및 이용</b>에 동의합니다.<small>수집 항목: 성명·사번(또는 연락처 뒷자리)·소속, 외출외박 신청 시 연락처 · 목적: 교육운영, 출결, 수송, 생활관 배정 · 보유기간: 교육 종료 후 1년(출석부·외출외박 대장 발급용), 이후 파기</small></span></label>'+
+        '<div class="ke-field"><i class="fa-regular fa-user"></i><input id="keduName" autocomplete="name" placeholder="이름을 입력해 주세요"></div>'+
+        '<label class="ke-consent" id="keduConsentBox"><input type="checkbox" id="keduPrivacyAgree"><span><b><em>(필수)</em> 개인정보 수집 및 이용 동의</b><small id="keConsentMore" hidden>수집 항목: 성명·사번(또는 연락처 뒷자리)·소속, 외출외박 신청 시 연락처 · 목적: 교육운영, 출결, 수송, 생활관 배정 · 보유기간: 교육 종료 후 1년(출석부·외출외박 대장 발급용), 이후 파기</small></span><button type="button" class="ke-more" aria-expanded="false" aria-controls="keConsentMore">상세보기 <i class="fa-solid fa-chevron-right"></i></button></label>'+
         '<div class="ke-actions"><button class="ke-back" id="keduBackBtn" type="button"><i class="fa-solid fa-arrow-left"></i> 뒤로가기</button><button class="ke-btn" id="keduEnrollBtn">정보 수정하기</button></div>'+
         /* [K61] 게스트 입장 — 이름·사번 없이 질문·퀴즈만 이용. 개인정보를 전혀 남기지 않는다. */
         '<div class="ke-guest-wrap">'+
           '<div class="ke-guest-or"><span>또는</span></div>'+
           '<button class="ke-guest-btn" id="keduGuestBtn" type="button">'+
-            '<i class="fa-solid fa-user-secret"></i> 게스트로 입장 <span class="ke-guest-tag">이름 없이</span>'+
+            '<i class="fa-solid fa-user-group"></i> 이름 없이 게스트로 입장'+
           '</button>'+
         '</div>'+
         /* [K92] 안내 문구는 평소 숨기고 ⓘ 누르면 펼침 */
@@ -9841,6 +9842,9 @@ function kacOutVisible(it, dateKey){
           '<div><b>개인정보</b> — 교육 운영 목적에 한해 사용되며, 출석부·외출외박 대장 발급을 위해 교육 종료 후 1년간 보관한 뒤 파기됩니다. 훈련원 내부 서버에만 저장되며 외부로 전송되지 않습니다.</div>'+
         '</div></div>';
       document.body.appendChild(d);
+      var _mr=d.querySelector('.ke-more'); _mr.onclick=function(e){ e.preventDefault(); e.stopPropagation(); var m=document.getElementById('keConsentMore'), o=m.hidden; m.hidden=!o; _mr.setAttribute('aria-expanded',o); _mr.classList.toggle('open',o); _mr.firstChild.nodeValue=o?'접기 ':'상세보기 '; try{ window._keFit && window._keFit(); }catch(x){} };
+      var _rl=document.getElementById('keduReload'); _rl.onclick=function(){ if(_rl.disabled) return; var sel=document.getElementById('keduCourse'), v=sel.value; _rl.disabled=true; _rl.classList.add('spin');
+        Promise.resolve(loadCourses(sel)).then(function(){ if(v && Array.prototype.some.call(sel.options,function(o){ return o.value===v; })) sel.value=v; try{ window._kacSkinCourse && window._kacSkinCourse(); }catch(x){} }).catch(function(){}).then(function(){ _rl.disabled=false; _rl.classList.remove('spin'); try{ window._keFit && window._keFit(); }catch(x){} }); };
     }
     if(!document.getElementById('keduHome')){
       var h=document.createElement('div'); h.id='keduHome';
@@ -12280,6 +12284,40 @@ html body #keduHome .s117 #keduMatCount:empty{ display:none; }
 #kacPdfView .pv-g{ margin:0 auto 10px; background:#fff; box-shadow:0 2px 10px rgba(0,0,0,.3); } #kacPdfView .pv-g canvas{ display:block; width:100%; height:100%; pointer-events:none; }
 #kacPdfView .pv-m{ padding:120px 20px; text-align:center; color:#fff; font-size:18px; font-weight:800; line-height:1.7; }
 #kacPdfView .pv-z{ position:absolute; right:16px; bottom:calc(env(safe-area-inset-bottom,0px) + 20px); display:flex; gap:10px; } #kacPdfView .pv-z button{ width:52px; height:52px; border:0; border-radius:50%; background:rgba(12,36,82,.92); color:#fff; font-size:19px; box-shadow:0 6px 18px rgba(0,0,0,.35); }
+</style>
+<style id="student-enroll-s175">
+#keduOtp .ko-card, #keduOtp .ko-card *{ word-break:keep-all; }
+/* [S175] 입교 화면 새 모양 — 모양만. 맨 위 남색 띠(로고 | 입교)는 그대로 */
+html body #keduEnroll .ke-card{ border-radius:22px !important; padding:24px 20px 20px !important; }
+html body #keduEnroll .ke-card::before{ margin:-24px -20px 0 !important; }
+html body #keduEnroll .ke-hero{ margin:0 -20px; padding:30px 20px 24px; text-align:left; background:#fff url(enroll_hero.jpg) right top/auto 100% no-repeat; }
+html body #keduEnroll .ke-hero h2{ margin:0 0 8px !important; font-size:24px !important; font-weight:900 !important; letter-spacing:-.04em; color:#0b1a38 !important; white-space:nowrap; text-shadow:0 0 6px #fff,0 0 12px #fff; }
+html body #keduEnroll .ke-hero .ke-sub{ margin:0 !important; font-size:15px !important; font-weight:700 !important; line-height:1.4 !important; color:#475569 !important; text-align:left !important; text-shadow:0 0 6px #fff,0 0 10px #fff; }
+html body #keduEnroll .ke-row{ display:flex; align-items:center; justify-content:space-between; margin:6px 2px 7px; }
+html body #keduEnroll .ke-row label, html body #keduEnroll .ke-card > label:not(.ke-consent){ font-size:15px !important; font-weight:800 !important; color:#0b1a38 !important; }
+html body #keduEnroll .ke-row label{ margin:0 !important; }
+html body #keduEnroll .ke-reload{ border:0; background:none; padding:6px 2px; color:#0b57d0; font:inherit; font-size:14px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+html body #keduEnroll .ke-reload.spin i{ animation:ke175 .8s linear infinite; } @keyframes ke175{ to{ transform:rotate(360deg); } }
+html body #keduEnroll .kac-course-retry{ display:none !important; }
+html body #keduEnroll .kac-cp-btn, html body #keduEnroll .ke-field > input{ border:1.5px solid #aab6ca !important; border-radius:12px !important; box-shadow:none !important; }
+html body #keduEnroll .kac-cp-btn::before{ content:"\f518"; font-family:"Font Awesome 6 Free"; font-weight:900; font-size:18px; color:#0b57d0; margin-right:2px; flex:none; }
+html body #keduEnroll .ke-field > input:focus{ border-color:#0b57d0 !important; box-shadow:0 0 0 3px rgba(11,87,208,.14) !important; }
+html body #keduEnroll .ke-consent{ align-items:center !important; flex-wrap:wrap; gap:0 12px !important; margin:18px 0 14px !important; padding:13px 14px !important; border:0 !important; border-radius:12px !important; background:#eef2f8 !important; }
+html body #keduEnroll .ke-consent input{ width:24px !important; height:24px !important; margin:0 !important; padding:0 !important; }
+html body #keduEnroll .ke-consent span{ display:contents !important; }
+html body #keduEnroll .ke-consent b{ flex:1 1 0; min-width:0; font-size:14px; font-weight:800; color:#0b1a38; letter-spacing:-.03em; white-space:nowrap; }
+html body #keduEnroll .ke-consent em{ font-style:normal; color:#0b57d0; }
+html body #keduEnroll .ke-consent small{ order:9; flex:0 0 100%; margin-top:10px; padding-top:10px; border-top:1px solid #d5deeb; font-size:13px; line-height:1.55; color:#334155; word-break:keep-all; }
+html body #keduEnroll .ke-consent small[hidden]{ display:none !important; }
+html body #keduEnroll .ke-more{ border:0; background:none; padding:6px 0; font:inherit; font-size:13px; font-weight:800; color:#475569; white-space:nowrap; cursor:pointer; }
+html body #keduEnroll .ke-more i{ font-size:11px; margin-left:2px; transition:transform .18s; } html body #keduEnroll .ke-more.open i{ transform:rotate(90deg); }
+html body #keduEnroll .ke-back{ border:0 !important; border-radius:12px !important; background:#e9eef6 !important; color:#334155 !important; font-size:16px !important; font-weight:800 !important; }
+html body #keduEnroll .ke-actions #keduEnrollBtn{ border-radius:12px !important; background:#0b4fe8 !important; font-size:18px !important; font-weight:900 !important; box-shadow:none !important; }
+html body #keduEnroll #keduEnrollBtn::after{ content:"\f061"; font-family:"Font Awesome 6 Free"; font-weight:900; font-size:16px; margin-left:9px; }
+html body #keduEnroll .ke-guest-btn{ border:1.5px solid #aab6ca !important; border-radius:12px !important; background:#fff !important; color:#0b1a38 !important; font-size:16px !important; font-weight:800 !important; }
+@media(max-width:380px){ html body #keduEnroll .ke-consent b{ white-space:normal; word-break:keep-all; line-height:1.3; } }
+@media(max-width:350px){ html body #keduEnroll .ke-hero{ background-size:auto 82%; } html body #keduEnroll .ke-hero h2{ font-size:21px !important; } html body #keduEnroll .ke-consent b{ font-size:13px; } html body #keduEnroll .ke-consent{ gap:0 8px !important; padding:13px 10px !important; } html body #keduEnroll .ke-more{ font-size:12px; } }
+@media(prefers-reduced-motion:reduce){ html body #keduEnroll .ke-reload.spin i{ animation:none; } }
 </style>
 </body>
 </html>
