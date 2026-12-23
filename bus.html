@@ -367,11 +367,14 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
         if(keep.paused){ var p=keep.play(); if(p&&p.catch) p.catch(function(){}); } }catch(e){} }
     document.addEventListener('visibilitychange', function(){ try{ if(keep && document.hidden) keep.pause(); }catch(e){} });
     function unlock(){ loud(); try{ var AC=window.AudioContext||window.webkitAudioContext; if(AC){ if(!ac) ac=new AC(); if(ac.state!=='running' && ac.resume) ac.resume(); var s=ac.createBufferSource(); s.buffer=ac.createBuffer(1,1,22050); s.connect(ac.destination); s.start(0); aLoad(); wLoad(); } }catch(e){}
-      try{ if(snd && !snd._u){ snd._u=1; snd.muted=true; var p=snd.play(); if(p&&p.then) p.then(function(){ snd.pause(); snd.currentTime=0; snd.muted=false; }).catch(function(){ snd.muted=false; }); } }catch(e){} }
-    function beep(){ try{ if(ac && abuf && ac.state==='running'){ var s=ac.createBufferSource(); s.buffer=abuf; s.connect(ac.destination); s.start(0); return true; } }catch(e){}
-      try{ if(ac && abuf && ac.resume && ac.state!=='running'){ ac.resume().then(function(){ try{ var s=ac.createBufferSource(); s.buffer=abuf; s.connect(ac.destination); s.start(0); }catch(e){} }).catch(function(){}); } }catch(e){}
-      try{ if(snd){ snd.muted=false; snd.currentTime=0; var p=snd.play(); if(p&&p.catch) p.catch(function(){ beep.miss=1; }); } }catch(e){} return false; }
-    ['touchend','pointerdown','click','keydown'].forEach(function(ev){ document.addEventListener(ev, function(){ unlock(); if(beep.miss){ var o=document.getElementById('okfx'); if(o && o.style.display==='flex'){ beep.miss=0; try{ snd.muted=false; snd.currentTime=0; snd.play().catch(function(){}); }catch(e){} } } }, true); });
+      try{ if(snd && !snd._u && !beep.miss){ snd._u=1; snd.muted=true; var p=snd.play(); if(p&&p.then) p.then(function(){ if(snd._go) return; snd.pause(); snd.currentTime=0; snd.muted=false; }).catch(function(){ snd._u=0; snd.muted=false; }); } }catch(e){} }
+    /* [S192] 탑승 완료음이 안 나던 것(교수님 12-23): ① 초록 화면을 눌러 소리를 낼 때, 아이폰은 손을 '뗄 때'부터 소리를 허락하는데 '댈 때' 한 번만 시도하고 끝냈다 → 소리가 실제로 날 때까지 누를 때마다 다시 시도
+       ② 잠금 풀기용 재생이 뒤늦게 끝나며 완료음을 멈추던 것 막음(_go) ③ 아이폰은 카메라를 쓴 직후 소리 장치(ac)가 살아 있는 척하며 소리를 안 내는 일이 있어, 이미 허락받아 돌고 있는 재생기(keep)로 먼저 낸다 */
+    function bySnd(){ try{ if(!snd) return; snd._go=1; snd.muted=false; snd.currentTime=0; var p=snd.play(); if(p&&p.then) p.then(function(){ beep.miss=0; }).catch(function(){ beep.miss=1; }); }catch(e){ beep.miss=1; } }
+    function byAc(){ try{ if(!ac||!abuf) return bySnd(); var go=function(){ try{ var s=ac.createBufferSource(); s.buffer=abuf; s.connect(ac.destination); s.start(0); beep.miss=0; }catch(e){ bySnd(); } }; if(ac.state==='running') return go();
+        var done=0; ac.resume().then(function(){ if(done) return; done=1; go(); }).catch(function(){ if(done) return; done=1; bySnd(); }); setTimeout(function(){ if(done) return; done=1; bySnd(); }, 350); }catch(e){ bySnd(); } }
+    function beep(){ try{ if(keep && !keep.paused && !keep.error){ keep.loop=false; keep.src='beep_tidik.mp3'; keep.onended=function(){ keep=null; }; var p=keep.play(); if(p&&p.then) p.then(function(){ beep.miss=0; }).catch(function(){ keep=null; byAc(); }); return; } }catch(e){ keep=null; } byAc(); }
+    ['touchend','pointerdown','click','keydown'].forEach(function(ev){ document.addEventListener(ev, function(){ var o=document.getElementById('okfx'), re=beep.miss && o && (o.style.display==='flex' || Date.now()-(beep.at||0)<6000); unlock(); if(re) bySnd(); }, true); });
     /* [S120] 배정 버스가 아닐 때는 음성으로 알린다(교수님 12-22). 녹음 파일 bus_wrong.mp3 가 있으면 그것을, 없으면 휴대폰의 읽어 주기 기능을 쓴다. 둘 다 안 되면 띠딕 소리만 난다 */
     var wbuf=null, wTry=false;
     function wLoad(){ if(wbuf||wTry||!ac) return; wTry=true; try{ fetch('bus_wrong.mp3').then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(function(ab){ ac.decodeAudioData(ab, function(bf){ wbuf=bf; }, function(){}); }).catch(function(){}); }catch(e){} }
@@ -389,14 +392,16 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
         var parts=String(WMSG).split('|'), k=0, tok=(sayWrong.tok=(sayWrong.tok||0)+1);
         var next=function(){ if(tok!==sayWrong.tok || k>=parts.length) return; var u=new SpeechSynthesisUtterance(parts[k++]); u.lang='ko-KR'; u.rate=0.8; u.volume=1; var done=0, go=function(){ if(done) return; done=1; setTimeout(next, 450); }; u.onend=go; u.onerror=go; setTimeout(go, 4000); try{ speechSynthesis.speak(u); }catch(e){ go(); } };
         setTimeout(next, 800); } }catch(e){} }
+    /* 맞는 버스도 띠딕 뒤에 짧게 말한다 — 아이폰에서 소리 파일은 막혀도 읽어 주기는 나온다(교수님 확인 12-23) */
+    function sayOk(t){ try{ if(!window.speechSynthesis || !window.SpeechSynthesisUtterance) return; var tok=(sayWrong.tok=(sayWrong.tok||0)+1); setTimeout(function(){ if(tok!==sayWrong.tok) return; var u=new SpeechSynthesisUtterance(t); u.lang='ko-KR'; u.rate=0.95; u.volume=1; try{ speechSynthesis.speak(u); }catch(e){} }, 450); }catch(e){} }
     function hush(){ sayWrong.tok=(sayWrong.tok||0)+1; try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} }   /* [S133] [확인]을 누르거나 다시 찍으면 남은 음성을 멈춘다 */
     function fx(b, a){ hush(); var el=document.getElementById('okfx'); if(!el){ el=document.createElement('div'); el.id='okfx'; document.body.appendChild(el); }
       var wrong = a && a!==b; el.style.background = wrong ? '#BB3029' : '#0F8A5F';
       if (a===-2) { el.style.background='#BB3029'; el.innerHTML='<b>!</b><div>'+b+'호차 배정 없음</div><p>본 과정은 '+b+'호차 배정이 없습니다<br>내 과정 버스를 확인해 주세요</p><span style="display:block;margin-top:28px;background:#fff;color:#BB3029;border-radius:14px;padding:16px 46px;font-size:22px;font-weight:900">확인</span>'; el.style.display='flex'; sayWrong('이 버스가 아닙니다. 내 과정 버스를 확인해 주세요.'); clearTimeout(fx.t); el.onclick=function(){ hush(); el.style.display='none'; }; return; }
       if (a===-1) { el.innerHTML='<b>!</b><div>이 버스가 아닙니다</div><p>다른 과정의 버스입니다<br>내 과정 버스를 확인해 주세요</p><span style="display:block;margin-top:28px;background:#fff;color:#BB3029;border-radius:14px;padding:16px 46px;font-size:22px;font-weight:900">확인</span>'; el.style.display='flex'; sayWrong('이 버스가 아닙니다. 내 과정 버스를 확인해 주세요.'); clearTimeout(fx.t); el.onclick=function(){ hush(); el.style.display='none'; }; return; }
       el.innerHTML = wrong ? '<b>!</b><div>이 버스가 아닙니다</div><p style="font-size:clamp(20px,6.4vw,28px);font-weight:900">내 배정 버스는 '+a+'호차입니다</p><p style="font-size:clamp(22px,7vw,30px);font-weight:900">'+a+'호차로 가 주세요</p><span style="display:block;margin-top:28px;background:#fff;color:#BB3029;border-radius:14px;padding:16px 46px;font-size:22px;font-weight:900">확인</span>' : '<b>✓</b><div>'+b+'호차 탑승 완료</div><p>'+esc(me.code)+'</p>';
-      el.style.display='flex'; if(wrong) sayWrong('배정된 버스는|'+a+' 호차 입니다.|'+a+' 호차로|가 주세요.')   /* [S124] 숫자와 '호차'를 띄우고 천천히 읽게 — 붙여 읽으면 '이이호차'처럼 들린다 */; else beep(); if(navigator.vibrate) try{ navigator.vibrate(wrong?[80,60,80]:80); }catch(e){}
-      clearTimeout(fx.t); if(!wrong) fx.t=setTimeout(function(){ el.style.display='none'; }, 1800); el.onclick=function(){ hush(); el.style.display='none'; }; }
+      el.style.display='flex'; if(wrong) sayWrong('배정된 버스는|'+a+' 호차 입니다.|'+a+' 호차로|가 주세요.')   /* [S124] 숫자와 '호차'를 띄우고 천천히 읽게 — 붙여 읽으면 '이이호차'처럼 들린다 */; else { beep.at=Date.now(); beep(); sayOk('탑승 완료'); } if(navigator.vibrate) try{ navigator.vibrate(wrong?[80,60,80]:80); }catch(e){}
+      clearTimeout(fx.t); if(!wrong) fx.t=setTimeout(function(){ if(beep.miss) fx.t=setTimeout(function(){ el.style.display='none'; }, 2200); else el.style.display='none'; }, 1800); el.onclick=function(){ hush(); el.style.display='none'; }; }
     function board(b, d){
       if (d && d !== DAY) { draw('오늘 버스 QR이 아닙니다'); return; }
       online(); var base=db().ref('bus/'+DAY);
