@@ -50,7 +50,7 @@ details.ok{background:#fff;border-radius:18px;margin-top:12px}details.ok summary
 #cam{position:fixed;inset:0;background:#000;z-index:50;display:none;flex-direction:column}
 #cam video{flex:1;width:100%;object-fit:cover}
 #cam .frame{position:absolute;left:50%;top:45%;width:68vw;height:68vw;max-width:340px;max-height:340px;transform:translate(-50%,-50%);border:4px solid var(--mint);border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
-#cam .bar{position:absolute;left:0;right:0;bottom:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.8));text-align:center;color:#fff}
+#cam .cbar{position:absolute;left:0;right:0;bottom:0;padding:28px 16px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.85) 45%);text-align:center;color:#fff}#cam .cbar p{margin:0 0 14px;font-weight:900;font-size:17px;line-height:1.45;word-break:keep-all}
 
 /* [S26b] 테두리(식별도)·미확인 빨간색 */
 .box,.tk,details.ok{border:1.5px solid #2B4166}
@@ -230,7 +230,7 @@ body.L{--navy:#0B1430;--blue:#0A4DF5;--gray:#59647A;--red:#E0202B;--green:#0B7A3
 </head><body>
 <div id="app"><div class="empty" style="padding:60px 0">불러오는 중…</div></div>
 <div id="cam"><video id="vid" playsinline muted></video><div class="frame"></div>
-  <div class="bar"><div style="font-weight:900;font-size:16px;margin-bottom:10px">버스(인솔자 화면)의 QR을 노란 칸에 맞춰 주세요</div><button class="btn lt" id="camClose" style="margin:0">닫기</button></div></div>
+  <div class="cbar"><p>인솔자 화면의 QR을<br>초록 칸에 맞춰 주세요</p><button class="btn lt" id="camClose" style="margin:0">닫기</button></div></div>
 <script>
 (function(){
   var Q = new URLSearchParams(location.search);
