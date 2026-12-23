@@ -190,6 +190,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
 .lnk{border:0;background:none;color:#5A6B82;font:inherit;font-size:15px;text-decoration:underline;padding:10px;cursor:pointer}
 #lgT{width:100%;height:240px;box-sizing:border-box;border:1px solid #B9C6DA;border-radius:12px;padding:12px;font:14px/1.55 inherit;font-family:inherit;color:#102642;background:#F6F8FC;resize:none;text-align:left}
 .cl2{display:block;white-space:nowrap;margin:8px 0 10px;font-size:clamp(16px,5vw,20px)}.cl2 em{display:inline-block;font-style:normal;font-weight:800;color:#144EDF;background:#E3EBFF;border-radius:10px;padding:4px 10px;margin-right:2px}
+.sv{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:linear-gradient(180deg,#eef5ff,#dbe9ff 55%,#c7ddff);color:#0b1a38;text-align:center;word-break:keep-all}.sv i{width:48px;height:48px;margin-bottom:12px;border:5px solid #c3d6f7;border-top-color:#1d56cf;border-radius:50%;animation:svr .8s linear infinite}.sv b{font-size:20px;font-weight:900}.sv span{font-size:15px;font-weight:600;color:#475569}@keyframes svr{to{transform:rotate(360deg)}}
 </style>
 </head><body>
 <div id="app"><div class="empty" style="padding:60px 0">불러오는 중…</div></div>
@@ -259,9 +260,10 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
     var code = norm(Q.get('save')), k = String(Q.get('k')||'').replace(/[^0-9a-f]/gi,'').slice(0,32), back = Q.get('back')||'';
     if (code) { lgOpen(); lg('en'); ls('kac_bus', JSON.stringify({ code: code, k: k, at: Date.now() })); try{ document.cookie='kac_bus_c='+encodeURIComponent(code)+'; path=/CATC/; max-age=31536000; SameSite=Lax; Secure'; }catch(e){} }
     var okBack = /^https?:\/\/(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)[\d.]+(:\d+)?\//.test(back) || back.indexOf('https://kac-edu.github.io/')===0;
+    /* [S178] 입교 도중 잠깐 거쳐 가는 화면 — 탑승 코드가 스쳐 지나가면 '못 봤다'고 한다(교수님 12-23). 로딩 화면만 보이고 바로 돌려보낸다 */
+    if (okBack) { document.title='KAC Training Platform'; document.body.innerHTML='<div class="sv"><i></i><b>입교 정보를 저장하고 있습니다</b><span>잠시만 기다려 주세요</span></div>'; setTimeout(function(){ location.replace(back); }, 500); return; }
     app.innerHTML = topBar('버스 탑승 확인') + '<div class="ttl">탑승 코드를 저장했어요</div><div class="dsc">버스에 탈 때 이 코드로 확인합니다.</div>'
       + '<div class="tk"><div class="bd"><small>내 탑승 코드</small><b>'+esc(code||'-')+'</b></div></div>';
-    setTimeout(function(){ if (okBack) location.replace(back); }, 1800);
     return;
   }
 

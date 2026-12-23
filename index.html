@@ -1043,6 +1043,7 @@ try{
             <span id="isvDoneTag" style="display:none; margin-left:auto; background:rgba(255,255,255,0.25); color:#fff; font-size:11px; font-weight:800; padding:3px 9px; border-radius:10px;">응답 완료</span>
         </div>
         <div style="padding:22px 20px;">
+            <div id="isvKind" style="font-size:14px; font-weight:800; color:#1d56cf; margin-bottom:6px;"></div>
             <div id="isvQ" style="font-size:18px; font-weight:900; color:#0f172a; margin-bottom:18px; line-height:1.4; word-break:keep-all;"></div>
             <div id="isvOptions" style="display:flex; flex-direction:column; gap:10px; margin-bottom:18px;"></div>
             <button id="isvSubmit" onclick="submitInstantSurvey()" disabled
@@ -2272,12 +2273,11 @@ function openMainMenu() {
         if (found && found.dept) window._myDept = String(found.dept).trim();
         if (found && found.building) {
             const floorTxt = found.floor ? ` ${found.floor}층` : '';
-            dormTextEl.innerText = `${found.building}${floorTxt} ${found.no || found.room}호`;
+            dormTextEl.parentElement.style.display = ""; dormTextEl.innerText = `${found.building}${floorTxt} ${found.no || found.room}호`;
             dormTextEl.style.color = "#3b82f6";
             dormTextEl.style.fontWeight = "900";
         } else {
-            dormTextEl.innerText = "생활관 배정 정보 확인 중...";
-            dormTextEl.style.color = "#94a3b8";
+            dormTextEl.parentElement.style.display = "none";   // [S179]
         }
     });
 
@@ -3349,6 +3349,8 @@ function confirmLectureBoardNotice() {
     if (overlay) overlay.style.display = 'none';
 }
 
+/* [S177] 익명 설문은 응답 자리 이름에 본인 이름·번호(uToken)를 쓰지 않는다 — 설문마다 다른 숫자로 바꿔 저장(다시 고칠 때는 같은 숫자) */
+function surveyAnsKey(ut) { const sv = activeSurveyData || {}; return sv.anonymous ? 'anon_' + _simpleLectureHash(ut + '|' + sv.createdAt) : ut; }
 function surveyDoneKey() {
     const sv = activeSurveyData;
     if (!sv || !sv.createdAt) return null;
@@ -3380,7 +3382,7 @@ function handleSurveyUpdate() {
     // 로컬 기록이 없어도 서버에 내 응답이 있으면 다시 띄우지 않음 (localStorage 유실/키 불일치 대비)
     const _ut = localStorage.getItem('uToken');
     if (_ut && dbRef && dbRef.surveyAns) {
-        dbRef.surveyAns.child(_ut).once('value', function(ansSnap){
+        dbRef.surveyAns.child(surveyAnsKey(_ut)).once('value', function(ansSnap){
             if (ansSnap.exists()) {
                 try { const k = surveyDoneKey(); if(k){ const v=ansSnap.val(); localStorage.setItem(k, String((v&&v.choice!=null)?v.choice:'')); } } catch(e){}
                 const ov = document.getElementById('instantSurveyOverlay'); if (ov) ov.style.display='none';
@@ -3399,6 +3401,7 @@ function openInstantSurvey() {
     if (!sv || sv.status !== 'active') { showKacAlert('현재 진행 중인 설문이 없습니다.'); return; }
     const overlay = document.getElementById('instantSurveyOverlay');
     document.getElementById('isvQ').innerText = sv.question || '';
+    document.getElementById('isvKind').innerText = (sv.anonymous ? '익명' : '이름 표시') + ' · 하나만 선택';
     const answered = hasAnsweredSurvey();
     document.getElementById('isvDoneTag').style.display = answered ? 'inline-block' : 'none';
 
@@ -3445,7 +3448,7 @@ function submitInstantSurvey() {
     const uToken = localStorage.getItem('uToken') || ('anon_' + Date.now());
     const name = localStorage.getItem('kac_user_name') || '익명';
     const record = sv.anonymous ? { choice: mySurveyChoice } : { choice: mySurveyChoice, name: name };
-    dbRef.surveyAns.child(uToken).set(record)
+    dbRef.surveyAns.child(surveyAnsKey(uToken)).set(record)
         .then(() => {
             try { localStorage.setItem(surveyDoneKey(), String(mySurveyChoice)); } catch(e) {}
             document.getElementById('instantSurveyOverlay').style.display = 'none';
@@ -9583,7 +9586,8 @@ function kacOutVisible(it, dateKey){
   };
   function loadKakaoHomeDorm(name, sabun, el){
     if(!el) return;
-    el.textContent='생활관 배정 확인 중...';
+    /* [S179] 배정이 있을 때만 '생활관' 줄을 보인다 — 배정이 없으면 생활관 기능을 안 쓰는 과정이다(교수님 12-23) */
+    var row=el.parentElement, vis=function(v){ if(row) row.style.setProperty('display', v?'':'none', v?'':'important'); try{ window._khFit && window._khFit(); }catch(e){} }; vis(false);
     firebase.database().ref('system/dorm/assignments').once('value').then(function(snap){
       var all=snap.val()||{}, found=null;
       Object.keys(all).forEach(function(wk){
@@ -9599,9 +9603,9 @@ function kacOutVisible(it, dateKey){
       if(found){
         var floor=found.floor?(' '+found.floor+'층'):'';
         var no=found.no||found.room||'';
-        el.textContent=(found.building||'생활관')+floor+(no?(' '+no+(String(no).indexOf('호')<0?'호':'')):'');
-      } else el.textContent='미배정';
-    }).catch(function(){ el.textContent='확인 실패'; });
+        el.textContent=(found.building||'생활관')+floor+(no?(' '+no+(String(no).indexOf('호')<0?'호':'')):''); vis(true);
+      }
+    }).catch(function(){});
   }
   function closeKakaoOtpAttendance(){
     var ov=document.getElementById('keduOtp');
@@ -12286,6 +12290,11 @@ html body #keduHome .s117 #keduMatCount:empty{ display:none; }
 #kacPdfView .pv-z{ position:absolute; right:16px; bottom:calc(env(safe-area-inset-bottom,0px) + 20px); display:flex; gap:10px; } #kacPdfView .pv-z button{ width:52px; height:52px; border:0; border-radius:50%; background:rgba(12,36,82,.92); color:#fff; font-size:19px; box-shadow:0 6px 18px rgba(0,0,0,.35); }
 </style>
 <style id="student-enroll-s175">
+html body #instantSurveyOverlay > .menu-box{ padding:12px !important; border-radius:26px !important; background:#eef3fb !important; text-align:left !important; }
+#instantSurveyOverlay > .menu-box > div:first-child{ border-radius:18px; }
+#instantSurveyOverlay > .menu-box > div:last-child{ margin-top:10px; background:#fff; border-radius:18px; padding:18px 16px !important; }
+#instantSurveyOverlay #isvSubmit{ background:#2459c9 !important; }
+
 #keduOtp .ko-card, #keduOtp .ko-card *{ word-break:keep-all; }
 /* [S175] 입교 화면 새 모양 — 모양만. 맨 위 남색 띠(로고 | 입교)는 그대로 */
 html body #keduEnroll .ke-card{ border-radius:22px !important; padding:24px 20px 20px !important; }
