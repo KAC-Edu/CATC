@@ -186,6 +186,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
 .cds{font-size:clamp(13px,3.9vw,15px);color:#5A6B82;font-weight:600;white-space:nowrap}.cd #err{color:#BB3029;font-weight:700;font-size:16px;margin-top:10px;min-height:22px;word-break:keep-all}
 .cdg{display:flex;gap:10px;margin:0 0 18px}.cdg button{flex:1;height:54px;border:1.5px solid #B9C6DA;border-radius:14px;background:#fff;color:#33455E;font:inherit;font-size:19px;font-weight:800;cursor:pointer}.cdg button.on{background:#144EDF;border-color:#144EDF;color:#fff}
 .cnm{display:inline-flex;align-items:baseline;gap:5px;max-width:100%;min-width:0;text-decoration:none;vertical-align:bottom}u.cnm i{font-style:normal;font-size:.86em;color:inherit;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}u.cnm em{flex:none;font-style:normal;font-weight:900;font-size:1.12em;margin:0;white-space:nowrap}.row b{min-width:0;flex:0 1 auto;overflow:hidden}.row span,.row .pill{flex:none}.outs b{min-width:0;overflow:hidden;margin-right:10px}.outs button{flex:none}.tk .bd b{padding:0 14px}.tk .bd b u.cnm i{font-size:.5em}.dgS .big{overflow:hidden}
+.row.okr b{flex:1 1 auto}.row .mk{border-radius:8px;padding:4px 0;width:44px;text-align:center;font-size:13px;font-weight:800;background:#E3F5EC;color:#0B6B47}.row .mk.ld{background:#FFF0D6;color:#8A4B00}.undo{flex:none;width:52px;height:38px;border:1px solid #D9A79A;border-radius:10px;background:#fff;color:#BB3029;font:inherit;font-size:14px;font-weight:800;padding:0;cursor:pointer}.undoX{flex:none;width:52px}.okn{font-size:13px;font-weight:700;color:#5A6B82;white-space:nowrap}details.ok .okn{margin-left:8px}@media (max-width:340px){.row .mk{display:inline-block!important}.okn{display:none}}
 .hitT{font-size:18px;font-weight:800;margin:4px 0 10px}.hit{display:flex;align-items:center;gap:16px;width:100%;padding:14px 18px;margin:0 0 10px;border:1.5px solid #B9C6DA;border-radius:16px;background:#fff;color:#102642;font:inherit;text-align:left;cursor:pointer}.hit:active{background:#EAF0FF}
 .hit b{font-size:23px;font-weight:900;color:#144EDF;white-space:nowrap}.hit span{flex:1;min-width:0;font-size:19px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hit small{display:block;font-size:14px;font-weight:600;color:#5A6B82;overflow:hidden;text-overflow:ellipsis}.hit i{font-style:normal;font-size:24px;color:#8494AA}
 .lnk{border:0;background:none;color:#5A6B82;font:inherit;font-size:15px;text-decoration:underline;padding:10px;cursor:pointer}
@@ -545,6 +546,15 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
         if (hv[key]===undefined){ hv[key] = !e.k ? 'manual' : (r[c] && (await sha16(e.k))===r[c].h ? 'ok' : 'bad'); } }
       draw();
     }
+    /* [S210] 확인 명단: QR로 찍은 사람과 인솔자가 [직접 확인]한 사람을 표로 구분하고, 직접 확인한 것만 되돌릴 수 있다(잘못 누를 수 있어서 — 교수님 12-23). QR 기록은 인솔자가 지우지 못한다 */
+    function MK(p){ return p.lead ? '<span class="mk ld">직접</span>' : '<span class="mk">QR</span>'; }
+    function okRow(p, pre){ return '<div class="row okr"><b>'+NC(p.c)+'</b><span class="tm">'+(pre||'')+hm(p.at)+'</span>'+MK(p)+(ALL?'':p.lead?'<button type="button" class="undo" data-undo="'+esc(p.c)+'">취소</button>':'<i class="undoX"></i>')+'</div>'; }
+    function okCnt(L){ var d=L.filter(function(p){ return p.lead; }).length; return d ? '<small class="okn">QR '+(L.length-d)+' · 직접 '+d+'</small>' : ''; }
+    function undo(c){ dlg({ t:'직접 확인 취소', h:'<div class="dgS"><b class="big">'+NC(c)+'</b>미확인 명단으로 되돌릴까요?</div>', no:'아니요', yes:'네, 되돌립니다', cb:function(){
+      if (PRACTICE) { delete data.board[c]; draw(); return; }
+      function bad(){ dlg({ t:'취소하지 못했습니다', h:'<div class="dgS">인터넷 연결을 확인하고<br>다시 눌러 주세요.</div>' }); }
+      /* 누르는 사이 교육생이 QR을 찍었으면(by 없음) 그 기록은 지우지 않는다 */
+      db().ref('bus/'+DAY+'/board/'+c).transaction(function(e){ return !e ? e : e.by==='lead' ? null : undefined; }, function(er, okd){ if (er) bad(); else if (!okd) dlg({ t:'QR로 확인됐습니다', h:'<div class="dgS">그사이 교육생이 QR을 찍어<br>탑승 확인을 그대로 둡니다.</div>' }); }); } }); }
     function NC(c){ var x=(data.roster||{})[c]||{}, g=GR()[x.g]; return NM(c, g&&g.t); }
     function GR(){ return (data.info||{}).groups || {}; }
     function CARS(){ var g=GR()[G]; return Math.min(4, Math.max(1, +((g&&g.c) || (data.info||{}).cars) || 4)); }
@@ -561,7 +571,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
         if (e && hv[c+'|'+(e.k||'')]!=='bad' && (+e.at||0)>(+o.at||0)) return true;   /* 구간이 바뀌어도 계속 센다 */
         outs.push({ c:c, as:+(r[c]&&r[c].c)||0 }); return false; });
       codes.forEach(function(c){ var e=b[c], ok=e && hv[c+'|'+(e.k||'')]!=='bad' && (e.l||1)===L;
-        P[c]={ c:c, g:split(c).g, as:+(r[c]&&r[c].c)||0, on: ok && !e.off ? +e.b : 0, off: !!(ok && e.off), at: ok?e.at:0, man: ok && hv[c+'|'+(e.k||'')]==='manual', mby: ok && hv[c+'|'+(e.k||'')]==='manual' ? (e.by==='lead'?' · 직접 확인':' · 번호 입력') : '' }; });   /* [S50] 열쇠 없이 찍힌 기록: 인솔자가 직접 확인한 것 / 교육생이 번호만 넣고 찍은 것 구분 */
+        P[c]={ c:c, g:split(c).g, as:+(r[c]&&r[c].c)||0, on: ok && !e.off ? +e.b : 0, off: !!(ok && e.off), at: ok?e.at:0, man: ok && hv[c+'|'+(e.k||'')]==='manual', lead: !!(ok && !e.off && !e.k && e.by==='lead') }; });   /* [S50] 열쇠 없이 찍힌 기록: 인솔자가 직접 확인한 것 / 교육생이 번호만 넣고 찍은 것 구분 */
       return { L:L, codes:codes, P:P, outs:outs, anyAs:codes.some(function(c){ return P[c].as; }) };
     }
     function carStat(S, n){
@@ -590,8 +600,8 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
         var w=isWrong(p), st = w ? p.on+'호차 QR' : p.off ? '하차' : '';
         var act = mode==='out' ? '열외' : mode==='car' ? '직접 확인' : (p.as? p.as+'호차 ›' : '미배정');
         return '<div class="row" data-c="'+esc(p.c)+'" data-as="'+p.as+'"><b>'+NC(p.c)+'</b><span class="'+(w||p.off?'a':'')+'">'+st+'</span><span class="pill'+(mode==='out'?' pout':'')+'">'+act+'</span></div>'; }).join('')+'</div>'; }
-    function okList(list){ return '<details class="ok"'+(showOk?' open':'')+' id="okD"><summary>확인 명단 '+list.length+'명 보기</summary><div class="box" style="margin:0">'
-      + (list.length ? sortCodes && list.slice().sort(function(a,b){return sortCodes(a.c,b.c);}).map(function(p){ return '<div class="row"><b>'+NC(p.c)+'</b><span>'+(ALL?p.on+'호차 · ':'')+hm(p.at)+(p.mby||'')+'</span></div>'; }).join('') : '<div class="empty">아직 없습니다</div>') + '</div></details>'; }
+    function okList(list){ return '<details class="ok"'+(showOk?' open':'')+' id="okD"><summary>확인 명단 '+list.length+'명 보기'+okCnt(list)+'</summary><div class="box" style="margin:0">'
+      + (list.length ? sortCodes && list.slice().sort(function(a,b){return sortCodes(a.c,b.c);}).map(function(p){ return okRow(p, ALL?p.on+'호차 · ':''); }).join('') : '<div class="empty">아직 없습니다</div>') + '</div></details>'; }
 
     function draw(){ if (ALL) drawAll(); else drawCar(); }
     function drawCar(){
@@ -618,7 +628,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
         wire(S); return; }
       var miss=sortW(fg(cs.miss)), can = cs.as.length && !cs.miss.length && !cs.wrong.length && !cs.done;
       var LG=legOf(), legT = LG.name ? esc(LG.name).split(' → ').join(' → ') : LG.n+'차 탑승 확인', mN=cs.miss.length, asN=cs.as.length;
-      var okRows = cs.ok.slice().sort(function(a,b){return sortCodes(a.c,b.c);}).map(function(p){ return '<div class="row"><b>'+NC(p.c)+'</b><span>'+hm(p.at)+(p.mby||'')+'</span></div>'; }).join('') || '<div class="empty">아직 없습니다</div>';
+      var okRows = cs.ok.slice().sort(function(a,b){return sortCodes(a.c,b.c);}).map(function(p){ return okRow(p); }).join('') || '<div class="empty">아직 없습니다</div>';
       var QRB = '<div class="qr2" id="qrB">'+(qrImg?'<img src="'+qrImg+'" alt="">':'')+'<div class="qr2t"><b>탑승 QR 크게 보기</b><span>명단을 숨기고 표시합니다</span></div><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#144EDF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></div>';
       app.innerHTML = head(true)
         /* [S35] 시안: 남색 요약 카드에 호차·구간·날짜, 탑승 확인 / 미확인 두 칸 */
@@ -631,14 +641,14 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
         + (!asN ? '<div class="allok" style="background:#fff;border-radius:18px;margin-bottom:14px"><b>배정된 인원이 없습니다</b><span>이 호차에 배정된 교육생이 없습니다</span></div>' : '')
         + (!asN ? '' : '<div class="lh"><b class="'+(miss.length?'m':'')+'">미확인 명단</b>'+'</div>'
         + '<div class="list2'+(miss.length?'':' lg')+'">'+(miss.length ? rows(miss,'car').replace(/^<div class="box">|<\/div>$/g,'') : '<div class="allok done"><div class="ck">✓</div><b>전원 탑승 확인</b><span>미확인 인원이 없습니다</span></div>')
-        + '<details class="okd"'+(showOk?' open':'')+' id="okD"><summary><span class="ic">☰</span>확인 명단 '+cs.ok.length+'명 보기<span class="cv">⌄</span></summary>'+okRows+'</details></div>')
+        + '<details class="okd"'+(showOk?' open':'')+' id="okD"><summary><span class="ic">☰</span>확인 명단 '+cs.ok.length+'명 보기'+okCnt(cs.ok)+'<span class="cv">⌄</span></summary>'+okRows+'</details></div>')
         + (FROM ? QRB : '')
         + (PRACTICE?'<button class="btn lt" id="simBtn">↻ 연습 처음부터 다시</button>':'');
       document.getElementById('qrB').onclick=function(){ bigQR={};
         /* [S52] 아이폰은 화면을 누른 순간에 소리를 한 번 틀어 둬야 그 뒤 자동 재생이 된다 → 여기서 소리 없이 한 번 재생해 풀어 둔다 */
         try{ var au=new Audio('beep_tidik.mp3'); au.preload='auto'; au.muted=true; var pr=au.play(); if(pr&&pr.then) pr.then(function(){ au.pause(); au.currentTime=0; au.muted=false; }).catch(function(){ au.muted=false; }); bigQR.au=au; }catch(e){}
         draw(); scrollTo(0,0); };
-      var xb=document.getElementById('extraB'); if(xb) xb.onclick=function(){ dlg({ t:'배정표에 없는 탑승 '+cs.extra.length+'명', h:'<div class="dgL">'+cs.extra.map(function(p){ return '<div><b>'+NC(p.c)+'</b><p><span>'+hm(p.at)+esc(p.mby||'')+'</span></p></div>'; }).join('')+'</div><div class="dgS">호차 배정 없이 이 버스 QR을 찍었습니다.<br>강사 플랫폼에서 호차를 배정하면 명단에 들어갑니다.</div>' }); };
+      var xb=document.getElementById('extraB'); if(xb) xb.onclick=function(){ dlg({ t:'배정표에 없는 탑승 '+cs.extra.length+'명', h:'<div class="dgL">'+cs.extra.map(function(p){ return '<div><b>'+NC(p.c)+'</b><p><span>'+hm(p.at)+(p.lead?' · 직접 확인':' · QR')+'</span></p></div>'; }).join('')+'</div><div class="dgS">호차 배정 없이 이 버스 QR을 찍었습니다.<br>강사 플랫폼에서 호차를 배정하면 명단에 들어갑니다.</div>' }); };
       wire(S);
       var dB=document.getElementById('doneBtn'); if(dB) dB.onclick=function(){ if(!can||blocked()) return;
         var n=prompt('인솔자를 제외하고 직접 센 교육생 수를 입력하세요.', ''); if(n===null) return;
@@ -730,13 +740,14 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
       var bk=document.getElementById('bkAll'); if(bk) bk.onclick=backAll;
       [].forEach.call(document.querySelectorAll('.fB'), function(b){ b.onclick=function(){ FG=+b.getAttribute('data-j'); draw(); }; });
       [].forEach.call(document.querySelectorAll('.tabB'), function(b){ b.onclick=function(){ var n=b.getAttribute('data-n'); if (PRACTICE) { if(n==='all') { if(FROM) backAll(); else setN('all'); } else if(ALL) goCar(+n); else setN(+n); } else location.href=location.pathname+'?lead='+n+GQ(); }; });
+      [].forEach.call(document.querySelectorAll('[data-undo]'), function(b){ b.onclick=function(e){ e.stopPropagation(); undo(b.getAttribute('data-undo')); }; });
       var d=document.getElementById('okD'); if(d) d.ontoggle=function(){ showOk=d.open; };
       [].forEach.call(document.querySelectorAll('.row[data-c]'), function(tr){ tr.onclick=function(){
         var c=tr.getAttribute('data-c'), p=S.P[c];
         if (ALL && outM) { dlg({ t:'열외', h:'<div class="dgS"><b class="big">'+NC(c)+'</b>오늘 탑승 인원에서 뺄까요?</div>', no:'취소', yes:'열외', cb:function(){ setOut(c, true); } }); return; }
         if (ALL) { if (p && p.as) goCar(p.as); return; }
         dlg({ t:'직접 확인', h:'<div class="dgS"><b class="big">'+NC(c)+'</b>지금 '+N+'호차에 타고 있나요?'+'</div>', no:'취소', yes:'네, 탔습니다', cb:function(){
-        if (PRACTICE) { data.board[c]={ b:N, l:S.L, at:Date.now(), k:'', off:false }; hv[c+'|']='manual'; draw(); return; }
+        if (PRACTICE) { data.board[c]={ b:N, l:S.L, at:Date.now(), k:'', off:false, by:'lead' }; hv[c+'|']='manual'; draw(); return; }
         db().ref('bus/'+DAY+'/board/'+c).set({ b:N, l:S.L, at: firebase.database.ServerValue.TIMESTAMP, k:'', off:false, by:'lead' }); } }); }; });
       var sb=document.getElementById('simBtn'); if(sb) sb.onclick=function(){ simStop(); simStart(); };
     }
