@@ -8944,6 +8944,12 @@ body.kac-noanim #noticeModal > .menu-box, body.kac-noanim #surveyModal > .menu-b
     if(!el) return;
     _hrRoster = roster || [];
     if(!_hrRoster.length){ el.textContent='미지정'; return; }
+    /* [S186] 두 명이면 둘 다 바로 보이게 두 줄(교수님 12-23). 세 명부터는 자리가 모자라 예전처럼 대표 + '외 N명' */
+    if(_hrRoster.length===2){
+      el.innerHTML='<span class="khp-two">'+_hrRoster.map(function(p){ var n=String(p.name||'').trim(), t=String(p.phone||'').replace(/[^0-9+]/g,'');
+        return '<span class="khp-wrap"><span class="khp-nm">'+_hrEsc(n)+(/교수$/.test(n)?'':' 교수')+'</span>'+(t?'<button type="button" class="kh-callbtn2" data-phone="'+t+'" data-name="'+_hrEsc(n)+'" onclick="callHomeroom(this)" aria-label="'+_hrEsc(n)+' 교수에게 전화"><i class="fa-solid fa-phone"></i>전화</button>':'')+'</span>'; }).join('')+'</span>';
+      return;
+    }
 
     var main = _hrRoster[0];
     var rest = _hrRoster.length - 1;
@@ -12297,10 +12303,19 @@ html body #lectureBoardOverlay #lectureBoardBody b, html body #lectureBoardOverl
 html body #lectureBoardOverlay #lectureBoardBody ul, html body #lectureBoardOverlay #lectureBoardBody ol{ margin:.3em 0; padding-left:1.2em; }
 html body #lectureBoardOverlay > div.k396-nb > button.k396-nb-ok{ width:calc(100% - 32px) !important; margin:0 16px 16px !important; padding:17px !important; font-size:19px !important; font-weight:900 !important; background:#1d56cf !important; box-shadow:none !important; }
 
-html body #instantSurveyOverlay > .menu-box{ padding:12px !important; border-radius:26px !important; background:#eef3fb !important; text-align:left !important; }
-#instantSurveyOverlay > .menu-box > div:first-child{ border-radius:18px; }
-#instantSurveyOverlay > .menu-box > div:last-child{ margin-top:10px; background:#fff; border-radius:18px; padding:18px 16px !important; }
-#instantSurveyOverlay #isvSubmit{ background:#2459c9 !important; }
+/* [S185] 설문 창도 공지 창과 같은 모양 — 레몬색 머리 띠(교수님 12-23) */
+html body #instantSurveyOverlay{ background:rgba(8,16,34,.72) !important; }
+html body #instantSurveyOverlay > .menu-box{ max-width:400px !important; padding:0 !important; border-radius:24px !important; background:#fff !important; text-align:left !important; }
+html body #instantSurveyOverlay > .menu-box > div:first-child{ background:#fff04d !important; background-image:none !important; padding:16px 22px !important; gap:10px !important; border-radius:0; }
+html body #instantSurveyOverlay > .menu-box > div:first-child > *{ color:#0b1a38 !important; } html body #instantSurveyOverlay > .menu-box > div:first-child > i{ font-size:21px !important; } html body #instantSurveyOverlay > .menu-box > div:first-child > span:first-of-type{ font-size:19px !important; }
+html body #instantSurveyOverlay #isvDoneTag{ background:#0b1a38 !important; color:#fff !important; font-size:13px !important; }
+html body #instantSurveyOverlay > .menu-box > div:last-child{ padding:22px 18px 18px !important; }
+html body #instantSurveyOverlay #isvKind{ font-size:15px !important; } html body #instantSurveyOverlay #isvQ{ font-size:21px !important; color:#0b1a38 !important; }
+html body #instantSurveyOverlay .isv-opt{ font-size:18px !important; font-weight:800 !important; padding:15px 16px !important; word-break:keep-all; }
+html body #instantSurveyOverlay #isvSubmit{ background:#1d56cf !important; padding:17px !important; font-size:19px !important; }
+html body #instantSurveyOverlay #isvSubmit + button{ font-size:16px !important; }
+/* [S186] 담임 두 명이면 두 줄 — 이름은 왼쪽, 전화 단추는 오른쪽 끝에 나란히 */
+html body :is(#keduHome,#keduAttProof) .s117 b .khp-two{ display:flex; flex:1 1 auto !important; flex-direction:column; gap:8px; width:auto !important; min-width:0; padding:4px 0; }
 
 #keduOtp .ko-card, #keduOtp .ko-card *{ word-break:keep-all; }
 /* [S175] 입교 화면 새 모양 — 모양만. 맨 위 남색 띠(로고 | 입교)는 그대로 */
