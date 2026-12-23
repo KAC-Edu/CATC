@@ -208,6 +208,10 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
   function split(c){ var i=c.lastIndexOf('-'); return {g:c.slice(0,i), n:+c.slice(i+1)}; }
   function sortCodes(a,b){ var x=split(a), y=split(b); return x.g.localeCompare(y.g)||x.n-y.n; }
   function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){ return null; } }
+  /* [S193] 인솔자가 고른 과정 — 카카오톡이 저장소를 비우는 일이 있어(12-23) 쿠키에도 둔다. 둘 다 없으면, 오늘 명단에 사람이 있는 과정이 하나뿐일 때 그 과정으로 바로 연다(명단 0명인 과정 때문에 고르게 하지 않는다) */
+  function gSave(k){ ls('kac_bus_g',k); try{ document.cookie='kac_bus_g='+encodeURIComponent(k)+'; path=/CATC/; max-age=31536000; SameSite=Lax; Secure'; }catch(e){} }
+  function gPick(gs){ var g=ls('kac_bus_g')||''; if(gs[g]){ gSave(g); return g; } try{ g=decodeURIComponent((document.cookie.match(/(?:^|; )kac_bus_g=([^;]+)/)||[])[1]||''); }catch(e){ g=''; } if(g&&gs[g]){ ls('kac_bus_g',g); return g; }
+    var on=Object.keys(gs).filter(function(k){ return +gs[k].n>0; }); return on.length===1 ? on[0] : ''; }
   async function sha16(s){ var b=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return Array.from(new Uint8Array(b)).map(function(x){return ('0'+x.toString(16)).slice(-2);}).join('').slice(0,16); }
   var DAY = kstDay();
   setInterval(function(){ if (kstDay()!==DAY) location.reload(); }, 60000);   /* [S50] 화면을 밤새 켜 두어도 날짜가 바뀌면 오늘 명단으로 다시 연다 */
@@ -273,7 +277,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
   /* [S27/S32] 인솔자 바로가기: bus.html?pick → (과정이 여러 개면 과정 고르기) → 호차 고르기. ?pick&setg = 과정 다시 고르기 */
   if (Q.has('pick')) {
     app.innerHTML = topBar('버스 탑승 확인', '인솔자', '') + '<div class="empty" style="padding:60px 0">불러오는 중…</div>';
-    db().ref('bus/'+DAY+'/info').once('value').then(function(sn){ var inf=sn.val()||{}, gs=inf.groups||{}, keys=Object.keys(gs), g=ls('kac_bus_g')||'';
+    db().ref('bus/'+DAY+'/info').once('value').then(function(sn){ var inf=sn.val()||{}, gs=inf.groups||{}, keys=Object.keys(gs), g=gPick(gs);
       if (keys.length===1) g=keys[0];
       if (Q.has('setg') || (keys.length>1 && !gs[g])) {   // [S34] 과정 선택만 — 고르면 초록으로 '선택되었습니다' 하고 끝
         function paintG(sel, done){
@@ -283,7 +287,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
               : '<div class="empty">오늘 버스 탑승 확인을 쓰는 과정이 없습니다</div>')
             + (done ? '<div class="gpop" id="gpop"><div><div class="ck">✓</div><b>'+esc(gs[sel].t)+'</b><span>과정이 선택되었습니다</span><button class="btn" id="gpopB">확인</button></div></div>' : '');
           var gp=document.getElementById('gpop'); if(gp){ document.getElementById('gpopB').onclick=function(){ gp.remove(); }; gp.onclick=function(e){ if(e.target===gp) gp.remove(); }; }
-          [].forEach.call(document.querySelectorAll('[data-g]'), function(el){ el.onclick=function(){ var k=el.getAttribute('data-g'); ls('kac_bus_g',k); paintG(k, true); if (navigator.vibrate) try{ navigator.vibrate(40); }catch(e){} }; });
+          [].forEach.call(document.querySelectorAll('[data-g]'), function(el){ el.onclick=function(){ var k=el.getAttribute('data-g'); gSave(k); paintG(k, true); if (navigator.vibrate) try{ navigator.vibrate(40); }catch(e){} }; });
         }
         paintG(gs[g]?g:'', false);
         return; }
@@ -701,7 +705,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
     function chooseG(gs){   // [S32] 과정 고르기
       app.innerHTML = topBar('버스 탑승 확인', ALL?'총괄':N+'호차 인솔자', '') + '<div class="ttl">어느 과정 버스인가요?</div><div class="dsc">오늘 버스 탑승 확인을 쓰는 과정이 여러 개입니다. 담당 과정을 고르세요.</div>'
         + Object.keys(gs).map(function(k){ return '<button class="gcard" data-g="'+k+'"><span class="gc-t">'+esc(gs[k].t)+'</span><span class="gc-s">'+gs[k].n+'명 · 버스 '+gs[k].c+'대</span></button>'; }).join('');
-      [].forEach.call(document.querySelectorAll('[data-g]'), function(el){ el.onclick=function(){ var k=el.getAttribute('data-g'); ls('kac_bus_g',k); el.classList.add('on'); el.querySelector('.gc-s').textContent='✓ 선택됨'; setTimeout(function(){ location.href=location.pathname+'?lead='+N+'&g='+k; }, 500); }; });
+      [].forEach.call(document.querySelectorAll('[data-g]'), function(el){ el.onclick=function(){ var k=el.getAttribute('data-g'); gSave(k); el.classList.add('on'); el.querySelector('.gc-s').textContent='✓ 선택됨'; setTimeout(function(){ location.href=location.pathname+'?lead='+N+'&g='+k; }, 500); }; });
     }
     /* [S159] 총괄에서 호차를 누르면 페이지를 새로 열지 않고 그 자리에서 보여 준다. [← 과정 현황]·휴대폰 뒤로가기 모두 총괄의 보던 자리로 */
     function goCar(n){
@@ -753,7 +757,7 @@ details.okd summary::-webkit-details-marker{display:none}details.okd .ic{color:v
       data = { info:v.info||null, roster:v.roster||{}, board:v.board||{}, done:v.done||{} };
       var gs=GR(), keys=Object.keys(gs);
       if (keys.length===1 && G!==keys[0]) { G=keys[0]; url = location.origin + location.pathname + '?bus=' + N + GQ(); qrImg=''; makeQR().then(draw); }
-      if (keys.length>1 && !gs[G]) { var sv=ls('kac_bus_g'); if (gs[sv]) { location.replace(location.pathname+'?lead='+N+'&g='+sv); return; } chooseG(gs); return; }
+      if (keys.length>1 && !gs[G]) { var sv=gPick(gs); if (sv) { location.replace(location.pathname+'?lead='+N+'&g='+sv); return; } chooseG(gs); return; }
       verify(); },
       function(e){ got=true; draw(); });
   }
