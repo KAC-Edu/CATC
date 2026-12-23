@@ -12290,6 +12290,18 @@ html body #keduHome .s117 #keduMatCount:empty{ display:none; }
 #kacPdfView .pv-z{ position:absolute; right:16px; bottom:calc(env(safe-area-inset-bottom,0px) + 20px); display:flex; gap:10px; } #kacPdfView .pv-z button{ width:52px; height:52px; border:0; border-radius:50%; background:rgba(12,36,82,.92); color:#fff; font-size:19px; box-shadow:0 6px 18px rgba(0,0,0,.35); }
 </style>
 <style id="student-enroll-s175">
+/* [S181] 공지 팝업 시인성 — 제목은 노란 띠 한 줄, 공지 글은 흰 바탕에 크고 진하게, 뒤 화면은 더 어둡게(교수님 12-23) */
+html body #lectureBoardOverlay{ background:rgba(8,16,34,.72) !important; z-index:10045 !important; }   /* 입교·출결 첫 화면(10040)보다 앞, 입교 등록·번호 입력·인증 화면(10050~)보다는 뒤 — 쓰는 중에는 가리지 않고 끝나면 보인다 */
+html body #lectureBoardOverlay > div.k396-nb{ max-width:400px !important; padding:0 !important; gap:0; overflow:hidden; border-radius:24px !important; }
+html body #lectureBoardOverlay .k396-nb-head{ gap:10px; padding:16px 22px; border-radius:0; background:#fff04d; }
+html body #lectureBoardOverlay .k396-nb-ic{ width:auto; height:auto; background:none; color:#0b1a38; font-size:21px; }
+html body #lectureBoardOverlay .k396-nb-tt small{ display:none; }
+html body #lectureBoardOverlay .k396-nb-tt b{ font-size:19px; color:#0b1a38 !important; }
+html body #lectureBoardOverlay #lectureBoardBody.k396-nb-body{ background:#fff !important; border:0 !important; border-radius:0 !important; padding:26px 22px 24px !important; color:#0b1a38 !important; font-size:21px !important; font-weight:700 !important; line-height:1.6 !important; min-height:96px; max-height:56vh; }
+html body #lectureBoardOverlay #lectureBoardBody b, html body #lectureBoardOverlay #lectureBoardBody strong{ font-weight:900; }
+html body #lectureBoardOverlay #lectureBoardBody ul, html body #lectureBoardOverlay #lectureBoardBody ol{ margin:.3em 0; padding-left:1.2em; }
+html body #lectureBoardOverlay > div.k396-nb > button.k396-nb-ok{ width:calc(100% - 32px) !important; margin:0 16px 16px !important; padding:17px !important; font-size:19px !important; font-weight:900 !important; background:#1d56cf !important; box-shadow:none !important; }
+
 html body #instantSurveyOverlay > .menu-box{ padding:12px !important; border-radius:26px !important; background:#eef3fb !important; text-align:left !important; }
 #instantSurveyOverlay > .menu-box > div:first-child{ border-radius:18px; }
 #instantSurveyOverlay > .menu-box > div:last-child{ margin-top:10px; background:#fff; border-radius:18px; padding:18px 16px !important; }
