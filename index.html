@@ -1054,7 +1054,7 @@ try{
 </div>
 
 <!-- [강의 안내 보드] 교육생 1회 확인 팝업 -->
-<div id="lectureBoardOverlay" class="menu-overlay" style="display:none; z-index:9550; align-items:center; justify-content:center; padding:22px;" onclick="if(event.target==this)confirmLectureBoardNotice()">
+<div id="lectureBoardOverlay" class="menu-overlay" style="display:none; z-index:9550; align-items:center; justify-content:center; padding:22px;">
     <!-- [K396] 공지 팝업 — 둥근 블록(머리 · 본문 · 확인). 누가 올린 공지인지 머리에 표시 -->
     <div class="k396-nb">
         <div class="k396-nb-head">
@@ -3305,37 +3305,31 @@ function _k396NoticeTitle(t, ic){
         var i=document.getElementById('lectureBoardIcon'); if(i) i.className='fa-solid '+(ic||'fa-bullhorn');
     }catch(e){}
 }
-function handleLectureBoardUpdate(notice) {
-    const html = typeof notice === 'object' ? (notice.html || '') : String(notice || '');
-    if (!_lectureBoardHasText(html)) {
-        activeLectureBoardNotice = null;
-        const overlay = document.getElementById('lectureBoardOverlay');
-        if (overlay) overlay.style.display = 'none';
-        return;
-    }
-    activeLectureBoardNotice = notice;
-    const key = lectureBoardNoticeKey(notice);
-    if (key && localStorage.getItem(key)) return;
-    _currentPopupKey = key;
-    _k396NoticeTitle('담임교수 공지사항', 'fa-chalkboard-user');   // [K396] 강사 플랫폼에서 올린 공지
-    const body = document.getElementById('lectureBoardBody');
-    if (body) body.innerHTML = normalizeLectureBoardHtml(html);
-    const overlay = document.getElementById('lectureBoardOverlay');
-    if (overlay) overlay.style.display = 'flex';
+/* [S182] 공지 팝업 — [확인했습니다]를 눌러야만 끝난다(교수님 12-23). 바깥을 눌러도 닫히지 않고, 안 누르면 어느 메뉴를 열어도 다시 나온다.
+   공지가 여러 개(담임교수·교육운영부·훈련원)면 하나씩 차례로 보인다. 예전에는 나중에 온 것이 앞의 것을 덮어 버렸다 */
+const _noticeQ = {};
+function _noticeSet(slot, key, title, icon, html) { if (key) _noticeQ[slot] = { key: key, title: title, icon: icon, html: html }; else delete _noticeQ[slot]; _noticeShow(); }
+function _noticeShow() {
+    const overlay = document.getElementById('lectureBoardOverlay'); if (!overlay) return;
+    let n = null; ['board','coordnotice','globalnotice'].forEach(function(k){ const q = _noticeQ[k]; if (n || !q) return; let done = false; try { done = !!localStorage.getItem(q.key); } catch(e) {} if (!done && !q.done) n = q; });
+    if (!n) { _currentPopupKey = null; overlay.style.display = 'none'; return; }
+    if (_currentPopupKey === n.key && overlay.style.display === 'flex') return;
+    _currentPopupKey = n.key; _k396NoticeTitle(n.title, n.icon);
+    const body = document.getElementById('lectureBoardBody'); if (body) { body.innerHTML = normalizeLectureBoardHtml(n.html); body.scrollTop = 0; }
+    document.body.classList.add('notice-wait'); overlay.style.display = 'flex';
 }
-
+document.addEventListener('visibilitychange', function(){ if (!document.hidden) _noticeShow(); });
+setInterval(function(){ const o = document.getElementById('lectureBoardOverlay'); if (!o || o.style.display !== 'flex') return; document.body.classList.toggle('notice-wait', ['keduEnroll','keduDone','keduOtp','keduAttProof','kacEnrollGate'].some(function(i){ const e = document.getElementById(i); return e && getComputedStyle(e).display !== 'none'; })); }, 250);
+function handleLectureBoardUpdate(notice) {
+    const html = notice && typeof notice === 'object' ? (notice.html || '') : String(notice || '');
+    const has = _lectureBoardHasText(html); activeLectureBoardNotice = has ? notice : null;
+    _noticeSet('board', has ? lectureBoardNoticeKey(notice) : null, '담임교수 공지사항', 'fa-chalkboard-user', html);
+}
 function _showOrgNoticePopup(notice, prefix){
-    const html = typeof notice === 'object' ? (notice.html || '') : String(notice || '');
-    if(!_lectureBoardHasText(html)) return;
-    const version = (typeof notice === 'object' && notice.updatedAt) ? notice.updatedAt : _simpleLectureHash(html);
-    const key = 'kac_' + prefix + '_done_' + currentRoom + '_' + version;
-    if(localStorage.getItem(key)) return;
-    _currentPopupKey = key;
-    if(prefix==='coordnotice') _k396NoticeTitle('교육운영부 공지사항', 'fa-clipboard-list'); else _k396NoticeTitle('항공기술훈련원 공지사항', 'fa-building-columns');   // [K396]
-    const body = document.getElementById('lectureBoardBody');
-    if(body) body.innerHTML = normalizeLectureBoardHtml(html);
-    const overlay = document.getElementById('lectureBoardOverlay');
-    if(overlay) overlay.style.display = 'flex';
+    const html = notice && typeof notice === 'object' ? (notice.html || '') : String(notice || '');
+    const version = (notice && typeof notice === 'object' && notice.updatedAt) ? notice.updatedAt : _simpleLectureHash(html);
+    const c = prefix === 'coordnotice';
+    _noticeSet(prefix, _lectureBoardHasText(html) ? 'kac_' + prefix + '_done_' + currentRoom + '_' + version : null, c ? '교육운영부 공지사항' : '항공기술훈련원 공지사항', c ? 'fa-clipboard-list' : 'fa-building-columns', html);
 }
 function handleCoordNoticeUpdate(notice){ _showOrgNoticePopup(notice, 'coordnotice'); }
 function handleGlobalNoticeUpdate(notice){ _showOrgNoticePopup(notice, 'globalnotice'); }
@@ -3344,9 +3338,9 @@ function confirmLectureBoardNotice() {
     const key = _currentPopupKey;
     if (key) {
         try { localStorage.setItem(key, '1'); } catch(e) {}
+        Object.keys(_noticeQ).forEach(function(k){ if (_noticeQ[k].key === key) _noticeQ[k].done = true; });   // 저장이 안 되는 폰에서도 이 화면에서는 다시 뜨지 않게
     }
-    const overlay = document.getElementById('lectureBoardOverlay');
-    if (overlay) overlay.style.display = 'none';
+    _currentPopupKey = null; _noticeShow();   // 남은 공지가 있으면 이어서
 }
 
 /* [S177] 익명 설문은 응답 자리 이름에 본인 이름·번호(uToken)를 쓰지 않는다 — 설문마다 다른 숫자로 바꿔 저장(다시 고칠 때는 같은 숫자) */
@@ -12291,7 +12285,8 @@ html body #keduHome .s117 #keduMatCount:empty{ display:none; }
 </style>
 <style id="student-enroll-s175">
 /* [S181] 공지 팝업 시인성 — 제목은 노란 띠 한 줄, 공지 글은 흰 바탕에 크고 진하게, 뒤 화면은 더 어둡게(교수님 12-23) */
-html body #lectureBoardOverlay{ background:rgba(8,16,34,.72) !important; z-index:10045 !important; }   /* 입교·출결 첫 화면(10040)보다 앞, 입교 등록·번호 입력·인증 화면(10050~)보다는 뒤 — 쓰는 중에는 가리지 않고 끝나면 보인다 */
+html body #lectureBoardOverlay{ background:rgba(8,16,34,.72) !important; z-index:29000 !important; }   /* 퀴즈·교재 보기까지 모든 메뉴보다 앞 */
+html body.notice-wait #lectureBoardOverlay{ z-index:10045 !important; }   /* 입교 등록·번호 입력·인증 화면을 쓰는 중에는 그 뒤에서 기다린다 */
 html body #lectureBoardOverlay > div.k396-nb{ max-width:400px !important; padding:0 !important; gap:0; overflow:hidden; border-radius:24px !important; }
 html body #lectureBoardOverlay .k396-nb-head{ gap:10px; padding:16px 22px; border-radius:0; background:#fff04d; }
 html body #lectureBoardOverlay .k396-nb-ic{ width:auto; height:auto; background:none; color:#0b1a38; font-size:21px; }
