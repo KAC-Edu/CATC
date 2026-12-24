@@ -305,7 +305,7 @@ body.L{--navy:#0B1430;--blue:#0A4DF5;--gray:#59647A;--red:#E0202B;--green:#0B7A3
   function cc(n){ return n==='all' ? ['#0B2F8C','#011549'] : CC[(n-1)%CC.length]; }
   function ccs(n){ var c=cc(n); return '--c1:'+c[0]+';--c2:'+c[1]; }
   function gList(gs, sel){ return Object.keys(gs).map(function(k){ return '<button type="button" class="gsel'+(k===sel?' on':'')+'" data-g="'+k+'"><div><b>'+esc(gs[k].t)+'</b><span>'+gs[k].n+'명 · 버스 '+gs[k].c+'대</span></div><i></i></button>'; }).join(''); }
-  function topL(title, role){ return '<div class="top">'+PLN+'<b>'+esc(title||'버스 탑승 확인')+'</b><span class="role">'+esc(role)+'</span></div>'; }
+  function topL(title, role){ return '<div class="top">'+PLN+'<b>'+esc(title||'버스 탑승 확인')+'</b>'+(role?'<span class="role">'+esc(role)+'</span>':'')+'</div>'; }
   function isL(){ document.body.classList.add('L'); document.documentElement.classList.add('L'); }
   function tkt(n, sub, ok, tot, miss){ var pc=!tot?0:ok>=tot?100:Math.min(99,Math.round(100*ok/tot));
     return '<div class="tkt" style="'+ccs(n)+'"><svg viewBox="0 0 170 56" aria-hidden="true"><path d="M34 44Q78 18 132 17" fill="none" stroke="#fff" stroke-width="1.600" stroke-dasharray="6 6" opacity=".75"/><path transform="translate(151 15) rotate(78) scale(1.350) translate(-12 -12)" fill="#fff" d="M21 16v-2l-8-5V3.500c0-.83-.67-1.500-1.500-1.500S10 2.670 10 3.500V9l-8 5v2l8-2.500V19l-2 1.500V22l3.500-1 3.500 1v-1.500L13 19v-5.500l8 2.500z"/></svg>'
@@ -336,12 +336,12 @@ body.L{--navy:#0B1430;--blue:#0A4DF5;--gray:#59647A;--red:#E0202B;--green:#0B7A3
   /* [S27] 인솔자 바로가기(QR·링크): bus.html?pick → 담당 호차 고르기. 고른 호차는 이 폰에 기억 */
   /* [S27/S32] 인솔자 바로가기: bus.html?pick → (과정이 여러 개면 과정 고르기) → 호차 고르기. ?pick&setg = 과정 다시 고르기 */
   if (Q.has('pick')) {
-    isL(); app.innerHTML = topL('버스 탑승 확인', '인솔자') + '<div class="empty" style="padding:60px 0">불러오는 중…</div>';
+    isL(); app.innerHTML = topL('버스 탑승 확인', '') + '<div class="empty" style="padding:60px 0">불러오는 중…</div>';
     db().ref('bus/'+DAY+'/info').once('value').then(function(sn){ var inf=sn.val()||{}, gs=inf.groups||{}, keys=Object.keys(gs), g=gPick(gs);
       if (keys.length===1) g=keys[0];
       if (Q.has('setg') || (keys.length>1 && !gs[g])) {   // [S34] 과정 선택만 — 고르면 초록으로 '선택되었습니다' 하고 끝
         function paintG(sel, done){
-          app.innerHTML = topL('버스 탑승 확인', '인솔자') + '<div class="ttl">과정 선택</div><div class="dsc">담당하는 과정을 누르세요.</div>' + gList(gs, sel)
+          app.innerHTML = topL('버스 탑승 확인', '') + '<div class="ttl">과정 선택</div><div class="dsc">담당하는 과정을 누르세요.</div>' + gList(gs, sel)
             + (keys.length ? '' : '<div class="empty">오늘 버스 탑승 확인을 쓰는 과정이 없습니다</div>')
             + (done ? '<div class="sht" id="gpop"><div>'+BIGCK()+'<h2>과정 선택 완료</h2><b>'+esc(gs[sel].t)+'</b><span>'+gs[sel].n+'명 · 버스 '+gs[sel].c+'대</span><button class="btn" id="gpopB">확인</button></div></div>' : '');
           var gp=document.getElementById('gpop'); if(gp){ document.getElementById('gpopB').onclick=function(){ gp.remove(); }; gp.onclick=function(e){ if(e.target===gp) gp.remove(); }; }
@@ -351,7 +351,7 @@ body.L{--navy:#0B1430;--blue:#0A4DF5;--gray:#59647A;--red:#E0202B;--green:#0B7A3
         return; }
       var cars=Math.min(4,Math.max(1,+((gs[g]&&gs[g].c)||inf.cars)||4)), title=(gs[g]&&gs[g].t)||inf.title||'', last=ls('kac_bus_lead')||'', gq=g?'&g='+g:'';
       if (last!=='all' && +last>cars) last='';
-      app.innerHTML = topL(title||'버스 탑승 확인', '인솔자') + '<div class="ttl">담당 호차 선택</div><div class="dsc">고른 화면이 바로 열립니다.</div>'
+      app.innerHTML = topL(title||'버스 탑승 확인', '') + '<div class="ttl">담당 호차 선택</div><div class="dsc">고른 화면이 바로 열립니다.</div>'
         + (last ? '<button class="btn" data-l="'+esc(last)+'" style="margin-bottom:18px">'+(last==='all'?'전체 현황':last+'호차')+' 계속하기</button>' : '')
         + carPick(cars, 'data-l')
         + '<button class="link" data-l="all">전체 현황 보기 ›</button>'
