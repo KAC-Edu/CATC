@@ -208,7 +208,7 @@ body.L{--navy:#0B1430;--blue:#0A4DF5;--gray:#59647A;--red:#E0202B;--green:#0B7A3
 .okr2.ldr>i{background:#FFEBCF;color:#B45F06}.okr2>div{flex:1;min-width:0}.okr2 b{display:block;font-size:clamp(15px,4.6vw,18px);font-weight:800;overflow:hidden}.okr2 span{font-size:clamp(13px,3.8vw,15px);font-weight:600;color:var(--gray)}.okr2 span em{font-style:normal;font-weight:800;color:var(--green)}.okr2.ldr span em{color:#B45F06}
 .L .undo{width:58px;height:42px;border-radius:12px;font-size:15px}
 .fullB{position:relative;border:1.5px solid #BDEBCF;border-radius:18px;background:linear-gradient(180deg,#F7FFFA,#ECFBF2);text-align:center;padding:26px 14px 22px;margin-bottom:14px}.fullB>svg{width:190px;max-width:62%;height:auto;display:block;margin:0 auto 8px}.fullB b{display:block;color:var(--green);font-size:clamp(25px,8vw,32px);font-weight:900;letter-spacing:-1px}.fullB span{display:inline-block;margin-top:10px;background:#C9F5D8;color:var(--green);border-radius:14px;padding:6px 24px;font-size:18px;font-weight:800}
-.okB{border:1.5px solid #DDE3EF;border-radius:15px;background:#fff;margin-bottom:14px;padding:0 16px}.okB summary{list-style:none;display:flex;align-items:center;gap:13px;height:62px;font-size:clamp(16px,5vw,19px);font-weight:800;cursor:pointer}.okB summary::-webkit-details-marker{display:none}.okB summary>svg:first-child{width:24px;height:24px;flex:none;color:#59647A}.okB .chv{transition:transform .2s;color:#59647A}.okB[open] .chv{transform:rotate(90deg)}.okB[open] summary{border-bottom:1px solid #E6EBF4}
+.okB{border:1.5px solid #DDE3EF;border-radius:15px;background:#fff;margin-bottom:14px;padding:0 16px}.okB summary{list-style:none;display:flex;align-items:center;gap:13px;height:62px;font-size:clamp(16px,5vw,19px);font-weight:800;cursor:pointer}.okB summary::-webkit-details-marker{display:none}.okB summary>svg:first-child{width:24px;height:24px;flex:none;color:#59647A}.okB .chv{transition:transform .2s;color:#59647A}.okB[open] .chv{transform:rotate(90deg)}.okB[open] summary{border-bottom:1px solid #E6EBF4}.msB{border-color:#F0C4C4}.msB summary,.msB summary>svg:first-child{color:#C62F2F}.gnB summary,.gnB summary>svg:first-child{color:#0B7A4B}.okB>div>.row:last-child{border-bottom:0}
 .secT{font-size:clamp(18px,5.4vw,21px);font-weight:900;margin:18px 2px 6px;display:flex;align-items:baseline;justify-content:space-between}.secT small{font-size:14px;font-weight:700;color:var(--gray)}
 .L .car{height:62px;padding:0 4px;gap:10px;border-top:1px solid #DDE3EF}.L .car:first-child{border-top:0}.L .car>svg:first-child{flex:none;width:26px;height:26px}.L .car b{font-size:clamp(16px,5vw,19px);font-weight:800;min-width:0;width:auto;padding-right:12px;border-right:1.5px solid #DDE3EF}.L .car span{font-size:clamp(15px,4.6vw,18px);font-weight:800;min-width:0;width:auto}.L .car .pill{margin-left:auto;border-radius:12px;padding:7px 12px;font-size:clamp(13px,3.7vw,15px)}.L .car .chv{margin-left:0;color:#59647A;width:18px}
 .L .p-red{background:#FFE0E0;color:#D91F2A}.L .p-green{background:#D3F6DF;color:var(--green)}
@@ -583,7 +583,7 @@ body.L{--navy:#0B1430;--blue:#0A4DF5;--gray:#59647A;--red:#E0202B;--green:#0B7A3
     function K(x){ return G ? x+'_'+G : String(x); }
     function GQ(){ return G ? '&g='+G : ''; }
     var url = location.origin + location.pathname + '?bus=' + N + GQ();
-    var data = { info:null, roster:{}, board:{}, done:{} }, hv = {}, FG = 0, bigQR = false, showOk = false, allY = 0, outM = false, FROM = !ALL && !!(history.state && history.state.fromAll);
+    var data = { info:null, roster:{}, board:{}, done:{} }, hv = {}, FG = 0, bigQR = false, showOk = false, showMs = false, allY = 0, outM = false, FROM = !ALL && !!(history.state && history.state.fromAll);
     try{ if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function(){}); }catch(e){}
     document.addEventListener('visibilitychange', function(){ try{ if(!document.hidden && navigator.wakeLock) navigator.wakeLock.request('screen').catch(function(){}); }catch(e){} });
     var qrImg = '';
@@ -678,7 +678,7 @@ body.L{--navy:#0B1430;--blue:#0A4DF5;--gray:#59647A;--red:#E0202B;--green:#0B7A3
         + (FROM ? '' : QRB)
         + (cs.extra.length?'<div class="warn" id="extraB" style="background:#EEF3FB;color:#1b3a6b;border-color:#C9D8FB"><span>＋  배정표에 없는 탑승  '+cs.extra.length+'명</span><span>보기 ›</span></div>':'')
         + (!asN ? '<div class="allok" style="background:#fff;border-radius:18px;margin-bottom:14px"><b>배정된 인원이 없습니다</b><span>이 호차에 배정된 교육생이 없습니다</span></div>'
-          : miss.length ? '<div class="sec"><div class="secH m">미확인 '+mN+'명</div><div>'+rows(miss,'car')+'</div></div>' + (okS.length?'<div class="sec"><div class="secH g">탑승 확인 '+okS.length+'명'+okCnt(okS)+'</div><div>'+okRows+'</div></div>':'')
+          : miss.length ? /* [S228] 명단은 가로 바로 접어 두고 누르면 펼침(교수님 12-24). 펼친 상태는 새로 그려도 유지 */ '<details class="okB msB"'+(showMs?' open':'')+' id="msD"><summary>'+PSN+'미확인 '+mN+'명'+CHV+'</summary><div>'+rows(miss,'car')+'</div></details>' + (okS.length?'<details class="okB gnB"'+(showOk?' open':'')+' id="okD"><summary>'+PSN+'탑승 확인 '+okS.length+'명'+okCnt(okS)+CHV+'</summary><div>'+okRows+'</div></details>':'')
           : FULLB(cs.done&&cs.done.at) + '<details class="okB"'+(showOk?' open':'')+' id="okD"><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"><path d="M9 6h12M9 12h12M9 18h12M3.500 6h.01M3.500 12h.01M3.500 18h.01"/></svg>확인 명단 '+okS.length+'명 보기'+CHV+'</summary><div>'+okRows+'</div></details>')
         + (FROM ? QRB : '')
         + (PRACTICE?'<button class="btn lt" id="simBtn">↻ 연습 처음부터 다시</button>':'');
@@ -774,7 +774,7 @@ body.L{--navy:#0B1430;--blue:#0A4DF5;--gray:#59647A;--red:#E0202B;--green:#0B7A3
       [].forEach.call(document.querySelectorAll('.fB'), function(b){ b.onclick=function(){ FG=+b.getAttribute('data-j'); draw(); }; });
       [].forEach.call(document.querySelectorAll('.tabB'), function(b){ b.onclick=function(){ var n=b.getAttribute('data-n'); if (PRACTICE) { if(n==='all') { if(FROM) backAll(); else setN('all'); } else if(ALL) goCar(+n); else setN(+n); } else location.href=location.pathname+'?lead='+n+GQ(); }; });
       [].forEach.call(document.querySelectorAll('[data-undo]'), function(b){ b.onclick=function(e){ e.stopPropagation(); undo(b.getAttribute('data-undo')); }; });
-      var d=document.getElementById('okD'); if(d) d.ontoggle=function(){ showOk=d.open; };
+      var d=document.getElementById('okD'); if(d) d.ontoggle=function(){ showOk=d.open; }; var md=document.getElementById('msD'); if(md) md.ontoggle=function(){ showMs=md.open; };
       [].forEach.call(document.querySelectorAll('.row[data-c]'), function(tr){ tr.onclick=function(){
         var c=tr.getAttribute('data-c'), p=S.P[c];
         if (ALL && outM) { dlg({ t:'열외', h:'<div class="dgS"><b class="big">'+NC(c)+'</b>오늘 탑승 인원에서 뺄까요?</div>', no:'취소', yes:'열외', cb:function(){ setOut(c, true); } }); return; }
