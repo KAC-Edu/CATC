@@ -753,7 +753,7 @@ body.L{--navy:#0B1430;--blue:#0A4DF5;--gray:#59647A;--red:#E0202B;--green:#0B7A3
       w.querySelector('#lgY').onclick=function(){ var n=nm(); if(!n){ A.focus(); return; } w.remove(); cb(n); };
     }
     function chooseG(gs){   // [S32] 과정 고르기
-      app.innerHTML = topL('버스 탑승 확인', ALL?'총괄':'인솔자') + '<div class="ttl">과정 선택</div><div class="dsc">담당하는 과정을 누르세요.</div>' + gList(gs, '');
+      app.innerHTML = topL('버스 탑승 확인', '') + '<div class="ttl">과정 선택</div><div class="dsc">담당하는 과정을 누르세요.</div>' + gList(gs, '');
       [].forEach.call(document.querySelectorAll('[data-g]'), function(el){ el.onclick=function(){ var k=el.getAttribute('data-g'); gSave(k); el.classList.add('on'); setTimeout(function(){ location.href=location.pathname+'?lead='+N+'&g='+k; }, 350); }; });
     }
     /* [S159] 총괄에서 호차를 누르면 페이지를 새로 열지 않고 그 자리에서 보여 준다. [← 과정 현황]·휴대폰 뒤로가기 모두 총괄의 보던 자리로 */
