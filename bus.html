@@ -296,6 +296,7 @@ body.L{--navy:#0B1430;--blue:#0A4DF5;--gray:#59647A;--red:#E0202B;--green:#0B7A3
   /* [S211] 인솔자 화면 그림들 */
   var CHV='<svg class="chv" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>', CK='<svg viewBox="0 0 24 24"><path d="M5 12.5l5 5L19.500 7.500"/></svg>';
   var PLN='<svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0A4DF5" d="M22.070 9.640c-.21-.8-1.040-1.280-1.840-1.060L14.920 10l-6.900-6.430-1.930.51 4.140 7.170-4.970 1.330-1.970-1.540-1.450.39 2.590 4.490 1.600-.43 5.310-1.420 4.350-1.160L21 11.490c.81-.23 1.280-1.050 1.070-1.850z"/></svg>';
+  var PSN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500a7.500 7.500 0 0 1 15 0"/></svg>';   /* [S226] 명단 줄은 사람 아이콘(교수님 12-24) */
   function BUS(c){ return '<svg viewBox="0 0 24 24" fill="none" stroke="'+(c||'currentColor')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17V6.500A3 3 0 0 1 7 3.500h10a3 3 0 0 1 3 3V17a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 12.500h16M9 6.800h6M6.500 18v2.500M17.500 18v2.500M7.600 15.300h.01M16.400 15.300h.01"/></svg>'; }
   function BIGCK(sp){ return '<svg viewBox="0 0 '+(sp?'190 120':'104 104')+'" aria-hidden="true"><defs><linearGradient id="gk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FE3A0"/><stop offset="1" stop-color="#22B566"/></linearGradient></defs><g transform="translate('+(sp?'95 58':'52 50')+')"><ellipse cy="50" rx="34" ry="5" fill="#0B7A3B" opacity=".14"/><circle r="46" fill="url(#gk)"/><path d="M-20 2l14 14L21-13" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g>'
     + (sp?'<g fill="#4FD890"><path d="M22 32c1 8 3 10 11 11-8 1-10 3-11 11-1-8-3-10-11-11 8-1 10-3 11-11z"/><path d="M165 12c1 8 3 10 11 11-8 1-10 3-11 11-1-8-3-10-11-11 8-1 10-3 11-11z"/><path d="M12 74c.6 4.500 1.500 5.500 6 6-4.500.6-5.400 1.500-6 6-.6-4.500-1.500-5.400-6-6 4.500-.5 5.400-1.500 6-6z"/><path d="M178 60c.6 4.500 1.500 5.500 6 6-4.500.6-5.400 1.500-6 6-.6-4.500-1.500-5.400-6-6 4.500-.5 5.400-1.500 6-6z"/></g>':'')+'</svg>'; }
@@ -642,7 +643,7 @@ body.L{--navy:#0B1430;--blue:#0A4DF5;--gray:#59647A;--red:#E0202B;--green:#0B7A3
       return list.map(function(p){
         var w=isWrong(p), st = w ? p.on+'호차 QR' : p.off ? '하차' : '';
         var act = mode==='out' ? '열외' : mode==='car' ? '직접 확인' : (p.as? p.as+'호차 ›' : '미배정');
-        return '<div class="row" data-c="'+esc(p.c)+'" data-as="'+p.as+'">'+BUS()+'<b>'+NC(p.c)+'</b>'+(st?'<span class="a">'+st+'</span>':'')+'<span class="pill '+(mode==='out'?'pout':mode==='car'?'go':'to')+'">'+act+'</span></div>'; }).join(''); }
+        return '<div class="row" data-c="'+esc(p.c)+'" data-as="'+p.as+'">'+PSN+'<b>'+NC(p.c)+'</b>'+(st?'<span class="a">'+st+'</span>':'')+'<span class="pill '+(mode==='out'?'pout':mode==='car'?'go':'to')+'">'+act+'</span></div>'; }).join(''); }
 
     function draw(){ if (ALL) drawAll(); else drawCar(); }
     function drawCar(){
