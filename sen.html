@@ -66,6 +66,7 @@ html,body{margin:0;background:#F2F5FA;color:#102642;font-family:"Pretendard","Ap
   tabs.addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('.tab') : null; if (!b) return; cur = +b.getAttribute('data-i'); draw(); window.scrollTo(0, 0); });
   if (K.length < 16) { sub.textContent = ''; msg('주소가 올바르지 않습니다.<br>받으신 링크를 그대로 눌러 주세요.'); return; }
   function start() {
+    setTimeout(function () { if (!D && !body.innerHTML) { sub.textContent = ''; msg('연결이 늦어지고 있습니다.<br>잠시 뒤 화면을 새로 고쳐 주세요.'); } }, 15000);
     try {
       firebase.database().ref('senTalk/' + K).on('value', function (s) { D = s.val(); if (!D) { sub.textContent = ''; msg('지금은 볼 수 있는 질문이 없습니다.<br>링크가 아직 열리지 않았거나 행사가 끝났습니다.'); return; } draw(); },
         function () { sub.textContent = ''; msg('질문을 불러오지 못했습니다.<br>잠시 뒤 다시 열어 주세요.'); });
