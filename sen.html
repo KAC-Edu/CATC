@@ -19,16 +19,24 @@ html,body{margin:0;background:#F2F5FA;color:#102642;font-family:"Pretendard","Ap
 .top{background:#003366;color:#fff;padding:18px 18px 16px}
 .top h1{margin:0;font-size:21px;font-weight:900}
 .top p{margin:6px 0 0;font-size:14px;font-weight:600;opacity:.85;line-height:1.5}
-.wrap{max-width:760px;margin:0 auto;padding:14px 14px 40px}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;-webkit-overflow-scrolling:touch}
-.tab{flex:none;border:1.5px solid #D8E0EC;background:#fff;color:#102642;border-radius:999px;padding:9px 14px;font:inherit;font-size:15px;font-weight:800;cursor:pointer;white-space:nowrap}
-.tab b{margin-left:6px;color:#144EDF}
-.tab.on{background:#144EDF;border-color:#144EDF;color:#fff}.tab.on b{color:#fff}
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px 44px}
+.ask{font-size:18px;font-weight:900;margin:6px 2px 12px}
+.pick{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1.5px solid #D8E0EC;border-radius:14px;padding:15px 16px;margin-bottom:10px;font:inherit;color:#102642;cursor:pointer}
+.pick:active{background:#EAF0FF;border-color:#144EDF}
+.pick .av{flex:none;width:40px;height:40px;border-radius:50%;background:#DDE8F7;color:#2F6FD6;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900}
+.pick .nm{flex:1;min-width:0;font-size:17.5px;font-weight:800}
+.pick .ct{flex:none;font-size:15px;font-weight:900;color:#144EDF;background:#EAF0FF;border-radius:999px;padding:4px 11px}
+.pick .ct.z{color:#7A8AA3;background:#F2F5FA}
+.me{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #D8E0EC;border-radius:14px;padding:12px 14px}
+.me b{flex:1;min-width:0;font-size:17.5px;font-weight:900}
+.me button{flex:none;border:1px solid #D8E0EC;background:#fff;color:#50647D;border-radius:999px;padding:8px 13px;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
 .sec{background:#fff;border:1px solid #D8E0EC;border-radius:14px;margin-top:12px;overflow:hidden}
 .sec h2{margin:0;padding:13px 16px;font-size:16.5px;font-weight:900;background:#EAF0FF;color:#003366;display:flex;justify-content:space-between;gap:10px}
+.sec.all h2{background:#F2F5FA;color:#334155}
 .sec h2 span{font-weight:800;color:#144EDF;white-space:nowrap}
-.q{display:flex;gap:11px;padding:13px 16px;border-top:1px solid #EEF2F7;font-size:16.5px;font-weight:600;line-height:1.55}
+.q{display:flex;gap:11px;padding:14px 16px;border-top:1px solid #EEF2F7;font-size:17px;font-weight:600;line-height:1.55}
 .q .n{flex:none;width:26px;height:26px;border-radius:50%;background:#003366;color:#fff;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.sec.all .q .n{background:#64748b}
 .q .x{flex:1;min-width:0;word-break:break-word;white-space:pre-wrap}
 .q .k{flex:none;font-size:13.5px;font-weight:800;color:#BB3029;padding-top:3px;white-space:nowrap}
 .no{padding:18px 16px;color:#7A8AA3;font-size:15px;font-weight:600;border-top:1px solid #EEF2F7}
@@ -38,32 +46,34 @@ html,body{margin:0;background:#F2F5FA;color:#102642;font-family:"Pretendard","Ap
 </head>
 <body>
 <div class="top"><h1>선배와의 대화 · 사전 질문</h1><p id="sub">불러오는 중입니다…</p></div>
-<div class="wrap"><div class="tabs" id="tabs"></div><div id="body"></div><div class="ft" id="ft"></div></div>
+<div class="wrap"><div id="body"></div><div class="ft" id="ft"></div></div>
 <script>
 (function () {
   var K = (new URLSearchParams(location.search).get('k') || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 40);
-  var sub = document.getElementById('sub'), tabs = document.getElementById('tabs'), body = document.getElementById('body'), ft = document.getElementById('ft');
-  var D = null, cur = -2;   /* -2 전체 · -1 선배 모두에게 · 0.. 선배 */
+  var sub = document.getElementById('sub'), body = document.getElementById('body'), ft = document.getElementById('ft');
+  var D = null, cur = null, SK = 'kac_sen_me_' + K;   /* cur = 고른 선배 표기(없으면 고르는 화면) — 이 휴대폰에만 기억 */
+  try { cur = localStorage.getItem(SK) || null; } catch (e) {}
   function E(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function msg(t) { tabs.innerHTML = ''; body.innerHTML = '<div class="msg">' + t + '</div>'; ft.textContent = ''; }
+  function msg(t) { body.innerHTML = '<div class="msg">' + t + '</div>'; ft.textContent = ''; }
   function when(ms) { var d = new Date(ms), z = function (n) { return (n < 10 ? '0' : '') + n; }; return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()); }
   function qOf(i) { return (D.q || []).filter(function (q) { return q.s === i; }); }
-  function sec(title, a) { return '<div class="sec"><h2>' + E(title) + '<span>' + a.length + '건</span></h2>' + (a.length ? a.map(function (q, n) { return '<div class="q"><span class="n">' + (n + 1) + '</span><span class="x">' + E(q.x) + '</span>' + (q.k ? '<span class="k">공감 ' + q.k + '</span>' : '') + '</div>'; }).join('') : '<div class="no">아직 들어온 질문이 없습니다.</div>') + '</div>'; }
+  function sec(title, a, cls, empty) { return '<div class="sec' + (cls ? ' ' + cls : '') + '"><h2>' + E(title) + '<span>' + a.length + '건</span></h2>' + (a.length ? a.map(function (q, n) { return '<div class="q"><span class="n">' + (n + 1) + '</span><span class="x">' + E(q.x) + '</span>' + (q.k ? '<span class="k">공감 ' + q.k + '</span>' : '') + '</div>'; }).join('') : '<div class="no">' + empty + '</div>') + '</div>'; }
   function draw() {
     if (!D) return; var S = D.s || [], d = String(D.d || ''), dt = d ? (+d.slice(5, 7)) + '월 ' + (+d.slice(8, 10)) + '일' : '';
     sub.textContent = (D.t || '') + (dt ? ' · ' + dt : '');
-    if (cur >= S.length) cur = -2;
-    tabs.innerHTML = '<button class="tab' + (cur === -2 ? ' on' : '') + '" data-i="-2">전체<b>' + (D.q || []).length + '</b></button>'
-      + S.map(function (l, i) { return '<button class="tab' + (cur === i ? ' on' : '') + '" data-i="' + i + '">' + E(l) + '<b>' + qOf(i).length + '</b></button>'; }).join('')
-      + '<button class="tab' + (cur === -1 ? ' on' : '') + '" data-i="-1">선배 모두에게<b>' + qOf(-1).length + '</b></button>';
-    var h = '';
-    if (cur === -2) { S.forEach(function (l, i) { h += sec(l + ' 선배님께', qOf(i)); }); h += sec('선배 모두에게', qOf(-1)); }
-    else if (cur === -1) h = sec('선배 모두에게', qOf(-1));
-    else h = sec(S[cur] + ' 선배님께', qOf(cur)) + sec('선배 모두에게', qOf(-1));
-    body.innerHTML = h;
+    var me = cur === null ? -1 : S.indexOf(cur);
+    if (me < 0) {   /* 1) 본인 고르기 */
+      body.innerHTML = '<div class="ask">본인을 눌러 주세요</div>' + S.map(function (l, i) { var n = qOf(i).length; return '<button class="pick" data-i="' + i + '"><span class="av">' + E(String(l).replace(/^\S+\s+/, '').charAt(0) || '선') + '</span><span class="nm">' + E(l) + '</span><span class="ct' + (n ? '' : ' z') + '">질문 ' + n + '</span></button>'; }).join('')
+        + (S.length ? '' : '<div class="msg">아직 등록된 선배가 없습니다.</div>');
+    } else {        /* 2) 나에게 온 질문 먼저, 그 아래 선배 모두에게 온 질문 */
+      body.innerHTML = '<div class="me"><b>' + E(S[me]) + ' 선배님</b><button id="chg">다른 선배 보기</button></div>'
+        + sec('나에게 온 질문', qOf(me), '', '아직 들어온 질문이 없습니다.') + sec('선배 모두에게 온 질문', qOf(-1), 'all', '아직 들어온 질문이 없습니다.');
+    }
     ft.innerHTML = (D.u ? when(D.u) + ' 기준 · ' : '') + '새 질문은 자동으로 반영됩니다.<br>신입사원이 플랫폼에 남긴 질문이며, 질문한 사람은 표시하지 않습니다.';
   }
-  tabs.addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('.tab') : null; if (!b) return; cur = +b.getAttribute('data-i'); draw(); window.scrollTo(0, 0); });
+  body.addEventListener('click', function (e) { var t = e.target, b = t.closest ? t.closest('.pick') : null;
+    if (b && D) { cur = (D.s || [])[+b.getAttribute('data-i')] || null; try { if (cur) localStorage.setItem(SK, cur); } catch (er) {} draw(); window.scrollTo(0, 0); return; }
+    if (t.id === 'chg') { cur = null; try { localStorage.removeItem(SK); } catch (er) {} draw(); window.scrollTo(0, 0); } });
   if (K.length < 16) { sub.textContent = ''; msg('주소가 올바르지 않습니다.<br>받으신 링크를 그대로 눌러 주세요.'); return; }
   function start() {
     setTimeout(function () { if (!D && !body.innerHTML) { sub.textContent = ''; msg('연결이 늦어지고 있습니다.<br>잠시 뒤 화면을 새로 고쳐 주세요.'); } }, 15000);
