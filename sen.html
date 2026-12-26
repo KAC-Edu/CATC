@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>선배와의 대화 · 사전 질문</title>
+<!-- [S233] 선배와의 대화에 오시는 선배가 신입사원의 사전 질문을 미리 보는 화면.
+     주소의 ?k=열쇠 가 있어야 열린다. 보이는 것은 질문 글·공감 수·가린 이름(예: 김포공항 김** 주임)뿐이다.
+     자료는 내부 서버가 1분마다 올린다(senTalk/<열쇠>, 읽기 전용). 선배와의 대화 이틀 뒤 자동으로 닫힌다. -->
+<link rel="icon" href="favicon.svg">
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app-check.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script src="config.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#F2F5FA;color:#102642;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%}
+.top{background:#003366;color:#fff;padding:18px 18px 16px}
+.top h1{margin:0;font-size:21px;font-weight:900}
+.top p{margin:6px 0 0;font-size:14px;font-weight:600;opacity:.85;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 40px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;-webkit-overflow-scrolling:touch}
+.tab{flex:none;border:1.5px solid #D8E0EC;background:#fff;color:#102642;border-radius:999px;padding:9px 14px;font:inherit;font-size:15px;font-weight:800;cursor:pointer;white-space:nowrap}
+.tab b{margin-left:6px;color:#144EDF}
+.tab.on{background:#144EDF;border-color:#144EDF;color:#fff}.tab.on b{color:#fff}
+.sec{background:#fff;border:1px solid #D8E0EC;border-radius:14px;margin-top:12px;overflow:hidden}
+.sec h2{margin:0;padding:13px 16px;font-size:16.5px;font-weight:900;background:#EAF0FF;color:#003366;display:flex;justify-content:space-between;gap:10px}
+.sec h2 span{font-weight:800;color:#144EDF;white-space:nowrap}
+.q{display:flex;gap:11px;padding:13px 16px;border-top:1px solid #EEF2F7;font-size:16.5px;font-weight:600;line-height:1.55}
+.q .n{flex:none;width:26px;height:26px;border-radius:50%;background:#003366;color:#fff;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.q .x{flex:1;min-width:0;word-break:break-word;white-space:pre-wrap}
+.q .k{flex:none;font-size:13.5px;font-weight:800;color:#BB3029;padding-top:3px;white-space:nowrap}
+.no{padding:18px 16px;color:#7A8AA3;font-size:15px;font-weight:600;border-top:1px solid #EEF2F7}
+.msg{margin-top:40px;text-align:center;color:#50647D;font-size:16px;font-weight:700;line-height:1.7}
+.ft{margin-top:16px;text-align:center;color:#7A8AA3;font-size:13px;font-weight:600;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="top"><h1>선배와의 대화 · 사전 질문</h1><p id="sub">불러오는 중입니다…</p></div>
+<div class="wrap"><div class="tabs" id="tabs"></div><div id="body"></div><div class="ft" id="ft"></div></div>
+<script>
+(function () {
+  var K = (new URLSearchParams(location.search).get('k') || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 40);
+  var sub = document.getElementById('sub'), tabs = document.getElementById('tabs'), body = document.getElementById('body'), ft = document.getElementById('ft');
+  var D = null, cur = -2;   /* -2 전체 · -1 선배 모두에게 · 0.. 선배 */
+  function E(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function msg(t) { tabs.innerHTML = ''; body.innerHTML = '<div class="msg">' + t + '</div>'; ft.textContent = ''; }
+  function when(ms) { var d = new Date(ms), z = function (n) { return (n < 10 ? '0' : '') + n; }; return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()); }
+  function qOf(i) { return (D.q || []).filter(function (q) { return q.s === i; }); }
+  function sec(title, a) { return '<div class="sec"><h2>' + E(title) + '<span>' + a.length + '건</span></h2>' + (a.length ? a.map(function (q, n) { return '<div class="q"><span class="n">' + (n + 1) + '</span><span class="x">' + E(q.x) + '</span>' + (q.k ? '<span class="k">공감 ' + q.k + '</span>' : '') + '</div>'; }).join('') : '<div class="no">아직 들어온 질문이 없습니다.</div>') + '</div>'; }
+  function draw() {
+    if (!D) return; var S = D.s || [], d = String(D.d || ''), dt = d ? (+d.slice(5, 7)) + '월 ' + (+d.slice(8, 10)) + '일' : '';
+    sub.textContent = (D.t || '') + (dt ? ' · ' + dt : '');
+    if (cur >= S.length) cur = -2;
+    tabs.innerHTML = '<button class="tab' + (cur === -2 ? ' on' : '') + '" data-i="-2">전체<b>' + (D.q || []).length + '</b></button>'
+      + S.map(function (l, i) { return '<button class="tab' + (cur === i ? ' on' : '') + '" data-i="' + i + '">' + E(l) + '<b>' + qOf(i).length + '</b></button>'; }).join('')
+      + '<button class="tab' + (cur === -1 ? ' on' : '') + '" data-i="-1">선배 모두에게<b>' + qOf(-1).length + '</b></button>';
+    var h = '';
+    if (cur === -2) { S.forEach(function (l, i) { h += sec(l + ' 선배님께', qOf(i)); }); h += sec('선배 모두에게', qOf(-1)); }
+    else if (cur === -1) h = sec('선배 모두에게', qOf(-1));
+    else h = sec(S[cur] + ' 선배님께', qOf(cur)) + sec('선배 모두에게', qOf(-1));
+    body.innerHTML = h;
+    ft.innerHTML = (D.u ? when(D.u) + ' 기준 · ' : '') + '새 질문은 자동으로 반영됩니다.<br>신입사원이 플랫폼에 남긴 질문이며, 질문한 사람은 표시하지 않습니다.';
+  }
+  tabs.addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('.tab') : null; if (!b) return; cur = +b.getAttribute('data-i'); draw(); window.scrollTo(0, 0); });
+  if (K.length < 16) { sub.textContent = ''; msg('주소가 올바르지 않습니다.<br>받으신 링크를 그대로 눌러 주세요.'); return; }
+  function start() {
+    try {
+      firebase.database().ref('senTalk/' + K).on('value', function (s) { D = s.val(); if (!D) { sub.textContent = ''; msg('지금은 볼 수 있는 질문이 없습니다.<br>링크가 아직 열리지 않았거나 행사가 끝났습니다.'); return; } draw(); },
+        function () { sub.textContent = ''; msg('질문을 불러오지 못했습니다.<br>잠시 뒤 다시 열어 주세요.'); });
+    } catch (e) { sub.textContent = ''; msg('질문을 불러오지 못했습니다.<br>잠시 뒤 다시 열어 주세요.'); }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+</body>
+</html>
