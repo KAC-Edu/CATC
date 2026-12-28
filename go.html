@@ -417,6 +417,9 @@ body{ display:flex; align-items:center; justify-content:center; padding:16px; bo
   }
   // 내부 서버에서 직접 열었으면 같은 서버의 화면으로 바로
   if (window.__KAC_LOCAL_SERVER__ || /^[0-9.]+$/.test(location.hostname) || location.hostname === 'localhost') { location.replace(to + qs); return; }
+  /* [SOS] 긴급 연락은 서버 주소를 찾기 전에 먼저 본다 — 서버 PC 가 꺼졌거나 주소를 못 읽어도 열리게 */
+  var isCell = false; try { isCell = !!(navigator.connection && navigator.connection.type === 'cellular'); } catch (e) {}
+  sosCheck(isCell, function(){
   var done = false;
   var timer = setTimeout(function(){ if(!done){ done = true; fail('인터넷 연결을 확인한 뒤<br>다시 눌러 주세요'); } }, 10000);
   try{
@@ -434,11 +437,12 @@ body{ display:flex; align-items:center; justify-content:center; padding:16px; bo
       if(v.updatedAt && Date.now() - v.updatedAt > 40*60*1000){ fail('강의장 서버가 꺼져 있어요<br>담당 교수님께 알려 주세요'); return; }
       var host = v.ip + (v.port && v.port !== 80 ? ':' + v.port : '');
       // 휴대폰 데이터(LTE·5G)로 접속 중인 게 확실하면 넘기지 않고 와이파이 안내(안드로이드에서만 알 수 있음)
-      try{ var c = navigator.connection; if (c && c.type === 'cellular') { sosCheck(true, function(){ fail('지금 휴대폰 데이터(LTE·5G)로 접속 중이에요<br>와이파이를 켜고 다시 눌러 주세요'); }); return; } }catch(e){}
+      try{ var c = navigator.connection; if (c && c.type === 'cellular') { fail('지금 휴대폰 데이터(LTE·5G)로 접속 중이에요<br>와이파이를 켜고 다시 눌러 주세요'); return; } }catch(e){}
       // [K619] 기다리지 않고 바로 넘김(예전: 와이파이 안내를 읽게 3초 대기). 연결이 안 되면 그때 안내가 보임
-      sosCheck(false, function(){ location.replace('http://' + host + '/' + to + qs); });
+      location.replace('http://' + host + '/' + to + qs);
     }, function(){ if(done) return; done = true; clearTimeout(timer); fail('서버 주소를 불러오지 못했어요<br>잠시 후 다시 눌러 주세요'); });
   }catch(e){ done = true; clearTimeout(timer); fail('잠시 후 다시 눌러 주세요'); }
+  });
 })();
 </script>
 </body>
