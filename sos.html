@@ -12,6 +12,7 @@ main{max-width:560px;margin:0 auto;padding:16px 16px calc(20px + env(safe-area-i
 .go{display:flex;align-items:center;justify-content:center;gap:9px;height:52px;margin-top:16px;border-radius:14px;background:#215ae7;color:#fff;font-size:17.5px;font-weight:700;text-decoration:none}.go svg{width:20px;height:20px;flex:none}.go:active{background:#1847bd}
 .nt{display:flex;align-items:center;gap:8px;margin-top:17px;padding-top:16px;border-top:1px solid #e3e8f0;color:#934600;font-size:clamp(14px,4.2vw,15.5px);font-weight:600;white-space:nowrap}.nt svg{width:18px;height:18px;flex:none}
 .bk{display:block;padding:10px;text-align:center;font-size:14px;font-weight:500;color:#55647a;text-decoration:underline;text-underline-offset:3px}
+.op{margin-top:6px;padding:14px;border-radius:14px;background:#e3f6ec;color:#0b6b45;font-size:15px;font-weight:700;text-align:center;line-height:1.5}
 .hide{display:none!important}
 </style></head><body>
 <div class="top"><img src="logo.png" alt="한국공항공사"><b>긴급 연락</b></div>
@@ -20,6 +21,7 @@ main{max-width:560px;margin:0 auto;padding:16px 16px calc(20px + env(safe-area-i
 <div class="cd" id="guard"><div class="st" id="g1">1단계 · 훈련원 연락처</div><div class="nm">수위실</div><div class="sb">043-290-2321</div><a class="go" href="tel:0432902321"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16.6v2.7a1.800 1.800 0 0 1-2 1.800A17.800 17.800 0 0 1 2.900 5 1.800 1.800 0 0 1 4.700 3h2.700a1.800 1.800 0 0 1 1.800 1.550c.110.870.320 1.700.620 2.500a1.800 1.800 0 0 1-.400 1.900L8.300 10.100a14.400 14.400 0 0 0 5.600 5.600l1.150-1.150a1.800 1.800 0 0 1 1.900-.400c.800.300 1.630.510 2.500.620A1.800 1.800 0 0 1 21 16.600z"/></svg>수위실 전화하기</a><div class="nt" id="nt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="ntx">일과 후에는 수위실로 연락하세요.</span></div></div>
 <div class="cd hide" id="duty"><div class="st" id="d1"></div><div class="nm" id="who"></div><a class="go hide" id="dgo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16.6v2.7a1.800 1.800 0 0 1-2 1.800A17.800 17.800 0 0 1 2.900 5 1.800 1.800 0 0 1 4.700 3h2.700a1.800 1.800 0 0 1 1.800 1.550c.110.870.320 1.700.620 2.500a1.800 1.800 0 0 1-.400 1.900L8.300 10.100a14.400 14.400 0 0 0 5.600 5.600l1.150-1.150a1.800 1.800 0 0 1 1.900-.400c.800.300 1.630.510 2.500.620A1.800 1.800 0 0 1 21 16.600z"/></svg>당직자 전화하기</a></div>
 <a class="bk hide" id="bk" href="go.html">훈련원 와이파이라면 교육생 화면 열기</a>
+<div class="op hide" id="op"></div>
 </main>
 <script>
 (function(){
@@ -31,6 +33,7 @@ main{max-width:560px;margin:0 auto;padding:16px 16px calc(20px + env(safe-area-i
     else E('ntx').textContent = j.live ? '일과 후에는 당직자가 담당합니다.' : '일과 후에는 재택당직자가 담당합니다.'; }
   var q = new URLSearchParams(location.search), b = q.get('back'), k = ''; if (b !== null) { E('bk').href = 'go.html' + (b.charAt(0) === '?' && b.length > 1 ? b + '&' : '?') + 'nosos=1'; E('bk').classList.remove('hide'); }
   try { k = localStorage.getItem('kac_dk') || ''; } catch (e) {}
+  if (q.get('op') === '1') { var x = new Date(Number(k.split('.')[0]) * 1000 - 1000); E('op').innerHTML = k ? '이 폰을 등록했습니다.<br>' + (x.getMonth() + 1) + '월 ' + x.getDate() + '일까지 보입니다.' : '등록하지 못했습니다. 카카오톡에서 다시 열어 주세요.'; E('op').classList.remove('hide'); }
   if (k && window.fetch) fetch('https://catcmaterials.jds0616.workers.dev/duty?k=' + encodeURIComponent(k), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(duty, function(){});
 })();
 </script></body></html>
