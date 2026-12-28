@@ -395,10 +395,18 @@ body{ display:flex; align-items:center; justify-content:center; padding:16px; bo
   var p = new URLSearchParams(location.search);
   if (/^(bus|kakao$)/.test(p.get('menu') || '')) return;   // [S28] 버스 인솔자 링크는 맨 위에서 따로 처리(서버로 안 넘김)
   if (p.get('menu') === 'ceo' || p.get('view') === 'ceo') { location.replace('ceo/' + (p.get('view') === 'ceo' ? 'view.html' : 'ask.html')); return; }   // [M18] 원본 화면을 그대로 뜬 전용 쪽으로   // [K620] CEO와의 대화 — 와이파이 없이도 열림
+  if (p.get('menu') === 'sos') { location.replace('sos.html'); return; }   // [SOS] 긴급 연락 — 와이파이 없이도 열림
+  /* [SOS] 입교 등록한 폰이라는 열쇠(이름 없음)를 이 주소 쪽에 저장하고 바로 돌려보낸다. 돌아갈 곳은 훈련원 내부 주소만 */
+  if (p.get('dk')) { try { if (/^\d{10}\.[0-9a-f]{32}$/.test(p.get('dk'))) localStorage.setItem('kac_dk', p.get('dk')); } catch (e) {} var bk = p.get('back') || ''; if (/^http:\/\/10\.\d{1,3}\.\d{1,3}\.\d{1,3}(:\d+)?\//.test(bk)) { location.replace(bk); return; } p.delete('dk'); p.delete('back'); }
   var to = String(p.get('to') || '');
   if (!/^[A-Za-z0-9_\-]+\.html$/.test(to)) to = 'index.html';     // 같은 폴더의 화면만
   p.delete('to');
+  /* [SOS] 월~목 18시 ~ 다음 날 09시에 훈련원 밖에서 열면 긴급 연락 화면으로(금요일 저녁·주말은 교육생이 없다). 밖인지는 워커가 공인 IP 로 판단하고, 모르면 예전처럼 서버로 넘긴다 */
+  var noSos = p.get('nosos') === '1'; p.delete('nosos');
+  var kst = new Date(Date.now() + 9 * 36e5), kd = kst.getUTCDay(), kh = kst.getUTCHours(), night = (kd >= 1 && kd <= 4 && kh >= 18) || (kd >= 2 && kd <= 5 && kh < 9);
   var qs = p.toString(); qs = qs ? '?' + qs : '';
+  function sosCheck(cell, no){ if (!night || noSos || !window.fetch) return no(); var f = false, end = function(s){ if (f) return; f = true; clearTimeout(tm); if (s) location.replace('sos.html?back=' + encodeURIComponent(qs)); else no(); }, tm = setTimeout(function(){ end(false); }, 2000);
+    fetch('https://catcmaterials.jds0616.workers.dev/duty', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(j){ end(!!(j && j.on && (cell || j.in === false))); }, function(){ end(false); }); }
   function fail(msg){
     document.querySelector('.kl-card').classList.add('err');
     document.getElementById('t').innerHTML = '연결할 수 없어요';
@@ -426,9 +434,9 @@ body{ display:flex; align-items:center; justify-content:center; padding:16px; bo
       if(v.updatedAt && Date.now() - v.updatedAt > 40*60*1000){ fail('강의장 서버가 꺼져 있어요<br>담당 교수님께 알려 주세요'); return; }
       var host = v.ip + (v.port && v.port !== 80 ? ':' + v.port : '');
       // 휴대폰 데이터(LTE·5G)로 접속 중인 게 확실하면 넘기지 않고 와이파이 안내(안드로이드에서만 알 수 있음)
-      try{ var c = navigator.connection; if (c && c.type === 'cellular') { fail('지금 휴대폰 데이터(LTE·5G)로 접속 중이에요<br>와이파이를 켜고 다시 눌러 주세요'); return; } }catch(e){}
+      try{ var c = navigator.connection; if (c && c.type === 'cellular') { sosCheck(true, function(){ fail('지금 휴대폰 데이터(LTE·5G)로 접속 중이에요<br>와이파이를 켜고 다시 눌러 주세요'); }); return; } }catch(e){}
       // [K619] 기다리지 않고 바로 넘김(예전: 와이파이 안내를 읽게 3초 대기). 연결이 안 되면 그때 안내가 보임
-      location.replace('http://' + host + '/' + to + qs);
+      sosCheck(false, function(){ location.replace('http://' + host + '/' + to + qs); });
     }, function(){ if(done) return; done = true; clearTimeout(timer); fail('서버 주소를 불러오지 못했어요<br>잠시 후 다시 눌러 주세요'); });
   }catch(e){ done = true; clearTimeout(timer); fail('잠시 후 다시 눌러 주세요'); }
 })();
