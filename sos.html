@@ -44,5 +44,11 @@ h2{margin:34px 0 8px;font-size:17.5px;line-height:24px;font-weight:700}h2 small{
   try { k = localStorage.getItem('kac_dk') || ''; } catch (e) {}
   if (q.get('op') === '1') { var x = new Date(Number(k.split('.')[0]) * 1000 - 1000); E('op').innerHTML = k ? '이 폰을 등록했습니다.<br>' + (x.getMonth() + 1) + '월 ' + x.getDate() + '일까지 보입니다.' : '등록하지 못했습니다. 카카오톡에서 다시 열어 주세요.'; E('op').classList.remove('hide'); }
   if (k && window.fetch) fetch('https://catcmaterials.jds0616.workers.dev/duty?k=' + encodeURIComponent(k), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(duty, function(){});
+  /* 이 화면을 연 채 강의장 와이파이를 잡고 돌아오면 교육생 화면으로(교수님 12-29 22:12). 처음에 '밖'이었다가 '안'으로 바뀐 때만 — 밖에서 전화하고 돌아온 사람은 그대로 둔다 */
+  var b = q.get('back'), h = 0;
+  if (b !== null && window.fetch) document.addEventListener('visibilitychange', function(){
+    if (document.hidden) { h = Date.now(); return; } if (!h || Date.now() - h < 1500) return; h = 0;
+    setTimeout(function(){ fetch('https://catcmaterials.jds0616.workers.dev/duty', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.in === true) location.replace('go.html' + (b.charAt(0) === '?' ? b : '')); }, function(){}); }, 800);
+  });
 })();
 </script></body></html>
