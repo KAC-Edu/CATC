@@ -386,11 +386,23 @@ body{ display:flex; align-items:center; justify-content:center; padding:16px; bo
 .kl-card.err .kl-ap{ border-color:#bfd3f5; }
 .kl-card.err .kl-retry{ display:block; }
 .kl-card.err .kl-body{ justify-content:flex-start; padding-top:34px; overflow:auto; }
+/* [12-29 13:31] 교육생 화면과 같은 남색 띠 + [다시 연결하기] 맨 아래 고정(교수님) */
+body{ padding:0; background:#f3f7fd; }
+.kl-card{ width:100%; height:100vh; height:100dvh; border:0; border-radius:0; box-shadow:none; }
+.kl-head{ flex:none; gap:0; box-sizing:border-box; height:calc(56px + env(safe-area-inset-top,0px)); padding:env(safe-area-inset-top,0px) 18px 0; background:#15284b; border:0; }
+.kl-head .lg{ flex:none; width:78.5px; height:24px; overflow:hidden; } .kl-head .lg img{ display:block; width:180px; height:24px; max-width:none; }
+.kl-head b{ margin-left:15px; padding-left:15px; border-left:1px solid rgba(255,255,255,.44); line-height:20px; font-size:17px; font-weight:700; color:#fff; }
+.kl-body{ min-height:0; overflow:auto; }
+.kl-wifi, .kl-retry{ max-width:360px; }
+@media (max-height:640px){ .kl-ic{ display:none; } .kl-body{ padding-top:12px; padding-bottom:12px; } .kl-foot{ display:none; } }
+.kl-dock{ display:none; flex:none; padding:10px 20px calc(16px + env(safe-area-inset-bottom,0px)); background:#f3f7fd; border-top:1px solid #dfe8f4; }
+.kl-card.err .kl-dock{ display:block; } .kl-card.err .kl-foot{ display:none; }
+.kl-dock .kl-retry{ margin:8px auto 0; padding:16px; } .kl-dock .kl-hint{ display:block; margin:0; color:#64748b; } .kl-dock .kl-hint br{ display:none; }
 </style>
 </head>
 <body>
 <div class="kl-card">
-  <div class="kl-head"><span class="kl-kac">KAC</span><b>항공기술훈련원</b></div>
+  <div class="kl-head"><span class="lg"><img src="logo.png" alt="한국공항공사"></span><b>항공기술훈련원</b></div>
   <div class="kl-body">
     <div class="kl-ic"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="2" x2="22" y2="22"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></div>
     <div class="kl-title" id="t">Wi-Fi 연결 후<br>이용해 주세요</div>
@@ -404,9 +416,8 @@ body{ display:flex; align-items:center; justify-content:center; padding:16px; bo
       <div class="kl-pw"><div><small>비밀번호 (모두 같음)</small><b id="pw">catc1234</b></div><button type="button" id="pwc">복사</button></div>
     </div>
     <div class="kl-status" id="st"><div class="kl-bar" id="bar"><i></i></div><span>강의장 서버로 연결하는 중…</span></div>
-    <a class="kl-retry" id="retry" href="#">다시 연결하기</a>
-    <div class="kl-hint" id="hint"></div>
   </div>
+  <div class="kl-dock"><div class="kl-hint" id="hint"></div><a class="kl-retry" id="retry" href="#">다시 연결하기</a></div>
   <div class="kl-foot">한국공항공사 · 항공기술훈련원</div>
 </div>
 <script>
@@ -434,7 +445,7 @@ body{ display:flex; align-items:center; justify-content:center; padding:16px; bo
     document.getElementById('t').innerHTML = '연결할 수 없어요';
     document.getElementById('s').innerHTML = msg;
     document.getElementById('wh').textContent = '아래 와이파이 중 하나에 연결해 주세요';
-    document.getElementById('hint').innerHTML = '설정 → Wi-Fi에서 연결한 뒤<br>[다시 연결하기]를 눌러 주세요';
+    document.getElementById('hint').innerHTML = '설정 → Wi-Fi에서 연결한 뒤 눌러 주세요';
     var r = document.getElementById('retry'); r.href = location.href;
   }
   document.getElementById('pwc').onclick = function(){ var b = this, t = document.getElementById('pw').textContent, ok = function(){ b.textContent = '복사됨'; setTimeout(function(){ b.textContent = '복사'; }, 1500); }, old = function(){ var a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;left:-999px;top:0'; document.body.appendChild(a); a.select(); try{ if (document.execCommand('copy')) ok(); }catch(e){} a.remove(); }; try{ navigator.clipboard.writeText(t).then(ok, old); }catch(e){ old(); } };   // [12-29] 와이파이 비밀번호 복사. 비밀번호가 바뀌면 여기와 강사플랫폼 QR 창 두 곳을 고칠 것
