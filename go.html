@@ -361,14 +361,13 @@ body{ display:flex; align-items:center; justify-content:center; padding:16px; bo
 .kl-pw button{ flex:none; height:42px; padding:0 18px; border:0; border-radius:12px; background:#fff; color:#2459c9; font:inherit; font-size:15px; font-weight:800; }
 .kl-aps{ display:flex; flex-direction:column; gap:10px; }
 @media (max-height:760px){ .kl-aps{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:8px; } .kl-aps .bd{ display:none; } .kl-aps .kl-ap{ padding:10px; } .kl-aps .pl{ padding:4px 8px; font-size:11.5px; } .kl-aps .ss{ font-size:14px; letter-spacing:-.4px; } .kl-ic{ width:56px; height:56px; margin-bottom:14px; border-radius:18px; } .kl-ic svg{ width:30px; height:30px; } .kl-wifi{ margin-top:18px; } .kl-card.err .kl-body{ padding-top:20px; } .kl-retry{ margin-top:14px; padding:14px; } }
-/* [12-29] 장소 두 칸 가운데 정렬, 색 블록은 카카오톡 채널 QR 창과 같은 노랑·검정으로 통일 */
+/* [12-29] 장소 두 칸 가운데 정렬 */
 .kl-wifi-h{ text-align:center; padding-left:0; }
 .kl-aps{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .kl-aps .kl-ap{ justify-content:center; text-align:center; padding:12px 4px; }
 .kl-aps .bd{ display:none; }
-.kl-aps .pl, .kl-aps .pl.g{ background:#FEE500; color:#191600; padding:4px 9px; font-size:12px; }
+.kl-aps .pl{ padding:4px 9px; font-size:12px; }
 .kl-aps .ss{ margin-top:5px; font-size:15px; letter-spacing:-.4px; }
-.kl-pw{ background:#FEE500; color:#191600; } .kl-pw small{ color:#4d4600; } .kl-pw button{ background:#191600; color:#fff; }
 .kl-ic{ flex:none; }
 @media (max-height:760px){ .kl-card.err .kl-ic{ margin-bottom:10px; } .kl-foot{ padding:10px 22px 14px; } }
 @media (max-height:700px){ .kl-card.err .kl-ic{ display:none; } .kl-card.err .kl-body{ padding-top:14px; } .kl-wifi{ margin-top:12px; } .kl-hint{ display:none; } }
