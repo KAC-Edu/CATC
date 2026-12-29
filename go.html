@@ -353,6 +353,7 @@ body{ background:#fff; font-family:"Pretendard",-apple-system,"Malgun Gothic","A
 .kl-ap svg{ position:absolute; left:0; top:15px; width:20px; height:20px; }
 .kl-ap .pl{ color:#1d57dd; font-size:17px; line-height:22px; font-weight:700; letter-spacing:-.03em; } .kl-ap svg{ color:#1d57dd; }
 .kl-ap.g .pl, .kl-ap.g svg{ color:#0b7a5c; }
+.kl-ap.v .pl, .kl-ap.v svg{ color:#6b46c1; }
 .kl-ap .ss{ margin-top:6px; font-size:21px; line-height:1.34; font-weight:600; -webkit-user-select:text; user-select:text; }
 .kl-dock{ flex:none; box-sizing:border-box; padding:16px 18px calc(18px + env(safe-area-inset-bottom,0px)); background:#f5f7fb; text-align:center; }
 .kl-status{ display:flex; align-items:center; justify-content:center; gap:9px; font-size:15.5px; line-height:22px; font-weight:700; }
@@ -363,7 +364,8 @@ body{ background:#fff; font-family:"Pretendard",-apple-system,"Malgun Gothic","A
 .kl-card.err .kl-retry{ display:block; } .kl-card.err .kl-status{ display:none; } .kl-card.err .kl-hint{ margin-top:0; }
 .kl-card.err .kl-title{ font-size:25px; } .kl-card.err .kl-sub{ margin-top:8px; font-size:14px; color:#c0341d; font-weight:700; }
 @media (max-width:349px){ .kl-title{ font-size:27px; } .kl-hero svg{ width:156px; height:130px; } .kl-ap .ss{ font-size:19px; } }
-@media (max-height:660px){ .kl-hero{ height:126px; } .kl-hero svg{ width:151px; height:126px; } .kl-title{ font-size:27px; } .kl-in{ padding-top:12px; } .kl-pw{ padding:10px 15px; } .kl-pw b{ font-size:24px; } .kl-wifi-h{ margin-top:14px; padding-bottom:8px; } .kl-ap{ padding-top:10px; padding-bottom:10px; } .kl-ap svg{ top:11px; } .kl-ap .ss{ margin-top:3px; font-size:18px; } .kl-dock{ padding-top:11px; padding-bottom:12px; } }
+@media (max-height:790px){ .kl-hero{ height:126px; } .kl-hero svg{ width:151px; height:126px; } .kl-title{ font-size:27px; } .kl-in{ padding-top:12px; } .kl-pw{ padding:10px 15px; } .kl-pw b{ font-size:24px; } .kl-wifi-h{ margin-top:14px; padding-bottom:8px; } .kl-ap{ padding-top:10px; padding-bottom:10px; } .kl-ap svg{ top:11px; } .kl-ap .ss{ margin-top:3px; font-size:18px; } .kl-dock{ padding-top:11px; padding-bottom:12px; } }
+@media (max-height:690px){ .kl-ap{ padding-top:7px; padding-bottom:7px; } .kl-ap svg{ top:8px; } .kl-ap .ss{ margin-top:1px; line-height:1.28; } .kl-card.err .kl-hero{ height:108px; } .kl-card.err .kl-hero svg{ width:130px; height:108px; } .kl-card.err .kl-retry{ margin-top:8px; padding:13px; } }
 </style>
 </head>
 <body>
@@ -383,9 +385,10 @@ body{ background:#fff; font-family:"Pretendard",-apple-system,"Malgun Gothic","A
     </div>
     <div class="kl-in">
       <div class="kl-pw"><div><small>공통 비밀번호</small><b id="pw">catc1234</b></div><button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 8V6a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v7a3 3 0 0 0 3 3h2"/></svg><span id="pwc">복사</span></button></div>
-      <div class="kl-wifi-h">강의장별 Wi-Fi<span id="wh">두 이름 중 하나 선택</span></div>
+      <div class="kl-wifi-h">강의장별 Wi-Fi<span id="wh">장소에 맞게 하나 선택</span></div>
       <div class="kl-ap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 22S4.5 15.5 4.5 9.7a7.5 7.5 0 0 1 15 0C19.5 15.5 12 22 12 22Z"/><circle cx="12" cy="9.7" r="2.4"/></svg><div class="pl">하늘관 1층 대강당</div><div class="ss">CATC_Hall<br>CATC_Hall_5G</div></div>
       <div class="kl-ap g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 22S4.5 15.5 4.5 9.7a7.5 7.5 0 0 1 15 0C19.5 15.5 12 22 12 22Z"/><circle cx="12" cy="9.7" r="2.4"/></svg><div class="pl">국제동 1층 세미나홀</div><div class="ss">CATC_Seminar<br>CATC_Seminar_5G</div></div>
+      <div class="kl-ap v"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 22S4.5 15.5 4.5 9.7a7.5 7.5 0 0 1 15 0C19.5 15.5 12 22 12 22Z"/><circle cx="12" cy="9.7" r="2.4"/></svg><div class="pl">하늘관 2층 강의실</div><div class="ss">CATC_FreeWiFi_1</div></div>
     </div>
   </div>
   <div class="kl-dock"><div class="kl-status" id="st"><i class="kl-spin"></i>강의장 서버 연결 확인 중</div><div class="kl-hint" id="hint">생활관·식당 와이파이로는 열리지 않습니다</div><a class="kl-retry" id="retry" href="#">다시 연결하기</a></div>
