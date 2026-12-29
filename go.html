@@ -400,7 +400,10 @@ body{ background:#fff; font-family:"Pretendard",-apple-system,"Malgun Gothic","A
   if (/^(bus|kakao$)/.test(p.get('menu') || '')) return;   // [S28] 버스 인솔자 링크는 맨 위에서 따로 처리(서버로 안 넘김)
   if (p.get('menu') === 'ceo' || p.get('view') === 'ceo') { location.replace('ceo/' + (p.get('view') === 'ceo' ? 'view.html' : 'ask.html')); return; }   // [M18] 원본 화면을 그대로 뜬 전용 쪽으로   // [K620] CEO와의 대화 — 와이파이 없이도 열림
   /* [SOS] 입교 등록한 폰이라는 열쇠(이름 없음)를 이 주소 쪽에 저장하고 바로 돌려보낸다. 돌아갈 곳은 훈련원 내부 주소만 */
-  if (p.get('dk')) { try { if (/^\d{10}\.[0-9a-f]{32}$/.test(p.get('dk'))) localStorage.setItem('kac_dk', p.get('dk')); } catch (e) {} var bk = p.get('back') || ''; if (/^http:\/\/10\.\d{1,3}\.\d{1,3}\.\d{1,3}(:\d+)?\//.test(bk)) { location.replace(bk); return; } p.delete('dk'); p.delete('back'); }
+  if (p.get('dk') || p.get('rk')) { try { if (/^\d{10}\.[0-9a-f]{32}$/.test(p.get('dk') || '')) localStorage.setItem('kac_dk', p.get('dk')); if (/^[0-9a-f]{32}$/.test(p.get('rk') || '')) localStorage.setItem('kac_rk', p.get('rk')); } catch (e) {} var bk = p.get('back') || ''; if (/^http:\/\/10\.\d{1,3}\.\d{1,3}\.\d{1,3}(:\d+)?\//.test(bk)) { location.replace(bk); return; } p.delete('dk'); p.delete('rk'); p.delete('back'); }
+  /* [S423] 외출·외박: 외출 중이면 [복귀 완료] 화면(생활관 와이파이·LTE 에서도 됨). 외출 중이 아니면 ret.html 이 noret=1 로 되돌려 보낸다 */
+  var noRet = p.get('noret') === '1'; p.delete('noret');
+  try { if (p.get('menu') === 'outing' && !noRet && /^[0-9a-f]{32}$/.test(localStorage.getItem('kac_rk') || '')) { location.replace('ret.html'); return; } } catch (e) {}
   if (p.get('menu') === 'sos') { location.replace('sos.html' + (p.get('op') === '1' ? '?op=1' : '')); return; }   // [SOS] 긴급 연락 — 와이파이 없이도 열림
   var to = String(p.get('to') || '');
   if (!/^[A-Za-z0-9_\-]+\.html$/.test(to)) to = 'index.html';     // 같은 폴더의 화면만
