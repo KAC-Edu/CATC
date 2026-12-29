@@ -388,7 +388,7 @@ body{ background:#fff; font-family:"Pretendard",-apple-system,"Malgun Gothic","A
       <div class="kl-ap g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 22S4.5 15.5 4.5 9.7a7.5 7.5 0 0 1 15 0C19.5 15.5 12 22 12 22Z"/><circle cx="12" cy="9.7" r="2.4"/></svg><div class="pl">국제동 1층 세미나홀</div><div class="ss">CATC_Seminar<br>CATC_Seminar_5G</div></div>
     </div>
   </div>
-  <div class="kl-dock"><div class="kl-status" id="st"><i class="kl-spin"></i>강의장 서버 연결 확인 중</div><div class="kl-hint" id="hint">휴대폰 설정 → Wi-Fi 연결 → 이 화면으로 복귀</div><a class="kl-retry" id="retry" href="#">다시 연결하기</a></div>
+  <div class="kl-dock"><div class="kl-status" id="st"><i class="kl-spin"></i>강의장 서버 연결 확인 중</div><div class="kl-hint" id="hint">생활관·식당 와이파이로는 열리지 않습니다</div><a class="kl-retry" id="retry" href="#">다시 연결하기</a></div>
 </div>
 <script>
 (function(){
@@ -416,7 +416,6 @@ body{ background:#fff; font-family:"Pretendard",-apple-system,"Malgun Gothic","A
     document.querySelector('.kl-card').classList.add('err');
     document.getElementById('t').innerHTML = '연결할 수 없어요';
     document.getElementById('s').innerHTML = msg;
-    document.getElementById('hint').innerHTML = '휴대폰 설정 → Wi-Fi 연결 → 아래 단추 누르기';
     var r = document.getElementById('retry'); r.href = location.href;
   }
   document.getElementById('pwc').parentNode.onclick = function(){ var b = document.getElementById('pwc'), t = document.getElementById('pw').textContent, ok = function(){ b.textContent = '복사됨'; setTimeout(function(){ b.textContent = '복사'; }, 1500); }, old = function(){ var a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;left:-999px;top:0'; document.body.appendChild(a); a.select(); try{ if (document.execCommand('copy')) ok(); }catch(e){} a.remove(); }; try{ navigator.clipboard.writeText(t).then(ok, old); }catch(e){ old(); } };   // [12-29] 와이파이 비밀번호 복사. 비밀번호가 바뀌면 여기와 강사플랫폼 QR 창 두 곳을 고칠 것
