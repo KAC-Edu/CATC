@@ -354,6 +354,12 @@ body{ display:flex; align-items:center; justify-content:center; padding:16px; bo
 .kl-ap .pl{ font-size:12.5px; font-weight:700; color:#64748b; }
 .kl-ap .ss{ margin-top:2px; font-size:18px; font-weight:900; color:#14284b; letter-spacing:-.2px; }
 .kl-ap .ss em{ font-style:normal; font-weight:700; color:#94a3b8; font-size:13.5px; margin-left:4px; }
+.kl-pw{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:13px 14px 13px 18px; border-radius:16px; background:#2459c9; color:#fff; }
+.kl-pw small{ display:block; font-size:12.5px; font-weight:700; color:#d6e3fb; }
+.kl-pw b{ display:block; margin-top:2px; font-size:22px; font-weight:900; letter-spacing:.02em; -webkit-user-select:text; user-select:text; }
+.kl-pw button{ flex:none; height:42px; padding:0 18px; border:0; border-radius:12px; background:#fff; color:#2459c9; font:inherit; font-size:15px; font-weight:800; }
+.kl-aps{ display:flex; flex-direction:column; gap:10px; }
+@media (max-height:760px){ .kl-aps{ display:grid; grid-template-columns:1fr 1fr; } .kl-aps .bd{ display:none; } .kl-aps .kl-ap{ padding:11px 12px; } .kl-aps .ss{ font-size:16px; } .kl-aps .ss em{ display:none; } .kl-ic{ width:56px; height:56px; margin-bottom:14px; border-radius:18px; } .kl-ic svg{ width:30px; height:30px; } .kl-wifi{ margin-top:18px; } .kl-card.err .kl-body{ padding-top:20px; } .kl-retry{ margin-top:14px; padding:14px; } }
 .kl-no{ color:#e11d48; font-weight:800; }
 .kl-status{ margin-top:22px; display:flex; align-items:center; gap:10px; font-size:13.5px; font-weight:700; color:#94a3b8; }
 .kl-card.err .kl-status{ display:none; }
@@ -380,8 +386,11 @@ body{ display:flex; align-items:center; justify-content:center; padding:16px; bo
     <div class="kl-sub" id="s">강의장 와이파이에서만 열려요<br><span class="kl-no">LTE·5G 데이터로는 안 돼요</span></div>
     <div class="kl-wifi" id="wifi">
       <div class="kl-wifi-h" id="wh">아래 와이파이 중 하나에 연결</div>
+      <div class="kl-aps">
       <div class="kl-ap"><div class="bd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg></div><div class="tx"><div class="pl">하늘관 1층 홀</div><div class="ss">CATC_Hall<em>/ _5G</em></div></div></div>
       <div class="kl-ap"><div class="bd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg></div><div class="tx"><div class="pl">국제동 세미나홀</div><div class="ss">CATC_Seminar<em>/ _5G</em></div></div></div>
+      </div>
+      <div class="kl-pw"><div><small>비밀번호 (모두 같음)</small><b id="pw">catc1234</b></div><button type="button" id="pwc">복사</button></div>
     </div>
     <div class="kl-status" id="st"><div class="kl-bar" id="bar"><i></i></div><span>강의장 서버로 연결하는 중…</span></div>
     <a class="kl-retry" id="retry" href="#">다시 연결하기</a>
@@ -417,6 +426,7 @@ body{ display:flex; align-items:center; justify-content:center; padding:16px; bo
     document.getElementById('hint').innerHTML = '설정 → Wi-Fi에서 연결한 뒤<br>[다시 연결하기]를 눌러 주세요';
     var r = document.getElementById('retry'); r.href = location.href;
   }
+  document.getElementById('pwc').onclick = function(){ var b = this, t = document.getElementById('pw').textContent, ok = function(){ b.textContent = '복사됨'; setTimeout(function(){ b.textContent = '복사'; }, 1500); }, old = function(){ var a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;left:-999px;top:0'; document.body.appendChild(a); a.select(); try{ if (document.execCommand('copy')) ok(); }catch(e){} a.remove(); }; try{ navigator.clipboard.writeText(t).then(ok, old); }catch(e){ old(); } };   // [12-29] 와이파이 비밀번호 복사. 비밀번호가 바뀌면 여기와 강사플랫폼 QR 창 두 곳을 고칠 것
   // 내부 서버에서 직접 열었으면 같은 서버의 화면으로 바로
   if (window.__KAC_LOCAL_SERVER__ || /^[0-9.]+$/.test(location.hostname) || location.hostname === 'localhost') { location.replace(to + qs); return; }
   /* [SOS] 긴급 연락은 서버 주소를 찾기 전에 먼저 본다 — 서버 PC 가 꺼졌거나 주소를 못 읽어도 열리게 */
