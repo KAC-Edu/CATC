@@ -318,7 +318,7 @@ window.__kacCeo = function(isView){
 <meta charset="UTF-8"><meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
-<title>KAC Training Platform</title>
+<title>항공기술훈련원</title>
 <!-- [K-GO 2026-12-17] 카카오 채널 버튼·위젯의 고정 주소 → 강의장 내부 서버(현재 IP)로 넘김.
      내부 서버가 켜질 때 system/localServer 에 자기 IP를 적어 둔다(server.js). 주소 외 정보는 없음.
      사용: go.html?menu=home|car|outing|qna|quiz  → index.html?menu=...
@@ -327,98 +327,68 @@ window.__kacCeo = function(isView){
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
 <!-- [K619] Firebase 라이브러리는 미리 안 읽음 — 주소만 바로 읽고, 안 될 때만 불러옴 -->
 <style>
+/* [S420 2026-12-29 21:42] 와이파이 안내 — 교수님 시안. 되돌리려면 깃허브 950352e 의 go.html */
 html,body{ margin:0; height:100%; }
-body{ display:flex; align-items:center; justify-content:center; padding:16px; box-sizing:border-box; background:#eef3fa;
-  font-family:"Pretendard",-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif; color:#14284b; }
-.kl-card{ width:min(400px,100%); height:min(calc(100dvh - 32px),780px); display:flex; flex-direction:column; box-sizing:border-box;
-  background:linear-gradient(180deg,#ffffff 0%,#ffffff 30%,#f3f7fd 100%); border:1.5px solid #dce6f3; border-radius:30px;
-  box-shadow:0 10px 30px rgba(20,40,75,.06); overflow:hidden; text-align:center; }
-.kl-head{ display:flex; align-items:center; gap:12px; padding:20px 22px; border-bottom:1.5px solid #e6edf6; text-align:left; }
-.kl-kac{ display:inline-flex; align-items:center; justify-content:center; padding:7px 11px; border-radius:10px; background:#e8f0fe; color:#1d4ed8; font-weight:900; font-size:16px; letter-spacing:-.2px; line-height:1; }
-.kl-head b{ font-size:17px; font-weight:800; color:#14284b; }
-.kl-body{ flex:1 1 auto; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; }
-.kl-title{ line-height:1.25; font-size:clamp(28px,8vw,36px); font-weight:900; color:#14284b; letter-spacing:-.03em; }
-.kl-sub{ margin-top:12px; font-size:17px; font-weight:600; color:#475569; line-height:1.6; }
-.kl-bar{ position:relative; width:90px; height:4px; margin:0; border-radius:99px; background:#e2e9f4; overflow:hidden; }
-.kl-bar i{ position:absolute; top:0; bottom:0; width:35%; border-radius:99px; background:#2459c9; animation:klbar 1.3s ease-in-out infinite; }
-@keyframes klbar{ 0%{ left:-35%; } 100%{ left:100%; } }
-.kl-ic{ width:76px; height:76px; border-radius:24px; display:flex; align-items:center; justify-content:center; background:#e8f0fe; color:#2459c9; margin-bottom:22px; }
-.kl-ic svg{ width:40px; height:40px; }
-.kl-ic .off{ display:none; }
-.kl-wifi{ margin-top:26px; width:100%; max-width:330px; display:flex; flex-direction:column; gap:10px; text-align:left; }
-.kl-wifi-h{ font-size:14px; font-weight:800; color:#2459c9; letter-spacing:-.1px; padding-left:2px; }
-.kl-ap{ display:flex; align-items:center; gap:12px; padding:13px 14px; border-radius:16px; background:#fff; border:1.5px solid #dce6f3; box-shadow:0 2px 8px rgba(20,40,75,.04); }
-.kl-ap .bd{ flex:0 0 auto; width:40px; height:40px; border-radius:12px; background:#f1f5fb; color:#2459c9; display:flex; align-items:center; justify-content:center; }
-.kl-ap .bd svg{ width:22px; height:22px; }
-.kl-ap .tx{ min-width:0; }
-.kl-ap .pl{ display:inline-block; padding:4px 10px; border-radius:99px; background:#2459c9; color:#fff; font-size:12.5px; font-weight:800; letter-spacing:-.3px; white-space:nowrap; }
-.kl-ap .pl.g{ background:#0b7a5c; }
-.kl-ap .ss{ margin-top:2px; line-height:1.35; font-size:18px; font-weight:900; color:#14284b; letter-spacing:-.2px; }
-.kl-ap .ss em{ font-style:normal; font-weight:700; color:#94a3b8; font-size:13.5px; margin-left:4px; }
-.kl-pw{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:13px 14px 13px 18px; border-radius:16px; background:#2459c9; color:#fff; }
-.kl-pw small{ display:block; font-size:12.5px; font-weight:700; color:#d6e3fb; }
-.kl-pw b{ display:block; margin-top:2px; font-size:22px; font-weight:900; letter-spacing:.02em; -webkit-user-select:text; user-select:text; }
-.kl-pw button{ flex:none; height:42px; padding:0 18px; border:0; border-radius:12px; background:#fff; color:#2459c9; font:inherit; font-size:15px; font-weight:800; }
-.kl-aps{ display:flex; flex-direction:column; gap:10px; }
-@media (max-height:760px){ .kl-aps{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:8px; } .kl-aps .bd{ display:none; } .kl-aps .kl-ap{ padding:10px; } .kl-aps .pl{ padding:4px 8px; font-size:11.5px; } .kl-aps .ss{ font-size:14px; letter-spacing:-.4px; } .kl-ic{ width:56px; height:56px; margin-bottom:14px; border-radius:18px; } .kl-ic svg{ width:30px; height:30px; } .kl-wifi{ margin-top:18px; } .kl-card.err .kl-body{ padding-top:20px; } .kl-retry{ margin-top:14px; padding:14px; } }
-/* [12-29] 장소 두 칸 가운데 정렬 */
-.kl-wifi-h{ text-align:center; padding-left:0; }
-.kl-aps{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-.kl-aps .kl-ap{ justify-content:center; text-align:center; padding:12px 4px; }
-.kl-aps .bd{ display:none; }
-.kl-aps .pl{ padding:4px 9px; font-size:12px; }
-.kl-aps .ss{ margin-top:5px; font-size:15px; letter-spacing:-.4px; }
-.kl-ic{ flex:none; }
-@media (max-height:760px){ .kl-card.err .kl-ic{ margin-bottom:10px; } .kl-foot{ padding:10px 22px 14px; } }
-@media (max-height:700px){ .kl-card.err .kl-ic{ display:none; } .kl-card.err .kl-body{ padding-top:14px; } .kl-wifi{ margin-top:12px; } .kl-hint{ display:none; } }
-.kl-no{ color:#e11d48; font-weight:800; }
-.kl-status{ margin-top:22px; display:flex; align-items:center; gap:10px; font-size:13.5px; font-weight:700; color:#94a3b8; }
-.kl-card.err .kl-status{ display:none; }
-.kl-hint{ margin-top:14px; font-size:13px; font-weight:600; color:#94a3b8; line-height:1.55; }
-.kl-retry{ display:none; width:100%; max-width:330px; margin-top:20px; padding:16px; border-radius:16px; background:#2459c9; color:#fff; font-size:17px; font-weight:800; text-decoration:none; box-shadow:0 8px 20px rgba(36,89,201,.22); box-sizing:border-box; }
-.kl-retry:active{ transform:scale(.98); }
-.kl-foot{ padding:18px 22px 22px; font-size:14px; font-weight:600; color:#64748b; }
-/* 연결 실패 상태 */
-.kl-card.err .kl-ic{ background:#fff1f2; color:#e11d48; }
-.kl-card.err .kl-ic .on{ display:none; } .kl-card.err .kl-ic .off{ display:block; }
-.kl-card.err .kl-bar{ display:none; }
-.kl-card.err .kl-title{ font-size:clamp(24px,7vw,30px); }
-.kl-card.err .kl-ap{ border-color:#bfd3f5; }
-.kl-card.err .kl-retry{ display:block; }
-.kl-card.err .kl-body{ justify-content:flex-start; padding-top:34px; overflow:auto; }
-/* [12-29 13:31] 교육생 화면과 같은 남색 띠 + [다시 연결하기] 맨 아래 고정(교수님) */
-body{ padding:0; background:#f3f7fd; }
-.kl-card{ width:100%; height:100vh; height:100dvh; border:0; border-radius:0; box-shadow:none; }
-.kl-head{ flex:none; gap:0; box-sizing:border-box; height:calc(56px + env(safe-area-inset-top,0px)); padding:env(safe-area-inset-top,0px) 18px 0; background:#15284b; border:0; }
+body{ background:#fff; font-family:"Pretendard",-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif; color:#14284b; -webkit-text-size-adjust:100%; }
+.kl-card{ width:100%; max-width:480px; height:100vh; height:100dvh; margin:0 auto; display:flex; flex-direction:column; overflow:hidden; }
+.kl-head{ flex:none; display:flex; align-items:center; box-sizing:border-box; height:calc(56px + env(safe-area-inset-top,0px)); padding:env(safe-area-inset-top,0px) 18px 0; background:#15284b; }
 .kl-head .lg{ flex:none; width:78.5px; height:24px; overflow:hidden; } .kl-head .lg img{ display:block; width:180px; height:24px; max-width:none; }
 .kl-head b{ margin-left:15px; padding-left:15px; border-left:1px solid rgba(255,255,255,.44); line-height:20px; font-size:17px; font-weight:700; color:#fff; }
-.kl-body{ min-height:0; overflow:auto; }
-.kl-wifi, .kl-retry{ max-width:360px; }
-@media (max-height:640px){ .kl-ic{ display:none; } .kl-body{ padding-top:12px; padding-bottom:12px; } .kl-foot{ display:none; } }
-.kl-dock{ display:none; flex:none; padding:10px 20px calc(16px + env(safe-area-inset-bottom,0px)); background:#f3f7fd; border-top:1px solid #dfe8f4; }
-.kl-card.err .kl-dock{ display:block; } .kl-card.err .kl-foot{ display:none; }
-.kl-dock .kl-retry{ margin:8px auto 0; padding:16px; } .kl-dock .kl-hint{ display:block; margin:0; color:#64748b; } .kl-dock .kl-hint br{ display:none; }
+.kl-body{ flex:1 1 auto; min-height:0; overflow:auto; }
+.kl-hero{ position:relative; box-sizing:border-box; height:150px; padding:0 18px; display:flex; flex-direction:column; justify-content:center; overflow:hidden; background:linear-gradient(120deg,#e9f3ff,#dde9fe); }
+.kl-hero svg{ position:absolute; right:0; bottom:0; width:180px; height:150px; }
+.kl-title{ position:relative; font-size:31px; line-height:1.2; font-weight:800; letter-spacing:-.04em; }
+.kl-sub{ position:relative; margin-top:11px; font-size:15px; line-height:1.4; font-weight:600; letter-spacing:-.02em; color:#53627c; }
+.kl-no{ color:#c0341d; font-weight:800; }
+.kl-in{ padding:16px 18px 18px; }
+.kl-pw{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 17px; border-radius:18px; background:#eaf2ff; }
+.kl-pw small{ display:block; font-size:14px; font-weight:600; color:#3d4f70; }
+.kl-pw b{ display:block; margin-top:2px; font-size:28px; line-height:1.2; font-weight:700; -webkit-user-select:text; user-select:text; }
+.kl-pw button{ flex:none; display:flex; align-items:center; gap:7px; height:46px; padding:0 16px; border:0; border-radius:12px; background:#1d57dd; color:#fff; font:inherit; font-size:16px; font-weight:700; }
+.kl-pw button svg{ width:18px; height:18px; }
+.kl-wifi-h{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-top:22px; padding-bottom:11px; border-bottom:1px solid #dfe5ee; font-size:18px; font-weight:700; letter-spacing:-.02em; }
+.kl-wifi-h span{ font-size:13.5px; font-weight:500; color:#53627c; }
+.kl-ap{ position:relative; padding:14px 0 14px 27px; }
+.kl-ap + .kl-ap{ border-top:1px solid #dfe5ee; }
+.kl-ap svg{ position:absolute; left:0; top:15px; width:20px; height:20px; }
+.kl-ap .pl{ color:#1d57dd; font-size:17px; line-height:22px; font-weight:700; letter-spacing:-.03em; } .kl-ap svg{ color:#1d57dd; }
+.kl-ap.g .pl, .kl-ap.g svg{ color:#0b7a5c; }
+.kl-ap .ss{ margin-top:6px; font-size:21px; line-height:1.34; font-weight:600; -webkit-user-select:text; user-select:text; }
+.kl-dock{ flex:none; box-sizing:border-box; padding:16px 18px calc(18px + env(safe-area-inset-bottom,0px)); background:#f5f7fb; text-align:center; }
+.kl-status{ display:flex; align-items:center; justify-content:center; gap:9px; font-size:15.5px; line-height:22px; font-weight:700; }
+.kl-spin{ width:13px; height:13px; border:2.5px solid #cfdcf6; border-top-color:#1d57dd; border-radius:50%; animation:klspin .9s linear infinite; }
+@keyframes klspin{ to{ transform:rotate(360deg); } }
+.kl-hint{ margin-top:7px; font-size:14px; line-height:1.4; font-weight:500; letter-spacing:-.02em; color:#53627c; }
+.kl-retry{ display:none; margin-top:11px; padding:15px; border-radius:14px; background:#1d57dd; color:#fff; font-size:17px; font-weight:700; text-decoration:none; }
+.kl-card.err .kl-retry{ display:block; } .kl-card.err .kl-status{ display:none; } .kl-card.err .kl-hint{ margin-top:0; }
+.kl-card.err .kl-title{ font-size:25px; } .kl-card.err .kl-sub{ margin-top:8px; font-size:14px; color:#c0341d; font-weight:700; }
+@media (max-width:349px){ .kl-title{ font-size:27px; } .kl-hero svg{ width:156px; height:130px; } .kl-ap .ss{ font-size:19px; } }
+@media (max-height:660px){ .kl-hero{ height:126px; } .kl-hero svg{ width:151px; height:126px; } .kl-title{ font-size:27px; } .kl-in{ padding-top:12px; } .kl-pw{ padding:10px 15px; } .kl-pw b{ font-size:24px; } .kl-wifi-h{ margin-top:14px; padding-bottom:8px; } .kl-ap{ padding-top:10px; padding-bottom:10px; } .kl-ap svg{ top:11px; } .kl-ap .ss{ margin-top:3px; font-size:18px; } .kl-dock{ padding-top:11px; padding-bottom:12px; } }
 </style>
 </head>
 <body>
 <div class="kl-card">
   <div class="kl-head"><span class="lg"><img src="logo.png" alt="한국공항공사"></span><b>항공기술훈련원</b></div>
   <div class="kl-body">
-    <div class="kl-ic"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="2" x2="22" y2="22"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></div>
-    <div class="kl-title" id="t">Wi-Fi 연결 후<br>이용해 주세요</div>
-    <div class="kl-sub" id="s">강의장 와이파이에서만 열려요<br><span class="kl-no">LTE·5G 데이터로는 안 돼요</span></div>
-    <div class="kl-wifi" id="wifi">
-      <div class="kl-wifi-h" id="wh">아래 와이파이 중 하나에 연결</div>
-      <div class="kl-aps">
-      <div class="kl-ap"><div class="bd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg></div><div class="tx"><div class="pl">하늘관 1층 대강당</div><div class="ss">CATC_Hall<br>CATC_Hall_5G</div></div></div>
-      <div class="kl-ap"><div class="bd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg></div><div class="tx"><div class="pl g">국제동 1층 세미나홀</div><div class="ss">CATC_Seminar<br>CATC_Seminar_5G</div></div></div>
-      </div>
-      <div class="kl-pw"><div><small>비밀번호 (모두 같음)</small><b id="pw">catc1234</b></div><button type="button" id="pwc">복사</button></div>
+    <div class="kl-hero">
+      <svg viewBox="0 0 180 150" aria-hidden="true"><circle cx="122" cy="76" r="57" fill="#f1f7ff"/><path d="M22 150Q42 126 70 126L180 150Z" fill="#cbe1ff"/><path d="M130 122Q150 99 180 100V150H130Z" fill="#cbe1ff"/>
+      <path d="M61 150V134Q80 109 112 109H128V150Z" fill="#a8cdf8" stroke="#fff" stroke-width="4"/><path d="M76 120V150M86 114V150M97 111V150M108 110V150M66 138H122" stroke="#d9eaff" stroke-width="1.2"/>
+      <rect x="156" y="120" width="24" height="30" fill="#78abee"/><path d="M160 125H180M160 131H180M160 138H180" stroke="#fff" stroke-width="2.6"/>
+      <path d="M120 98H128V150H118Z" fill="#d2e6ff"/><path d="M128 98H138L140 150H128Z" fill="#92b8f5"/>
+      <rect x="115" y="69" width="28" height="7" fill="#2f62be"/><path d="M108 78H150L143 98H115Z" fill="#2c6cd8"/><path d="M107 86H151M111 95H147M118 79L122 97M129 79V97M139 79L136 97" stroke="#fff" stroke-width="1.8"/><rect x="105" y="75" width="48" height="6" rx="3" fill="#74a5f3"/>
+      <g fill="none" stroke="#1d57dd" stroke-width="5.6" stroke-linecap="round"><path d="M104 36Q129 15 154 36"/><path d="M112 46Q129 32 146 46"/><path d="M121 55Q129 48 137 55"/></g><circle cx="129" cy="63" r="3.4" fill="#1d57dd"/>
+      <path d="M100 44C101 46 97 52 92 57L95 72L91 75L85 62L76 70L77 77L74 79L71 72L63 68L66 65L73 66L81 57L68 49L71 46L87 51C92 46 98 42 100 44Z" fill="#659df2"/><path d="M33 107Q58 102 73 80" fill="none" stroke="#7ba8ea" stroke-width="1.5" stroke-dasharray="4 4"/></svg>
+      <div class="kl-title" id="t">강의장 Wi-Fi<br>연결 필요</div>
+      <div class="kl-sub" id="s">LTE·5G <span class="kl-no">접속 불가</span></div>
     </div>
-    <div class="kl-status" id="st"><div class="kl-bar" id="bar"><i></i></div><span>강의장 서버로 연결하는 중…</span></div>
+    <div class="kl-in">
+      <div class="kl-pw"><div><small>공통 비밀번호</small><b id="pw">catc1234</b></div><button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 8V6a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v7a3 3 0 0 0 3 3h2"/></svg><span id="pwc">복사</span></button></div>
+      <div class="kl-wifi-h">강의장별 Wi-Fi<span id="wh">두 이름 중 하나 선택</span></div>
+      <div class="kl-ap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 22S4.5 15.5 4.5 9.7a7.5 7.5 0 0 1 15 0C19.5 15.5 12 22 12 22Z"/><circle cx="12" cy="9.7" r="2.4"/></svg><div class="pl">하늘관 1층 대강당</div><div class="ss">CATC_Hall<br>CATC_Hall_5G</div></div>
+      <div class="kl-ap g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 22S4.5 15.5 4.5 9.7a7.5 7.5 0 0 1 15 0C19.5 15.5 12 22 12 22Z"/><circle cx="12" cy="9.7" r="2.4"/></svg><div class="pl">국제동 1층 세미나홀</div><div class="ss">CATC_Seminar<br>CATC_Seminar_5G</div></div>
+    </div>
   </div>
-  <div class="kl-dock"><div class="kl-hint" id="hint"></div><a class="kl-retry" id="retry" href="#">다시 연결하기</a></div>
-  <div class="kl-foot">한국공항공사 · 항공기술훈련원</div>
+  <div class="kl-dock"><div class="kl-status" id="st"><i class="kl-spin"></i>강의장 서버 연결 확인 중</div><div class="kl-hint" id="hint">휴대폰 설정 → Wi-Fi 연결 → 이 화면으로 복귀</div><a class="kl-retry" id="retry" href="#">다시 연결하기</a></div>
 </div>
 <script>
 (function(){
@@ -440,15 +410,16 @@ body{ padding:0; background:#f3f7fd; }
   var mine = false; try { mine = Number(String(localStorage.getItem('kac_dk') || '').split('.')[0]) * 1000 > Date.now(); } catch (e) {}
   function sosCheck(cell, no){ if (!night || noSos || !mine || !window.fetch) return no(); var f = false, end = function(s){ if (f) return; f = true; clearTimeout(tm); if (s) location.replace('sos.html?back=' + encodeURIComponent(qs)); else no(); }, tm = setTimeout(function(){ end(false); }, 2000);
     fetch('https://catcmaterials.jds0616.workers.dev/duty', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(j){ end(!!(j && j.on && (cell || j.in === false))); }, function(){ end(false); }); }
+  /* [S420] 설정에서 와이파이를 바꾸고 이 화면으로 돌아오면 스스로 다시 연결해 본다 */
+  var hid = 0; document.addEventListener('visibilitychange', function(){ if (document.hidden) { hid = Date.now(); return; } if (hid && Date.now() - hid > 1500) location.reload(); });
   function fail(msg){
     document.querySelector('.kl-card').classList.add('err');
     document.getElementById('t').innerHTML = '연결할 수 없어요';
     document.getElementById('s').innerHTML = msg;
-    document.getElementById('wh').textContent = '아래 와이파이 중 하나에 연결해 주세요';
-    document.getElementById('hint').innerHTML = '설정 → Wi-Fi에서 연결한 뒤 눌러 주세요';
+    document.getElementById('hint').innerHTML = '휴대폰 설정 → Wi-Fi 연결 → 아래 단추 누르기';
     var r = document.getElementById('retry'); r.href = location.href;
   }
-  document.getElementById('pwc').onclick = function(){ var b = this, t = document.getElementById('pw').textContent, ok = function(){ b.textContent = '복사됨'; setTimeout(function(){ b.textContent = '복사'; }, 1500); }, old = function(){ var a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;left:-999px;top:0'; document.body.appendChild(a); a.select(); try{ if (document.execCommand('copy')) ok(); }catch(e){} a.remove(); }; try{ navigator.clipboard.writeText(t).then(ok, old); }catch(e){ old(); } };   // [12-29] 와이파이 비밀번호 복사. 비밀번호가 바뀌면 여기와 강사플랫폼 QR 창 두 곳을 고칠 것
+  document.getElementById('pwc').parentNode.onclick = function(){ var b = document.getElementById('pwc'), t = document.getElementById('pw').textContent, ok = function(){ b.textContent = '복사됨'; setTimeout(function(){ b.textContent = '복사'; }, 1500); }, old = function(){ var a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;left:-999px;top:0'; document.body.appendChild(a); a.select(); try{ if (document.execCommand('copy')) ok(); }catch(e){} a.remove(); }; try{ navigator.clipboard.writeText(t).then(ok, old); }catch(e){ old(); } };   // [12-29] 와이파이 비밀번호 복사. 비밀번호가 바뀌면 여기와 강사플랫폼 QR 창 두 곳을 고칠 것
   // 내부 서버에서 직접 열었으면 같은 서버의 화면으로 바로
   if (window.__KAC_LOCAL_SERVER__ || /^[0-9.]+$/.test(location.hostname) || location.hostname === 'localhost') { location.replace(to + qs); return; }
   /* [SOS] 긴급 연락은 서버 주소를 찾기 전에 먼저 본다 — 서버 PC 가 꺼졌거나 주소를 못 읽어도 열리게 */
