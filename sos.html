@@ -19,6 +19,8 @@ h2{margin:34px 0 8px;font-size:17.5px;line-height:24px;font-weight:700}h2 small{
 .nt{margin:12px 0 16px;font-size:14px;line-height:20px;font-weight:500;color:#5b6a83}
 .op{margin:0 18px 14px;padding:14px;border-radius:14px;background:#e3f6ec;color:#0b6b45;font-size:15px;font-weight:700;text-align:center;line-height:1.5}
 @media (max-height:680px){.ld{padding:14px 18px 15px}.rw{min-height:52px}h2{margin:16px 0 2px}#guard{padding:8px 0}.nt{margin:9px 0 10px}}
+@media (min-height:681px) and (max-height:780px){.in h2{margin-top:20px;margin-bottom:2px}.in #guard{padding:11px 0}}
+.go{display:block;margin:auto 18px 0;height:52px;border-radius:15px;background:#1f57dd;color:#fff;font-size:17px;line-height:52px;font-weight:700;text-align:center;text-decoration:none}.go:not(.hide)+.wy{margin-top:12px}
 .wy{margin:auto 18px 20px;text-align:center;font-size:14px;line-height:20px;font-weight:500;color:#5b6a83}
 .hide{display:none!important}
 </style></head><body>
@@ -34,7 +36,8 @@ h2{margin:34px 0 8px;font-size:17.5px;line-height:24px;font-weight:700}h2 small{
 <div class="rw hp"><i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V6.500A1.500 1.500 0 0 1 6.500 5h11A1.500 1.500 0 0 1 19 6.500V21M3 21h18M10 21v-4h4v4M12 8v5M9.500 10.500h5"/></svg></i><div class="tx"><b>현대병원</b><small>25분 · 골절</small></div><a class="ib ln" href="https://map.kakao.com/link/to/10922059" aria-label="현대병원 길찾기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.2 20.5 3.5 12.8 20.5 10.9 13.1z"/></svg></a><a class="ib" href="tel:0432372114" aria-label="현대병원 응급실 전화"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16.6v2.7a1.8 1.8 0 0 1-2 1.8A17.8 17.8 0 0 1 2.9 5 1.8 1.8 0 0 1 4.7 3h2.7a1.8 1.8 0 0 1 1.8 1.55c.11.87.32 1.7.62 2.5a1.8 1.8 0 0 1-.4 1.9L8.3 10.1a14.4 14.4 0 0 0 5.6 5.6l1.15-1.15a1.8 1.8 0 0 1 1.9-.4c.8.3 1.63.51 2.5.62A1.8 1.8 0 0 1 21 16.6z"/></svg></a></div>
 <p class="nt">출발 전에 전화로 진료가 되는지 확인하세요</p></div>
 <div class="op hide" id="op"></div>
-<p class="wy">월~목 18시부터 다음 날 09시까지는<br>강의장 와이파이 밖에서 이 화면이 열립니다</p>
+<a class="go hide" id="go">교육생 화면 열기</a>
+<p class="wy">월~목 18시~다음 날 07시에 먼저 열리는 화면입니다</p>
 </main>
 <script>
 (function(){
@@ -44,11 +47,15 @@ h2{margin:34px 0 8px;font-size:17.5px;line-height:24px;font-weight:700}h2 small{
   try { k = localStorage.getItem('kac_dk') || ''; } catch (e) {}
   if (q.get('op') === '1') { var x = new Date(Number(k.split('.')[0]) * 1000 - 1000); E('op').innerHTML = k ? '이 폰을 등록했습니다.<br>' + (x.getMonth() + 1) + '월 ' + x.getDate() + '일까지 보입니다.' : '등록하지 못했습니다. 카카오톡에서 다시 열어 주세요.'; E('op').classList.remove('hide'); }
   if (k && window.fetch) fetch('https://catcmaterials.jds0616.workers.dev/duty?k=' + encodeURIComponent(k), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(duty, function(){});
-  /* 이 화면을 연 채 강의장 와이파이를 잡고 돌아오면 교육생 화면으로(교수님 12-29 22:12). 처음에 '밖'이었다가 '안'으로 바뀐 때만 — 밖에서 전화하고 돌아온 사람은 그대로 둔다 */
+  /* [S422] 훈련원 안이면 [교육생 화면 열기]를 보인다(교수님 12-29 22:23). 밖에서는 눌러도 안 열리므로 숨기고, 와이파이를 바꾸고 돌아오면 다시 본다 */
   var b = q.get('back'), h = 0;
-  if (b !== null && window.fetch) document.addEventListener('visibilitychange', function(){
-    if (document.hidden) { h = Date.now(); return; } if (!h || Date.now() - h < 1500) return; h = 0;
-    setTimeout(function(){ fetch('https://catcmaterials.jds0616.workers.dev/duty', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.in === true) location.replace('go.html' + (b.charAt(0) === '?' ? b : '')); }, function(){}); }, 800);
-  });
+  function go(v){ E('go').classList.toggle('hide', !v); document.body.classList.toggle('in', !!v); }
+  if (b !== null) {
+    E('go').href = 'go.html' + (b.charAt(0) === '?' && b.length > 1 ? b + '&' : '?') + 'nosos=1'; go(q.get('in') === '1');
+    if (window.fetch) document.addEventListener('visibilitychange', function(){
+      if (document.hidden) { h = Date.now(); return; } if (!h || Date.now() - h < 1500) return; h = 0;
+      setTimeout(function(){ fetch('https://catcmaterials.jds0616.workers.dev/duty', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(j){ if (j) go(j.in === true); }, function(){}); }, 800);
+    });
+  }
 })();
 </script></body></html>

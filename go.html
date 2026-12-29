@@ -405,14 +405,14 @@ body{ background:#fff; font-family:"Pretendard",-apple-system,"Malgun Gothic","A
   var to = String(p.get('to') || '');
   if (!/^[A-Za-z0-9_\-]+\.html$/.test(to)) to = 'index.html';     // 같은 폴더의 화면만
   p.delete('to');
-  /* [SOS] 월~목 18시 ~ 다음 날 09시에 훈련원 밖에서 열면 긴급 연락 화면으로(금요일 저녁·주말은 교육생이 없다). 밖인지는 워커가 공인 IP 로 판단하고, 모르면 예전처럼 서버로 넘긴다 */
+  /* [SOS] 월~목 18시 ~ 다음 날 07시(출결 전, 교수님 12-29 22:23)에 훈련원 밖에서 열면 긴급 연락 화면으로(금요일 저녁·주말은 교육생이 없다). [S422] 훈련원 안에서는 [입교/출석]만 긴급 연락 화면이 먼저 나오고 거기서 [교육생 화면 열기]로 간다. 질문·퀴즈·외출 등은 안에서 예전처럼 바로 열린다. 밖인지는 워커가 공인 IP 로 판단하고, 모르면 예전처럼 서버로 넘긴다 */
   var noSos = p.get('nosos') === '1'; p.delete('nosos');
-  var kst = new Date(Date.now() + 9 * 36e5), kd = kst.getUTCDay(), kh = kst.getUTCHours(), night = (kd >= 1 && kd <= 4 && kh >= 18) || (kd >= 2 && kd <= 5 && kh < 9);
+  var kst = new Date(Date.now() + 9 * 36e5), kd = kst.getUTCDay(), kh = kst.getUTCHours(), night = (kd >= 1 && kd <= 4 && kh >= 18) || (kd >= 2 && kd <= 5 && kh < 7);
   var qs = p.toString(); qs = qs ? '?' + qs : '';
   /* 지금 교육 중인 교육생 폰에서만(교수님 12-29). 열쇠는 입교 등록한 폰이 교육생 화면을 열 때 받고, 과정이 끝난 다음 날 만료된다 */
   var mine = false; try { mine = Number(String(localStorage.getItem('kac_dk') || '').split('.')[0]) * 1000 > Date.now(); } catch (e) {}
-  function sosCheck(cell, no){ if (!night || noSos || !mine || !window.fetch) return no(); var f = false, end = function(s){ if (f) return; f = true; clearTimeout(tm); if (s) location.replace('sos.html?back=' + encodeURIComponent(qs)); else no(); }, tm = setTimeout(function(){ end(false); }, 2000);
-    fetch('https://catcmaterials.jds0616.workers.dev/duty', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(j){ end(!!(j && j.on && (cell || j.in === false))); }, function(){ end(false); }); }
+  function sosCheck(cell, no){ if (!night || noSos || !mine || !window.fetch) return no(); var f = false, end = function(s){ if (f) return; f = true; clearTimeout(tm); if (s) location.replace('sos.html?back=' + encodeURIComponent(qs) + (s === 2 ? '&in=1' : '')); else no(); }, tm = setTimeout(function(){ end(false); }, 2000);
+    fetch('https://catcmaterials.jds0616.workers.dev/duty', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(j){ var hm = (p.get('menu') || 'home') === 'home' && to === 'index.html'; end(j && j.on ? (cell || j.in === false ? 1 : j.in === true && hm ? 2 : 0) : 0); }, function(){ end(false); }); }
   /* [S420] 설정에서 와이파이를 바꾸고 이 화면으로 돌아오면 스스로 다시 연결해 본다 */
   var hid = 0; document.addEventListener('visibilitychange', function(){ if (document.hidden) { hid = Date.now(); return; } if (hid && Date.now() - hid > 1500) location.reload(); });
   function fail(msg){
