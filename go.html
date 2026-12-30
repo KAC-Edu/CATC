@@ -426,7 +426,12 @@ body{ background:#fff; font-family:"Pretendard",-apple-system,"Apple SD Gothic N
   var isCell = false; try { isCell = !!(navigator.connection && navigator.connection.type === 'cellular'); } catch (e) {}
   sosCheck(isCell, function(){
   var done = false;
-  var timer = setTimeout(function(){ if(!done){ done = true; fail('인터넷 연결을 확인한 뒤<br>다시 눌러 주세요'); } }, 10000);
+  /* [S477] 지난번에 찾은 서버 주소를 폰에 기억해 두고, 다음부터는 주소를 찾기 전에 바로 그 주소로 넘긴다(교수님 12-30 17:20: 와이파이가 잡혀 있으면 기다릴 까닭이 없음).
+     주소 찾기는 뒤에서 계속 하고, 주소가 바뀌었으면 새 주소로 다시 넘긴다. 와이파이 밖이면 넘어가지 못하고 이 안내 화면이 그대로 남는다(전과 같음) */
+  var went = '';
+  try{ var c0 = navigator.connection, ck = JSON.parse(localStorage.getItem('kac_srv') || 'null');
+    if (ck && ck.h && /^[0-9.:]+$/.test(ck.h) && Date.now() - ck.t < 14 * 864e5 && !(c0 && c0.type === 'cellular')) { went = ck.h; location.replace('http://' + went + '/' + to + qs); } }catch(e){}
+  var timer = setTimeout(function(){ if(!done){ done = true; if (!went) fail('인터넷 연결을 확인한 뒤<br>다시 눌러 주세요'); } }, 10000);
   try{
     // [K619] Firebase 라이브러리 대신 주소 한 줄만 바로 읽음(더 빠름)
     var viaRest = fetch('https://catcqna-default-rtdb.firebaseio.com/system/localServer.json', { cache: 'no-store' }).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(v){ if(!v || !v.ip) throw 0; return v; });
@@ -435,7 +440,9 @@ body{ background:#fff; font-family:"Pretendard",-apple-system,"Apple SD Gothic N
       (function nx(){ if(i >= L.length){ try{ firebase.database().ref('system/localServer').once('value').then(function(s){ ok(s.val()); }, no); }catch(e){ no(e); } return; }
         var sc = document.createElement('script'); sc.src = L[i++]; sc.onload = nx; sc.onerror = no; document.head.appendChild(sc); })();
     }); };
-    viaRest.catch(viaSdk).then(function(v){
+    /* [S477] 두 길을 한꺼번에 묻고 먼저 답한 쪽을 쓴다(전에는 첫 길이 거절된 뒤에야 둘째 길을 시작해 1~2초 더 걸렸음) */
+    var both = new Promise(function(ok, no){ var n = 0, last, one = function(v){ if (v && v.ip) return ok(v); last = v; if (++n === 2) ok(last); }, bad = function(){ if (++n === 2) no(); }; viaRest.then(one, bad); viaSdk().then(one, bad); });
+    both.then(function(v){
       if(done) return; done = true; clearTimeout(timer);
       v = v || {};
       if(!v.ip){ fail('강의장 서버가 아직 준비되지 않았어요<br>담당 교수님께 알려 주세요'); return; }
@@ -444,8 +451,9 @@ body{ background:#fff; font-family:"Pretendard",-apple-system,"Apple SD Gothic N
       // 휴대폰 데이터(LTE·5G)로 접속 중인 게 확실하면 넘기지 않고 와이파이 안내(안드로이드에서만 알 수 있음)
       try{ var c = navigator.connection; if (c && c.type === 'cellular') { fail('지금 휴대폰 데이터(LTE·5G)로 접속 중이에요<br>와이파이를 켜고 다시 눌러 주세요'); return; } }catch(e){}
       // [K619] 기다리지 않고 바로 넘김(예전: 와이파이 안내를 읽게 3초 대기). 연결이 안 되면 그때 안내가 보임
-      location.replace('http://' + host + '/' + to + qs);
-    }, function(){ if(done) return; done = true; clearTimeout(timer); fail('서버 주소를 불러오지 못했어요<br>잠시 후 다시 눌러 주세요'); });
+      try{ localStorage.setItem('kac_srv', JSON.stringify({ h: host, t: Date.now() })); }catch(e){}
+      if (went !== host) location.replace('http://' + host + '/' + to + qs);
+    }, function(){ if(done) return; done = true; clearTimeout(timer); if (went) return; fail('서버 주소를 불러오지 못했어요<br>잠시 후 다시 눌러 주세요'); });
   }catch(e){ done = true; clearTimeout(timer); fail('잠시 후 다시 눌러 주세요'); }
   });
 })();
