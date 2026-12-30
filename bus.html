@@ -274,7 +274,7 @@ body.S{--navy:#121f35;--blue:#215ae7;--gray:#55647a;background:#f3f5f9;padding:0
 .S .sky{background:#e0e9ff}.S .sky .eb{color:#1f4bb0}.S .amber{background:#ffebce}.S .amber .eb,.S .amber h1{color:#934600}.S .rose{background:#fde3e3}.S .rose .eb,.S .rose h1{color:#b3252d}
 .S .done{background:#0f7a53;padding:24px 21px 26px}.S .done .eb,.S .done h1,.S .done p{color:#fff}.S .done .eb{font-size:19px;font-weight:800}.S .done .eb svg{width:25px;height:25px}.S .done h1{font-size:clamp(58px,19vw,76px);font-weight:900;line-height:1.12;margin:8px 0 10px}.S .done p{font-size:clamp(13.5px,4.1vw,16px);font-weight:600}
 .S .pp,.S .box.cd{background:#fff;border:0;border-radius:20px;padding:18px;margin-bottom:0;box-shadow:0 2px 5px rgba(20,36,65,.03)}.S .ph{display:flex;align-items:center;justify-content:space-between;padding-bottom:13px;border-bottom:1px solid #e1e7ef}.S .ph b{font-size:18px;font-weight:800}.S .ph span{font-size:14px;color:var(--gray);font-weight:600}
-.S .pn{padding-top:15px;font-size:clamp(18px,5.4vw,21px);font-weight:800;min-width:0}.S .pn .cnm i{font-size:1em}.S .pr{display:flex;gap:10px;margin-top:13px;font-size:15px}.S .pr span{color:var(--gray);font-weight:600;flex:none}.S .pr b{text-align:left;min-width:0}
+.S .pn{padding-top:15px;font-size:clamp(18px,5.4vw,21px);font-weight:800;min-width:0}.S .pn .cnm i{font-size:1em}.S .pr{display:flex;gap:10px;margin-top:13px;font-size:15px}.S .pr span{color:var(--gray);font-weight:600;flex:none}.S .pr b{text-align:left;min-width:0}.S .top .tdy{flex:none;margin-left:auto;padding-left:10px;font-size:14.5px;font-weight:600;color:rgba(255,255,255,.8);white-space:nowrap}.S .top b{flex:0 1 auto}.p3 .pr{margin-top:0;padding:13px 0;border-bottom:1px solid #e1e7ef;align-items:baseline;font-size:16px}.p3 .pr:first-child{padding-top:2px}.p3 .pr:last-child{border-bottom:0;padding-bottom:2px}.p3 .pr span{width:92px}.p3 .pr b{font-weight:800;word-break:keep-all}.p3 .pr:first-child b{font-size:18px}
 .S .link{margin:8px 0 0;padding:10px;align-self:flex-start;font-size:16px}.S .tray{margin-top:auto;padding-top:18px}.S .tray .btn{margin:0}.S .btn{border-radius:16px;font-weight:800}
 .S .gcard,.S .hit{border:1.5px solid #c9d4e4;border-radius:16px}.S .hitT{margin-top:18px}.S .foot{margin-top:16px}.S #hits{flex:none}
 </style>
@@ -497,11 +497,12 @@ body.S{--navy:#121f35;--blue:#215ae7;--gray:#55647a;background:#f3f5f9;padding:0
           : !got ? card('sky','bus','확인 중', '탑승 정보를 확인하고 있어요', '잠시만 기다려 주세요.')
           : card('sky','bus', as?'탑승 전':'탑승 전 · 호차 배정 전', my+'에 탑승해 주세요', '탑승할 때 버스에 붙은 QR을 찍어 주세요.', SB('버스 QR 찍기')))
         + (isLd && got ? '<button class="btn lt" id="tmBtn" style="margin-top:12px;display:flex;align-items:center;justify-content:center;gap:9px">'+ic('bus')+'<span>조별 탑승 확인</span></button>' : '')   /* [S490] 조장만: 내 호차 QR 보여 주기 + 우리 조 탑승 확인(교수님 12-30 18:14~18:16) */
-        + '<div class="pp"><div class="ph"><b>내 탑승 번호</b><span>'+dayDot(DAY)+'</span></div><div class="pn">'+(got||myT?NM(me.code,myT):split(me.code).n)+'</div>'
+        + '<div class="pp p3"><div class="pr"><span>내 탑승 번호</span><b>'+(got||myT?NM(me.code,myT):split(me.code).n)+'</b></div>'   /* [12-30 20:40] '이름 : 값' 줄로 통일(교수님) */
         + (legName?'<div class="pr"><span>구간</span><b>'+esc(legName)+'</b></div>':'') + '</div>'
         + (msg?'<div class="msg">'+esc(msg)+'</div>':'')
         + '<button class="link" id="reset">내 코드 다시 입력</button>'
         + (on ? '<div class="tray"><button class="btn lt" id="off">잠깐 내리기 (휴게소)</button></div>' : '');
+      var tp0=app.querySelector('.top'); if(tp0 && !tp0.querySelector('.tdy')) tp0.insertAdjacentHTML('beforeend','<span class="tdy">'+dayDot(DAY)+'</span>');   /* 날짜는 상단바 오른쪽에(교수님 12-30 20:38) */
       var sb=document.getElementById('scan'); if(sb) sb.onclick = function(){ unlock(); scan(function(b,d,g){ qG=g||''; board(b,d); }); };
       var tb=document.getElementById('tmBtn'); if(tb) tb.onclick = function(){ unlock(); teamView(); };
       var o=document.getElementById('off'); if(o) o.onclick = function(){ dlg({ t:'잠깐 내리기', h:'<div class="dgS"><b class="big">하차로 바꿀까요?</b>다시 탈 때는 [버스 QR 찍기]로<br>한 번 더 찍어야 합니다.</div>', no:'취소', yes:'하차로 바꾸기', cb:function(){ online(); db().ref('bus/'+DAY+'/board/'+me.code).update({ off:true, at: firebase.database.ServerValue.TIMESTAMP }).then(function(){ refresh(); }); } }); };
