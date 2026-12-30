@@ -741,7 +741,9 @@ body.S{--navy:#121f35;--blue:#215ae7;--gray:#55647a;background:#f3f5f9;padding:0
       function bad(){ dlg({ t:'취소하지 못했습니다', h:'<div class="dgS">인터넷 연결을 확인하고<br>다시 눌러 주세요.</div>' }); }
       /* 누르는 사이 교육생이 QR을 찍었으면(by 없음) 그 기록은 지우지 않는다 */
       db().ref('bus/'+DAY+'/board/'+c).transaction(function(e){ return !e ? e : e.by==='lead' ? null : undefined; }, function(er, okd){ if (er) bad(); else if (!okd) dlg({ t:'QR로 확인됐습니다', h:'<div class="dgS">그사이 교육생이 QR을 찍어<br>탑승 확인을 그대로 둡니다.</div>' }); }); } }); }
-    function NC(c){ var x=(data.roster||{})[c]||{}, g=GR()[x.g]; return NM(c, g&&g.t); }
+    /* [12-31 08:20] 과정명을 바꾸기 전에 받은 번호(앞글자가 다름)는 번호가 겹쳐 두 번 나오는 것처럼 보였다(교수님) → 같은 과정에서 적은 쪽 앞글자는 원래 코드 그대로 보인다 */
+    function oldPre(c){ var r=data.roster||{}, q=(r[c]||{}).g, n={}, me=split(c).g, mx=0, k; Object.keys(r).forEach(function(z){ if((r[z]||{}).g===q){ var w=split(z).g; n[w]=(n[w]||0)+1; } }); for(k in n) if(k!==me && n[k]>mx) mx=n[k]; return n[me]<mx; }
+    function NC(c){ var x=(data.roster||{})[c]||{}, g=GR()[x.g]; return NM(c, g&&g.t&&!rawPre(split(c).g)&&oldPre(c) ? split(c).g : g&&g.t); }
     function GR(){ return (data.info||{}).groups || {}; }
     function CARS(){ var g=GR()[G]; return Math.min(4, Math.max(1, +((g&&g.c) || (data.info||{}).cars) || 4)); }
     function carList(){ var a=[]; for (var i=1;i<=CARS();i++) a.push(i); return a; }
