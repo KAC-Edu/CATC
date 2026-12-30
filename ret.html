@@ -14,10 +14,11 @@ button,.a{display:block;width:100%;border:0;border-radius:15px;font:inherit;font
 .a{margin-top:auto;padding:15px;background:none;color:#53627c;font-size:15px;text-decoration:underline;text-underline-offset:3px}
 .m{margin:12px 2px 0;font-size:15px;line-height:1.5;font-weight:600;color:#b42318}
 .q{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(15,23,42,.55)}.q>div{width:100%;max-width:380px;padding:24px 20px 20px;border-radius:20px;background:#fff;text-align:center}.q b{font-size:20px;line-height:1.4}.q p{margin:8px 0 18px;font-size:15.5px;line-height:1.5;color:#53627c;font-weight:500}.q i{display:flex;gap:10px;font-style:normal}.q button{height:52px;font-size:17px;background:#eef2f8;color:#14284b}.q #y{background:#1f57dd;color:#fff}
+/* 미복귀일 때만: 늦어지면 수위실 연락 + 긴급 연락 화면(교수님 12-30 20:18). 수위실 번호는 sos.html 과 같은 값 */#lt{margin-top:16px;padding:4px 16px 2px;border:1.5px solid #d9e1ee;border-radius:18px;background:#fff}#b.hide~#lt{display:none}.lr{display:flex;align-items:center;gap:10px;min-height:68px;border-bottom:1px solid #e6eaf1}.lr>div{flex:1;min-width:0}.lr b{display:block;font-size:17px;line-height:23px;font-weight:700}.lr span{display:block;font-size:15px;line-height:21px;font-weight:500;color:#53627c}.ib{flex:none;display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;background:#eaf1ff;color:#1f57dd}.ib svg{width:22px;height:22px}.sl{display:block;padding:14px 0;font-size:15.5px;font-weight:700;color:#a92a21;text-decoration:none}
 .hide{display:none!important}
 </style></head><body>
 <div class="top"><img src="logo.png" alt="한국공항공사"><b>외출·외박 복귀</b></div>
-<main><div class="c w" id="c"><span id="s">확인 중</span><h1 id="h">신청 내역을<br>확인하고 있습니다</h1><p id="p"></p></div><button type="button" id="b" class="hide">복귀 완료</button><p class="m hide" id="m"></p><a class="a hide" id="a" href="#">신청 내용 보기 (강의장 와이파이)</a></main>
+<main><div class="c w" id="c"><span id="s">확인 중</span><h1 id="h">신청 내역을<br>확인하고 있습니다</h1><p id="p"></p></div><button type="button" id="b" class="hide">복귀 완료</button><p class="m hide" id="m"></p><div id="lt"><div class="lr"><div><b>복귀가 늦어지면</b><span>수위실로 연락해 주세요</span></div><a class="ib" href="tel:0432902321" aria-label="수위실 전화"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16.6v2.7a1.8 1.8 0 0 1-2 1.8A17.8 17.8 0 0 1 2.9 5 1.8 1.8 0 0 1 4.7 3h2.7a1.8 1.8 0 0 1 1.8 1.55c.11.87.32 1.7.62 2.5a1.8 1.8 0 0 1-.4 1.9L8.3 10.1a14.4 14.4 0 0 0 5.6 5.6l1.15-1.15a1.8 1.8 0 0 1 1.9-.4c.8.3 1.63.51 2.5.62A1.8 1.8 0 0 1 21 16.6z"/></svg></a></div><a class="sl" href="sos.html">긴급 연락 화면 보기 ›</a></div><a class="a hide" id="a" href="#">신청 내용 보기 (강의장 와이파이)</a></main>
 <div class="q hide" id="q"><div><b>훈련원에 도착하셨나요?</b><p>누른 시각이 복귀 시각으로 기록됩니다.</p><i><button type="button" id="n">아직이요</button><button type="button" id="y">도착했습니다</button></i></div></div>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script><script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app-check.js"></script><script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script><script src="config.js"></script>
 <script>
@@ -43,7 +44,7 @@ button,.a{display:block;width:100%;border:0;border-radius:15px;font:inherit;font
       var t = last(); if (t && Date.now() - t < 12 * 36e5 && (sent || f)) return done(t); return f ? leave() : show('ok', '외출·외박', '복귀 처리되었습니다', '이 화면은 닫으셔도 됩니다.', false); }
     kind = v.o === 2 ? '외박' : '외출';
     if (v.r) { if (typeof v.r === 'number') last(v.r); return wait(v.r); }
-    show('', kind + ' 중 · 미복귀', '훈련원에 도착하면<br>눌러 주세요', '생활관 와이파이와 LTE에서도 됩니다.', true); E('b').disabled = false;
+    show('', kind + ' 중 · 미복귀', '훈련원에 도착하면<br>눌러 주세요', '생활관 와이파이와 LTE에서도 됩니다.<br>누른 시각이 복귀 시각으로 기록됩니다.', true); E('b').disabled = false;
   }, function(){ clearTimeout(tm); leave(); });
   E('b').onclick = function(){ E('q').classList.remove('hide'); };
   E('n').onclick = function(){ E('q').classList.add('hide'); };
