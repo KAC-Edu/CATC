@@ -357,8 +357,8 @@ body{ background:#fff; font-family:"Pretendard",-apple-system,"Apple SD Gothic N
 .kl-ap .ss{ margin-top:2px; font-size:18px; line-height:25px; font-weight:700; letter-spacing:-.01em; -webkit-user-select:text; user-select:text; }
 .kl-ap .ss i{ font-style:normal; font-weight:500; color:#a9b4c6; margin:0 5px; }
 .kl-dock{ flex:none; box-sizing:border-box; padding:14px 18px calc(20px + env(safe-area-inset-bottom,0px)); text-align:center; }
-.kl-status{ display:flex; align-items:center; justify-content:center; gap:9px; font-size:15.5px; line-height:22px; font-weight:700; }
-.kl-spin{ width:13px; height:13px; border:2.5px solid #cfdcf6; border-top-color:#1f57dd; border-radius:50%; animation:klspin .9s linear infinite; }
+.kl-status{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px; font-size:15.5px; line-height:22px; font-weight:700; }   /* 동그라미를 글자 위 가운데로, 조금 크게(교수님 12-30 20:25) */
+.kl-spin{ width:26px; height:26px; border:3px solid #cfdcf6; border-top-color:#1f57dd; border-radius:50%; animation:klspin .9s linear infinite; }
 @keyframes klspin{ to{ transform:rotate(360deg); } }
 .kl-hint{ margin-top:6px; font-size:14px; line-height:20px; font-weight:500; color:#5b6a83; }
 .kl-retry{ display:none; margin-top:12px; height:52px; border-radius:15px; background:#1f57dd; color:#fff; font-size:17px; line-height:52px; font-weight:700; text-decoration:none; }
