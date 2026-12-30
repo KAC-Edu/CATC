@@ -359,6 +359,13 @@ body{ background:#fff; font-family:"Pretendard",-apple-system,"Apple SD Gothic N
 .kl-dock{ flex:none; box-sizing:border-box; padding:14px 18px calc(20px + env(safe-area-inset-bottom,0px)); text-align:center; }
 .kl-status{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px; font-size:15.5px; line-height:22px; font-weight:700; }   /* 동그라미를 글자 위 가운데로, 조금 크게(교수님 12-30 20:25) */
 .kl-spin{ width:26px; height:26px; border:3px solid #cfdcf6; border-top-color:#1f57dd; border-radius:50%; animation:klspin .9s linear infinite; }
+/* [12-30 20:30] 강의장마다 번호(1·2·3), '생활관·식당 와이파이' 문구는 목록 아래 연한 빨강 블록으로(교수님) */
+.kl-ap{ position:relative; padding-left:38px!important; }
+.kl-ap .no{ position:absolute; left:0; top:50%; transform:translateY(-50%); width:27px; height:27px; border-radius:50%; background:#eaf1ff; color:#1f57dd; font-size:15px; line-height:27px; font-weight:800; text-align:center; }
+@media (max-width:380px){ .kl-ap{ padding-left:34px!important; } .kl-ap .ss{ font-size:16.5px!important; letter-spacing:-.03em; } .kl-ap .ss i{ margin:0 3px; } }
+.kl-wifi-h{ display:flex; align-items:center; gap:8px; }
+.kl-wifi-h svg{ flex:none; width:21px; height:21px; color:#1f57dd; }
+.kl-no{ margin-top:14px; padding:11px 14px; border-radius:13px; background:#fff1ee; color:#a92a21; font-size:14.5px; line-height:20px; font-weight:700; text-align:center; }
 @keyframes klspin{ to{ transform:rotate(360deg); } }
 .kl-hint{ margin-top:6px; font-size:14px; line-height:20px; font-weight:500; color:#5b6a83; }
 .kl-retry{ display:none; margin-top:12px; height:52px; border-radius:15px; background:#1f57dd; color:#fff; font-size:17px; line-height:52px; font-weight:700; text-decoration:none; }
@@ -379,13 +386,14 @@ body{ background:#fff; font-family:"Pretendard",-apple-system,"Apple SD Gothic N
       <div class="kl-pw"><div><small>공통 비밀번호</small><b id="pw">catc1234</b></div><button type="button" aria-label="비밀번호 복사"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.500" y="8.500" width="12" height="12" rx="2.500"/><path d="M5 15.500h-.2A1.800 1.800 0 0 1 3 13.700V4.800A1.800 1.800 0 0 1 4.800 3h8.900a1.800 1.800 0 0 1 1.800 1.800V5"/></svg></button></div>
     </div>
     <div class="kl-in">
-      <div class="kl-wifi-h">강의장별 Wi-Fi 이름</div>
-      <div class="kl-ap"><div class="pl">하늘관 1층 대강당</div><div class="ss">CATC_Hall<i>·</i>CATC_Hall_5G</div></div>
-      <div class="kl-ap"><div class="pl">하늘관 2층 강의실</div><div class="ss">CATC_FreeWiFi</div></div>
-      <div class="kl-ap"><div class="pl">국제동 1층 세미나홀</div><div class="ss">CATC_Seminar<i>·</i>CATC_Seminar_5G</div></div>
+      <div class="kl-wifi-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 9a14 14 0 0 1 19 0M6 12.800a9 9 0 0 1 12 0M9.300 16.400a4 4 0 0 1 5.400 0M12 19.800v.1"/></svg>강의장별 Wi-Fi 이름</div>
+      <div class="kl-ap"><b class="no">1</b><div class="pl">하늘관 1층 대강당</div><div class="ss">CATC_Hall<i>·</i>CATC_Hall_5G</div></div>
+      <div class="kl-ap"><b class="no">2</b><div class="pl">하늘관 2층 강의실</div><div class="ss">CATC_FreeWiFi</div></div>
+      <div class="kl-ap"><b class="no">3</b><div class="pl">국제동 1층 세미나홀</div><div class="ss">CATC_Seminar<i>·</i>CATC_Seminar_5G</div></div>
+      <div class="kl-no">생활관·식당 와이파이로는 열리지 않습니다</div>
     </div>
   </div>
-  <div class="kl-dock"><div class="kl-status" id="st"><i class="kl-spin"></i>강의장 서버 연결 확인 중</div><div class="kl-hint" id="hint">생활관·식당 와이파이로는 열리지 않습니다</div><a class="kl-retry" id="retry" href="#">다시 연결하기</a></div>
+  <div class="kl-dock"><div class="kl-status" id="st"><i class="kl-spin"></i>강의장 서버 연결 확인 중</div><a class="kl-retry" id="retry" href="#">다시 연결하기</a></div>
 </div>
 <div id="toast" role="status">비밀번호를 복사했습니다</div>
 <script>
@@ -419,6 +427,14 @@ body{ background:#fff; font-family:"Pretendard",-apple-system,"Apple SD Gothic N
     document.getElementById('s').innerHTML = msg;
     var r = document.getElementById('retry'); r.href = location.href;
   }
+  /* [12-30 20:30] 서버 주소로 넘겼는데 5초가 지나도 이 화면이 그대로면(강의장 와이파이가 아니라 넘어가지 못한 것) '확인 중'으로 계속 돌지 않고
+     [다시 연결하기]를 보여 준다(교수님: 저 화면으로 그냥 있는 듯). 넘어가는 시도는 뒤에서 계속되므로 늦게라도 연결되면 그대로 넘어간다 */
+  var lateT = 0;
+  function late(){ clearTimeout(lateT); lateT = setTimeout(function(){ try{
+    document.querySelector('.kl-card').classList.add('err');
+    document.getElementById('t').innerHTML = '강의장 Wi-Fi에 연결하세요';
+    document.getElementById('s').innerHTML = '강의장 Wi-Fi가 아니어서 열리지 않았어요';
+    var r = document.getElementById('retry'); r.href = location.href; }catch(e){} }, 5000); }
   document.querySelector('.kl-pw button').onclick = function(){ var b = document.getElementById('toast'), t = document.getElementById('pw').textContent, ok = function(){ b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(function(){ b.classList.remove('on'); }, 2000); }, old = function(){ var a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;left:-999px;top:0'; document.body.appendChild(a); a.select(); try{ if (document.execCommand('copy')) ok(); }catch(e){} a.remove(); }; try{ navigator.clipboard.writeText(t).then(ok, old); }catch(e){ old(); } };   // [12-29] 와이파이 비밀번호 복사. 비밀번호가 바뀌면 여기와 강사플랫폼 QR 창 두 곳을 고칠 것
   // 내부 서버에서 직접 열었으면 같은 서버의 화면으로 바로
   if (window.__KAC_LOCAL_SERVER__ || /^[0-9.]+$/.test(location.hostname) || location.hostname === 'localhost') { location.replace(to + qs); return; }
@@ -430,7 +446,7 @@ body{ background:#fff; font-family:"Pretendard",-apple-system,"Apple SD Gothic N
      주소 찾기는 뒤에서 계속 하고, 주소가 바뀌었으면 새 주소로 다시 넘긴다. 와이파이 밖이면 넘어가지 못하고 이 안내 화면이 그대로 남는다(전과 같음) */
   var went = '';
   try{ var c0 = navigator.connection, ck = JSON.parse(localStorage.getItem('kac_srv') || 'null');
-    if (ck && ck.h && /^[0-9.:]+$/.test(ck.h) && Date.now() - ck.t < 14 * 864e5 && !(c0 && c0.type === 'cellular')) { went = ck.h; location.replace('http://' + went + '/' + to + qs); } }catch(e){}
+    if (ck && ck.h && /^[0-9.:]+$/.test(ck.h) && Date.now() - ck.t < 14 * 864e5 && !(c0 && c0.type === 'cellular')) { went = ck.h; late(); location.replace('http://' + went + '/' + to + qs); } }catch(e){}
   var timer = setTimeout(function(){ if(!done){ done = true; if (!went) fail('인터넷 연결을 확인한 뒤<br>다시 눌러 주세요'); } }, 10000);
   try{
     // [K619] Firebase 라이브러리 대신 주소 한 줄만 바로 읽음(더 빠름)
@@ -452,7 +468,7 @@ body{ background:#fff; font-family:"Pretendard",-apple-system,"Apple SD Gothic N
       try{ var c = navigator.connection; if (c && c.type === 'cellular') { fail('지금 휴대폰 데이터(LTE·5G)로 접속 중이에요<br>와이파이를 켜고 다시 눌러 주세요'); return; } }catch(e){}
       // [K619] 기다리지 않고 바로 넘김(예전: 와이파이 안내를 읽게 3초 대기). 연결이 안 되면 그때 안내가 보임
       try{ localStorage.setItem('kac_srv', JSON.stringify({ h: host, t: Date.now() })); }catch(e){}
-      if (went !== host) location.replace('http://' + host + '/' + to + qs);
+      if (went !== host) { late(); location.replace('http://' + host + '/' + to + qs); }
     }, function(){ if(done) return; done = true; clearTimeout(timer); if (went) return; fail('서버 주소를 불러오지 못했어요<br>잠시 후 다시 눌러 주세요'); });
   }catch(e){ done = true; clearTimeout(timer); fail('잠시 후 다시 눌러 주세요'); }
   });
