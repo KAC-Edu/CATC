@@ -51,7 +51,7 @@ h2{margin:34px 0 8px;font-size:17.5px;line-height:24px;font-weight:700}h2 small{
 </main>
 <script>
 (function(){
-  try{ if (new URLSearchParams(location.search).get('b') === 'ret') { var bk = document.getElementById('bk'); bk.classList.remove('hide'); var ws = document.querySelector('.wt span'); if (ws) ws.textContent = '복귀가 늦어지거나 급할 때 연락할 곳입니다'; bk.onclick = function(){ if (history.length > 1) history.back(); else location.replace('ret.html'); }; } }catch(e){}
+  try{ if (new URLSearchParams(location.search).get('b') === 'ret') { var bk = document.getElementById('bk'); bk.classList.remove('hide'); var ws = document.querySelector('.wt span'); if (ws) ws.innerHTML = '위급한 상황에서 쓰는 화면입니다.<br>복귀가 늦는다는 연락은 <b style="color:#14284b">수위실</b>로 해 주세요.'; var dz = document.getElementById('duty'); if (dz) dz.style.display = 'none';   /* 복귀 화면에서 넘어온 사람이 늦는다고 재택당직자에게 전화하지 않게 당직자 줄은 감춘다(교수님 12-30 20:48) */ bk.onclick = function(){ if (history.length > 1) history.back(); else location.replace('ret.html'); }; } }catch(e){}
 
   function E(i){ return document.getElementById(i); }
   function duty(j){ if(!j || !j.who) return; var t = /^0\d{8,10}$/.test(j.tel || '') ? j.tel : ''; E('who').textContent = '(' + j.who + ')'; E('d1').textContent = j.live ? '오늘 당직자' : '오늘 재택당직자'; if (t) { E('dgo').href = 'tel:' + t; E('dgo').classList.remove('hide'); } E('duty').classList.remove('hide'); }   /* 번호가 없으면 이름·직책만 */
