@@ -36,16 +36,17 @@ h2{margin:0 0 12px;font-size:18px;font-weight:900;color:#0f1f3d}
 .ring{position:absolute;inset:-7px -8px;border:2.5px solid #e11d2e;border-radius:12px;pointer-events:none}
 .m .ring{inset:3px;border-radius:9px}
 .n{position:absolute;display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#e11d2e;color:#fff;font-size:13px;font-weight:900;letter-spacing:0}
-.mn .n{right:-13px;bottom:-24px}.m .n{left:-4px;top:-9px;z-index:2}.ph .m{overflow:visible}.hb{display:inline-grid;gap:3px;width:17px;margin:0 3px;vertical-align:1px}.hb u{display:block;height:2.5px;border-radius:2px;background:#0f1f3d}
+.mn .n{right:-13px;bottom:-24px}.m .n{left:-4px;top:-9px;z-index:2}.ph .m{overflow:visible}.hb{display:inline-block;width:18px;height:18px;margin:0 2px;vertical-align:-3px}
 .cap{margin:-8px 0 16px;text-align:center;font-size:13px;font-weight:600;color:#6b7c96}
 /* 순서 */
 ol{margin:0;padding:0;list-style:none}
+.nt{word-break:keep-all;text-wrap:balance}
 li{display:flex;gap:12px;padding:13px 0;border-top:1px solid #e4e9f1}
 li:first-child{border-top:0;padding-top:0}
-li>em{flex:none;display:flex;align-items:center;justify-content:center;width:26px;height:26px;margin-top:1px;border-radius:50%;background:#e11d2e;color:#fff;font-style:normal;font-size:14.5px;font-weight:900;letter-spacing:0}
-li b{display:block;font-size:17px;font-weight:800;line-height:1.4;color:#0f1f3d}
+li>em{flex:none;display:flex;align-items:center;justify-content:center;width:24px;height:24px;margin-top:0;line-height:1;border-radius:50%;background:#e11d2e;color:#fff;font-style:normal;font-size:14.5px;font-weight:900;letter-spacing:0}
+li b{display:block;font-size:17px;font-weight:800;line-height:24px;color:#0f1f3d}
 li span{display:block;margin-top:3px;font-size:15px;font-weight:600;line-height:1.5;color:#52637d}
-li mark{padding:1px 7px;border-radius:6px;background:#fee500;color:#191919;font-weight:900}
+li mark{display:inline-block;line-height:22px;margin-left:2px;padding:0 7px;border-radius:6px;background:#fee500;color:#191919;font-weight:900}
 .nt{margin-top:16px;padding:13px 15px;border-radius:14px;background:#f3f6fb;font-size:15px;font-weight:700;line-height:1.55;color:#33466a}
 .nt b{color:#0f1f3d;font-weight:900}
 .dk{flex:none;padding:12px 20px calc(14px + env(safe-area-inset-bottom));border-top:1px solid #e4e9f1;background:#fff}
@@ -79,7 +80,7 @@ li mark{padding:1px 7px;border-radius:6px;background:#fee500;color:#191919;font-
 <script>
 (function(){
   var staff = /[?&]c=staff(&|$)/.test(location.search), ID = staff ? '_PfexfX' : '_dnxexfX', $ = function (i) { return document.getElementById(i); };
-  var ADD = ['오른쪽 위 <span class="hb"><u></u><u></u><u></u></span> 를 누르고 <mark>Ch+ 채널 추가</mark>', '꼭 눌러 주세요. 추가해야 채팅 목록에 남고 안내가 옵니다.'], PIN = ['채팅 목록에서 [상단 고정]', '채팅 목록에서 이 방을 길게 누르면 나옵니다.'];
+  var ADD = ['오른쪽 위 <svg class="hb" viewBox="0 0 18 18"><path d="M2 4.5h14M2 9h14M2 13.5h14" stroke="#0f1f3d" stroke-width="2.4" stroke-linecap="round"/></svg> 를 누르고 <mark>Ch+ 채널 추가</mark>', '꼭 눌러 주세요. 추가해야 채팅 목록에 남고 안내가 옵니다.'], PIN = ['채팅 목록에서 [상단 고정]', '채팅 목록에서 이 방을 길게 누르면 나옵니다.'];
   var D = staff ? {
     t: '운영진 채널', n: '항공기술훈련원 운영진', d: '항공기술훈련원 <b>운영진 채널</b>입니다. 담임교수와 과정 담당자가 버스 탑승과 과정 현황을 확인하는 곳입니다.',
     m: [['1호차', 3], ['2호차'], ['3호차'], ['4호차'], ['버스 현황'], ['과정 현황', 4]],
