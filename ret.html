@@ -15,6 +15,7 @@ button,.a{display:block;width:100%;border:0;border-radius:15px;font:inherit;font
 .m{margin:12px 2px 0;font-size:15px;line-height:1.5;font-weight:600;color:#b42318}
 .q{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(15,23,42,.55)}.q>div{width:100%;max-width:380px;padding:24px 20px 20px;border-radius:20px;background:#fff;text-align:center}.q b{font-size:20px;line-height:1.4}.q p{margin:8px 0 18px;font-size:15.5px;line-height:1.5;color:#53627c;font-weight:500}.q i{display:flex;gap:10px;font-style:normal}.q button{height:52px;font-size:17px;background:#eef2f8;color:#14284b}.q #y{background:#1f57dd;color:#fff}
 /* 미복귀일 때만: 늦어지면 수위실 연락 + 긴급 연락 화면(교수님 12-30 20:18). 수위실 번호는 sos.html 과 같은 값 */#lt{margin-top:16px;padding:4px 16px 2px;border:1.5px solid #d9e1ee;border-radius:18px;background:#fff}#b.hide~#lt{display:none}.lr{display:flex;align-items:center;gap:10px;min-height:68px;border-bottom:1px solid #e6eaf1}.lr>div{flex:1;min-width:0}.lr b{display:block;font-size:17px;line-height:23px;font-weight:700}.lr span{display:block;font-size:15px;line-height:21px;font-weight:500;color:#53627c}.ib{flex:none;display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;background:#eaf1ff;color:#1f57dd}.ib svg{width:22px;height:22px}.sl{display:block;padding:14px 0;font-size:15.5px;font-weight:700;color:#a92a21;text-decoration:none}
+.dy{display:block;margin-bottom:2px;font-size:17px;line-height:24px;font-weight:700;letter-spacing:-.03em;opacity:.75}
 .hide{display:none!important}
 </style></head><body>
 <div class="top"><img src="logo.png" alt="한국공항공사"><b>외출·외박 복귀</b></div>
@@ -28,11 +29,13 @@ button,.a{display:block;width:100%;border:0;border-radius:15px;font:inherit;font
   var next = 'go.html?menu=outing&noret=1', first = true, sent = 0, kind = '외출', tm = 0;
   E('a').href = next;
   function last(v){ try { if (v) localStorage.setItem('kac_ret_at', k + '|' + v); var x = String(localStorage.getItem('kac_ret_at') || '').split('|'); return x[0] === k ? Number(x[1]) || 0 : 0; } catch (e) { return 0; } }
+  /* 날짜·요일(교수님 12-31 06:52): '12월 31일 (목)' */
+  function dy(t){ var d = new Date(t + 9 * 36e5); return (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일 (' + '일월화수목금토'.charAt(d.getUTCDay()) + ')'; }
   function hm(t){ var d = new Date(t + 9 * 36e5); return ('0' + d.getUTCHours()).slice(-2) + ':' + ('0' + d.getUTCMinutes()).slice(-2); }
   function show(c, s, h, p, btn){ E('c').className = 'c ' + c; E('s').textContent = s; E('h').innerHTML = h; E('p').innerHTML = p; E('b').classList.toggle('hide', !btn); E('a').classList.remove('hide'); }
   function msg(t){ E('m').innerHTML = t || ''; E('m').classList.toggle('hide', !t); }
-  function done(t){ clearTimeout(tm); msg(''); show('ok', '복귀 완료', hm(t) + ' 복귀 완료', '강사 화면에 전달했습니다.<br>이 화면은 닫으셔도 됩니다.', false); }
-  function wait(t){ show('w', '복귀 보고', hm(t) + ' 복귀를 보냈습니다', '강사 화면에 전달하는 중입니다.<br>이 화면은 닫으셔도 됩니다.', false); }
+  function done(t){ clearTimeout(tm); msg(''); show('ok', '복귀 완료', '<small class="dy">' + dy(t) + '</small>' + hm(t) + ' 복귀 완료', '강사 화면에 전달했습니다.<br>이 화면은 닫으셔도 됩니다.', false); }
+  function wait(t){ show('w', '복귀 완료', '<small class="dy">' + dy(t) + '</small>' + hm(t) + ' 복귀 완료', '강사 화면에 자동으로 전달됩니다.<br>이 화면은 닫으셔도 됩니다.', false); }
   function leave(){ location.replace(next); }
   if (!/^[0-9a-f]{32}$/.test(k) || !window.firebase) return leave();
   /* 6초 안에 못 읽으면 원래 화면으로 */
