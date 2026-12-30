@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>항공기술훈련원</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
+<!-- [S442] 카카오 채널에 들어가기 전 안내(교수님 12-30 10:21): 어떤 곳인지, 들어가서 어디를 누르는지 그림으로 보이고 [확인했어요]를 눌러야 채팅방이 열린다.
+     go.html?menu=kakao(교육생) · ?menu=buskakao(운영진)이 이 화면으로 넘긴다. 채팅방 그림은 실제 캡처를 받으면 .ph 자리에 넣을 것 -->
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:#eef2f8;font-family:"Pretendard",-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;color:#14284b;letter-spacing:-.03em;word-break:keep-all;-webkit-text-size-adjust:100%}
+.w{display:flex;flex-direction:column;max-width:480px;height:100%;margin:0 auto;background:#fff}
+.hd{flex:none;display:flex;align-items:center;height:56px;padding:0 18px;background:#182748}
+.lg{flex:none;width:78.5px;height:24px;overflow:hidden}.lg img{display:block;width:180px;height:24px;max-width:none}
+.hd b{margin-left:15px;padding-left:15px;border-left:1px solid rgba(255,255,255,.44);line-height:20px;font-size:17px;font-weight:700;color:#fff}
+.bd{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+.hero{padding:20px 20px 18px;background:#eaf2ff}
+.ok{display:inline-flex;align-items:center;gap:6px;padding:5px 11px 5px 8px;border-radius:99px;background:#fff;color:#1d4fd8;font-size:13.5px;font-weight:800}
+.ok svg{width:16px;height:16px}
+.hero h1{margin:12px 0 6px;font-size:27px;font-weight:900;letter-spacing:-.04em;color:#0f1f3d}
+.hero p{margin:0;font-size:16px;font-weight:600;line-height:1.55;color:#33466a}
+.in{padding:18px 20px 22px}
+h2{margin:0 0 12px;font-size:18px;font-weight:900;color:#0f1f3d}
+/* 채팅방 그림 */
+.ph{position:relative;margin:0 auto 18px;max-width:330px;border:2px solid #1b2a47;border-radius:22px;background:#b9cbdd;overflow:hidden;font-size:13px}
+.ph .t{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;background:#b9cbdd;color:#14284b;font-weight:800}
+.ph .t i{font-style:normal;font-size:19px;line-height:1}.ph .t span{flex:1;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph .t .mn{position:relative;display:grid;gap:4px;width:20px;margin-left:8px}.ph .t .mn u{display:block;height:2.5px;border-radius:2px;background:#14284b}
+.ph .c{height:64px;padding:8px 12px}.ph .c div{display:inline-block;padding:8px 11px;border-radius:4px 14px 14px 14px;background:#fff;font-size:12.5px;font-weight:600;color:#33466a}
+.ph .m{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;border-top:1px solid #d5dde8;background:#d5dde8}
+.ph .m>div{position:relative;display:flex;align-items:center;justify-content:center;height:42px;background:#fff;font-size:13.5px;font-weight:800;color:#14284b}
+.ring{position:absolute;inset:-7px -8px;border:2.5px solid #e11d2e;border-radius:12px;pointer-events:none}
+.m .ring{inset:3px;border-radius:9px}
+.n{position:absolute;display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#e11d2e;color:#fff;font-size:13px;font-weight:900;letter-spacing:0}
+.mn .n{right:-13px;bottom:-24px}.m .n{left:-4px;top:-9px;z-index:2}.ph .m{overflow:visible}.hb{display:inline-grid;gap:3px;width:17px;margin:0 3px;vertical-align:1px}.hb u{display:block;height:2.5px;border-radius:2px;background:#0f1f3d}
+.cap{margin:-8px 0 16px;text-align:center;font-size:13px;font-weight:600;color:#6b7c96}
+/* 순서 */
+ol{margin:0;padding:0;list-style:none}
+li{display:flex;gap:12px;padding:13px 0;border-top:1px solid #e4e9f1}
+li:first-child{border-top:0;padding-top:0}
+li>em{flex:none;display:flex;align-items:center;justify-content:center;width:26px;height:26px;margin-top:1px;border-radius:50%;background:#e11d2e;color:#fff;font-style:normal;font-size:14.5px;font-weight:900;letter-spacing:0}
+li b{display:block;font-size:17px;font-weight:800;line-height:1.4;color:#0f1f3d}
+li span{display:block;margin-top:3px;font-size:15px;font-weight:600;line-height:1.5;color:#52637d}
+li mark{padding:1px 7px;border-radius:6px;background:#fee500;color:#191919;font-weight:900}
+.nt{margin-top:16px;padding:13px 15px;border-radius:14px;background:#f3f6fb;font-size:15px;font-weight:700;line-height:1.55;color:#33466a}
+.nt b{color:#0f1f3d;font-weight:900}
+.dk{flex:none;padding:12px 20px calc(14px + env(safe-area-inset-bottom));border-top:1px solid #e4e9f1;background:#fff}
+.dk button{display:block;width:100%;height:56px;border:0;border-radius:15px;background:#1f56dc;color:#fff;font-family:inherit;font-size:18.5px;font-weight:800;letter-spacing:-.03em}
+.dk button:active{background:#1843b3}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="hd"><span class="lg"><img src="logo.png" alt="한국공항공사"></span><b id="tt"></b></div>
+  <div class="bd">
+    <div class="hero">
+      <span class="ok"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#1d4fd8"/><path d="M7.5 12.3l3 3 6-6.3" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>카카오 인증 · 한국공항공사 공식 채널</span>
+      <h1>환영합니다</h1>
+      <p id="ds"></p>
+    </div>
+    <div class="in">
+      <h2>채팅방이 열리면 이렇게 해 주세요</h2>
+      <div class="ph" aria-hidden="true">
+        <div class="t"><i>‹</i><span id="cn"></span><i style="font-size:15px">&#9906;</i><div class="mn"><u></u><u></u><u></u><div class="ring"></div><div class="n">1</div></div></div>
+        <div class="c"><div>채널에 오신 것을 환영합니다</div></div>
+        <div class="m" id="mn"></div>
+      </div>
+      <div class="cap">채팅방 모습 (그림)</div>
+      <ol id="st"></ol>
+      <div class="nt" id="nt"></div>
+    </div>
+  </div>
+  <div class="dk"><button type="button" id="go">확인했어요 · 채팅방 열기</button></div>
+</div>
+<script>
+(function(){
+  var staff = /[?&]c=staff(&|$)/.test(location.search), ID = staff ? '_PfexfX' : '_dnxexfX', $ = function (i) { return document.getElementById(i); };
+  var ADD = ['오른쪽 위 <span class="hb"><u></u><u></u><u></u></span> 를 누르고 <mark>Ch+ 채널 추가</mark>', '꼭 눌러 주세요. 추가해야 채팅 목록에 남고 안내가 옵니다.'], PIN = ['채팅 목록에서 [상단 고정]', '채팅 목록에서 이 방을 길게 누르면 나옵니다.'];
+  var D = staff ? {
+    t: '운영진 채널', n: '항공기술훈련원 운영진', d: '항공기술훈련원 <b>운영진 채널</b>입니다. 담임교수와 과정 담당자가 버스 탑승과 과정 현황을 확인하는 곳입니다.',
+    m: [['1호차', 3], ['2호차'], ['3호차'], ['4호차'], ['버스 현황'], ['과정 현황', 4]],
+    s: [ADD, PIN, ['[1~4호차] · [버스 현황]', '버스 탑승 확인입니다. 어디서나 열립니다.'], ['[과정 현황]', '퇴교버스 신청 현황, 질문, 건의사항을 봅니다. 훈련원 강의장 와이파이에서만 열리고, 처음에 이름과 휴대폰 번호를 넣습니다.']],
+    x: '<b>운영진 전용</b>입니다. 교육생에게는 공유하지 말아 주세요.'
+  } : {
+    t: '교육생 채널', n: '항공기술훈련원 교육생', d: '항공기술훈련원 <b>교육생 채널</b>입니다. 입교 등록, 출결, 버스 탑승, 질문을 이 채팅방에서 합니다.',
+    m: [['입교/출석', 3], ['퇴교 차량'], ['외출/외박'], ['버스탑승'], ['질문하기'], ['퀴즈참여']],
+    s: [ADD, PIN, ['아래 메뉴 [입교/출석]으로 입교 등록', '과정을 고르고 이름과 휴대폰 뒷번호 4자리(또는 사번)를 넣습니다.']],
+    x: '메뉴는 <b>훈련원 강의장 와이파이</b>에 연결해야 열립니다. [버스탑승]만 어디서나 열립니다.'
+  };
+  $('tt').textContent = D.t; $('cn').textContent = D.n; $('ds').innerHTML = D.d; $('nt').innerHTML = D.x;
+  $('mn').innerHTML = D.m.map(function (x) { return '<div>' + x[0] + (x[1] ? '<div class="ring"></div><div class="n">' + x[1] + '</div>' : '') + '</div>'; }).join('');
+  $('st').innerHTML = D.s.map(function (x, i) { return '<li><em>' + (i + 1) + '</em><div><b>' + x[0] + '</b><span>' + x[1] + '</span></div></li>'; }).join('');
+  /* 카카오톡 앱 채팅방을 연다. 안 열리면 1.5초 뒤 웹 주소 */
+  $('go').onclick = function () { var t = setTimeout(function () { location.href = 'http://pf.kakao.com/' + ID + '/chat'; }, 1500); document.addEventListener('visibilitychange', function () { if (document.hidden) clearTimeout(t); }); location.href = 'kakaoplus://plusfriend/chat/' + ID; };
+})();
+</script>
+</body>
+</html>
