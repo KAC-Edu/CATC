@@ -59,7 +59,7 @@ li mark{display:inline-block;line-height:22px;margin-left:2px;padding:0 7px;bord
   <div class="hd"><span class="lg"><img src="logo.png" alt="한국공항공사"></span><b id="tt"></b></div>
   <div class="bd">
     <div class="hero">
-      <span class="ok"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#1d4fd8"/><path d="M7.5 12.3l3 3 6-6.3" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>카카오 인증 · 한국공항공사 공식 채널</span>
+      <span class="ok"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#1d4fd8"/><path d="M7.5 12.3l3 3 6-6.3" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>카카오 인증 · 항공기술훈련원 공식 채널</span>
       <h1>환영합니다</h1>
       <p id="ds"></p>
     </div>
@@ -83,7 +83,7 @@ li mark{display:inline-block;line-height:22px;margin-left:2px;padding:0 7px;bord
   var ADD = ['오른쪽 위 <svg class="hb" viewBox="0 0 18 18"><path d="M2 4.5h14M2 9h14M2 13.5h14" stroke="#0f1f3d" stroke-width="2.4" stroke-linecap="round"/></svg> 를 누르고 <mark>Ch+ 채널 추가</mark>', '꼭 눌러 주세요. 추가해야 채팅 목록에 남고 안내가 옵니다.'], PIN = ['채팅 목록에서 [상단 고정]', '채팅 목록에서 이 방을 길게 누르면 나옵니다.'];
   var D = staff ? {
     t: '운영진 채널', n: '항공기술훈련원 운영진', d: '항공기술훈련원 <b>운영진 채널</b>입니다. 담임교수와 과정 담당자가 버스 탑승과 과정 현황을 확인하는 곳입니다.',
-    m: [['1호차', 3], ['2호차'], ['3호차'], ['4호차'], ['버스 현황'], ['과정 현황', 4]],
+    m: [['1호차', 3], ['2호차', 0, 1], ['3호차', 0, 1], ['4호차', 0, 1], ['버스 현황', 0, 1], ['과정 현황', 4]],
     s: [ADD, PIN, ['[1~4호차] · [버스 현황]', '버스 탑승 확인입니다. 어디서나 열립니다.'], ['[과정 현황]', '퇴교버스 신청 현황, 질문, 건의사항을 봅니다. 훈련원 강의장 와이파이에서만 열리고, 처음에 이름과 휴대폰 번호를 넣습니다.']],
     x: '<b>운영진 전용</b>입니다. 교육생에게는 공유하지 말아 주세요.'
   } : {
@@ -93,8 +93,8 @@ li mark{display:inline-block;line-height:22px;margin-left:2px;padding:0 7px;bord
     x: '메뉴는 <b>훈련원 강의장 와이파이</b>에 연결해야 열립니다. [버스탑승]만 어디서나 열립니다.'
   };
   $('tt').textContent = D.t; $('cn').textContent = D.n; $('ds').innerHTML = D.d; $('nt').innerHTML = D.x;
-  $('mn').innerHTML = D.m.map(function (x) { return '<div>' + x[0] + (x[1] ? '<div class="ring"></div><div class="n">' + x[1] + '</div>' : '') + '</div>'; }).join('');
-  $('st').innerHTML = D.s.map(function (x, i) { return '<li><em>' + (i + 1) + '</em><div><b>' + x[0] + '</b><span>' + x[1] + '</span></div></li>'; }).join('');
+  $('mn').innerHTML = D.m.map(function (x) { return '<div>' + x[0] + (x[1] || x[2] ? '<div class="ring"' + (x[1] === 4 ? ' style="border-color:#1d4fd8"' : '') + '></div>' : '') + (x[1] ? '<div class="n"' + (x[1] === 4 ? ' style="background:#1d4fd8"' : '') + '>' + x[1] + '</div>' : '') + '</div>'; }).join('');
+  $('st').innerHTML = D.s.map(function (x, i) { return '<li><em' + (staff && i === 3 ? ' style="background:#1d4fd8"' : '') + '>' + (i + 1) + '</em><div><b>' + x[0] + '</b><span>' + x[1] + '</span></div></li>'; }).join('');
   /* 카카오톡 앱 채팅방을 연다. 안 열리면 1.5초 뒤 웹 주소 */
   $('go').onclick = function () { var t = setTimeout(function () { location.href = 'http://pf.kakao.com/' + ID + '/chat'; }, 1500); document.addEventListener('visibilitychange', function () { if (document.hidden) clearTimeout(t); }); location.href = 'kakaoplus://plusfriend/chat/' + ID; };
 })();
