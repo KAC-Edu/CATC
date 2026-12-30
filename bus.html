@@ -355,6 +355,15 @@ body.S{--navy:#121f35;--blue:#215ae7;--gray:#55647a;background:#f3f5f9;padding:0
   var CC=[['#0135A8','#0149DC'],['#017582','#01525A'],['#5A2CB4','#431C8F'],['#B04A06','#8A3500']];
   function cc(n){ return n==='all' ? ['#0B2F8C','#011549'] : CC[(n-1)%CC.length]; }
   function ccs(n){ var c=cc(n); return '--c1:'+c[0]+';--c2:'+c[1]; }
+  /* [S445] 과정을 바꾸기 전에 묻는다(교수님 12-30 10:58): 바꾸면 이 폰의 1~4호차·버스 현황이 모두 그 과정으로 바뀐다. 처음 고를 때(고른 과정이 없을 때)는 묻지 않는다 */
+  function gAsk(gs, cur, k, cb){ if(!cur || !gs[cur] || cur===k){ cb(); return; }
+    var w=document.createElement('div'); w.className='sht'; w.id='gAsk';
+    w.innerHTML='<div><h2 style="margin:4px 0 10px">과정을 바꿀까요?</h2><b>'+esc(gs[k].t)+'</b><span>'+gs[k].n+'명 · 버스 '+gs[k].c+'대</span>'
+      +'<p style="margin:14px 0 18px;padding:13px 14px;border-radius:14px;background:#FFF4E5;color:#934600;font-size:15.5px;font-weight:700;line-height:1.5;text-align:left;word-break:keep-all">이 휴대폰의 <b style="display:inline;font-size:inherit;color:inherit">1~4호차 · 버스 현황</b>이<br>모두 이 과정으로 바뀝니다.<br>다른 사람의 휴대폰은 바뀌지 않습니다.</p>'
+      +'<div style="display:flex;gap:10px"><button class="btn" id="gAskN" style="flex:1;background:#E9EDF5;color:#102642">취소</button><button class="btn" id="gAskY" style="flex:1.4">바꾸기</button></div></div>';
+    document.body.appendChild(w);
+    w.querySelector('#gAskN').onclick=function(){ w.remove(); }; w.onclick=function(e){ if(e.target===w) w.remove(); };
+    w.querySelector('#gAskY').onclick=function(){ w.remove(); cb(); }; }
   function gList(gs, sel){ return Object.keys(gs).map(function(k){ return '<button type="button" class="gsel'+(k===sel?' on':'')+'" data-g="'+k+'"><div><b>'+esc(gs[k].t)+'</b><span>'+gs[k].n+'명 · 버스 '+gs[k].c+'대</span></div><i></i></button>'; }).join(''); }
   function topL(title, role){ return '<div class="top">'+PLN+'<b>'+esc(title||'버스 탑승 확인')+'</b>'+(role?'<span class="role">'+esc(role)+'</span>':'')+'</div>'; }
   function isL(){ document.body.classList.add('L'); document.documentElement.classList.add('L'); }
@@ -428,7 +437,7 @@ body.S{--navy:#121f35;--blue:#215ae7;--gray:#55647a;background:#f3f5f9;padding:0
             + (keys.length ? '' : '<div class="empty">오늘 버스 탑승 확인을 쓰는 과정이 없습니다</div>')
             + (done ? '<div class="sht" id="gpop"><div>'+BIGCK()+'<h2>과정 선택 완료</h2><b>'+esc(gs[sel].t)+'</b><span>'+gs[sel].n+'명 · 버스 '+gs[sel].c+'대</span><button class="btn" id="gpopB">확인</button></div></div>' : '');
           var gp=document.getElementById('gpop'); if(gp){ document.getElementById('gpopB').onclick=function(){ if (Q.get('back')==='all') { location.replace('bus.html?lead=all&g='+encodeURIComponent(sel)); return; } gp.remove(); };   /* [12-29] 전체 현황에서 과정을 바꾸러 왔으면 고른 과정의 전체 현황으로 돌아간다 */ gp.onclick=function(e){ if(e.target===gp) gp.remove(); }; }
-          [].forEach.call(document.querySelectorAll('[data-g]'), function(el){ el.onclick=function(){ var k=el.getAttribute('data-g'); gSave(k); paintG(k, true); if (navigator.vibrate) try{ navigator.vibrate(40); }catch(e){} }; });
+          [].forEach.call(document.querySelectorAll('[data-g]'), function(el){ el.onclick=function(){ var k=el.getAttribute('data-g'); gAsk(gs, sel, k, function(){ gSave(k); paintG(k, true); if (navigator.vibrate) try{ navigator.vibrate(40); }catch(e){} }); }; });
         }
         paintG(gs[g]?g:'', false);
         return; }
@@ -822,7 +831,7 @@ body.S{--navy:#121f35;--blue:#215ae7;--gray:#55647a;background:#f3f5f9;padding:0
         + (PRACTICE?'<button class="btn lt" id="simBtn">↻ 연습 처음부터 다시</button>':'')
         + '<div class="aF"><p>다음 구간 전원 QR 재인증  ·  이전 기록 보관</p><button class="btn" id="legBtn">다음 구간 시작 →</button></div>';
       var aCh=document.getElementById('aCh'); if(aCh && !aCh.disabled) aCh.onclick=function(){ gsOpen=!gsOpen; draw(); };
-      [].forEach.call(document.querySelectorAll('.aHo [data-gk]'), function(el){ el.onclick=function(){ var k=el.getAttribute('data-gk'); gsOpen=false; if(k===G){ draw(); return; } gSave(k); location.href='bus.html?lead=all&g='+encodeURIComponent(k); }; });
+      [].forEach.call(document.querySelectorAll('.aHo [data-gk]'), function(el){ el.onclick=function(){ var k=el.getAttribute('data-gk'); if(k===G){ gsOpen=false; draw(); return; } gAsk(GR(), G, k, function(){ gsOpen=false; gSave(k); location.href='bus.html?lead=all&g='+encodeURIComponent(k); }); }; });
       if (!list.length) { outM=false; msOpen=false; }
       var oB=document.getElementById('outB'); if(oB) oB.onclick=function(e){ e.stopPropagation(); outM=!outM; draw(); };
       var aMt=document.getElementById('aMt'), aMh=document.getElementById('aMh'); function msT(){ msOpen=!msOpen; if(!msOpen) outM=false; draw(); } if(aMt && list.length) aMt.onclick=msT; if(aMh) aMh.onclick=msT;
