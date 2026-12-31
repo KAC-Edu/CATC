@@ -321,6 +321,12 @@ body.S{--navy:#121f35;--blue:#215ae7;--gray:#55647a;background:#f3f5f9;padding:0
 .aB .aS{padding:0;border:0;border-radius:0;background:none}.aB .aS .r1 b{font-size:clamp(23px,6.8vw,27px);letter-spacing:-.8px}.aB .aS .r1 i{color:#0B1430;font-size:clamp(21px,6.2vw,25px)}.aB .aS .r1 #legName{color:#2158E0}
 .aB .aS .r1 .lgE{border:0;padding:0;background:none;color:#0B1430;font-size:clamp(23px,6.8vw,27px);font-weight:900;letter-spacing:-.8px}.aB .aS .r1 .lgE i{color:#0B1430}.aB .aS .r1 .lgE svg{color:#2158E0}
 .aB .aS .r1 .lgE u{color:#0B1430}.aB.nt~.secT.aM,.aB.nt~.aN{display:none}
+/* [12-31 17:37] 총괄 화면이 어수선하다(교수님) → 시안처럼 띠 아래는 흰 바탕, 미확인 명단 줄도 파란 테두리 상자 대신 다른 줄과 같은 모양 */
+html.L:has(.aB),body.L:has(.aB){background:#fff}body.L:has(.aB) .aF{background:#fff;box-shadow:0 -10px 14px #fff}
+.aB~.secT.aM.tg,.aB~.secT.aM.tg.op{margin:0 0 18px;padding:18px 2px;border:0;border-bottom:1.5px solid #E6EAF2;border-radius:0;background:none;font-size:clamp(17px,5vw,19px)}
+.aB~.secT.aM.tg.op{margin-bottom:0;border-bottom:0;padding-bottom:10px}.aB~.secT.aM.tg.op+.sec.aL{margin:0 0 20px;padding:0;border:0;border-bottom:1.5px solid #E6EAF2;border-radius:0;background:none}
+.aB~.secT.aM.tg .aMc,.aB~.secT.aM.tg:not(.op) .aMc::before{color:#59647A}.aB~.secT.aM.tg:not(.op) .aMc::before{font-weight:700}
+.aG:has(.r2c){margin-bottom:0}
 .aB3{margin:10px 0 0;font-size:clamp(14px,4.2vw,16px);font-weight:600;color:#4A6AA8}
 .aT{padding:22px 2px 20px;border-bottom:1.5px solid #E6EAF2}.aT .t1{display:flex;align-items:baseline;gap:10px}.aT .t1 span{font-size:clamp(16px,4.8vw,19px);font-weight:900}
 .aT .t1 strong{font-size:clamp(30px,9.2vw,37px);font-weight:900;letter-spacing:-1.2px;line-height:1;color:#2158E0}.aT .t1 small{margin-left:auto;font-size:clamp(14px,4vw,16px);font-weight:600;color:#59647A}
@@ -333,7 +339,7 @@ body.S{--navy:#121f35;--blue:#215ae7;--gray:#55647a;background:#f3f5f9;padding:0
 .aC.r2c .nk{flex:1;font-size:clamp(17px,5vw,19px);font-weight:900;color:#0B1430}
 .aC.r2c .nm{flex:none;min-width:3.3em;font-size:clamp(18px,5.3vw,21px);font-weight:900;letter-spacing:-.5px;color:var(--m)}
 .aC.r2c .md{flex:1;min-width:0}.aC.r2c .md span{display:block;font-size:clamp(14px,4.1vw,16px);font-weight:700;color:#0B1430}.aC.r2c .md i{display:block;height:6px;margin-top:7px;border-radius:99px;background:#E5E9F1;overflow:hidden}.aC.r2c .md u{display:block;height:100%;background:#2158E0;border-radius:99px 0 0 99px}
-.aC.r2c .st{flex:none;font-style:normal;padding:8px 12px;border-radius:10px;background:#EEF1F6;color:#0B1430;font-size:clamp(13.5px,3.9vw,15px);font-weight:800;white-space:nowrap}.aC.r2c .st.ok{background:#DFF6EC;color:#0B7A55}.aC.r2c .st.am{background:#FFEFD6;color:#934600}
+.aC.r2c .st{flex:none;min-width:6.6em;text-align:center;font-style:normal;padding:8px 10px;border-radius:10px;background:#EEF1F6;color:#0B1430;font-size:clamp(13.5px,3.9vw,15px);font-weight:800;white-space:nowrap}.aC.r2c .st.ok{background:#DFF6EC;color:#0B7A55}.aC.r2c .st.am{background:#FFEFD6;color:#934600}
 .aC.r2c .pl{flex:none;font-style:normal;font-size:clamp(14px,4vw,15.5px);font-weight:600;color:#59647A}
 .aC.r2c .chv{flex:none;margin:0;color:#8693AB}
 </style>
