@@ -435,20 +435,24 @@ body.S{--navy:#121f35;--blue:#215ae7;--gray:#55647a;background:#f3f5f9;padding:0
   function hvc(n){ return HVC[(n-1)%HVC.length]; }
   function hvScene(n){ var c=hvc(n);
     return '<svg class="sc" viewBox="0 0 390 132" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'
-      +'<circle cx="318" cy="66" r="34" fill="#fff" opacity=".7"/><path d="M0 104H70V92H0zM20 92V80H56V92z" fill="'+c[3]+'" opacity=".75"/>'
+      +'<circle cx="316" cy="52" r="33" fill="#fff" opacity=".7"/><path d="M0 104H70V92H0zM20 92V80H56V92z" fill="'+c[3]+'" opacity=".75"/>'
       +'<path d="M56 104V52h10v52zM50 52h22l3-12H47zM52 40h18v-7H52zM60 33V22h2v11z" fill="'+c[3]+'"/><path d="M50 46h22" stroke="#fff" stroke-width="2"/>'
       +'<path d="M286 104V86q0-14 16-18 34-9 88-6v42z" fill="#fff" opacity=".85"/><path d="M286 104V86q0-14 16-18 34-9 88-6" fill="none" stroke="'+c[3]+'" stroke-width="2"/><path d="M300 104V74M316 104V70M332 104V67M348 104V65M364 104V63M380 104V62M288 88h102M292 78h98" stroke="'+c[2]+'" stroke-width="2"/>'
       +'<path d="M0 104H390V132H0z" fill="'+c[2]+'"/><path d="M20 118h44M96 118h200M330 118h40" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/>'
-      +'<defs><linearGradient id="hvg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#EEF2F9"/></linearGradient><linearGradient id="hvw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2B4170"/><stop offset="1" stop-color="#101C3A"/></linearGradient></defs>'
-      +'<ellipse cx="198" cy="109" rx="124" ry="5.500" fill="'+c[0]+'" opacity=".16"/><rect x="146" y="38" width="76" height="8" rx="4" fill="#DDE5F2"/>'
-      +'<path d="M82 96V58Q82 44 96 44H274Q291 44 299 58L310 78Q312 82 312 88V96Q312 100 308 100H86Q82 100 82 96Z" fill="url(#hvg)"/>'
-      +'<path d="M82 81H311Q312 84 312 88V96Q312 100 308 100H86Q82 100 82 96Z" fill="'+c[0]+'"/><path d="M82 81Q170 70 236 81H82Z" fill="'+c[3]+'" opacity=".9"/><path d="M82 90H312" stroke="#fff" stroke-width="1.500" opacity=".35"/>'
-      +'<path d="M90 74V56Q90 51 95 51H262V74Z" fill="url(#hvw)"/><path d="M268 51H277Q287 51 292 60L300 75H268Z" fill="url(#hvw)"/><path d="M124 51V74M158 51V74M226 51V74" stroke="#fff" stroke-width="2.500"/>'
-      +'<path d="M96 51L88 66V56Q90 51 95 51ZM140 51L128 74H136L148 51ZM280 51L270 71V75H274L286 54Q283 51 280 51Z" fill="#fff" opacity=".13"/>'
-      +'<path d="M243 78V98M262 78V98" stroke="#fff" stroke-width="1.500" opacity=".5"/><path d="M301 60q9-1 10 8" fill="none" stroke="#16264A" stroke-width="2.500" stroke-linecap="round"/><rect x="308" y="66" width="5" height="9" rx="2" fill="#16264A"/>'
-      +'<rect x="303" y="85" width="8" height="5" rx="2.500" fill="#FFD66B"/><rect x="82" y="84" width="4" height="7" rx="1.500" fill="#F0605D"/>'
-      +'<rect x="176" y="52" width="32" height="21" rx="5" fill="'+c[0]+'"/><text x="192" y="69.500" text-anchor="middle" font-size="18" font-weight="900" fill="#fff" font-family="inherit">'+n+'</text>'
-      +'<path d="M112 100a16 16 0 0 1 32 0zM244 100a16 16 0 0 1 32 0z" fill="#0E1A36"/><circle cx="128" cy="101" r="12" fill="#1B2A4E"/><circle cx="128" cy="101" r="5.500" fill="#D6DEEC"/><circle cx="128" cy="101" r="2" fill="#1B2A4E"/><circle cx="260" cy="101" r="12" fill="#1B2A4E"/><circle cx="260" cy="101" r="5.500" fill="#D6DEEC"/><circle cx="260" cy="101" r="2" fill="#1B2A4E"/></svg>'; }
+      /* [12-31 17:36] 버스를 시안의 관광버스 모양으로 다시 그림(교수님: 이 버스가 더 멋있다) — 통유리 남색 창띠·창 기둥·창 위 번호·앞문·백미러, 아래는 호차 색 물결 + 민트 줄 */
+      +'<defs><linearGradient id="hvw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2E4E86"/><stop offset=".55" stop-color="#1A2C5C"/><stop offset="1" stop-color="#101B40"/></linearGradient><clipPath id="hvb"><path d="M87 49Q87 42 94 42H283Q290 42 292 49L294 60V98Q294 104 288 104H93Q87 104 87 98Z"/></clipPath><clipPath id="hvn"><path d="M91.500 48H272Q279 48 281 54L286.500 73.500H91.500Z"/></clipPath></defs>'
+      +'<path d="M0 104H390" stroke="#fff" stroke-width="1.500" opacity=".9"/><ellipse cx="190" cy="109" rx="114" ry="4.500" fill="'+c[0]+'" opacity=".22"/><rect x="129" y="36.500" width="94" height="8" rx="4" fill="#CFDBEE"/>'
+      +'<path d="M87 49Q87 42 94 42H283Q290 42 292 49L294 60V98Q294 104 288 104H93Q87 104 87 98Z" fill="#fff"/>'
+      +'<g clip-path="url(#hvb)"><path d="M87 76Q138 97 204 93Q252 90 294 81V104H87Z" fill="'+c[0]+'"/><path d="M87 89Q150 104 230 95L294 84V104H87Z" fill="#000" opacity=".1"/><path d="M87 79.500Q140 95.500 196 92.500Q224 91 243 87.500Q206 95.500 160 93.500Q118 91.500 87 84Z" fill="#8FE8DA"/><path d="M132 96.500Q190 100 228 91" fill="none" stroke="#7FB2FF" stroke-width="1.600" stroke-linecap="round" opacity=".85"/></g>'
+      +'<path d="M91.500 48H272Q279 48 281 54L286.500 73.500H91.500Z" fill="url(#hvw)"/>'
+      +'<g clip-path="url(#hvn)" fill="#fff" opacity=".1"><path d="M100 48L84 73.500H98L114 48ZM142 48L122 73.500H146L166 48ZM218 48L204 73.500H222L236 48Z"/></g>'
+      +'<path d="M113 47V75M136.500 47V75M160 47V75M183.500 47V75M206.500 47V75M230 47V75M253.500 47V75" stroke="#0F1A3C" stroke-width="1.800" stroke-linecap="round"/>'
+      +'<rect x="260.500" y="50" width="14.500" height="48" rx="2.500" fill="#13224A"/><path d="M267 53V95" stroke="#6C86B8" stroke-width="1.600" stroke-linecap="round"/>'
+      +'<path d="M280.500 55.500H294V64" fill="none" stroke="#4B6696" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+      +'<rect x="84" y="85.500" width="9.500" height="5.500" rx="2.750" fill="#FF8A5C"/><rect x="284" y="86.500" width="11" height="3" rx="1.500" fill="#fff"/>'
+      +'<rect x="162" y="46.500" width="20" height="25" rx="3.500" fill="#152A52"/><text x="172" y="65.500" text-anchor="middle" font-size="18" font-weight="900" fill="#fff" font-family="inherit">'+n+'</text>'
+      +'<circle cx="124" cy="102.500" r="10.600" fill="#14224A"/><circle cx="124" cy="102.500" r="5" fill="#B2BFD8"/><circle cx="124" cy="102.500" r="2.600" fill="#5A6E96"/><circle cx="239" cy="102.500" r="10.600" fill="#14224A"/><circle cx="239" cy="102.500" r="5" fill="#B2BFD8"/><circle cx="239" cy="102.500" r="2.600" fill="#5A6E96"/></svg>'; }
+
   /* [12-31 17:17 시안] 인솔자 호차 화면 — 위: 호차 칩·날짜·구간(또는 N차 탑승 확인)·과정명·버스 그림 / 아래: 흰 카드에 탑승률·사람 수만큼 칸 막대·탑승/미확인.
      뒤로 가기는 KAC 로고 왼쪽 둥근 ‹ 로 통일(교수님 17:18). top 과 body 를 따로 돌려준다(연습·5대 이상일 때 호차 탭이 남색 띠 아래에 오게) */
   var BKI2='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
