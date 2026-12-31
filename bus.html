@@ -878,9 +878,13 @@ html.L:has(.aB),body.L:has(.aB){background:#fff}body.L:has(.aB) .aF{background:#
     function draw(){ if (ALL) drawAll(); else drawCar(); }
     function drawCar(){
       if (+N > CARS()) {   /* [S43] 이 과정에 없는 호차 */
-        app.innerHTML = head(true) + '<div class="noB">'+BUSBIG+'<b>'+N+'호차 배정이 없습니다</b><span>이 과정은 '+carList().join('·')+'호차만 운행합니다.</span></div>'
-          + '<div class="secT" style="margin-bottom:12px">담당 호차 선택</div>' + carPick(CARS(), 'data-go') + '<button class="link" id="goAll">전체 현황 보기 ›</button>';
-        [].forEach.call(document.querySelectorAll('[data-go]'), function(b){ b.onclick=function(){ goCar(+b.getAttribute('data-go')); }; }); document.getElementById('goAll').onclick=function(){ goCar('all'); }; return; }
+        /* [12-31 18:53] 이 화면도 새 모양으로(교수님 사진: 예전 머리줄·예전 버스 그림이 남아 있었음) — 남색 머리줄 + 로고 왼쪽 ‹(전체 현황), 호차 색 띠에 새 버스 그림 */
+        var cN=hvc(+N), tN=((GR()[G]&&GR()[G].t) || (data.info||{}).title||'').replace(/\s*\(.*\)$/,'');
+        app.innerHTML = '<div class="top ntop"><button type="button" class="nbk" id="goAllT" aria-label="전체 현황으로">'+BKI2+'</button><img src="logo.png" alt="KAC"><b>버스 탑승 확인</b>'+(PRACTICE?'<span class="role">연습</span>':'')+'</div>'
+          + '<div class="hv h2v" style="--m:'+cN[0]+';--l:'+cN[1]+';--s:'+cN[2]+'"><div class="hvT"><span class="tag t2">'+N+'호차</span><span class="dt">'+dLong()+'</span></div><h2 class="hvH">'+N+'호차 배정이 없습니다</h2>'+(tN?'<p class="hvC">'+esc(tN)+'</p>':'')+hvScene(+N)+'</div>'
+          + '<div class="hvE" style="--m:'+cN[0]+'"><div class="e" style="padding-top:40px"><svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.600"/><path d="M2.500 20v-1.500a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5V20M16 4.600a3.600 3.600 0 0 1 0 6.800M19 13.900a5 5 0 0 1 2.500 4.300V20"/></svg><b>배정된 교육생이 없습니다</b></div></div>';   /* 다른 호차 목록·전체 현황 글자는 뺌(교수님 18:54: 해당 차량만) — 전체 현황은 위 ‹ 로 */
+        document.getElementById('goAllT').onclick=function(){ goCar('all'); };
+        return; }
       var S=calc(), cs=carStat(S,N), tot=0, totOk=0;
       S.codes.forEach(function(c){ var p=S.P[c]; if(p.as){ tot++; if(p.on===p.as) totOk++; } });
       if (!S.anyAs) { cs = { as:[], ok:[], miss:[], wrong:[], extra:[], done:cs.done }; S.codes.forEach(function(c){ var p=S.P[c]; cs.as.push(p); (p.on?cs.ok:cs.miss).push(p); }); }
