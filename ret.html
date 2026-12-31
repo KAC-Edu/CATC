@@ -43,8 +43,9 @@ button,.a{display:block;width:100%;border:0;border-radius:15px;font:inherit;font
   var ref = firebase.database().ref('outret/' + k);
   ref.on('value', function(sn){
     var v = sn.val(), f = first; first = false; clearTimeout(tm);
-    if (!v || !v.o) {                       /* 외출 중이 아님: 방금(12시간 안) 보고했으면 완료, 아니면 원래 화면으로 */
-      var t = last(); if (t && Date.now() - t < 12 * 36e5 && (sent || f)) return done(t); return f ? leave() : show('ok', '외출·외박', '복귀 처리되었습니다', '이 화면은 닫으셔도 됩니다.', false); }
+    if (!v || !v.o) {                       /* 외출 중이 아님: 방금(10분 안) 보고했으면 완료, 아니면 원래 화면(신청)으로 */
+      /* [12-31 16:05] 방금 이 화면에서 눌렀거나(sent) 누른 지 10분 안에 다시 열었을 때만 '복귀 완료'. 그 뒤에 열면 신청 화면으로 간다(교수님: 아침에 복귀했는데 오후에도 '복귀 완료'만 떠서 새로 신청할 수 없었음. 전에는 12시간) */
+      var t = last(); if (t && (sent || (f && Date.now() - t < 10 * 6e4))) return done(t); return f ? leave() : show('ok', '외출·외박', '복귀 처리되었습니다', '이 화면은 닫으셔도 됩니다.', false); }
     kind = v.o === 2 ? '외박' : '외출';
     if (v.r) { if (typeof v.r === 'number') last(v.r); return wait(v.r); }
     show('', kind + ' 중 · 미복귀', '훈련원에 도착하면<br>눌러 주세요', '생활관 와이파이와 LTE에서도 됩니다.<br>누른 시각이 복귀 시각으로 기록됩니다.', true); E('b').disabled = false;
