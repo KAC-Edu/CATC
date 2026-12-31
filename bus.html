@@ -415,6 +415,8 @@ body.S{--navy:#121f35;--blue:#215ae7;--gray:#55647a;background:#f3f5f9;padding:0
   if (Q.get('save')) {
     var code = norm(Q.get('save')), k = String(Q.get('k')||'').replace(/[^0-9a-f]/gi,'').slice(0,32), back = Q.get('back')||'';
     if (code) { lgOpen(); lg('en'); ls('kac_bus', JSON.stringify({ code: code, k: k, at: Date.now() })); try{ document.cookie='kac_bus_c='+encodeURIComponent(code)+'; path=/CATC/; max-age=31536000; SameSite=Lax; Secure'; }catch(e){} }
+    /* [12-31 09:10] 긴급 연락·복귀 열쇠도 같이 받아 둔다 — 두 번 다녀오면 교육생 화면이 네 번 바뀐다(교수님). 모양은 go.html 의 dk·rk 와 같음 */
+    if (/^\d{10}\.[0-9a-f]{32}$/.test(Q.get('dk')||'')) ls('kac_dk', Q.get('dk')); if (/^[0-9a-f]{32}$/.test(Q.get('rk')||'')) ls('kac_rk', Q.get('rk'));
     var okBack = /^https?:\/\/(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)[\d.]+(:\d+)?\//.test(back) || back.indexOf('https://kac-edu.github.io/')===0;
     /* [S178] 입교 도중 잠깐 거쳐 가는 화면 — 탑승 코드가 스쳐 지나가면 '못 봤다'고 한다(교수님 12-23). 로딩 화면만 보이고 바로 돌려보낸다 */
     if (okBack) { document.title='항공기술훈련원 교육생'; document.body.innerHTML='<div class="sv"><i></i><b>입교 정보를 저장하고 있습니다</b><span>잠시만 기다려 주세요</span></div>'; setTimeout(function(){ location.replace(back); }, 500); return; }
